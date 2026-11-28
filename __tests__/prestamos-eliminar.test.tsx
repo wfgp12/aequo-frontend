@@ -15,7 +15,7 @@ import {
   vecesQueVolvio,
 } from './ayudas/prestamos';
 import { reiniciarRouter } from './ayudas/router-simulado';
-import { boton, pendiente, RED, VER_TODO } from './ayudas/tarjetas';
+import { boton, laHoja, pendiente, RED, VER_TODO } from './ayudas/tarjetas';
 
 // Eliminar un monto prestado (criterios/06-prestamos.md, CA-RF34-F22 a F26). El backend se simula en el borde del
 // adaptador con una lista en memoria.
@@ -54,7 +54,9 @@ async function abrirDialogo(deuda: DeudaConPrestamos = PAPA, nombre = DEL_ARRIEN
   await fireEvent.press(await screen.findByRole('button', { name: nombre }));
   await screen.findByText(TEXTO.tituloDialogo);
 }
-const confirmar = () => fireEvent.press(boton('Eliminar'));
+// Las filas de detrás también dicen "Eliminar": el del diálogo se busca dentro del diálogo
+const eliminarDelDialogo = () => laHoja().getByRole('button', { name: 'Eliminar' });
+const confirmar = () => fireEvent.press(eliminarDelDialogo());
 
 beforeEach(() => {
   fijarHoy();
@@ -76,7 +78,7 @@ describe('Eliminar un monto: la confirmación', () => {
     expect(screen.getByText(DETALLE)).toBeOnTheScreen();
     expect(screen.queryByText(/Es el único/)).toBeNull();
     expect(boton('Cancelar')).toBeOnTheScreen();
-    expect(boton('Eliminar')).toBeOnTheScreen();
+    expect(eliminarDelDialogo()).toBeOnTheScreen();
     expect(eliminar()).not.toHaveBeenCalled();
   });
 
@@ -108,13 +110,14 @@ describe('Eliminar un monto: la confirmación', () => {
     const respuesta = pendiente<void>();
     eliminar().mockReturnValue(respuesta.promesa);
     await abrirDialogo();
-    const botonEliminar = boton('Eliminar');
+    const botonEliminar = eliminarDelDialogo();
 
     await fireEvent.press(botonEliminar);
     await fireEvent.press(botonEliminar);
 
     expect(eliminar()).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText('Eliminar')).toBeNull();
+    expect(laHoja().getByText(TEXTO.tituloDialogo)).toBeOnTheScreen();
+    expect(laHoja().queryByText('Eliminar')).toBeNull();
     expect(botonEliminar).toBeDisabled();
 
     await act(async () => respuesta.resolver());
