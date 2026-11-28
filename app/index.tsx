@@ -44,6 +44,11 @@ export default function Home() {
             <Text>Tarjetas</Text>
           </Button>
         </Link>
+        <Link href="/prestamos" asChild>
+          <Button variant="outline">
+            <Text>Préstamos</Text>
+          </Button>
+        </Link>
         <Link href="/categorias" asChild>
           <Button variant="outline">
             <Text>Mis categorías</Text>

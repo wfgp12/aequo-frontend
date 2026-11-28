@@ -37,6 +37,9 @@ function Navegacion() {
         <Stack.Screen name="tarjetas/[id]/index" />
         <Stack.Screen name="tarjetas/[id]/cargos" />
         <Stack.Screen name="avance-en-efectivo" />
+        <Stack.Screen name="prestamos" />
+        <Stack.Screen name="prestamos/[id]" />
+        <Stack.Screen name="registrar-prestamo" />
       </Stack.Protected>
       {/* Solo desarrollo: revisión visual de las gráficas, sin sesión (paquete 3.2.1) */}
       <Stack.Protected guard={__DEV__}>

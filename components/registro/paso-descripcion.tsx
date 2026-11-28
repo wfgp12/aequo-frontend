@@ -23,6 +23,8 @@ type Props = {
   detalles?: FilaDeResumen[];
   /** Notas al pie del resumen. */
   avisos?: string[];
+  /** Ejemplo del campo de la nota, si el del gasto no sirve. */
+  ejemplo?: string;
   guardando: boolean;
   error: string | null;
   onAtras: () => void;
@@ -47,6 +49,7 @@ export function PasoDescripcion({
   resumen,
   detalles = [],
   avisos = [],
+  ejemplo = 'Ej: almuerzo con el equipo',
   guardando,
   error,
   onAtras,
@@ -62,7 +65,7 @@ export function PasoDescripcion({
         <TextInput
           value={descripcion}
           onChangeText={(t) => onCambiar(t.slice(0, MAX_DESCRIPCION))}
-          placeholder="Ej: almuerzo con el equipo"
+          placeholder={ejemplo}
           placeholderTextColor="#757B81"
           accessibilityLabel="Nota"
           maxLength={MAX_DESCRIPCION}

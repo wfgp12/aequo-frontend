@@ -16,10 +16,19 @@ type Props = {
   valor: string;
   onCambiar: (texto: string) => void;
   className?: string;
+  /** Lo que anuncia el lector de pantalla y lo que se lee junto al campo, si no es el porcentaje de los ingresos. */
+  etiqueta?: string;
+  sufijo?: string;
 };
 
-/** Campo de porcentaje de los ingresos: "12,5 % de tus ingresos". Solo guarda texto; el número lo arma quien lo envía. */
-export function CampoPorcentaje({ valor, onCambiar, className }: Props) {
+/** Campo de porcentaje, por defecto de los ingresos: "12,5 % de tus ingresos". Solo guarda texto; el número lo arma quien lo envía. */
+export function CampoPorcentaje({
+  valor,
+  onCambiar,
+  className,
+  etiqueta = 'Porcentaje de tus ingresos',
+  sufijo = '% de tus ingresos',
+}: Props) {
   return (
     <View className={cn('flex-row items-center gap-2', className)}>
       <TextInput
@@ -28,10 +37,10 @@ export function CampoPorcentaje({ valor, onCambiar, className }: Props) {
         placeholder="0"
         placeholderTextColor="#757B81"
         keyboardType="decimal-pad"
-        accessibilityLabel="Porcentaje de tus ingresos"
+        accessibilityLabel={etiqueta}
         className="flex-1 text-foreground outline-none"
       />
-      <Text variant="muted">% de tus ingresos</Text>
+      <Text variant="muted">{sufijo}</Text>
     </View>
   );
 }
