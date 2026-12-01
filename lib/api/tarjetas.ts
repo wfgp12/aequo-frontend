@@ -111,7 +111,8 @@ export type ComparacionDePagos = {
   diferencia: number;
 };
 
-export type PagoRegistrado = PagoTarjeta & { comparacion: ComparacionDePagos };
+/** `comparacion` es `null` cuando el pago se guardó pero el backend no pudo calcularla. */
+export type PagoRegistrado = PagoTarjeta & { comparacion: ComparacionDePagos | null };
 
 /** Cuerpo de POST …/pagos: sin fecha, método ni descripción el backend usa hoy, transferencia y "Pago de tarjeta". */
 export type DatosPago = Pick<PagoTarjeta, 'valor'> &

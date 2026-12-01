@@ -40,7 +40,7 @@ function ConfirmacionDelPago({
   tarjeta: Tarjeta;
   onCerrar: () => void;
 }) {
-  const { mes, estimado, pagado, diferencia } = pago.comparacion;
+  const { comparacion } = pago;
   // El pago puede ser de otro mes que el del detalle: el mes siempre se nombra
   return (
     <MarcoDeHoja titulo="Nuevo pago" onCerrar={onCerrar}>
@@ -49,9 +49,14 @@ function ConfirmacionDelPago({
           mensaje={`Registramos tu pago de $ ${formatearPesos(pago.valor)} a ${tarjeta.nombre}.`}
           onCerrar={onCerrar}
         >
-          <Text>{`Estimado de ${mesEnLetras(mes)}: $ ${formatearPesos(estimado)}`}</Text>
-          <Text>{`Pagado en ${mesEnLetras(mes)}: $ ${formatearPesos(pagado)}`}</Text>
-          <Text className="font-semibold">{textoDeDiferencia(diferencia)}</Text>
+          {/* Sin comparación el pago igual quedó guardado: no se pone nada en su lugar */}
+          {comparacion && (
+            <>
+              <Text>{`Estimado de ${mesEnLetras(comparacion.mes)}: $ ${formatearPesos(comparacion.estimado)}`}</Text>
+              <Text>{`Pagado en ${mesEnLetras(comparacion.mes)}: $ ${formatearPesos(comparacion.pagado)}`}</Text>
+              <Text className="font-semibold">{textoDeDiferencia(comparacion.diferencia)}</Text>
+            </>
+          )}
         </Confirmacion>
       </View>
     </MarcoDeHoja>
