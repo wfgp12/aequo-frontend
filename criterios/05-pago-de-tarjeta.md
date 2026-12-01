@@ -2,6 +2,8 @@
 
 Estado: **Aprobado** (2026-11-20). El desarrollador aprobó los 48 criterios y las decisiones D1 a D11 tal como se recomendaban (incluidos F08 y F41).
 
+**Corrección aprobada** (2026-11-28): "pago guardado sin comparación" (CA-RF32-F49 a F51, decisión D12 sin texto en lugar de las líneas, y los ajustes que de ella salen en F14, F44, el contrato y la interfaz pública).
+
 Cubre RF-32 (registrar los pagos de una tarjeta y compararlos con el total estimado del mes) en el frontend. El criterio de la EDT es: "El usuario registra un pago de su tarjeta y ve cuánto ha pagado frente a lo que debía pagar." El backend (5.3.2, ya mezclado en `develop`) guarda el pago como un egreso `PAGO_TARJETA` sin categoría y calcula la comparación; aquí solo se verifica qué ve el usuario, qué se envía y cómo se explican los errores (RNF-11: la pantalla no suma, no resta, no multiplica ni compara montos para obtener la diferencia; solo redondea al peso al mostrar).
 
 **Fuera de este paquete (queda anotado, no se prueba aquí):**
@@ -20,6 +22,7 @@ Cubre RF-32 (registrar los pagos de una tarjeta y compararlos con el total estim
 - `POST /tarjetas/:tarjetaId/pagos` con `Idempotency-Key` y cuerpo `{ valor, fecha?, metodoPago?, descripcion? }` → `201` con `{ id, tarjetaId, valor, fecha, metodoPago, descripcion, creadaEn, comparacion: { mes, estimado, pagado, diferencia } }`.
   - `valor` > 0, máximo 2 decimales, tope 999.999.999.999. `fecha` `YYYY-MM-DD` (por defecto hoy según `X-Zona-Horaria`; puede ser pasada o futura). `metodoPago` `EFECTIVO` | `DEBITO` | `TRANSFERENCIA` (por defecto `TRANSFERENCIA`; `TARJETA_CREDITO` no se acepta). `descripcion` de 1 a 200 caracteres (por defecto "Pago de tarjeta").
   - `null` en `fecha`, `metodoPago` o `descripcion` es `400`: se omite el campo para usar el valor por defecto. Cualquier campo no declarado (`tarjetaId`, `tipo`, `monto`, `categoriaId`…) es `400`.
+  - `comparacion` viene **siempre presente**, como objeto o como `null` (nunca omitido): `null` significa que el pago **sí se guardó** pero no se pudo calcular la comparación.
   - `comparacion` es del mes de la **fecha del pago**, ya con este pago incluido; `diferencia = pagado − estimado` (negativa: falta por pagar; positiva: se pagó de más). Los montos llegan sin redondear.
   - Misma `Idempotency-Key` y misma petición → la primera respuesta, sin crear otro pago. `409` si la primera sigue en proceso; `422` si la misma clave llega con otro cuerpo; `400`; `404` "Tarjeta no encontrada".
 - `GET /tarjetas/:tarjetaId/pagos?mes=YYYY-MM` → `200` con **`{ items: [...] }`**, cada pago con la forma de arriba **sin** `comparacion`, el más reciente primero (por fecha y luego por creación); sin pagos, `{ items: [] }`. Sin `mes`, todos. Sin `Idempotency-Key`.
@@ -29,7 +32,7 @@ Cubre RF-32 (registrar los pagos de una tarjeta y compararlos con el total estim
 
 **Interfaz pública** (queda aprobada con estos criterios):
 - Adaptador, en `lib/api/tarjetas.ts` (sobre `requestAutenticado`, como el resto del archivo):
-  - tipos `PagoTarjeta` (`{ id, tarjetaId, valor, fecha, metodoPago, descripcion, creadaEn }`), `ComparacionDePagos` (`{ mes, estimado, pagado, diferencia }`), `PagoRegistrado` (`PagoTarjeta & { comparacion }`) y `DatosPago` (`{ valor, fecha?, metodoPago?, descripcion? }`); `ProyeccionTarjeta` suma `pagado` y `diferencia`;
+  - tipos `PagoTarjeta` (`{ id, tarjetaId, valor, fecha, metodoPago, descripcion, creadaEn }`), `ComparacionDePagos` (`{ mes, estimado, pagado, diferencia }`), `PagoRegistrado` (`PagoTarjeta & { comparacion }`, con `comparacion: ComparacionDePagos | null`) y `DatosPago` (`{ valor, fecha?, metodoPago?, descripcion? }`); `ProyeccionTarjeta` suma `pagado` y `diferencia`;
   - `registrarPago(tarjetaId, datos: DatosPago, claveIdempotencia): Promise<PagoRegistrado>`: `POST /tarjetas/:tarjetaId/pagos`;
   - `listarPagos(tarjetaId, mes?): Promise<PagoTarjeta[]>`: `GET /tarjetas/:tarjetaId/pagos[?mes=]`, entrega el contenido de `items`;
   - `eliminarPago(tarjetaId, pagoId): Promise<void>`: `DELETE /tarjetas/:tarjetaId/pagos/:pagoId`.
@@ -181,7 +184,7 @@ Y esta respuesta simulada de `listarPagos('66a0…', '2026-11')` (`items`): `pag
 
 ### CA-RF32-F14 — La confirmación muestra la comparación del mes del pago, tal como llega
 
-- **Dado** que el backend responde `201` con `comparacion` `{ mes: '2026-11', estimado: 346270,05016469, pagado: 100000, diferencia: -246270,05016469 }`
+- **Dado** que el backend responde `201` con `comparacion` como objeto (con `null`, ver CA-RF32-F49) `{ mes: '2026-11', estimado: 346270,05016469, pagado: 100000, diferencia: -246270,05016469 }`
 - **Cuando** el usuario ve la confirmación
 - **Entonces** ve "Estimado de noviembre 2026: $ 346.270", "Pagado en noviembre 2026: $ 100.000" y "Te falta pagar $ 246.270".
 - **Y** el mes se nombra siempre con su nombre ("noviembre 2026"), nunca "este mes", porque el pago puede ser de otro mes.
@@ -436,7 +439,7 @@ Y esta respuesta simulada de `listarPagos('66a0…', '2026-11')` (`items`): `pag
 - **Cuando** se llama a `registrarPago('66a0b3c4d5e6f70012ab34cd', { valor: 100000, fecha: '2026-11-19', metodoPago: 'EFECTIVO', descripcion: 'Cuota' }, clave)`
 - **Entonces** se hace `POST /tarjetas/66a0b3c4d5e6f70012ab34cd/pagos` con `Authorization: Bearer …`, `Content-Type: application/json` y `Idempotency-Key` con esa clave; el cuerpo contiene solo esos cuatro campos (la clave y el id de la tarjeta no van dentro) y no pone `X-Zona-Horaria` a mano (solo viaja la que ya envía el cliente compartido).
 - **Y** con solo `{ valor: 100000 }` el cuerpo lleva solo `valor` (los demás campos no se envían ni como `null`).
-- **Y** entrega el pago que responde el `201` tal cual: `id`, `tarjetaId`, `valor`, `fecha`, `metodoPago`, `descripcion`, `creadaEn` y `comparacion` (`mes`, `estimado`, `pagado`, `diferencia`) con los decimales intactos.
+- **Y** entrega el pago que responde el `201` tal cual: `id`, `tarjetaId`, `valor`, `fecha`, `metodoPago`, `descripcion`, `creadaEn` y `comparacion` (`mes`, `estimado`, `pagado`, `diferencia`, o `null`: CA-RF32-F51) con los decimales intactos.
 
 ### CA-RF32-F45 — `listarPagos` pide los pagos de un mes y entrega la lista
 
@@ -462,6 +465,34 @@ Y esta respuesta simulada de `listarPagos('66a0…', '2026-11')` (`items`): `pag
 - **Dado** que el backend responde con un error a `registrarPago`, `listarPagos` o `eliminarPago`
 - **Cuando** se llama a la función
 - **Entonces** un `400` llega como `ApiError` con código 400 y los mensajes del backend unidos; un `404` llega como `ApiError` con su código y el mensaje del backend ("Tarjeta no encontrada" o "Pago no encontrado"), sin cerrar la sesión; un `409`, un `422` y un `500` llegan como `ApiError` con su código; un `401` cierra la sesión; sin respuesta del servidor llega un `NetworkError`.
+
+---
+
+# Pago guardado sin comparación (corrección aprobada el 2026-11-28)
+
+El pago se guarda y falla solo el cálculo de la comparación: el backend responde `201` con el pago y `comparacion: null`, en vez de un error que invitaba a reintentar y duplicaba el pago. Para el usuario es un guardado exitoso.
+
+### CA-RF32-F49 — Sin comparación, la confirmación es de éxito y no ofrece volver a enviar
+
+- **Dado** que el backend responde `201` con el pago (`valor` 100000) para "Visa Bancolombia" y `comparacion: null`
+- **Cuando** el usuario ve el resultado de "Guardar pago"
+- **Entonces** ve "¡Listo!", "Registramos tu pago de $ 100.000 a Visa Bancolombia." y el botón "Listo".
+- **Y** no ve las líneas "Estimado de …", "Pagado en …", "Te falta pagar", "Pagaste de más" ni "Pagaste justo lo estimado" dentro de la confirmación, ni ningún texto que las reemplace.
+- **Y** no ve ningún aviso de error, ni "Reintentar", "Guardar pago" ni los campos del formulario; `registrarPago` se llamó una sola vez.
+
+> Decisión aprobada (D12): **ningún texto** en el lugar de las tres líneas. El pago quedó registrado y el mensaje ya lo dice; explicar un cálculo que no salió suena a fallo e invita a registrarlo otra vez, y lo pagado se ve en el detalle al cerrar. Alternativa descartada: "Puedes ver cuánto llevas pagado en el detalle de tu tarjeta."
+
+### CA-RF32-F50 — Al cerrar, el detalle se actualiza como siempre
+
+- **Dado** la confirmación de CA-RF32-F49
+- **Cuando** el usuario toca "Listo" (o "Volver")
+- **Entonces** pasa lo mismo que en CA-RF32-F17: la hoja se cierra y se vuelven a pedir `obtenerProyeccion` y `listarPagos` del mes que se estaba viendo, una vez cada una, sin volver a llamar a `registrarPago`.
+
+### CA-RF32-F51 — El adaptador entrega `comparacion: null` sin tratarlo como error
+
+- **Dado** que el backend responde `201` con el pago y `comparacion: null`
+- **Cuando** `registrarPago` termina
+- **Entonces** entrega el pago tal cual, con `comparacion` en `null`, sin lanzar un error ni repetir la petición.
 
 ---
 
@@ -493,3 +524,4 @@ Estos criterios agregan cosas a lo que ya estaba aprobado. Las pruebas afectadas
 - Criterios: 48 (`CA-RF32-F01` a `F48`). **Registrar un pago** 24: entrada y hoja 8 (F01 a F08), validación 1 (F09), guardar 3 (F10 a F12), lo que se ve al guardar 6 (F13 a F18), errores al guardar 4 (F19 a F22), clave nueva y sesión 2 (F23, F24). **Lo pagado frente a lo estimado en el detalle** 5 (F25 a F29). **Pagos del mes en el detalle** 9: lista 4 (F30 a F33), eliminar 5 (F34 a F38). **Movimientos** 3 (F39 a F41). **Accesibilidad y lenguaje** 2 (F42, F43). **Adaptador** 5 (F44 a F48).
 - Código nuevo que piden: `registrarPago`, `listarPagos`, `eliminarPago` y los tipos de pago en `lib/api/tarjetas.ts`; `pagado` y `diferencia` en `ProyeccionTarjeta`; `clasificacionFlujo` ampliado en `lib/api/transacciones.ts`; en el detalle de la tarjeta, el botón "Registrar un pago", la hoja "Nuevo pago" con su confirmación, el bloque de lo pagado, la lista de pagos con su diálogo de eliminar; en Movimientos, el subtítulo "Pago de tarjeta · Método" y la regla de solo lectura para toda clasificación distinta de `ORDINARIO`.
 - Decisiones: D1 a D11, resueltas y aprobadas el 2026-11-20 (ver la lista de arriba).
+- Corrección posterior (aprobada el 2026-11-28): 3 criterios (F49 a F51) y la decisión D12. Código que piden: `comparacion: ComparacionDePagos | null` en `PagoRegistrado` y la confirmación sin las líneas de la comparación cuando es `null`. En las pruebas existentes, `api-pagos-tarjeta.test.ts` (CA-RF32-F44) lee `entregado.comparacion.…` y dejaría de pasar `tsc` con el tipo nuevo: se ajusta en modo pruebas sin cambiar lo que espera.
