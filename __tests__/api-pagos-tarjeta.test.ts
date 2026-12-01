@@ -3,7 +3,7 @@ import { ApiError, NetworkError } from '@/lib/api/client';
 import { eliminarPago, listarPagos, listarTarjetas, registrarPago } from '@/lib/api/tarjetas';
 
 // Contrato de los pagos de una tarjeta: POST /tarjetas/:tarjetaId/pagos, GET /tarjetas/:tarjetaId/pagos[?mes=] y
-// DELETE /tarjetas/:tarjetaId/pagos/:pagoId (criterios/05-pago-de-tarjeta.md, CA-RF32-F44 a F46 y F48).
+// DELETE /tarjetas/:tarjetaId/pagos/:pagoId (criterios/05-pago-de-tarjeta.md, CA-RF32-F44 a F46, F48 y F51).
 // El backend se simula con `fetch`.
 function respuesta(status: number, body: unknown) {
   return { ok: status >= 200 && status < 300, status, statusText: 'x', json: async () => body };
@@ -147,9 +147,20 @@ describe('adaptador de los pagos de una tarjeta (/tarjetas/:tarjetaId/pagos)', (
       const entregado = await registrarPago(TARJETA_ID, datosPago, clave);
 
       expect(entregado).toEqual(pagoRegistrado);
-      expect(entregado.comparacion.estimado).toBe(346270.05016469);
-      expect(entregado.comparacion.diferencia).toBe(-246270.05016469);
-      expect(entregado.comparacion.mes).toBe('2026-11');
+      expect(entregado.comparacion?.estimado).toBe(346270.05016469);
+      expect(entregado.comparacion?.diferencia).toBe(-246270.05016469);
+      expect(entregado.comparacion?.mes).toBe('2026-11');
+    });
+
+    it('CA-RF32-F51 con comparacion null entrega el pago tal cual, sin error ni repetir la petición', async () => {
+      const sinComparacion = { ...pagoRegistrado, comparacion: null };
+      fetchMock.mockResolvedValue(respuesta(201, sinComparacion));
+
+      const entregado = await registrarPago(TARJETA_ID, datosPago, clave);
+
+      expect(entregado).toEqual(sinComparacion);
+      expect(entregado.comparacion).toBeNull();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
     it('CA-RF32-F44 cada llamada lleva la clave que recibe: la misma en un reintento y otra en un pago nuevo', async () => {

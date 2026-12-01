@@ -52,7 +52,7 @@ import { reiniciarRouter } from './ayudas/router-simulado';
 import { boton, laHoja, pendiente, RED, UUID, VER_TODO } from './ayudas/tarjetas';
 
 // Registrar un pago: lo que se ve al guardar, los errores, la clave de idempotencia y la sesión vencida
-// (criterios/05-pago-de-tarjeta.md, CA-RF32-F13 a F24). El backend se simula en el borde del adaptador
+// (criterios/05-pago-de-tarjeta.md, CA-RF32-F13 a F24, F49 y F50). El backend se simula en el borde del adaptador
 // (lib/api/tarjetas). Hoy es el 19 de noviembre de 2026.
 jest.mock('expo-router', () => require('./ayudas/router-simulado').expoRouterSimulado());
 jest.mock('@/lib/api/tarjetas', () => ({
@@ -317,6 +317,57 @@ describe('Registrar un pago: al cerrar la confirmación', () => {
     });
     expect(await screen.findByLabelText('Este mes has pagado, $ 100.000')).toBeOnTheScreen();
   });
+});
+
+describe('Registrar un pago: guardado sin comparación', () => {
+  // El pago se guardó y solo falló el cálculo de la comparación: el 201 trae `comparacion: null`
+  beforeEach(() => {
+    registrarPagoSimulado().mockResolvedValue({ ...pagoRegistradoDe(), comparacion: null });
+  });
+
+  it('CA-RF32-F49 es un éxito: sin las líneas de la comparación ni texto en su lugar, sin error y sin volver a enviar', async () => {
+    await hojaConCifras();
+
+    await guardarYVerConfirmacion();
+
+    expect(
+      screen.getByText('Registramos tu pago de $ 100.000 a Visa Bancolombia.'),
+    ).toBeOnTheScreen();
+    expect(boton('Listo')).toBeOnTheScreen();
+    // Solo dentro de la hoja: el detalle que queda detrás sí dice lo que falta pagar
+    expect(
+      enLaHoja(/estimado|pagado|te falta|pagaste|detalle|compara|calcul|no pudimos|error/i),
+    ).toBe(false);
+    expect(hayAlerta()).toBe(false);
+    expect(screen.queryByText('Reintentar')).toBeNull();
+    expect(screen.queryByText('Guardar pago')).toBeNull();
+    expect(screen.queryByLabelText('Monto en pesos')).toBeNull();
+    expect(screen.queryByLabelText('Nota')).toBeNull();
+    expect(registrarPagoSimulado()).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['Listo', () => tocar('Listo')],
+    ['Volver', () => fireEvent.press(volverDeLaConfirmacion())],
+  ])(
+    'CA-RF32-F50 "%s" cierra la hoja y actualiza el detalle sin volver a enviar el pago',
+    async (_boton, cerrar) => {
+      await hojaConCifras();
+      await guardarYVerConfirmacion();
+
+      await cerrar();
+
+      await esperarHojaCerrada();
+      await waitFor(() => expect(proyeccionPedida()).toHaveBeenCalledTimes(2));
+      await waitFor(() => expect(pagosPedidos()).toHaveBeenCalledTimes(2));
+      await act(async () => {});
+      expect(proyeccionPedida()).toHaveBeenCalledTimes(2);
+      expect(pagosPedidos()).toHaveBeenCalledTimes(2);
+      expect(proyeccionPedida()).toHaveBeenLastCalledWith(VISA_ID, '2026-11');
+      expect(pagosPedidos()).toHaveBeenLastCalledWith(VISA_ID, '2026-11');
+      expect(registrarPagoSimulado()).toHaveBeenCalledTimes(1);
+    },
+  );
 });
 
 describe('Registrar un pago: errores al guardar', () => {
