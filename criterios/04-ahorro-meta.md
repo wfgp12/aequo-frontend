@@ -6,7 +6,8 @@ Cubre RF-21 (definir una meta de ahorro mensual, como porcentaje de los ingresos
 
 **Fuera de este paquete (queda anotado, no se prueba aquí):**
 - La tarjeta de progreso de arriba ("Septiembre 2026", monto ahorrado, "83%", barra, "Te faltan $ 250.000 para tu meta"): es del paquete 4.3.2 y usa `GET /ahorro/progreso`.
-- El recuadro "Referencia: Tu ahorro promedio de los últimos 3 meses fue de…": no hay endpoint (lo cubren las recomendaciones, paquetes 4.2).
+- El recuadro "Referencia: Tu ahorro promedio de los últimos 3 meses fue de…": no hay endpoint.
+  > Actualizado (2026-12-04, `04-recomendaciones.md`, D9): tampoco lo cubren las recomendaciones (4.2): ADR-0015 no incluye esa regla. Queda fuera hasta que el backend ofrezca el dato.
 - El widget "Ingresos recurrentes" que acompaña a la meta en escritorio: otra pantalla y otro paquete.
 - La versión de escritorio (1280 px, nodo 142:457 de Figma) y su menú lateral; la barra de navegación inferior y el bottom sheet "Más" (no existen todavía: la entrada es un botón en `app/index.tsx`, como se hizo con "Reportes").
 - Metas de otros meses: la pantalla trabaja solo con el mes actual, aunque el backend permita crear, editar y quitar metas de cualquier mes. No hay selector de mes.
