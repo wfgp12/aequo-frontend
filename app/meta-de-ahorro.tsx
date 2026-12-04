@@ -1,5 +1,6 @@
 import { AhorroAnotado } from '@/components/ahorro/ahorro-anotado';
 import { FormularioMeta } from '@/components/ahorro/formulario-meta';
+import { RecomendacionesDeAhorro } from '@/components/ahorro/recomendaciones-de-ahorro';
 import { TarjetaProgresoAhorro } from '@/components/ahorro/tarjeta-progreso-ahorro';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -7,6 +8,7 @@ import { mesActual, nombreDelMes } from '@/lib/fechas';
 import { useAhorroAcumulado } from '@/lib/use-ahorro-acumulado';
 import { useMetaDelMes } from '@/lib/use-meta-del-mes';
 import { useProgresoAhorro } from '@/lib/use-progreso-ahorro';
+import { useRecomendaciones } from '@/lib/use-recomendaciones';
 import { useRouter } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 
@@ -23,6 +25,7 @@ export default function MetaDeAhorro() {
   // Cada carga es independiente: el progreso no espera a la meta ni al revés
   const avance = useProgresoAhorro(mes);
   const anotado = useAhorroAcumulado(mes);
+  const recomendaciones = useRecomendaciones(mes);
 
   return (
     <View className="flex-1 bg-background px-5 pt-12">
@@ -51,6 +54,8 @@ export default function MetaDeAhorro() {
           onReintentar={avance.recargar}
         />
 
+        <RecomendacionesDeAhorro {...recomendaciones} onReintentar={recomendaciones.recargar} />
+
         {cargando ? (
           <View className="items-center py-10">
             <ActivityIndicator accessibilityLabel="Cargando tu meta de ahorro" />
@@ -71,6 +76,7 @@ export default function MetaDeAhorro() {
             mesLargo={mesLargo}
             onMetaCambiada={() => {
               avance.recargar();
+              recomendaciones.recargar();
               // Fijar o quitar la meta pone o saca la fila del mes
               anotado.recargar();
             }}

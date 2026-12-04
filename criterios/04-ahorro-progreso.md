@@ -7,7 +7,7 @@ Cubre RF-22 (ver el monto disponible descontando de los ingresos los egresos y l
 **Fuera de este paquete (queda anotado, no se prueba aquí):**
 - El ahorro acumulado (RF-23, `GET /ahorro/acumulado`): el contrato dice que suma el `ahorroReal` guardado en cada meta y el formulario de la meta no lo envía, así que hoy el acumulado siempre sería 0. Se resuelve con el backend antes de construirlo.
   > Actualizado (2026-11-26): resuelto y cubierto en `04-ahorro-real.md` (CA-RF23-F01 a F34).
-- El recuadro "Referencia: Tu ahorro promedio de los últimos 3 meses fue de…": lo cubren las recomendaciones (paquetes 4.2).
+- El recuadro "Referencia: Tu ahorro promedio de los últimos 3 meses fue de…": no lo cubren las recomendaciones (4.2): ADR-0015 no incluye esa regla (`04-recomendaciones.md`, D9, 2026-12-04). Queda fuera hasta que el backend ofrezca el dato.
 - El seguimiento en el dashboard: es otro paquete. Esta tarjeta vive solo en la pantalla de la meta.
 - Escritorio (1280 px) y el selector de mes: la tarjeta trabaja solo con el mes actual, igual que el formulario.
 - Los ingresos, los egresos y el monto en pesos de la meta: la tarjeta no los muestra (el frame de Figma leído no los tiene). El backend los envía, pero no se usan.
