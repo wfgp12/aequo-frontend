@@ -12,16 +12,18 @@ type Datos<T> = {
 /**
  * Carga un reporte del backend para un periodo (un mes, un rango o, sin nada, el mes actual).
  * `obtener` debe ser estable (una función del adaptador). Ignora respuestas de periodos viejos.
+ * `variante` distingue consultas del mismo periodo (por ejemplo, el tipo de comparación elegido).
  */
 export function useReporte<T>(
   obtener: (periodo?: PeriodoReporte) => Promise<T>,
   textoError: string,
   { mes, desde, hasta }: { mes?: string; desde?: string; hasta?: string },
+  variante = '',
 ) {
   const [intento, setIntento] = useState(0);
   const [datos, setDatos] = useState<Datos<T> | null>(null);
 
-  const clave = `${mes ?? ''}|${desde ?? ''}|${hasta ?? ''}|${intento}`;
+  const clave = `${variante}|${mes ?? ''}|${desde ?? ''}|${hasta ?? ''}|${intento}`;
   // Los datos son de otra consulta (o aún no hay ninguno): se está cargando
   const vigente = datos?.clave === clave ? datos : null;
 

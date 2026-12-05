@@ -45,6 +45,26 @@ export type ReporteEvolucion = {
   puntos: PuntoEvolucion[];
 };
 
+export type TipoComparacion = 'balance' | 'ingresos-egresos' | 'categoria';
+
+/** Un mes (YYYY-MM) de la comparación; según el tipo trae solo algunos de estos campos (ya calculados, RNF-11). */
+export type PeriodoComparacion = {
+  periodo: string;
+  balance?: number;
+  ingresos?: number;
+  egresos?: number;
+  total?: number;
+  categorias?: CategoriaGasto[];
+};
+
+/** Comparación entre meses, en el orden que manda el backend; los meses sin movimientos no vienen. */
+export type ReporteComparacion = {
+  tipo: TipoComparacion;
+  desde: string | null;
+  hasta: string | null;
+  periodos: PeriodoComparacion[];
+};
+
 /** Ruta del reporte con la consulta del periodo (sin periodo, el backend usa el mes actual). */
 function rutaReporte(ruta: string, periodo?: Record<string, string>) {
   const texto = new URLSearchParams(periodo).toString();
@@ -67,4 +87,17 @@ export function obtenerReporteEvolucion(periodo: { desde?: string; hasta?: strin
     Object.entries(periodo).filter((par): par is [string, string] => par[1] !== undefined),
   );
   return requestAutenticado<ReporteEvolucion>(rutaReporte('/reportes/evolucion', extremos));
+}
+
+/** GET /reportes/comparacion con meses YYYY-MM: consulta en orden tipo, desde, hasta, sin extremos vacíos; cuerpo tal cual. */
+export function obtenerReporteComparacion(
+  tipo: TipoComparacion,
+  { desde, hasta }: { desde?: string; hasta?: string } = {},
+) {
+  const consulta = {
+    tipo,
+    ...(desde !== undefined && { desde }),
+    ...(hasta !== undefined && { hasta }),
+  };
+  return requestAutenticado<ReporteComparacion>(rutaReporte('/reportes/comparacion', consulta));
 }
