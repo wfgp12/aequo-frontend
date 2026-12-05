@@ -2,7 +2,7 @@
 
 Estado: Aprobado
 
-Cubre RF-13 (al entrar se ve el mes actual), RF-14 (elegir otro periodo) y RF-20 (ver el reporte del periodo con sus gráficas) en el frontend: la pantalla `/reportes`, que reúne las tarjetas ya construidas ("Ingresos vs egresos", "Egresos por categoría" y "Evolución del balance") bajo un selector de periodo compartido. El criterio de la EDT es: "El dashboard integra correctamente todos los componentes de reporte desarrollados." El backend calcula todo (RNF-11): aquí solo se verifica qué periodo se elige, que las tres tarjetas lo reciban a la vez y que cada una siga manejando por su cuenta su carga, su error y su vacío.
+Cubre RF-13 (al entrar se ve el mes actual), RF-14 (elegir otro periodo) y RF-20 (ver el reporte del periodo con sus gráficas) en el frontend: la pantalla `/reportes`, que reúne las tarjetas ya construidas ("Ingresos vs egresos", "Egresos por categoría" y "Evolución del balance"; desde el paquete 3.3.3, también "Comparar meses") bajo un selector de periodo compartido. El criterio de la EDT es: "El dashboard integra correctamente todos los componentes de reporte desarrollados." El backend calcula todo (RNF-11): aquí solo se verifica qué periodo se elige, que las tres tarjetas lo reciban a la vez y que cada una siga manejando por su cuenta su carga, su error y su vacío.
 
 **Fuera de este paquete:**
 - La comparación entre periodos (RF-15 y RF-16, `GET /reportes/comparacion`): no tiene frame en Figma, tarjeta ni adaptador en el frontend. Decisión: fuera de 3.3.1; se trata en un paquete aparte, con su diseño en Figma y su adaptador. Estos criterios no la cubren.
@@ -37,7 +37,9 @@ Cubre RF-13 (al entrar se ve el mes actual), RF-14 (elegir otro periodo) y RF-20
 - **Dado** una sesión vigente y que hoy es el 17 de septiembre de 2026
 - **Cuando** el usuario abre "Reportes"
 - **Entonces** ve el título "Reportes", las pestañas "Mes" y "Rango" con "Mes" seleccionada, y el selector "Septiembre 2026" entre una flecha para ir al mes anterior y otra para ir al siguiente.
-- **Y** las tres tarjetas piden ese mes: `GET /reportes/periodo?mes=2026-09`, `GET /reportes/categorias?mes=2026-09` y `GET /reportes/evolucion?desde=2026-04&hasta=2026-09`, una consulta de cada una (no se hacen consultas sin periodo).
+- **Y** las cuatro tarjetas piden ese mes: `GET /reportes/periodo?mes=2026-09`, `GET /reportes/categorias?mes=2026-09`, `GET /reportes/evolucion?desde=2026-04&hasta=2026-09` y `GET /reportes/comparacion?tipo=balance&desde=2026-04&hasta=2026-09`, una consulta de cada una (no se hacen consultas sin periodo).
+
+> Actualizado el 2026-12-04 (paquete 3.3.3): antes eran tres tarjetas; la cuarta, "Comparar meses", la reemplaza CA-RF15-24 de `03-reportes-comparacion.md`.
 
 > Decisión: la pantalla siempre manda el mes de forma explícita (no deja que el backend elija) para que las tres tarjetas y el selector muestren el mismo mes. El mes actual es el del dispositivo (`mesActual()`); el backend usa el de la zona horaria que recibe, y ambos coinciden salvo por minutos en el cambio de mes.
 
@@ -52,7 +54,9 @@ Cubre RF-13 (al entrar se ve el mes actual), RF-14 (elegir otro periodo) y RF-20
 
 - **Dado** la pantalla en "Septiembre 2026" con sus tarjetas ya cargadas
 - **Cuando** el usuario toca "Mes anterior"
-- **Entonces** el selector dice "Agosto 2026", y las tres tarjetas piden `mes=2026-08` (evolución: `desde=2026-03&hasta=2026-08`), con una consulta nueva cada una; el subtítulo de la evolución dice "Últimos 6 meses hasta agosto".
+- **Entonces** el selector dice "Agosto 2026", y las cuatro tarjetas piden `mes=2026-08` (evolución y comparación: `desde=2026-03&hasta=2026-08`, esta con `tipo=balance`), con una consulta nueva cada una; el subtítulo de la evolución y el de la comparación dicen "Últimos 6 meses hasta agosto".
+
+> Actualizado el 2026-12-04 (paquete 3.3.3): ahora son cuatro tarjetas, con "Comparar meses" debajo de "Evolución del balance"; lo reemplaza CA-RF15-26 de `03-reportes-comparacion.md`.
 
 ### CA-RF14-04 — Pasar de enero al diciembre del año anterior
 
@@ -71,11 +75,13 @@ Cubre RF-13 (al entrar se ve el mes actual), RF-14 (elegir otro periodo) y RF-20
 
 > Decisión: no se puede avanzar más allá del mes actual (no hay movimientos futuros que ver, y evita meses vacíos que parezcan un error). Alternativa descartada por ahora: permitir meses futuros. Hacia atrás no hay límite en el frontend (el backend acepta hasta 120 meses en la evolución; el selector no lo limita).
 
-### CA-RF14-06 — Las tres tarjetas cambian a la vez
+### CA-RF14-06 — Las cuatro tarjetas cambian a la vez
 
-- **Dado** la pantalla con las tres tarjetas mostrando septiembre
+- **Dado** la pantalla con las cuatro tarjetas mostrando septiembre
 - **Cuando** el usuario toca "Mes anterior"
-- **Entonces** las tres tarjetas dejan de mostrar los datos de septiembre y muestran su indicador de carga hasta que responda cada una (cada tarjeta, la suya), y después cada una muestra los datos de agosto; ninguna se queda con septiembre.
+- **Entonces** las cuatro tarjetas dejan de mostrar los datos de septiembre y muestran su indicador de carga hasta que responda cada una (cada tarjeta, la suya), y después cada una muestra los datos de agosto; ninguna se queda con septiembre.
+
+> Actualizado el 2026-12-04 (paquete 3.3.3): ahora son cuatro tarjetas, con "Comparar meses" debajo de "Evolución del balance"; lo reemplaza CA-RF15-26 de `03-reportes-comparacion.md`.
 
 ### CA-RF14-07 — Toques seguidos en la flecha
 
@@ -166,52 +172,67 @@ Cubre RF-13 (al entrar se ve el mes actual), RF-14 (elegir otro periodo) y RF-20
 - **Cuando** se arma la navegación de la app
 - **Entonces** la pantalla de reportes no está disponible (como Movimientos y Perfil: la app lleva al login); con sesión activa, sí.
 
-### CA-RF20-03 — Las tres tarjetas, en el orden del diseño
+### CA-RF20-03 — Las cuatro tarjetas, en el orden del diseño
 
-- **Dado** que el backend responde con datos a las tres consultas
+- **Dado** que el backend responde con datos a las cuatro consultas
 - **Cuando** termina de cargar la pantalla
-- **Entonces** ve, de arriba abajo, bajo el selector: "Ingresos vs egresos", "Egresos por categoría" y "Evolución del balance" (con su subtítulo "Últimos 6 meses hasta septiembre"), cada una con sus datos.
+- **Entonces** ve, de arriba abajo, bajo el selector: "Ingresos vs egresos", "Egresos por categoría", "Evolución del balance" y "Comparar meses" (las dos últimas con su subtítulo "Últimos 6 meses hasta septiembre"), cada una con sus datos.
+
+> Actualizado el 2026-12-04 (paquete 3.3.3): ahora son cuatro tarjetas, con "Comparar meses" debajo de "Evolución del balance"; lo reemplaza CA-RF15-23 de `03-reportes-comparacion.md`.
+
 - **Y** no ve tarjetas de "Egresos por método de pago", "Presupuesto del mes" ni "Deuda total" (ni espacios vacíos ni avisos de "próximamente").
 
 > Decisión: lo que aún no existe no se dibuja a medias. Cada tarjeta se agrega cuando se construya su paquete.
 
 ### CA-RF20-04 — Mientras carga, cada tarjeta muestra su indicador y el selector funciona
 
-- **Dado** que el backend aún no responde a ninguna de las tres consultas (por ejemplo, el arranque en frío de Render, RNF-02)
+- **Dado** que el backend aún no responde a ninguna de las cuatro consultas (por ejemplo, el arranque en frío de Render, RNF-02)
 - **Cuando** el usuario ve la pantalla
-- **Entonces** ve el título "Reportes", las pestañas y el selector de mes, y las tres tarjetas con sus títulos y sus indicadores "Cargando ingresos y egresos", "Cargando egresos por categoría" y "Cargando evolución del balance"; no ve avisos de error ni de vacío.
+- **Entonces** ve el título "Reportes", las pestañas y el selector de mes, y las cuatro tarjetas con sus títulos y sus indicadores "Cargando ingresos y egresos", "Cargando egresos por categoría", "Cargando evolución del balance" y "Cargando comparación de meses"; no ve avisos de error ni de vacío. Las pestañas "Balance", "Ingresos y egresos" y "Por categoría" de la comparación se suman a "Mes" y "Rango".
+
+> Actualizado el 2026-12-04 (paquete 3.3.3): ahora son cuatro tarjetas, con "Comparar meses" debajo de "Evolución del balance"; lo cubre CA-RF15-14 y CA-RF15-23 de `03-reportes-comparacion.md`.
 - **Y** el usuario puede tocar "Mes anterior" sin esperar a que termine de cargar.
 
 ### CA-RF20-05 — Un error en una tarjeta no afecta a las otras
 
-- **Dado** que "Egresos por categoría" falla (`500`) y las otras dos responden bien
+- **Dado** que "Egresos por categoría" falla (`500`) y las otras tres responden bien
 - **Cuando** termina de cargar
-- **Entonces** ve "Ingresos vs egresos" y "Evolución del balance" con sus datos, y en "Egresos por categoría" el aviso "No pudimos cargar tus egresos por categoría. Inténtalo de nuevo en unos minutos." con su botón "Reintentar".
-- **Y** lo mismo con cualquiera de las otras dos: el aviso aparece solo en la tarjeta que falló, con su propio texto.
+- **Entonces** ve "Ingresos vs egresos", "Evolución del balance" y "Comparar meses" con sus datos, y en "Egresos por categoría" el aviso "No pudimos cargar tus egresos por categoría. Inténtalo de nuevo en unos minutos." con su botón "Reintentar".
+- **Y** lo mismo con cualquiera de las otras tres: el aviso aparece solo en la tarjeta que falló, con su propio texto.
+
+> Actualizado el 2026-12-04 (paquete 3.3.3): ahora son cuatro tarjetas, con "Comparar meses" debajo de "Evolución del balance"; lo reemplaza CA-RF15-27 de `03-reportes-comparacion.md`.
 
 ### CA-RF20-06 — "Reintentar" repite solo la consulta de esa tarjeta
 
-- **Dado** que "Egresos por categoría" muestra su aviso de error y las otras dos ya cargaron
+- **Dado** que "Egresos por categoría" muestra su aviso de error y las otras tres ya cargaron
 - **Cuando** el usuario toca "Reintentar" en esa tarjeta
-- **Entonces** solo esa tarjeta vuelve a consultar (con el periodo que tiene la pantalla en ese momento); las otras dos no hacen una consulta nueva ni vuelven a mostrar su indicador.
+- **Entonces** solo esa tarjeta vuelve a consultar (con el periodo que tiene la pantalla en ese momento); las otras tres no hacen una consulta nueva ni vuelven a mostrar su indicador.
+
+> Actualizado el 2026-12-04 (paquete 3.3.3): ahora son cuatro tarjetas, con "Comparar meses" debajo de "Evolución del balance"; lo reemplaza CA-RF15-28 de `03-reportes-comparacion.md`.
 
 ### CA-RF20-07 — Sin conexión, cada tarjeta lo dice
 
-- **Dado** que las tres consultas fallan por falta de conexión
+- **Dado** que las cuatro consultas fallan por falta de conexión
 - **Cuando** termina de cargar
-- **Entonces** cada tarjeta muestra "No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo." y su botón "Reintentar" (tres avisos, uno por tarjeta); el título "Reportes" y el selector siguen visibles y usables.
+- **Entonces** cada tarjeta muestra "No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo." y su botón "Reintentar" (cuatro avisos, uno por tarjeta); el título "Reportes" y el selector siguen visibles y usables.
+
+> Actualizado el 2026-12-04 (paquete 3.3.3): ahora son cuatro tarjetas, con "Comparar meses" debajo de "Evolución del balance"; lo reemplaza CA-RF15-29 de `03-reportes-comparacion.md`.
 
 ### CA-RF20-08 — Un mes sin movimientos
 
-- **Dado** que el backend responde sin movimientos a las tres consultas (`ingresos: 0` y `egresos: 0`; `total: 0` y `categorias: []`; `puntos: []`)
+- **Dado** que el backend responde sin movimientos a las cuatro consultas (`ingresos: 0` y `egresos: 0`; `total: 0` y `categorias: []`; `puntos: []`; `periodos: []`)
 - **Cuando** termina de cargar
-- **Entonces** cada tarjeta muestra su propio aviso de vacío ("No hay movimientos en este periodo.", "No hay egresos en este periodo." y "No hay movimientos en estos meses."), sin gráficas, sin `NaN` y sin errores; el selector sigue funcionando.
+- **Entonces** cada tarjeta muestra su propio aviso de vacío ("No hay movimientos en este periodo.", "No hay egresos en este periodo." y "No hay movimientos en estos meses." en las dos últimas, la de evolución y la de comparación), sin gráficas, sin `NaN` y sin errores; el selector sigue funcionando.
+
+> Actualizado el 2026-12-04 (paquete 3.3.3): ahora son cuatro tarjetas, con "Comparar meses" debajo de "Evolución del balance"; lo reemplaza CA-RF15-30 de `03-reportes-comparacion.md`.
 
 ### CA-RF20-09 — Una tarjeta vacía no vacía a las otras
 
 - **Dado** que el mes elegido tiene movimientos para "Ingresos vs egresos" y "Egresos por categoría", pero la evolución responde `puntos: []`
 - **Cuando** termina de cargar
-- **Entonces** las dos primeras muestran sus datos y la de evolución su aviso de vacío; cada una decide por separado.
+- **Entonces** las dos primeras muestran sus datos, la de evolución su aviso de vacío y la de comparación sus filas; cada una decide por separado.
+
+> Actualizado el 2026-12-04 (paquete 3.3.3): ahora son cuatro tarjetas, con "Comparar meses" debajo de "Evolución del balance"; lo reemplaza CA-RF15-30 de `03-reportes-comparacion.md`.
 
 ### CA-RF20-10 — Al tocar una categoría no pasa nada nuevo
 

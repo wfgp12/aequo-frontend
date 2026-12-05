@@ -1,4 +1,5 @@
 import { FiltrosDeFecha } from '@/components/movimientos/filtros-de-fecha';
+import { TarjetaComparacionPeriodos } from '@/components/reportes/tarjeta-comparacion-periodos';
 import { TarjetaEgresosPorCategoria } from '@/components/reportes/tarjeta-egresos-por-categoria';
 import { TarjetaEvolucionBalance } from '@/components/reportes/tarjeta-evolucion-balance';
 import { TarjetaIngresosEgresos } from '@/components/reportes/tarjeta-ingresos-egresos';
@@ -37,6 +38,8 @@ export default function Reportes() {
           ? 'La fecha Desde no puede ser posterior a la fecha Hasta.'
           : null;
   const periodo = modo === 'mes' ? { mes } : { desde, hasta };
+  // Las tarjetas de 6 meses terminan en el mes elegido o, en un rango, en el mes de "Hasta"
+  const mesFinal = modo === 'mes' ? mes : hasta.slice(0, 7);
 
   return (
     <View className="flex-1 bg-background px-5 pt-12">
@@ -119,7 +122,8 @@ export default function Reportes() {
           <>
             <TarjetaIngresosEgresos {...periodo} />
             <TarjetaEgresosPorCategoria {...periodo} />
-            <TarjetaEvolucionBalance mes={modo === 'mes' ? mes : hasta.slice(0, 7)} />
+            <TarjetaEvolucionBalance mes={mesFinal} />
+            <TarjetaComparacionPeriodos mes={mesFinal} />
           </>
         )}
       </ScrollView>
