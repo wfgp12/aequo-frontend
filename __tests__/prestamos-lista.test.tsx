@@ -1,36 +1,41 @@
 import { ApiError, NetworkError } from '@/lib/api/client';
-import type { DeudaConPrestamos } from '@/lib/api/deudas';
+import type { DeudaConPrestamos, ResumenDeDeudas } from '@/lib/api/deudas';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import {
   BANCOLOMBIA,
+  consultar,
   dejarHoy,
   eliminar,
   fijarHoy,
-  listar,
   montarLista,
   PAPA,
   PAPA_PAGADA,
   plano,
   registrar,
+  resumen,
   TEXTO,
 } from './ayudas/prestamos';
 import { reiniciarRouter, router, volverAlFoco } from './ayudas/router-simulado';
 import { boton, pendiente, RED, textosEnOrden } from './ayudas/tarjetas';
 
-// "Mis préstamos" (criterios/06-prestamos.md, CA-RF34-F03 a F09 y CA-RF35-F05). El backend se simula en el borde
-// del adaptador (lib/api/deudas).
+// "Mis préstamos" (criterios/06-prestamos.md, CA-RF34-F03 a F09 y CA-RF35-F05; la lista se pide con
+// `consultarDeudas` desde criterios/06-abonos.md). El backend se simula en el borde del adaptador (lib/api/deudas).
 jest.mock('expo-router', () => require('./ayudas/router-simulado').expoRouterSimulado());
 jest.mock('@/lib/api/deudas', () => ({
   listarDeudas: jest.fn(),
+  consultarDeudas: jest.fn(),
   registrarPrestamo: jest.fn(),
   eliminarPrestamo: jest.fn(),
+  listarAbonos: jest.fn(),
+  registrarAbono: jest.fn(),
+  eliminarAbono: jest.fn(),
 }));
 
 const REGISTRAR = '+ Registrar préstamo';
 const hayRegistrar = () => screen.queryByRole('button', { name: REGISTRAR }) !== null;
 
 async function mostrar(deudas: DeudaConPrestamos[] = [BANCOLOMBIA, PAPA]) {
-  listar().mockResolvedValue(deudas);
+  consultar().mockResolvedValue(resumen(deudas));
   await montarLista();
   await screen.findByRole('button', { name: REGISTRAR });
 }
@@ -38,7 +43,7 @@ async function mostrar(deudas: DeudaConPrestamos[] = [BANCOLOMBIA, PAPA]) {
 beforeEach(() => {
   fijarHoy();
   reiniciarRouter();
-  listar().mockReset().mockResolvedValue([]);
+  consultar().mockReset().mockResolvedValue(resumen([], 0));
   registrar().mockReset();
   eliminar().mockReset();
 });
@@ -46,8 +51,8 @@ afterEach(() => dejarHoy());
 
 describe('Mis préstamos: carga', () => {
   it('CA-RF34-F03 mientras carga ve el título, "Volver" y el indicador, sin filas, vacío ni botón de registrar', async () => {
-    const carga = pendiente<DeudaConPrestamos[]>();
-    listar().mockReturnValueOnce(carga.promesa);
+    const carga = pendiente<ResumenDeDeudas>();
+    consultar().mockReturnValueOnce(carga.promesa);
 
     await montarLista();
 
@@ -56,11 +61,11 @@ describe('Mis préstamos: carga', () => {
     expect(screen.getByLabelText(TEXTO.cargando)).toBeOnTheScreen();
     expect(screen.queryByText(TEXTO.vacio)).toBeNull();
     expect(hayRegistrar()).toBe(false);
-    expect(listar()).toHaveBeenCalledTimes(1);
+    expect(consultar()).toHaveBeenCalledTimes(1);
     expect(registrar()).not.toHaveBeenCalled();
     expect(eliminar()).not.toHaveBeenCalled();
 
-    await act(async () => carga.resolver([PAPA]));
+    await act(async () => carga.resolver(resumen([PAPA], 550000)));
 
     expect(await screen.findByText('Papá')).toBeOnTheScreen();
     expect(screen.queryByLabelText(TEXTO.cargando)).toBeNull();
@@ -70,7 +75,7 @@ describe('Mis préstamos: carga', () => {
     ['sin conexión', new NetworkError(), RED],
     ['otro fallo', new ApiError(500, 'Internal server error'), TEXTO.errorCarga],
   ])('CA-RF34-F04 %s: avisa y "Reintentar" vuelve a consultar', async (_caso, fallo, mensaje) => {
-    listar().mockRejectedValueOnce(fallo).mockResolvedValueOnce([PAPA]);
+    consultar().mockRejectedValueOnce(fallo).mockResolvedValueOnce(resumen([PAPA], 550000));
     await montarLista();
 
     expect(await screen.findByText(mensaje)).toBeOnTheScreen();
@@ -79,13 +84,13 @@ describe('Mis préstamos: carga', () => {
 
     expect(await screen.findByText('Papá')).toBeOnTheScreen();
     expect(screen.queryByText(mensaje)).toBeNull();
-    expect(listar()).toHaveBeenCalledTimes(2);
+    expect(consultar()).toHaveBeenCalledTimes(2);
   });
 
   it('CA-RF34-F04 ante un 401 no muestra un aviso propio', async () => {
-    listar().mockRejectedValueOnce(new ApiError(401, 'Sesión inválida o vencida'));
+    consultar().mockRejectedValueOnce(new ApiError(401, 'Sesión inválida o vencida'));
     await montarLista();
-    await waitFor(() => expect(listar()).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(consultar()).toHaveBeenCalledTimes(1));
     await act(async () => {});
 
     expect(screen.queryByRole('alert')).toBeNull();
@@ -118,10 +123,10 @@ describe('Mis préstamos: las filas', () => {
     expect(textos.indexOf('Papá')).toBeLessThan(textos.indexOf(TEXTO.nota));
   });
 
-  it('CA-RF34-F06 no muestra montos, saldo, total ni cuotas', async () => {
+  it('CA-RF34-F06 no muestra cuotas ni "E.A." (los saldos y el total, en criterios/06-abonos.md)', async () => {
     await mostrar();
 
-    expect(plano()).not.toMatch(/\$|saldo|Debes en total|cuota|Pagada/i);
+    expect(plano()).not.toMatch(/cuota|E\.A\./i);
   });
 
   it('CA-RF34-F06 conserva el orden en que llegan, sin reordenar por nombre', async () => {
@@ -145,12 +150,12 @@ describe('Mis préstamos: las filas', () => {
 
   it('CA-RF34-F08 al volver a la lista se consulta de nuevo y muestra lo que responda', async () => {
     await mostrar([PAPA]);
-    listar().mockResolvedValue([BANCOLOMBIA, PAPA]);
+    consultar().mockResolvedValue(resumen([BANCOLOMBIA, PAPA]));
 
     await volverAlFoco();
 
     expect(await screen.findByText('Bancolombia')).toBeOnTheScreen();
-    expect(listar()).toHaveBeenCalledTimes(2);
+    expect(consultar()).toHaveBeenCalledTimes(2);
   });
 
   it.each([

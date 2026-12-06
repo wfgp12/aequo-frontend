@@ -4,7 +4,7 @@ Estado: Aprobado (2026-11-28)
 
 Cubre RF-34 (registrar un préstamo recibido), RF-35 (sumar un monto a una deuda con la misma persona) y RF-36 (sin interés o con interés) en el frontend: registrar, ver la lista, ver el detalle y eliminar un monto prestado.
 
-**Fuera de este paquete:** abonos, saldo, intereses calculados, "Debes en total", valor total, barra de progreso e historial de abonos (el backend aún no los entrega); editar un préstamo (se elimina y se registra de nuevo); "Eliminar préstamo" completo; número de cuotas y cuota estimada; versiones de escritorio; mostrar `dineroDisponible` en reportes. Colores, tamaños y modo claro y oscuro: revisión visual.
+**Fuera de este paquete:** abonos, saldo, intereses calculados, "Debes en total", valor total, barra de progreso e historial de abonos (el backend aún no los entregaba; ahora los cubre `criterios/06-abonos.md`, aprobado el 2026-12-06, que reemplaza lo que este documento dice de ellos en CA-RF34-F06, CA-RF35-F07 y CA-RF34-F26); editar un préstamo (se elimina y se registra de nuevo); "Eliminar préstamo" completo; número de cuotas y cuota estimada; versiones de escritorio; mostrar `dineroDisponible` en reportes. Colores, tamaños y modo claro y oscuro: revisión visual.
 
 **Fuentes:** RF-34 a RF-36, contratos `coordinacion/contratos/deudas.md` (implementado) y `errores.md`, criterios del backend (paquete 6.1.2), Figma sección 07 (capturas móviles "Mis préstamos", "Detalle sin interés" y "Registro — Préstamo recibido") y los criterios ya aprobados de la app.
 
@@ -73,9 +73,9 @@ Cubre RF-34 (registrar un préstamo recibido), RF-35 (sumar un monto a una deuda
 - **Dado** "Bancolombia" (interés 0.02, un préstamo) y "Papá" (sin interés, dos préstamos), en ese orden
 - **Cuando** ve la lista
 - **Entonces** ve, en el orden del backend, "Bancolombia" con "Interés: 2 % al mes · 1 préstamo" y "Papá" con "Sin interés · 2 préstamos"; después "+ Registrar préstamo" y la nota "El dinero que te prestan cuenta como dinero recibido, no como ingreso propio.".
-- **Y** no ve ningún monto, "saldo", "Debes en total" ni "cuotas".
+- **Y** no ve "cuotas" ni "E.A.".
 
-> Decisión aprobada: D2.
+> Decisión aprobada: D2. Actualizado el 2026-12-06 (`06-abonos.md`, CA-RF38-F01 a F05): antes decía "no ve ningún monto, 'saldo', 'Debes en total' ni 'cuotas'"; ahora la fila muestra el saldo a la derecha y la lista, "Debes en total".
 
 ### CA-RF34-F07 — Una deuda pagada se marca
 
@@ -279,9 +279,9 @@ Encabezado de todos los pasos: "Cerrar", "Préstamo recibido" y "N de 5", como e
 - **Dado** "Papá", sin interés, con 200000 (2026-09-20, "Para el arriendo") y 500000 (2026-08-15, "Préstamo recibido")
 - **Cuando** ve el detalle
 - **Entonces** ve "Papá", "Sin interés", la sección "LO QUE TE HAN PRESTADO" y, en el orden del backend, cada monto con su descripción, su fecha ("20 de septiembre de 2026"), "$ 200.000" y un botón de eliminar.
-- **Y** no ve ninguna suma ($ 700.000), "Debes", barra de progreso, valor total, abonos ni cuotas.
+- **Y** no ve barra de progreso, cuotas ni "E.A.".
 
-> Decisión aprobada: D7.
+> Decisión aprobada: D7. Actualizado el 2026-12-06 (`06-abonos.md`, CA-RF38-F10 a F15): antes decía "no ve ninguna suma ($ 700.000), 'Debes', barra de progreso, valor total, abonos ni cuotas"; ahora el detalle tiene el resumen (saldo pendiente, prestado, intereses y abonado, tal como los entrega el backend) y el historial de abonos.
 
 ---
 
@@ -322,7 +322,7 @@ Encabezado de todos los pasos: "Cerrar", "Préstamo recibido" y "N de 5", como e
 | Respuesta | Qué ve |
 |---|---|
 | sin conexión | "No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo." |
-| `409` `DEUDA_CON_ABONOS` | "Este préstamo ya tiene abonos y no se puede eliminar." |
+| `409` `DEUDA_CON_ABONOS` | Ver `06-abonos.md`, CA-RF34-F30 (2026-12-06): "Esta deuda ya tiene abonos, así que no se puede eliminar ninguno de sus préstamos. Elimina primero sus abonos." (antes: "Este préstamo ya tiene abonos y no se puede eliminar.") |
 | `500` | "No pudimos eliminar el préstamo. Inténtalo de nuevo en unos minutos." |
 
 ---
@@ -353,7 +353,7 @@ Encabezado de todos los pasos: "Cerrar", "Préstamo recibido" y "N de 5", como e
 ## No aplica en este paquete
 
 - Movimientos: el préstamo ya se ve como "Dinero recibido" y de solo lectura (criterios existentes). El backend lo guarda con método "Efectivo".
-- Abonos y saldos (RF-37, RF-38): cuando el backend los entregue.
+- Abonos y saldos (RF-37, RF-38): `criterios/06-abonos.md` (paquete 6.2.2, aprobado el 2026-12-06).
 
 ---
 
@@ -361,9 +361,9 @@ Encabezado de todos los pasos: "Cerrar", "Préstamo recibido" y "N de 5", como e
 
 > Decisión aprobada: **D1 — Por dónde se entra.** Aprobado: un botón "Préstamos" en el inicio (como "Tarjetas") y, dentro de "Mis préstamos", el botón "+ Registrar préstamo". No se agrega un tercer botón de registro en el inicio.
 
-> Decisión aprobada: **D2 — Qué muestra cada fila sin saldo.** Aprobado: nombre, interés y cuántos préstamos hay ("Sin interés · 2 préstamos"), sin ningún monto. Mostrar solo el último valor prestado podría confundirse con lo que se debe.
+> Decisión aprobada: **D2 — Qué muestra cada fila sin saldo.** Aprobado: nombre, interés y cuántos préstamos hay ("Sin interés · 2 préstamos"), sin ningún monto. Mostrar solo el último valor prestado podría confundirse con lo que se debe. (Superada el 2026-12-06 por `06-abonos.md`, D2: la fila ahora lleva el saldo a la derecha.)
 
-> Decisión aprobada: **D3 — Deudas pagadas.** Aprobado: se quedan en la misma lista, en el orden que manda el servidor, con la palabra "Pagada". Hoy ninguna puede estarlo porque aún no hay abonos.
+> Decisión aprobada: **D3 — Deudas pagadas.** Aprobado: se quedan en la misma lista, en el orden que manda el servidor, con la palabra "Pagada". (Actualizado el 2026-12-06: con los abonos de `06-abonos.md` ya pueden estarlo, y su fila muestra "$ 0".)
 
 > Decisión aprobada: **D4 — Pasos del registro.** Aprobado: valor, quién te prestó, interés, fecha y nota con resumen (5 pasos, como el registro actual). Sin categoría ni método de pago.
 
@@ -374,12 +374,12 @@ Encabezado de todos los pasos: "Cerrar", "Préstamo recibido" y "N de 5", como e
 > Decisión aprobada: **D7 — Detalle con uno o varios montos.** Aprobado: siempre la misma lista, un renglón por préstamo con descripción, fecha, valor y su botón de eliminar; sin sumarlos.
 
 > Decisión aprobada: **D8 — Diferencias con el Figma.** Aprobadas:
-> 1. Sin "Debes en total", saldo por fila, "Debes", barra, valor total, abonado ni historial de abonos (el servidor aún no los entrega).
+> 1. Sin "Debes en total", saldo por fila, "Debes", barra, valor total, abonado ni historial de abonos (el servidor aún no los entregaba). Superada el 2026-12-06 por `06-abonos.md` (D1 a D5 y D11): ya se muestran "Debes en total", el saldo, el resumen y el historial; sigue sin barra de progreso ni valor total calculado en la app.
 > 2. Título y filas usan el nombre de a quién se le debe, no "Préstamo papá" ni "Libre inversión Ba…"; no se repite "Prestamista:".
 > 3. Sin "12 cuotas" y sin "24% E.A.".
 > 4. "¿Tiene interés?" es un paso aparte con tres opciones, no un interruptor bajo la lista de personas.
 > 5. El pie de la lista cambia: el préstamo no tiene categoría "Préstamo recibido" ni es un ingreso propio. Queda "El dinero que te prestan cuenta como dinero recibido, no como ingreso propio.".
-> 6. Sin "Sin cuotas fijas: abonas cuando puedes…" (todavía no se puede abonar).
+> 6. Sin "Sin cuotas fijas: abonas cuando puedes…" (todavía no se puede abonar). Revisada el 2026-12-06: `06-abonos.md`, D15, mantiene la omisión porque el texto del frame llegó incompleto.
 > 7. El registro usa el mismo encabezado del registro actual ("Cerrar", "N de 5") y ocupa la pantalla, como el avance en efectivo, en vez de la hoja del frame.
 > 8. Se agregan botones que el frame no trae: "+ Registrar préstamo" en la lista y eliminar en cada monto.
 > 9. Las filas no llevan el círculo gris, igual que en tarjetas.
