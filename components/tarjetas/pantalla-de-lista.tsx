@@ -112,11 +112,16 @@ export function PantallaDeLista({
 export function FilaDeLista({
   titulo,
   detalle,
+  derecha,
+  etiquetaDerecha,
   conFlecha,
   onPress,
 }: {
   titulo: string;
   detalle: string;
+  /** Un valor a la derecha (un saldo) y cómo lo dice el lector de pantalla: "Saldo $ 550.000". */
+  derecha?: string;
+  etiquetaDerecha?: string;
   /** "›" a la derecha, para las listas que la llevan en el diseño. */
   conFlecha?: boolean;
   onPress: () => void;
@@ -124,7 +129,7 @@ export function FilaDeLista({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${titulo}, ${detalle}`}
+      accessibilityLabel={`${titulo}, ${detalle}${derecha ? `, ${etiquetaDerecha ?? derecha}` : ''}`}
       onPress={onPress}
       className="min-h-14 flex-row items-center gap-3 rounded-xl border border-border bg-card px-4 py-2"
     >
@@ -132,6 +137,7 @@ export function FilaDeLista({
         <Text className="font-semibold">{titulo}</Text>
         <Text variant="muted">{detalle}</Text>
       </View>
+      {derecha ? <Text className="font-semibold">{derecha}</Text> : null}
       {conFlecha ? (
         <Text variant="muted" className="text-xl">
           ›
