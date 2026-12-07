@@ -205,7 +205,7 @@ describe('Abonos: lenguaje cotidiano', () => {
     ['ABONO_EXCEDE_SALDO', 409, 'El abono supera el saldo de la deuda', 'Abona como máximo el saldo pendiente'],
     ['DEUDA_SALDADA', 409, 'La deuda ya está saldada', 'No necesita más abonos'],
     ['DEUDA_NO_ENCONTRADA', 404, 'Deuda no encontrada', 'Revisa que el préstamo exista'],
-    ['IDEMPOTENCIA_EN_PROCESO', 409, 'Solicitud en proceso', 'Espera unos segundos'],
+    ['IDEMPOTENCIA_EN_PROCESO', 409, 'Solicitud en proceso', 'Reintenta en unos segundos'],
     ['VALIDACION', 400, 'monto must be a positive number', 'Revisa los datos marcados'],
   ])('CA-RF37-F25 el aviso de %s no muestra lo que manda el backend ni términos técnicos', async (code, status, mensaje, accion) => {
     abonar().mockRejectedValueOnce(conCodigo(status, code, mensaje, accion));
