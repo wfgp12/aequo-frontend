@@ -1,4 +1,10 @@
-import type { DatosPrestamo, Deuda, DeudaConPrestamos, TipoInteres } from '@/lib/api/deudas';
+import type {
+  DatosAbono,
+  DatosPrestamo,
+  Deuda,
+  DeudaConPrestamos,
+  TipoInteres,
+} from '@/lib/api/deudas';
 import { formatearPesos } from '@/lib/dinero';
 import {
   esCaso,
@@ -6,14 +12,33 @@ import {
   mensajeDeFallo,
   textoEnProceso,
   tieneCodigo,
+  yaNoExiste,
+  claveGastada,
+  esApi,
 } from '@/lib/errores';
 import { fraccionAPorcentaje, porcentajeAFraccion } from '@/lib/tasa';
+import type { Lectura } from '@/lib/use-guardar-hoja';
 import type { Fallo } from '@/lib/use-lista-remota';
 
 // Reglas de presentación de los préstamos recibidos: qué se envía, cómo se dicen las condiciones y cómo se le
 // explica cada fallo al usuario (RNF-04). No suma ni calcula montos (RNF-11).
 
 export const MAX_ACREEDOR = 50;
+
+export const YA_NO_EXISTE = 'Este préstamo ya no existe.';
+export const YA_PAGADA = 'Esta deuda ya está pagada: no necesita más abonos.';
+
+/** "$ 550.000": se redondea al peso solo al mostrar. */
+export const pesos = (valor: number) => `$ ${formatearPesos(valor)}`;
+
+/**
+ * El saldo como lo lee el usuario. Es "a favor" solo si, ya redondeado al peso, queda por debajo de cero: un residuo
+ * como −0,4 se ve "$ 0" y nunca con signo.
+ */
+export function saldoDe(saldo: number) {
+  const redondeado = Math.round(saldo);
+  return { favor: redondeado < 0, pesos: pesos(Math.abs(redondeado)) };
+}
 
 /** "Sin interés", "Interés: 1,5 % al mes" o "Interés total: $ 50.000". */
 export function textoDeInteres(tipo: TipoInteres, valor: number) {
@@ -127,5 +152,43 @@ export function mensajeAlGuardarPrestamo(e: unknown) {
 
 export const mensajeAlEliminarPrestamo = (e: unknown) =>
   esCaso(e, 409, 'DEUDA_CON_ABONOS')
-    ? 'Este préstamo ya tiene abonos y no se puede eliminar.'
+    ? 'Esta deuda ya tiene abonos, así que no se puede eliminar ninguno de sus préstamos. Elimina primero sus abonos.'
     : mensajeAlCambiar(e, 'No pudimos eliminar el préstamo. Inténtalo de nuevo en unos minutos.');
+
+/** Al cargar el detalle: que la deuda ya no exista no se arregla reintentando. */
+export const fallosDeDetalleDeuda = (e: unknown): Fallo =>
+  yaNoExiste(e) ? { mensaje: YA_NO_EXISTE, reintentar: false } : fallosDePrestamos(e);
+
+// --- Abonos ---
+
+/** Lo escrito en la hoja "Pago de deuda": el monto en pesos enteros; la nota solo viaja si trae algo. */
+export function leerAbono(monto: string, fecha: string, nota: string): Lectura<DatosAbono> {
+  if (!(Number(monto) > 0)) return { error: 'Escribe un valor mayor que cero.' };
+  const descripcion = nota.trim();
+  return { datos: { monto: Number(monto), fecha, ...(descripcion ? { descripcion } : {}) } };
+}
+
+/** El servidor ya decidió que ese abono no se guardó: el siguiente intento es una acción nueva y lleva otra clave. */
+export const rechazoDeAbono = (e: unknown) =>
+  claveGastada(e) ||
+  tieneCodigo(e, 'ABONO_EXCEDE_SALDO') ||
+  tieneCodigo(e, 'DEUDA_SALDADA') ||
+  esApi(e, 400);
+
+/** La deuda cambió o se fue desde que se abrió el detalle: al cerrar la hoja debe volver a pedirse. */
+export const deudaDesactualizada = (e: unknown) => tieneCodigo(e, 'DEUDA_SALDADA') || yaNoExiste(e);
+
+export function mensajeAlGuardarAbono(e: unknown) {
+  if (tieneCodigo(e, 'IDEMPOTENCIA_EN_PROCESO')) return textoEnProceso('abono');
+  if (tieneCodigo(e, 'ABONO_EXCEDE_SALDO')) {
+    return 'Ese abono es más de lo que debes. Revisa el valor e inténtalo con uno menor.';
+  }
+  if (tieneCodigo(e, 'DEUDA_SALDADA')) return YA_PAGADA;
+  if (yaNoExiste(e)) return YA_NO_EXISTE;
+  return mensajeAlCambiar(e, 'No pudimos guardar tu abono. Revisa los datos e inténtalo de nuevo.');
+}
+
+export const mensajeAlEliminarAbono = (e: unknown) =>
+  tieneCodigo(e, 'DEUDA_ACTIVA_EXISTENTE')
+    ? 'Ya tienes otra deuda activa con esta persona, así que no se puede volver a abrir esta. Salda o elimina primero la otra.'
+    : mensajeAlCambiar(e, 'No pudimos eliminar el abono. Inténtalo de nuevo en unos minutos.');

@@ -5,9 +5,10 @@ import { useRef, useState } from 'react';
 /**
  * Guardado de un registro del flujo paso a paso (movimiento, compra con tarjeta o avance): protege el doble toque y
  * conserva la clave de idempotencia mientras lo que se envía no cambie, así un reintento no crea un segundo registro.
- * `huella` es todo lo que identifica lo enviado: si cambia, es una acción nueva y lleva otra clave.
+ * `huella` es todo lo que identifica lo enviado: si cambia, es una acción nueva y lleva otra clave. Tras un fallo para el
+ * que `descartaClave` dice que sí, la clave se renueva aunque nada haya cambiado.
  */
-export function useGuardarRegistro<R>() {
+export function useGuardarRegistro<R>(descartaClave: (e: unknown) => boolean = claveGastada) {
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [guardado, setGuardado] = useState<R | null>(null);
@@ -30,7 +31,7 @@ export function useGuardarRegistro<R>() {
         intento.current = { huella: texto, clave: randomUUID() };
       setGuardado(await enviar(intento.current.clave));
     } catch (e) {
-      if (claveGastada(e)) intento.current = null;
+      if (descartaClave(e)) intento.current = null;
       // Un 401 ya cerró la sesión y la app vuelve al login; aquí solo se explican los demás fallos
       if (!esApi(e, 401)) setError(mensajeDeError(e));
     } finally {

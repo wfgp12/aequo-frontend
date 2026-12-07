@@ -2,6 +2,8 @@ import { ApiError, NetworkError } from '@/lib/api/client';
 import type { DeudaConPrestamos } from '@/lib/api/deudas';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import {
+  ABONO_OCT,
+  abonos,
   BANCOLOMBIA,
   dejarHoy,
   fijarHoy,
@@ -10,13 +12,14 @@ import {
   PAPA,
   PAPA_PAGADA,
   plano,
+  servirAbonos,
   TEXTO,
 } from './ayudas/prestamos';
 import { reiniciarRouter, router } from './ayudas/router-simulado';
 import { boton, pendiente, RED } from './ayudas/tarjetas';
 
-// El detalle de una deuda (criterios/06-prestamos.md, CA-RF35-F06 y F07 y CA-RF34-F07). No hay GET de una sola
-// deuda: se busca en la lista que entrega listarDeudas.
+// El detalle de una deuda (criterios/06-prestamos.md, CA-RF35-F06 y F07 y CA-RF34-F07; desde criterios/06-abonos.md
+// también se piden sus abonos). No hay GET de una sola deuda: se busca en la lista que entrega listarDeudas.
 jest.mock('expo-router', () => {
   const simulado = require('./ayudas/router-simulado');
   return {
@@ -26,14 +29,19 @@ jest.mock('expo-router', () => {
 });
 jest.mock('@/lib/api/deudas', () => ({
   listarDeudas: jest.fn(),
+  consultarDeudas: jest.fn(),
   registrarPrestamo: jest.fn(),
   eliminarPrestamo: jest.fn(),
+  listarAbonos: jest.fn(),
+  registrarAbono: jest.fn(),
+  eliminarAbono: jest.fn(),
 }));
 
 beforeEach(() => {
   fijarHoy();
   reiniciarRouter();
   listar().mockReset().mockResolvedValue([BANCOLOMBIA, PAPA, PAPA_PAGADA]);
+  servirAbonos();
 });
 afterEach(() => dejarHoy());
 
@@ -108,10 +116,12 @@ describe('Detalle: los montos prestados', () => {
     expect(texto.indexOf('$ 200.000')).toBeLessThan(texto.indexOf('$ 500.000'));
   });
 
-  it('CA-RF35-F07 no suma montos ni muestra saldo, abonos o cuotas', async () => {
+  it('CA-RF35-F07 no muestra barra de progreso, cuotas ni "E.A." (el resumen y el historial, en criterios/06-abonos.md)', async () => {
+    // Con un abono sin la palabra "cuota" en su nota
+    abonos().mockResolvedValue([ABONO_OCT]);
     await mostrar();
 
-    expect(plano()).not.toMatch(/700\.000|Debes|Valor total|abon|cuota|saldo|Pagada/i);
+    expect(plano()).not.toMatch(/cuota|E\.A\./i);
     expect(screen.queryByRole('progressbar')).toBeNull();
   });
 
