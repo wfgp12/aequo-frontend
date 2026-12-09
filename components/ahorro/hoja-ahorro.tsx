@@ -1,13 +1,13 @@
-import { CampoMonto } from '@/components/campo-monto';
+import { CampoMonto } from '@/components/comunes/campo-monto';
 import { DialogoEliminar } from '@/components/tarjetas/dialogo-eliminar';
 import { Campo, ESTILO_CAMPO, HojaFormulario } from '@/components/tarjetas/hoja-formulario';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { guardarAhorroReal, obtenerMetaDelMes } from '@/lib/api/ahorro';
 import { ApiError } from '@/lib/api/client';
-import { esCaso, mensajeAlCambiar } from '@/lib/errores';
-import { mesEnLetras } from '@/lib/fechas';
-import { useGuardarHoja } from '@/lib/use-guardar-hoja';
+import { esCaso, mensajeAlCambiar } from '@/lib/dominio/errores';
+import { mesEnLetras } from '@/lib/utilidades/fechas';
+import { useGuardarHoja } from '@/lib/hooks/use-guardar-hoja';
 import { useState } from 'react';
 
 /**

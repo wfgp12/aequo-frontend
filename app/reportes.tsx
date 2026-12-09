@@ -4,8 +4,8 @@ import { TarjetaEgresosPorCategoria } from '@/components/reportes/tarjeta-egreso
 import { TarjetaEvolucionBalance } from '@/components/reportes/tarjeta-evolucion-balance';
 import { TarjetaIngresosEgresos } from '@/components/reportes/tarjeta-ingresos-egresos';
 import { Text } from '@/components/ui/text';
-import { hoy, mesActual, nombreDelMes, restarMeses } from '@/lib/fechas';
-import { cn } from '@/lib/utils';
+import { hoy, mesActual, nombreDelMes, restarMeses } from '@/lib/utilidades/fechas';
+import { cn } from '@/lib/utilidades/utils';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';

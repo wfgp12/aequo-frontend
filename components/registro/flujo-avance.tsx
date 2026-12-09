@@ -6,8 +6,8 @@ import { PasoElegirTarjeta } from '@/components/registro/paso-elegir-tarjeta';
 import { PasoFecha } from '@/components/registro/paso-fecha';
 import { PasoValor } from '@/components/registro/paso-valor';
 import { registrarAvance, type DatosAvance } from '@/lib/api/tarjetas';
-import { formatearPesos } from '@/lib/dinero';
-import { hoy } from '@/lib/fechas';
+import { formatearPesos } from '@/lib/utilidades/dinero';
+import { hoy } from '@/lib/utilidades/fechas';
 import {
   ACLARACION_DINERO_RECIBIDO,
   eleccionInicial,
@@ -16,8 +16,8 @@ import {
   NOTA_DE_LA_CUOTA,
   textoDeCuotaDe,
   type EleccionDeTarjeta,
-} from '@/lib/tarjetas';
-import { useGuardarRegistro } from '@/lib/use-guardar-registro';
+} from '@/lib/dominio/tarjetas';
+import { useGuardarRegistro } from '@/lib/hooks/use-guardar-registro';
 import { useState, type ReactNode } from 'react';
 
 type Paso = 'valor' | 'tarjeta' | 'cuotas' | 'fecha' | 'nota';

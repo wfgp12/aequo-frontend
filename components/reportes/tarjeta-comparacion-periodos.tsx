@@ -2,9 +2,9 @@ import { pesos } from '@/components/graficas/use-tema-grafica';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { PeriodoComparacion, TipoComparacion } from '@/lib/api/reportes';
-import { mesActual, mesEnLetras, nombreDelMes, restarMeses } from '@/lib/fechas';
-import { useReporteComparacion } from '@/lib/use-reporte-comparacion';
-import { cn } from '@/lib/utils';
+import { mesActual, mesEnLetras, nombreDelMes, restarMeses } from '@/lib/utilidades/fechas';
+import { useReporteComparacion } from '@/lib/hooks/use-reporte-comparacion';
+import { cn } from '@/lib/utilidades/utils';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 

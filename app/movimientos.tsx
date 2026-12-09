@@ -4,9 +4,9 @@ import { HojaEditarMovimiento } from '@/components/movimientos/hoja-editar-movim
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { TransaccionListada } from '@/lib/api/transacciones';
-import { encabezadoDeDia, hoy } from '@/lib/fechas';
-import { agruparPorDia, esEditable } from '@/lib/movimientos';
-import { useMovimientos } from '@/lib/use-movimientos';
+import { encabezadoDeDia, hoy } from '@/lib/utilidades/fechas';
+import { agruparPorDia, esEditable } from '@/lib/dominio/movimientos';
+import { useMovimientos } from '@/lib/hooks/use-movimientos';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, SectionList, View } from 'react-native';

@@ -1,7 +1,7 @@
 import { Text } from '@/components/ui/text';
 import type { DeudaConCifras } from '@/lib/api/deudas';
-import { pesos, saldoDe } from '@/lib/deudas';
-import { fechaCorta } from '@/lib/fechas';
+import { pesos, saldoDe } from '@/lib/dominio/deudas';
+import { fechaCorta } from '@/lib/utilidades/fechas';
 import { Pressable, View } from 'react-native';
 
 /** El saldo y, debajo, lo prestado, los intereses y lo abonado, tal como los calculó el backend. */

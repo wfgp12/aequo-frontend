@@ -1,10 +1,10 @@
 import { HojaEditarCategoria } from '@/components/categorias/hoja-editar-categoria';
 import { HojaNuevaCategoria } from '@/components/categorias/hoja-nueva-categoria';
 import { SeccionesDeCategorias } from '@/components/categorias/secciones-de-categorias';
-import { SelectorDePildoras } from '@/components/selector-de-pildoras';
+import { SelectorDePildoras } from '@/components/comunes/selector-de-pildoras';
 import { PantallaDeLista } from '@/components/tarjetas/pantalla-de-lista';
 import type { Categoria, TipoMovimiento } from '@/lib/api/categorias';
-import { useCategorias } from '@/lib/use-categorias';
+import { useCategorias } from '@/lib/hooks/use-categorias';
 import { useState } from 'react';
 
 const TIPOS: { valor: TipoMovimiento; etiqueta: string }[] = [

@@ -1,7 +1,7 @@
-import { Calendario } from '@/components/calendario';
+import { Calendario } from '@/components/comunes/calendario';
 import { Text } from '@/components/ui/text';
-import { fechaDdMmAaaa, hoy } from '@/lib/fechas';
-import { cn } from '@/lib/utils';
+import { fechaDdMmAaaa, hoy } from '@/lib/utilidades/fechas';
+import { cn } from '@/lib/utilidades/utils';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 

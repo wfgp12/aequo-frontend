@@ -1,4 +1,4 @@
-import { SelectorDeMes } from '@/components/selector-de-mes';
+import { SelectorDeMes } from '@/components/comunes/selector-de-mes';
 import { DetalleDelMes } from '@/components/tarjetas/detalle-del-mes';
 import { HojaPago } from '@/components/tarjetas/hoja-pago';
 import { HojaTarjeta } from '@/components/tarjetas/hoja-tarjeta';
@@ -7,8 +7,8 @@ import { EstadoDeLista, MarcoDePantalla } from '@/components/tarjetas/pantalla-d
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { Tarjeta } from '@/lib/api/tarjetas';
-import { encabezadoDeTarjeta, valorSugeridoDelPago } from '@/lib/tarjetas';
-import { useDetalleTarjeta } from '@/lib/use-detalle-tarjeta';
+import { encabezadoDeTarjeta, valorSugeridoDelPago } from '@/lib/dominio/tarjetas';
+import { useDetalleTarjeta } from '@/lib/hooks/use-detalle-tarjeta';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 

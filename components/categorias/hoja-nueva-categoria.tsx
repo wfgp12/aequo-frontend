@@ -1,7 +1,7 @@
 import { HojaCategoria } from '@/components/categorias/hoja-categoria';
 import { crearCategoria, type Categoria, type TipoMovimiento } from '@/lib/api/categorias';
-import { leerNombre, mensajeAlGuardarCategoria } from '@/lib/categorias';
-import { claveGastada, esApi } from '@/lib/errores';
+import { leerNombre, mensajeAlGuardarCategoria } from '@/lib/dominio/categorias';
+import { claveGastada, esApi } from '@/lib/dominio/errores';
 import { randomUUID } from 'expo-crypto';
 import { useRef, useState } from 'react';
 

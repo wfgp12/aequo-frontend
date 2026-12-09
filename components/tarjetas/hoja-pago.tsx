@@ -1,7 +1,7 @@
-import { CampoMonto } from '@/components/campo-monto';
+import { CampoMonto } from '@/components/comunes/campo-monto';
 import { Confirmacion } from '@/components/registro/confirmacion';
-import { SelectorDeFecha } from '@/components/selector-de-fecha';
-import { SelectorDePildoras } from '@/components/selector-de-pildoras';
+import { SelectorDeFecha } from '@/components/comunes/selector-de-fecha';
+import { SelectorDePildoras } from '@/components/comunes/selector-de-pildoras';
 import {
   Campo,
   CampoTexto,
@@ -12,12 +12,12 @@ import {
 import { Text } from '@/components/ui/text';
 import { registrarPago, type PagoRegistrado, type Tarjeta } from '@/lib/api/tarjetas';
 import { MAX_DESCRIPCION, type MetodoPago } from '@/lib/api/transacciones';
-import { formatearPesos } from '@/lib/dinero';
-import { yaNoExiste } from '@/lib/errores';
-import { hoy, mesEnLetras } from '@/lib/fechas';
-import { METODOS_SIN_CREDITO } from '@/lib/metodos-de-pago';
-import { leerPago, mensajeAlGuardarPago, textoDeDiferencia } from '@/lib/tarjetas';
-import { useGuardarRegistro } from '@/lib/use-guardar-registro';
+import { formatearPesos } from '@/lib/utilidades/dinero';
+import { yaNoExiste } from '@/lib/dominio/errores';
+import { hoy, mesEnLetras } from '@/lib/utilidades/fechas';
+import { METODOS_SIN_CREDITO } from '@/lib/dominio/metodos-de-pago';
+import { leerPago, mensajeAlGuardarPago, textoDeDiferencia } from '@/lib/dominio/tarjetas';
+import { useGuardarRegistro } from '@/lib/hooks/use-guardar-registro';
 import { useState } from 'react';
 import { View } from 'react-native';
 

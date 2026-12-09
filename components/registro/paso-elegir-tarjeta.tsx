@@ -3,8 +3,8 @@ import { BotonAgregar, EstadoDeLista, FilaDeLista } from '@/components/tarjetas/
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { Tarjeta } from '@/lib/api/tarjetas';
-import { textoDeTasa } from '@/lib/tarjetas';
-import { useTarjetas } from '@/lib/use-tarjetas';
+import { textoDeTasa } from '@/lib/dominio/tarjetas';
+import { useTarjetas } from '@/lib/hooks/use-tarjetas';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 

@@ -1,7 +1,7 @@
 import { BotonAgregar, FilaDeLista } from '@/components/tarjetas/pantalla-de-lista';
 import { Text } from '@/components/ui/text';
 import type { Categoria, TipoMovimiento } from '@/lib/api/categorias';
-import { textoDeMovimientos } from '@/lib/categorias';
+import { textoDeMovimientos } from '@/lib/dominio/categorias';
 import { View } from 'react-native';
 
 type Props = {

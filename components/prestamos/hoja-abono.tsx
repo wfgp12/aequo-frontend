@@ -1,6 +1,6 @@
-import { CampoMonto } from '@/components/campo-monto';
+import { CampoMonto } from '@/components/comunes/campo-monto';
 import { Confirmacion } from '@/components/registro/confirmacion';
-import { SelectorDeFecha } from '@/components/selector-de-fecha';
+import { SelectorDeFecha } from '@/components/comunes/selector-de-fecha';
 import {
   Campo,
   CampoTexto,
@@ -17,9 +17,9 @@ import {
   mensajeAlGuardarAbono,
   pesos,
   rechazoDeAbono,
-} from '@/lib/deudas';
-import { hoy } from '@/lib/fechas';
-import { useGuardarRegistro } from '@/lib/use-guardar-registro';
+} from '@/lib/dominio/deudas';
+import { hoy } from '@/lib/utilidades/fechas';
+import { useGuardarRegistro } from '@/lib/hooks/use-guardar-registro';
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
 

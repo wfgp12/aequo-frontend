@@ -2,7 +2,7 @@ import { GraficaBarras } from '@/components/graficas/grafica-barras';
 import { pesos, useTemaGrafica } from '@/components/graficas/use-tema-grafica';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { useReportePeriodo } from '@/lib/use-reporte-periodo';
+import { useReportePeriodo } from '@/lib/hooks/use-reporte-periodo';
 import { ActivityIndicator, View } from 'react-native';
 
 // Relleno (p-4) y borde de la tarjeta: se descuentan para que la gráfica no se salga de ella

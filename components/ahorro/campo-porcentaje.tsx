@@ -1,5 +1,5 @@
 import { Text } from '@/components/ui/text';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/utilidades/utils';
 import { TextInput, View } from 'react-native';
 
 /** Deja solo dígitos y un separador decimal (coma o punto, se muestra siempre coma) con hasta 2 decimales. */

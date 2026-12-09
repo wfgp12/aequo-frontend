@@ -11,11 +11,11 @@ import {
   datosDelPrestamo,
   mensajeAlGuardarPrestamo,
   type EleccionDePrestamo,
-} from '@/lib/deudas';
-import { formatearPesos } from '@/lib/dinero';
-import { hoy } from '@/lib/fechas';
-import { ACLARACION_DINERO_RECIBIDO } from '@/lib/tarjetas';
-import { useGuardarRegistro } from '@/lib/use-guardar-registro';
+} from '@/lib/dominio/deudas';
+import { formatearPesos } from '@/lib/utilidades/dinero';
+import { hoy } from '@/lib/utilidades/fechas';
+import { ACLARACION_DINERO_RECIBIDO } from '@/lib/dominio/tarjetas';
+import { useGuardarRegistro } from '@/lib/hooks/use-guardar-registro';
 import { useState, type ReactNode } from 'react';
 
 type Paso = 'valor' | 'quien' | 'interes' | 'fecha' | 'nota';

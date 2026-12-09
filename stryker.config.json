@@ -13,13 +13,13 @@
   "tsconfigFile": "tsconfig.json",
   "mutate": [
     "lib/**/*.ts",
-    "!lib/firebase.ts",
-    "!lib/theme.ts",
-    "!lib/utils.ts",
-    "!lib/dev-session.ts",
+    "!lib/sesion/firebase.ts",
+    "!lib/utilidades/theme.ts",
+    "!lib/utilidades/utils.ts",
+    "!lib/sesion/dev-session.ts",
     "!lib/**/*.web.ts",
-    "!lib/google-sign-in.ts",
-    "!lib/session-storage.ts"
+    "!lib/sesion/google-sign-in.ts",
+    "!lib/sesion/session-storage.ts"
   ],
   "ignoreStatic": true,
   "incremental": true,

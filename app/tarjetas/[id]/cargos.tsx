@@ -6,8 +6,8 @@ import {
 } from '@/components/tarjetas/pantalla-de-lista';
 import { Text } from '@/components/ui/text';
 import type { CargoFijo } from '@/lib/api/tarjetas';
-import { textoAlMes } from '@/lib/tarjetas';
-import { useCargos } from '@/lib/use-tarjetas';
+import { textoAlMes } from '@/lib/dominio/tarjetas';
+import { useCargos } from '@/lib/hooks/use-tarjetas';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 

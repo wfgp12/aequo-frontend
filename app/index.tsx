@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { useSession } from '@/lib/session';
+import { useSession } from '@/lib/sesion/session';
 import { Link } from 'expo-router';
 import { View } from 'react-native';
 

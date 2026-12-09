@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { esApi, yaNoExiste } from '@/lib/errores';
+import { esApi, yaNoExiste } from '@/lib/dominio/errores';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Modal, View } from 'react-native';
 

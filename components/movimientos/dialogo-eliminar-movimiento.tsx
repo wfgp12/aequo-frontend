@@ -1,10 +1,10 @@
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { eliminarTransaccion, type TransaccionListada } from '@/lib/api/transacciones';
-import { formatearPesos } from '@/lib/dinero';
-import { esApi, yaNoExiste } from '@/lib/errores';
-import { diaYMesCorto } from '@/lib/fechas';
-import { mensajeAlEliminar, tituloDelMovimiento } from '@/lib/movimientos';
+import { formatearPesos } from '@/lib/utilidades/dinero';
+import { esApi, yaNoExiste } from '@/lib/dominio/errores';
+import { diaYMesCorto } from '@/lib/utilidades/fechas';
+import { mensajeAlEliminar, tituloDelMovimiento } from '@/lib/dominio/movimientos';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Modal, View } from 'react-native';
 

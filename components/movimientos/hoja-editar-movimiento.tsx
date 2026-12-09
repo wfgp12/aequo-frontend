@@ -1,5 +1,5 @@
-import { Calendario } from '@/components/calendario';
-import { CampoMonto } from '@/components/campo-monto';
+import { Calendario } from '@/components/comunes/calendario';
+import { CampoMonto } from '@/components/comunes/campo-monto';
 import { ListaDeCategorias } from '@/components/categorias/lista-de-categorias';
 import { DialogoEliminarMovimiento } from '@/components/movimientos/dialogo-eliminar-movimiento';
 import { Button } from '@/components/ui/button';
@@ -10,13 +10,13 @@ import {
   MAX_DESCRIPCION,
   type TransaccionListada,
 } from '@/lib/api/transacciones';
-import { esApi, yaNoExiste } from '@/lib/errores';
-import { fechaDdMmAaaa } from '@/lib/fechas';
+import { esApi, yaNoExiste } from '@/lib/dominio/errores';
+import { fechaDdMmAaaa } from '@/lib/utilidades/fechas';
 import {
   AVISO_TARJETA_AL_EDITAR,
   opcionesDeMetodo,
   type OpcionDeMetodo,
-} from '@/lib/metodos-de-pago';
+} from '@/lib/dominio/metodos-de-pago';
 import {
   avisoDeCategoria,
   cambiosDelFormulario,
@@ -24,8 +24,8 @@ import {
   formularioDesde,
   mensajeAlGuardar,
   type FormularioMovimiento,
-} from '@/lib/movimientos';
-import { cn } from '@/lib/utils';
+} from '@/lib/dominio/movimientos';
+import { cn } from '@/lib/utilidades/utils';
 import { useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
 

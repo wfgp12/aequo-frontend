@@ -1,10 +1,10 @@
 import { DialogoEliminar } from '@/components/tarjetas/dialogo-eliminar';
 import { Text } from '@/components/ui/text';
 import { eliminarPago, type PagoTarjeta } from '@/lib/api/tarjetas';
-import { formatearPesos } from '@/lib/dinero';
-import { fechaCorta, mesActual, mesEnLetras } from '@/lib/fechas';
-import { ETIQUETA_METODO } from '@/lib/movimientos';
-import { mensajeAlEliminarPago } from '@/lib/tarjetas';
+import { formatearPesos } from '@/lib/utilidades/dinero';
+import { fechaCorta, mesActual, mesEnLetras } from '@/lib/utilidades/fechas';
+import { ETIQUETA_METODO } from '@/lib/dominio/movimientos';
+import { mensajeAlEliminarPago } from '@/lib/dominio/tarjetas';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 

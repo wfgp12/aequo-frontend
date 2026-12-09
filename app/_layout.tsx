@@ -1,7 +1,7 @@
 import '@/global.css';
 
-import { NAV_THEME } from '@/lib/theme';
-import { SessionProvider, useSession } from '@/lib/session';
+import { NAV_THEME } from '@/lib/utilidades/theme';
+import { SessionProvider, useSession } from '@/lib/sesion/session';
 import { PortalHost } from '@rn-primitives/portal';
 import { Stack } from 'expo-router';
 import { ThemeProvider } from 'expo-router/react-navigation';
@@ -33,11 +33,11 @@ function Navegacion() {
         <Stack.Screen name="movimientos" />
         <Stack.Screen name="reportes" />
         <Stack.Screen name="meta-de-ahorro" />
-        <Stack.Screen name="tarjetas" />
+        <Stack.Screen name="tarjetas/index" />
         <Stack.Screen name="tarjetas/[id]/index" />
         <Stack.Screen name="tarjetas/[id]/cargos" />
         <Stack.Screen name="avance-en-efectivo" />
-        <Stack.Screen name="prestamos" />
+        <Stack.Screen name="prestamos/index" />
         <Stack.Screen name="prestamos/[id]" />
         <Stack.Screen name="registrar-prestamo" />
       </Stack.Protected>

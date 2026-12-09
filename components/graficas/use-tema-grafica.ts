@@ -1,5 +1,5 @@
-import { formatearPesos } from '@/lib/dinero';
-import { coloresDeGrafica } from '@/lib/theme';
+import { formatearPesos } from '@/lib/utilidades/dinero';
+import { coloresDeGrafica } from '@/lib/utilidades/theme';
 import { useColorScheme } from 'nativewind';
 import { useWindowDimensions } from 'react-native';
 

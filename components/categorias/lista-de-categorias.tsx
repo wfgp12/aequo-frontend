@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { NetworkError } from '@/lib/api/client';
 import { listarCategorias, type Categoria, type TipoMovimiento } from '@/lib/api/categorias';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/utilidades/utils';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
 

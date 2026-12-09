@@ -1,11 +1,11 @@
-import { DialogoEliminarCuenta } from '@/components/dialogo-eliminar-cuenta';
+import { DialogoEliminarCuenta } from '@/components/perfil/dialogo-eliminar-cuenta';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { ApiError, NetworkError } from '@/lib/api/client';
 import type { Usuario } from '@/lib/api/auth';
 import { eliminarCuenta, obtenerPerfil } from '@/lib/api/usuarios';
-import { mensajeDelServidor } from '@/lib/errores';
-import { useSession } from '@/lib/session';
+import { mensajeDelServidor } from '@/lib/dominio/errores';
+import { useSession } from '@/lib/sesion/session';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, View } from 'react-native';

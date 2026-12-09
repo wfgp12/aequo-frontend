@@ -1,6 +1,6 @@
 import { CampoPorcentaje } from '@/components/ahorro/campo-porcentaje';
 import { DialogoQuitarMeta } from '@/components/ahorro/dialogo-quitar-meta';
-import { CampoMonto } from '@/components/campo-monto';
+import { CampoMonto } from '@/components/comunes/campo-monto';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import {
@@ -18,8 +18,8 @@ import {
   textoEnProceso,
   tieneCodigo,
   yaNoExiste,
-} from '@/lib/errores';
-import { cn } from '@/lib/utils';
+} from '@/lib/dominio/errores';
+import { cn } from '@/lib/utilidades/utils';
 import { randomUUID } from 'expo-crypto';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';

@@ -20,8 +20,8 @@ import {
   mensajeAlEliminarTarjeta,
   mensajeAlGuardarTarjeta,
   soloLoCambiado,
-} from '@/lib/tarjetas';
-import { useGuardarHoja } from '@/lib/use-guardar-hoja';
+} from '@/lib/dominio/tarjetas';
+import { useGuardarHoja } from '@/lib/hooks/use-guardar-hoja';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 

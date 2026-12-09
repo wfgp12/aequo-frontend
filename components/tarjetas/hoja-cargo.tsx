@@ -1,4 +1,4 @@
-import { CampoMonto } from '@/components/campo-monto';
+import { CampoMonto } from '@/components/comunes/campo-monto';
 import { DialogoEliminar } from '@/components/tarjetas/dialogo-eliminar';
 import {
   Campo,
@@ -23,8 +23,8 @@ import {
   mensajeAlGuardarCargo,
   soloLoCambiado,
   textoAlMes,
-} from '@/lib/tarjetas';
-import { useGuardarHoja } from '@/lib/use-guardar-hoja';
+} from '@/lib/dominio/tarjetas';
+import { useGuardarHoja } from '@/lib/hooks/use-guardar-hoja';
 import { useState } from 'react';
 
 type Props = {
