@@ -1,4 +1,4 @@
-import { NAV_THEME } from '@/lib/utilidades/theme';
+import { NAV_THEME } from '@/lib/utils/theme';
 
 describe('NAV_THEME', () => {
   it('usa la paleta de Aequo en modo claro', () => {

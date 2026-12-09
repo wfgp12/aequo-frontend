@@ -1,14 +1,14 @@
-import { loginDeDesarrollo } from '@/lib/api/auth';
+import { devLogin } from '@/lib/api/auth';
 import { ApiError } from '@/lib/api/client';
 
-const usuario = {
+const user = {
   id: 'u1',
-  nombre: 'Usuario de prueba',
+  name: 'Usuario de prueba',
   email: 'prueba@aequo.local',
-  fotoUrl: null,
+  photoUrl: null,
 };
 
-function respuesta(status: number, body: unknown) {
+function response(status: number, body: unknown) {
   return { ok: status >= 200 && status < 300, status, statusText: 'x', json: async () => body };
 }
 
@@ -20,10 +20,10 @@ describe('Adapter de la sesión de prueba', () => {
   });
 
   it('llama a POST /auth/dev-login sin body ni Authorization', async () => {
-    const cuerpo = { accessToken: 'jwt', expiresIn: 86400, usuario };
-    fetchMock.mockResolvedValue(respuesta(200, cuerpo));
+    const body = { accessToken: 'jwt', expiresIn: 86400, user };
+    fetchMock.mockResolvedValue(response(200, body));
 
-    await expect(loginDeDesarrollo()).resolves.toEqual(cuerpo);
+    await expect(devLogin()).resolves.toEqual(body);
 
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toMatch(/\/auth\/dev-login$/);
@@ -34,9 +34,9 @@ describe('Adapter de la sesión de prueba', () => {
 
   it('lanza ApiError 404 cuando el backend no tiene activada la sesión de prueba', async () => {
     fetchMock.mockResolvedValue(
-      respuesta(404, { statusCode: 404, message: 'Cannot POST /auth/dev-login' }),
+      response(404, { statusCode: 404, message: 'Cannot POST /auth/dev-login' }),
     );
-    const error = await loginDeDesarrollo().catch((e) => e);
+    const error = await devLogin().catch((e) => e);
     expect(error).toBeInstanceOf(ApiError);
     expect(error.status).toBe(404);
   });
