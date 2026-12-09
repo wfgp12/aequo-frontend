@@ -1,4 +1,4 @@
-import { SelectorDeFecha } from '@/components/selector-de-fecha';
+import { SelectorDeFecha } from '@/components/comunes/selector-de-fecha';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { View } from 'react-native';

@@ -2,8 +2,8 @@ import { GraficaLinea } from '@/components/graficas/grafica-linea';
 import { useTemaGrafica } from '@/components/graficas/use-tema-grafica';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { mesActual, mesCorto, nombreDelMes, restarMeses } from '@/lib/fechas';
-import { useReporteEvolucion } from '@/lib/use-reporte-evolucion';
+import { mesActual, mesCorto, nombreDelMes, restarMeses } from '@/lib/utilidades/fechas';
+import { useReporteEvolucion } from '@/lib/hooks/use-reporte-evolucion';
 import { ActivityIndicator, View } from 'react-native';
 
 type Props = {

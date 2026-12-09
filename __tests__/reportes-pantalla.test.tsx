@@ -6,7 +6,7 @@ import {
   obtenerReporteEvolucion,
   obtenerReportePeriodo,
 } from '@/lib/api/reportes';
-import { fechaLarga, nombreDelMes, restarMeses } from '@/lib/fechas';
+import { fechaLarga, nombreDelMes, restarMeses } from '@/lib/utilidades/fechas';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 // Pantalla "Reportes" (criterios/03-reportes-dashboard.md, CA-RF14-01 a 15 y CA-RF20-03 a 11; con la cuarta tarjeta,

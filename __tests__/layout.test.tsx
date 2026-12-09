@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react-native';
 let mockEstado = 'cargando';
 
 jest.mock('@/global.css', () => ({}));
-jest.mock('@/lib/session', () => ({
+jest.mock('@/lib/sesion/session', () => ({
   SessionProvider: ({ children }: { children: React.ReactNode }) => children,
   useSession: () => ({ estado: mockEstado }),
 }));

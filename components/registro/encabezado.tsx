@@ -1,5 +1,5 @@
 import { Text } from '@/components/ui/text';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/utilidades/utils';
 import { Pressable, View } from 'react-native';
 
 export const TOTAL_PASOS = 5;

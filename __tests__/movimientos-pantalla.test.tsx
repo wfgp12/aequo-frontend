@@ -5,7 +5,7 @@ import {
   type PaginaDeTransacciones,
   type TransaccionListada,
 } from '@/lib/api/transacciones';
-import { ayer, fechaLarga, hoy } from '@/lib/fechas';
+import { ayer, fechaLarga, hoy } from '@/lib/utilidades/fechas';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn() }) }));

@@ -1,16 +1,16 @@
 import { login } from '@/lib/api/auth';
-import { signInWithGoogle } from '@/lib/google-sign-in';
-import { SessionProvider, useSession } from '@/lib/session';
-import { sessionStorage } from '@/lib/session-storage';
+import { signInWithGoogle } from '@/lib/sesion/google-sign-in';
+import { SessionProvider, useSession } from '@/lib/sesion/session';
+import { sessionStorage } from '@/lib/sesion/session-storage';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
-jest.mock('@/lib/firebase', () => ({
+jest.mock('@/lib/sesion/firebase', () => ({
   auth: { signOut: jest.fn().mockResolvedValue(undefined) },
 }));
-jest.mock('@/lib/google-sign-in', () => ({ signInWithGoogle: jest.fn() }));
+jest.mock('@/lib/sesion/google-sign-in', () => ({ signInWithGoogle: jest.fn() }));
 jest.mock('@/lib/api/auth', () => ({ login: jest.fn() }));
-jest.mock('@/lib/session-storage', () => ({
+jest.mock('@/lib/sesion/session-storage', () => ({
   sessionStorage: { get: jest.fn(), set: jest.fn(), remove: jest.fn() },
 }));
 

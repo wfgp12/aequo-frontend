@@ -2,7 +2,7 @@ import { pesos, useTemaGrafica } from '@/components/graficas/use-tema-grafica';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { CategoriaGasto } from '@/lib/api/reportes';
-import { useReporteCategorias } from '@/lib/use-reporte-categorias';
+import { useReporteCategorias } from '@/lib/hooks/use-reporte-categorias';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 type Props = {

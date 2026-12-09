@@ -1,8 +1,8 @@
-import { SelectorDeMes } from '@/components/selector-de-mes';
+import { SelectorDeMes } from '@/components/comunes/selector-de-mes';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { Tarjeta } from '@/lib/api/tarjetas';
-import { formatearPesos, soloDigitos } from '@/lib/dinero';
+import { formatearPesos, soloDigitos } from '@/lib/utilidades/dinero';
 import {
   leerCuotas,
   MAX_CUOTAS,
@@ -11,9 +11,9 @@ import {
   textoDeTasa,
   type EleccionDeCuotas,
   type EleccionDeTarjeta,
-} from '@/lib/tarjetas';
-import { useCuotaPrevia, type VistaPrevia } from '@/lib/use-cuota-previa';
-import { cn } from '@/lib/utils';
+} from '@/lib/dominio/tarjetas';
+import { useCuotaPrevia, type VistaPrevia } from '@/lib/hooks/use-cuota-previa';
+import { cn } from '@/lib/utilidades/utils';
 import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from 'react-native';
 
 const FIJAS = [1, 3, 6, 12];

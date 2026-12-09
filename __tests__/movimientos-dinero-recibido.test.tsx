@@ -6,7 +6,7 @@ import {
   listarTransacciones,
   type TransaccionListada,
 } from '@/lib/api/transacciones';
-import { hoy } from '@/lib/fechas';
+import { hoy } from '@/lib/utilidades/fechas';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 // El dinero del avance en efectivo en la lista de Movimientos (criterios/05-compra-con-tarjeta.md, CA-RF28-F15).

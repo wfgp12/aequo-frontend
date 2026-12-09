@@ -20,7 +20,7 @@ describe('lib/firebase', () => {
     mockGetApps.mockReturnValue([]);
     process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID = 'proyecto-de-prueba';
 
-    require('@/lib/firebase');
+    require('@/lib/sesion/firebase');
 
     expect(mockInitializeApp).toHaveBeenCalledWith(
       expect.objectContaining({ projectId: 'proyecto-de-prueba' }),
@@ -31,7 +31,7 @@ describe('lib/firebase', () => {
   it('reutiliza la app si ya estaba inicializada', () => {
     mockGetApps.mockReturnValue([{}]);
 
-    require('@/lib/firebase');
+    require('@/lib/sesion/firebase');
 
     expect(mockInitializeApp).not.toHaveBeenCalled();
     expect(mockGetAuth).toHaveBeenCalledWith({ nombre: 'app-existente' });

@@ -1,8 +1,8 @@
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { ProgresoAhorro } from '@/lib/api/ahorro';
-import { pesosConSigno } from '@/lib/dinero';
-import { nombreDelMes } from '@/lib/fechas';
+import { pesosConSigno } from '@/lib/utilidades/dinero';
+import { nombreDelMes } from '@/lib/utilidades/fechas';
 import { ActivityIndicator, View } from 'react-native';
 
 /** "2026-09" → "Septiembre 2026" */

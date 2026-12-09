@@ -18,9 +18,9 @@ import {
   textoDeInteres,
   YA_NO_EXISTE,
   YA_PAGADA,
-} from '@/lib/deudas';
-import { fechaCorta } from '@/lib/fechas';
-import { useDetalleDeuda } from '@/lib/use-detalle-deuda';
+} from '@/lib/dominio/deudas';
+import { fechaCorta } from '@/lib/utilidades/fechas';
+import { useDetalleDeuda } from '@/lib/hooks/use-detalle-deuda';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 

@@ -6,8 +6,8 @@ import {
   listarTransacciones,
   type TransaccionListada,
 } from '@/lib/api/transacciones';
-import { hoy } from '@/lib/fechas';
-import { subtituloDelMovimiento, tituloDelMovimiento } from '@/lib/movimientos';
+import { hoy } from '@/lib/utilidades/fechas';
+import { subtituloDelMovimiento, tituloDelMovimiento } from '@/lib/dominio/movimientos';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 // Cómo se ve un pago de tarjeta (y un abono a una deuda) en la lista de Movimientos: un egreso de solo lectura

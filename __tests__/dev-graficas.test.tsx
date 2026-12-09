@@ -9,7 +9,7 @@ jest.mock('react-native-gifted-charts', () => ({
   PieChart: (props: any) => (props.centerLabelComponent ? props.centerLabelComponent() : null),
 }));
 jest.mock('@/global.css', () => ({}));
-jest.mock('@/lib/session', () => ({
+jest.mock('@/lib/sesion/session', () => ({
   SessionProvider: ({ children }: { children: React.ReactNode }) => children,
   useSession: () => ({ estado: 'sin-sesion' }),
 }));

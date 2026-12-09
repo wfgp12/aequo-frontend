@@ -1,10 +1,10 @@
 import { CampoPorcentaje } from '@/components/ahorro/campo-porcentaje';
-import { CampoMonto } from '@/components/campo-monto';
-import { SelectorDePildoras } from '@/components/selector-de-pildoras';
+import { CampoMonto } from '@/components/comunes/campo-monto';
+import { SelectorDePildoras } from '@/components/comunes/selector-de-pildoras';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { TipoInteres } from '@/lib/api/deudas';
-import { leerInteres, type InteresEscrito } from '@/lib/deudas';
+import { leerInteres, type InteresEscrito } from '@/lib/dominio/deudas';
 import { View } from 'react-native';
 
 const OPCIONES: { valor: TipoInteres; etiqueta: string }[] = [

@@ -1,5 +1,5 @@
-import { sessionStorage as nativo } from '@/lib/session-storage';
-import { sessionStorage as web } from '@/lib/session-storage.web';
+import { sessionStorage as nativo } from '@/lib/sesion/session-storage';
+import { sessionStorage as web } from '@/lib/sesion/session-storage.web';
 import * as SecureStore from 'expo-secure-store';
 
 jest.mock('expo-secure-store', () => ({

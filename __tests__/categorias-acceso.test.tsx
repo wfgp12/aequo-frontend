@@ -8,7 +8,7 @@ let mockEstado = 'activa';
 const mockIr = jest.fn();
 
 jest.mock('@/global.css', () => ({}));
-jest.mock('@/lib/session', () => ({
+jest.mock('@/lib/sesion/session', () => ({
   SessionProvider: ({ children }: { children: React.ReactNode }) => children,
   useSession: () => ({ estado: mockEstado, sesion: { usuario: { nombre: 'Ana' } } }),
 }));

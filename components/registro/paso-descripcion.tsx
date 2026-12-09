@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { formatearPesos } from '@/lib/dinero';
-import { fechaCorta } from '@/lib/fechas';
+import { formatearPesos } from '@/lib/utilidades/dinero';
+import { fechaCorta } from '@/lib/utilidades/fechas';
 import { MAX_DESCRIPCION } from '@/lib/api/transacciones';
 import { ActivityIndicator, ScrollView, TextInput, View } from 'react-native';
 

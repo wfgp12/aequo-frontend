@@ -1,4 +1,4 @@
-import { CampoMonto } from '@/components/campo-monto';
+import { CampoMonto } from '@/components/comunes/campo-monto';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { View } from 'react-native';

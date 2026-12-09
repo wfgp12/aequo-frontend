@@ -1,7 +1,11 @@
 import { Text } from '@/components/ui/text';
 import type { TransaccionListada } from '@/lib/api/transacciones';
-import { montoConSigno, subtituloDelMovimiento, tituloDelMovimiento } from '@/lib/movimientos';
-import { cn } from '@/lib/utils';
+import {
+  montoConSigno,
+  subtituloDelMovimiento,
+  tituloDelMovimiento,
+} from '@/lib/dominio/movimientos';
+import { cn } from '@/lib/utilidades/utils';
 import { Pressable, View } from 'react-native';
 
 /** Una fila de la lista: marca de categoría, título, "Categoría · Método" y el monto con su signo. */

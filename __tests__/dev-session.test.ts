@@ -1,4 +1,4 @@
-import { sesionDePruebaDisponible } from '@/lib/dev-session';
+import { sesionDePruebaDisponible } from '@/lib/sesion/dev-session';
 
 describe('sesionDePruebaDisponible', () => {
   const original = (globalThis as { __DEV__?: boolean }).__DEV__;

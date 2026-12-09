@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { conCodigo } from './ayudas/errores';
 
 const mockIniciarSesion = jest.fn();
-jest.mock('@/lib/session', () => ({ useSession: () => ({ iniciarSesion: mockIniciarSesion }) }));
+jest.mock('@/lib/sesion/session', () => ({ useSession: () => ({ iniciarSesion: mockIniciarSesion }) }));
 
 describe('Login', () => {
   beforeEach(() => mockIniciarSesion.mockReset());

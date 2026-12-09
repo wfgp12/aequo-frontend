@@ -2,9 +2,9 @@ import { HojaAhorro } from '@/components/ahorro/hoja-ahorro';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { AhorroAcumulado } from '@/lib/api/ahorro';
-import { pesosConSigno } from '@/lib/dinero';
-import { mesEnLetras } from '@/lib/fechas';
-import type { useAhorroAcumulado } from '@/lib/use-ahorro-acumulado';
+import { pesosConSigno } from '@/lib/utilidades/dinero';
+import { mesEnLetras } from '@/lib/utilidades/fechas';
+import type { useAhorroAcumulado } from '@/lib/hooks/use-ahorro-acumulado';
 import { useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 

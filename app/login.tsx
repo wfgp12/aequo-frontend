@@ -1,8 +1,8 @@
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { ApiError, NetworkError } from '@/lib/api/client';
-import { sesionDePruebaDisponible } from '@/lib/dev-session';
-import { useSession } from '@/lib/session';
+import { sesionDePruebaDisponible } from '@/lib/sesion/dev-session';
+import { useSession } from '@/lib/sesion/session';
 import { useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 

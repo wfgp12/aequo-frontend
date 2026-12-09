@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { TipoMovimiento } from '@/lib/api/categorias';
-import { opcionesDeMetodo, type OpcionDeMetodo } from '@/lib/metodos-de-pago';
+import { opcionesDeMetodo, type OpcionDeMetodo } from '@/lib/dominio/metodos-de-pago';
 import { Pressable, View } from 'react-native';
 
 type Props = {

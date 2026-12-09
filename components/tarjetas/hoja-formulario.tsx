@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/utilidades/utils';
 import type { ReactNode } from 'react';
 import {
   ActivityIndicator,

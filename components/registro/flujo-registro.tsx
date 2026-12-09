@@ -10,11 +10,11 @@ import { PasoValor } from '@/components/registro/paso-valor';
 import type { Categoria, TipoMovimiento } from '@/lib/api/categorias';
 import { registrarCompra, type CompraCredito, type DatosCompra } from '@/lib/api/tarjetas';
 import { crearTransaccion, type NuevaTransaccion } from '@/lib/api/transacciones';
-import { formatearPesos } from '@/lib/dinero';
-import { esCaso, mensajeAlCambiar, textoEnProceso, tieneCodigo } from '@/lib/errores';
-import { hoy } from '@/lib/fechas';
-import type { OpcionDeMetodo } from '@/lib/metodos-de-pago';
-import { ETIQUETA_METODO } from '@/lib/movimientos';
+import { formatearPesos } from '@/lib/utilidades/dinero';
+import { esCaso, mensajeAlCambiar, textoEnProceso, tieneCodigo } from '@/lib/dominio/errores';
+import { hoy } from '@/lib/utilidades/fechas';
+import type { OpcionDeMetodo } from '@/lib/dominio/metodos-de-pago';
+import { ETIQUETA_METODO } from '@/lib/dominio/movimientos';
 import {
   eleccionInicial,
   filasDeTarjeta,
@@ -22,8 +22,8 @@ import {
   NOTA_DE_LA_CUOTA,
   textoDeCuotaDe,
   type EleccionDeTarjeta,
-} from '@/lib/tarjetas';
-import { useGuardarRegistro } from '@/lib/use-guardar-registro';
+} from '@/lib/dominio/tarjetas';
+import { useGuardarRegistro } from '@/lib/hooks/use-guardar-registro';
 import { useState, type ReactNode } from 'react';
 
 // Lenguaje cotidiano, sin jerga técnica (RNF-04)

@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { eliminarMeta } from '@/lib/api/ahorro';
-import { esApi, esCaso, mensajeAlCambiar, yaNoExiste } from '@/lib/errores';
+import { esApi, esCaso, mensajeAlCambiar, yaNoExiste } from '@/lib/dominio/errores';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Modal, View } from 'react-native';
 

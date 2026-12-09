@@ -1,8 +1,8 @@
 import { Text } from '@/components/ui/text';
 import type { CuotaDelMes, MesProyectado, ProyeccionTarjeta } from '@/lib/api/tarjetas';
-import { formatearPesos } from '@/lib/dinero';
-import { mesActual, mesEnLetras } from '@/lib/fechas';
-import { NOTA_DE_LA_CUOTA, textoDeDiferencia } from '@/lib/tarjetas';
+import { formatearPesos } from '@/lib/utilidades/dinero';
+import { mesActual, mesEnLetras } from '@/lib/utilidades/fechas';
+import { NOTA_DE_LA_CUOTA, textoDeDiferencia } from '@/lib/dominio/tarjetas';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 

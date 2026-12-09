@@ -4,11 +4,11 @@ import { RecomendacionesDeAhorro } from '@/components/ahorro/recomendaciones-de-
 import { TarjetaProgresoAhorro } from '@/components/ahorro/tarjeta-progreso-ahorro';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { mesActual, nombreDelMes } from '@/lib/fechas';
-import { useAhorroAcumulado } from '@/lib/use-ahorro-acumulado';
-import { useMetaDelMes } from '@/lib/use-meta-del-mes';
-import { useProgresoAhorro } from '@/lib/use-progreso-ahorro';
-import { useRecomendaciones } from '@/lib/use-recomendaciones';
+import { mesActual, nombreDelMes } from '@/lib/utilidades/fechas';
+import { useAhorroAcumulado } from '@/lib/hooks/use-ahorro-acumulado';
+import { useMetaDelMes } from '@/lib/hooks/use-meta-del-mes';
+import { useProgresoAhorro } from '@/lib/hooks/use-progreso-ahorro';
+import { useRecomendaciones } from '@/lib/hooks/use-recomendaciones';
 import { useRouter } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 

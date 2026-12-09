@@ -8,9 +8,9 @@ import {
   leerNombre,
   mensajeAlEliminarCategoria,
   mensajeAlGuardarCategoria,
-} from '@/lib/categorias';
-import { esCaso } from '@/lib/errores';
-import { useGuardarHoja } from '@/lib/use-guardar-hoja';
+} from '@/lib/dominio/categorias';
+import { esCaso } from '@/lib/dominio/errores';
+import { useGuardarHoja } from '@/lib/hooks/use-guardar-hoja';
 import { useState } from 'react';
 
 type Props = {

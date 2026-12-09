@@ -1,8 +1,8 @@
 import { BotonAgregar, EstadoDeLista } from '@/components/tarjetas/pantalla-de-lista';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { buscarPersona, MAX_ACREEDOR, personasDe, type Persona } from '@/lib/deudas';
-import { useDeudas } from '@/lib/use-deudas';
+import { buscarPersona, MAX_ACREEDOR, personasDe, type Persona } from '@/lib/dominio/deudas';
+import { useDeudas } from '@/lib/hooks/use-deudas';
 import { useState } from 'react';
 import { ScrollView, TextInput, View } from 'react-native';
 
