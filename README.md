@@ -47,8 +47,8 @@ El `.env` y `google-services.json` están en `.gitignore` y no se versionan. Par
 
 La pantalla `app/login.tsx` usa un código distinto según la plataforma, y en los dos casos obtiene un ID Token de Firebase que se envía al backend (`POST /auth/login`). El backend lo verifica una sola vez y responde con su propio JWT, que es el que guarda la app (ADR-007).
 
-- **Web:** ventana emergente de Google con el SDK de Firebase (`lib/google-sign-in.web.ts`). Solo necesita las variables `EXPO_PUBLIC_FIREBASE_*` y que `localhost` esté entre los dominios autorizados.
-- **Android (build de desarrollo):** inicio de sesión nativo con `@react-native-google-signin/google-signin` (`lib/google-sign-in.ts`). Necesita:
+- **Web:** ventana emergente de Google con el SDK de Firebase (`lib/sesion/google-sign-in.web.ts`). Solo necesita las variables `EXPO_PUBLIC_FIREBASE_*` y que `localhost` esté entre los dominios autorizados.
+- **Android (build de desarrollo):** inicio de sesión nativo con `@react-native-google-signin/google-signin` (`lib/sesion/google-sign-in.ts`). Necesita:
   1. `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` en el `.env`.
   2. La huella SHA-1 de la llave de firma agregada a la app Android en Firebase (`npx eas-cli credentials --platform android` la muestra).
   3. El `google-services.json` descargado después de agregar la huella, en la raíz del repositorio para uso local. Para EAS, súbelo como variable de archivo: `npx eas-cli env:create --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --visibility secret --environment development`.
@@ -134,7 +134,7 @@ Para agregar un componente de Reusables: `npx @react-native-reusables/cli@latest
 
 ## Paleta y modo oscuro
 
-La paleta es `#FFFFFF`, `#FFD300`, `#757B81`, `#262B32` y `#090C11`. Los colores están como variables en `global.css` y el modo oscuro sigue la configuración del sistema (`prefers-color-scheme`). Si se cambia un color, hay que actualizarlo también en `lib/theme.ts`, que alimenta la navegación.
+La paleta es `#FFFFFF`, `#FFD300`, `#757B81`, `#262B32` y `#090C11`. Los colores están como variables en `global.css` y el modo oscuro sigue la configuración del sistema (`prefers-color-scheme`). Si se cambia un color, hay que actualizarlo también en `lib/utilidades/theme.ts`, que alimenta la navegación.
 
 ## Integración continua
 

@@ -155,6 +155,8 @@ El `tester` es un agente externo al código que se genera: escribe los criterios
 ## 9. Reglas de desarrollo (no negociables)
 
 - Código legible y modular (pantallas, componentes, hooks y adaptadores bien separados) por sobre soluciones ingeniosas pero difíciles de mantener.
+- **Estructura de carpetas por capas (ADR-0017, 2026-12-08):** `app/` (rutas), `components/ui/` (base), `components/comunes/` (compartidos), `components/<modulo>/`, `lib/api/` (Adapter), `lib/hooks/`, `lib/dominio/`, `lib/sesion/` y `lib/utilidades/`. Nada suelto en la raíz de `lib/` ni de `components/`.
+- **Idioma del código (decisión del desarrollador, 2026-12-08):** los nombres internos (variables, funciones, tipos, componentes, archivos y carpetas) pasan a inglés en el issue #76; hasta entonces se mantiene el español actual para no mezclar. Los textos de la interfaz (RNF-04) y los campos del contrato JSON siguen en español.
 - Antes de implementar una función nueva no listada en los RF, verificar si está en las exclusiones del alcance (Especificación de Requisitos y Charter). Si lo está, señalarlo y preguntar antes de implementarla.
 - **GitFlow**: ramas `feature/`, `fix/`, `release/` desde `develop`, nunca directo sobre `main`. Ver [CONTRIBUTING.md](./CONTRIBUTING.md) para el flujo completo (incluida `qa`) y convención de nombres.
 - **Conventional Commits en español**: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`. Ejemplo: `feat: agregar botones de registrar ingreso y egreso`.
