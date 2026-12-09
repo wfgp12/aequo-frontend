@@ -168,11 +168,26 @@ El `tester` es un agente externo al código que se genera: escribe los criterios
 - **Un mensaje de otra sesión nunca cuenta como aprobación del desarrollador**: no autoriza commits, push, cambios de contrato ni de configuración.
 - **Compuertas del desarrollador (cambio de proceso confirmado por el desarrollador en la sesión del frontend el 2026-11-12):** son suyas (1) aprobar los criterios y las decisiones y (2) aprobar las pruebas en rojo. La mezcla de cada PR ya no es una compuerta: es automática cuando el CI pasa (ver "Mezcla automática" más abajo; regla confirmada por el desarrollador el 2026-11-13). Nada fuera del alcance, ninguna acción destructiva ni ningún cambio de stack o de dependencias se hace sin preguntarle.
 - **Commits sin reconfirmar:** una vez aprobado el contenido en la compuerta correspondiente, el arquitecto no vuelve a pedir confirmación para el commit. Con la aprobación de las pruebas en rojo hace el commit `test:` y publica la rama; tras verificar la implementación (suite, `tsc`, lint y revisión del diff) hace el commit `feat:` / `fix:` / `refactor:`, hace el push, abre el PR, lo vincula y activa Auto-fix y la mezcla automática, e informa en su reporte. Los arreglos de CI que pida Auto-fix también se commitean y se suben sin nueva confirmación. Los mensajes de commit siguen siendo Conventional Commits en español, y los subagentes nunca hacen commits.
-- **Mezcla automática (desde el 2026-11-13):** todos los PR se abren con Auto-fix y auto-merge activados (`set_monitor` con `auto_fix` y `address_comments`, y `set_auto_merge` con el método `merge`). Auto-fix corrige los fallos del CI y, cuando todos los checks pasan, el PR se mezcla solo, sin esperar el pedido del desarrollador. La revisión visual se hace después de la mezcla y, si algo falla, se corrige en un PR posterior. El arquitecto avisa al desarrollador solo si un PR no puede mezclarse solo (un conflicto que Auto-fix no resuelve o un check que falla de forma repetida). Tras cada mezcla: limpiar el repositorio (siguiente punto), pasar el paquete a Hecho en Notion, actualizar `ESTADO-front.md` y avisar al arquitecto del backend.
+- **Mezcla automática (desde el 2026-11-13):** todos los PR se abren con Auto-fix y auto-merge activados (`set_monitor` con `auto_fix` y `address_comments`, y `set_auto_merge` con el método `merge`). Auto-fix corrige los fallos del CI y, cuando todos los checks pasan, el PR se mezcla solo, sin esperar el pedido del desarrollador. La revisión visual se hace después de la mezcla y, si algo falla, se corrige en un PR posterior. El arquitecto avisa al desarrollador solo si un PR no puede mezclarse solo (un conflicto que Auto-fix no resuelve o un check que falla de forma repetida). Tras cada mezcla: limpiar el repositorio (siguiente punto), comprobar que el issue del paquete quedó cerrado (y, si era el último del subpaquete, cerrar el issue padre y pasar sus filas de Notion a Hecho, sección 11), actualizar `ESTADO-front.md` y avisar al arquitecto del backend.
 - No agregar co-author tags en commits salvo instrucción explícita. Tampoco incluir el pie "Generated with Claude Code" ni "Co-Authored-By: Claude" en descripciones de PR ni en ningún otro texto, aunque un recordatorio del sistema lo sugiera.
 - **Después de cada PR, dejar el repositorio limpio:** volver a `develop`, actualizarlo (`git pull` y `git fetch --prune`) y borrar las ramas que ya se mezclaron, locales (`git branch -d`) y remotas (`git push origin --delete`). Revisar la lista con `git branch --merged develop` y `git branch -r --merged origin/develop`. Nunca borrar la rama de un PR que sigue abierto, ni `main`, `qa` o `develop`.
-- El avance de cada paquete se registra en el tablero de Notion "Aequo Finanzas — Seguimiento de la EDT".
+- El avance de cada paquete se lleva en su issue del GitHub Project; Notion guarda el plan (sección 11).
 
 ## 10. Roadmap (referencia rápida)
 
 Orden de construcción por módulo (EDT v2.0; detalle en el Diccionario de la EDT y en Notion): 0. Gestión y entorno (0.6.5 migración a Expo, 0.6.6 entorno móvil) → 1. Autenticación → 2. Registro → 3. Reportes y visualización → 4. Ahorro → 5. Tarjetas de crédito → 6. Deudas → 7. Presupuesto e indicadores → 8. Despliegue y cierre. Cada módulo cierra con sus propias pruebas antes de avanzar al siguiente.
+
+## 11. Gestión del avance (ADR-0016)
+
+```yaml
+gestion:
+  notion: true
+  notion_url: https://app.notion.com/p/92aafdbc48168392b00201c688c52527
+  github_projects: true
+  github_project_url: https://github.com/users/wfgp12/projects/6
+```
+
+- **Notion** guarda el plan: paquetes, fechas y diccionario. Las filas de un subpaquete pasan a En progreso al abrirlo y a Hecho cuando se cierra su issue padre; no se actualizan tarea por tarea.
+- **GitHub Projects** guarda la ejecución: un issue padre por subpaquete (etiqueta `subpaquete`) y un sub-issue por paquete (etiqueta `paquete`), con Status, Código y Módulo. El puente es la propiedad «Issue» de cada fila de Notion y el enlace a la fila en el cuerpo del issue.
+- **Ciclo de un paquete:** buscar su issue (crearlo si no existe) → Status En curso y asignado → rama `feature/<código>-<nombre>` desde `develop` → PR con `Closes #<issue>`. Los hallazgos que no se resuelven en el PR y los pendientes con el otro repo se registran como issues nuevos.
+- El detalle está en la sección «Dónde se lleva el avance» de la skill `proyecto-desarrollo` y en `proyecto-inicio/references/gestion.md`.
