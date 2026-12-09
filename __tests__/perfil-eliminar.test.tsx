@@ -6,7 +6,7 @@ import { conCodigo, desconocido, errorHttp, MENSAJE_Y_ACCION } from './ayudas/er
 
 const mockCerrarSesion = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn() }) }));
-jest.mock('@/lib/session', () => ({ useSession: () => ({ cerrarSesion: mockCerrarSesion }) }));
+jest.mock('@/lib/sesion/session', () => ({ useSession: () => ({ cerrarSesion: mockCerrarSesion }) }));
 jest.mock('@/lib/api/usuarios', () => ({ obtenerPerfil: jest.fn(), eliminarCuenta: jest.fn() }));
 
 const ana = { id: 'u1', nombre: 'Ana Prueba', email: 'ana@correo.com', fotoUrl: null };

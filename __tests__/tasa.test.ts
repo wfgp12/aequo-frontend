@@ -1,4 +1,4 @@
-import { fraccionAPorcentaje, porcentajeAFraccion } from '@/lib/tasa';
+import { fraccionAPorcentaje, porcentajeAFraccion } from '@/lib/dominio/tasa';
 
 // Conversión de la tasa entre el porcentaje que escribe la persona y la fracción de la API
 // (criterios/05-tarjetas-pantallas.md, CA-RF24-F23 y CA-RF24-F24). Es presentación, no un cálculo financiero:

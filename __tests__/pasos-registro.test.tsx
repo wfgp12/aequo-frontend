@@ -7,7 +7,7 @@ import { PasoValor } from '@/components/registro/paso-valor';
 import { NetworkError } from '@/lib/api/client';
 import { listarCategorias } from '@/lib/api/categorias';
 import { MAX_DESCRIPCION } from '@/lib/api/transacciones';
-import { ayer, hoy } from '@/lib/fechas';
+import { ayer, hoy } from '@/lib/utilidades/fechas';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 jest.mock('@/lib/api/categorias', () => ({ listarCategorias: jest.fn() }));

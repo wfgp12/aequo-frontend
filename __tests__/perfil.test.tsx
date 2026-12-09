@@ -6,7 +6,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 const mockCerrarSesion = jest.fn();
 const mockVolver = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: mockVolver }) }));
-jest.mock('@/lib/session', () => ({ useSession: () => ({ cerrarSesion: mockCerrarSesion }) }));
+jest.mock('@/lib/sesion/session', () => ({ useSession: () => ({ cerrarSesion: mockCerrarSesion }) }));
 jest.mock('@/lib/api/usuarios', () => ({ obtenerPerfil: jest.fn() }));
 
 const ana = { id: 'u1', nombre: 'Ana Prueba', email: 'ana@correo.com', fotoUrl: null };

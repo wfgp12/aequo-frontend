@@ -1,13 +1,13 @@
 import Login from '@/app/login';
 import { ApiError, NetworkError } from '@/lib/api/client';
-import { sesionDePruebaDisponible } from '@/lib/dev-session';
+import { sesionDePruebaDisponible } from '@/lib/sesion/dev-session';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { rutaNoEncontrada } from './ayudas/errores';
 
 const mockIniciarSesion = jest.fn();
 const mockIniciarSesionDePrueba = jest.fn();
-jest.mock('@/lib/dev-session', () => ({ sesionDePruebaDisponible: jest.fn() }));
-jest.mock('@/lib/session', () => ({
+jest.mock('@/lib/sesion/dev-session', () => ({ sesionDePruebaDisponible: jest.fn() }));
+jest.mock('@/lib/sesion/session', () => ({
   useSession: () => ({
     iniciarSesion: mockIniciarSesion,
     iniciarSesionDePrueba: mockIniciarSesionDePrueba,

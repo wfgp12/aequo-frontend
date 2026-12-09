@@ -1,4 +1,4 @@
-import { formatearPesos, soloDigitos } from '@/lib/dinero';
+import { formatearPesos, soloDigitos } from '@/lib/utilidades/dinero';
 import {
   aFechaIso,
   ayer,
@@ -7,7 +7,7 @@ import {
   fechaLarga,
   hoy,
   nombreDelMes,
-} from '@/lib/fechas';
+} from '@/lib/utilidades/fechas';
 
 describe('dinero', () => {
   it.each([

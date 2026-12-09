@@ -1,4 +1,4 @@
-import { Calendario } from '@/components/calendario';
+import { Calendario } from '@/components/comunes/calendario';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 const alElegir = jest.fn();

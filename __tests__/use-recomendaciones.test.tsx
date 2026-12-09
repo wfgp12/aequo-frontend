@@ -4,7 +4,7 @@ import {
   type Recomendacion,
   type RecomendacionesAhorro,
 } from '@/lib/api/recomendaciones';
-import { useRecomendaciones } from '@/lib/use-recomendaciones';
+import { useRecomendaciones } from '@/lib/hooks/use-recomendaciones';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 // El hook de las recomendaciones (criterios/04-recomendaciones.md, CA-RF46-F23 a F27). El backend se simula en el

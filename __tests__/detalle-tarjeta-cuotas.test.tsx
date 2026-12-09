@@ -1,6 +1,6 @@
 import { ApiError } from '@/lib/api/client';
 import type { CuotaDelMes, ProyeccionTarjeta } from '@/lib/api/tarjetas';
-import { formatearPesos } from '@/lib/dinero';
+import { formatearPesos } from '@/lib/utilidades/dinero';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import {
   ANTES_DEL_PRIMER_PAGO,

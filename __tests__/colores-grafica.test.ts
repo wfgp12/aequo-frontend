@@ -1,4 +1,4 @@
-import { coloresDeGrafica } from '@/lib/theme';
+import { coloresDeGrafica } from '@/lib/utilidades/theme';
 
 describe('coloresDeGrafica', () => {
   it('CA-RF17-09 devuelve los colores del modo claro y del oscuro', () => {

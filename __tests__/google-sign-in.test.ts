@@ -1,8 +1,8 @@
-import { signInWithGoogle } from '@/lib/google-sign-in';
+import { signInWithGoogle } from '@/lib/sesion/google-sign-in';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { signInWithCredential } from 'firebase/auth';
 
-jest.mock('@/lib/firebase', () => ({ auth: { nombre: 'auth' } }));
+jest.mock('@/lib/sesion/firebase', () => ({ auth: { nombre: 'auth' } }));
 jest.mock('firebase/auth', () => ({
   GoogleAuthProvider: { credential: jest.fn((token: string) => ({ token })) },
   signInWithCredential: jest.fn(),

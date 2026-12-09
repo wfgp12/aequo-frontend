@@ -6,7 +6,7 @@ import {
   registrarCompra,
   type CuotaPrevia,
 } from '@/lib/api/tarjetas';
-import { fechaLarga } from '@/lib/fechas';
+import { fechaLarga } from '@/lib/utilidades/fechas';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import {
   ALIMENTACION,

@@ -8,7 +8,7 @@ import {
   listarTransacciones,
   type TransaccionListada,
 } from '@/lib/api/transacciones';
-import { fechaLarga } from '@/lib/fechas';
+import { fechaLarga } from '@/lib/utilidades/fechas';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import {
   CON_TEXTO_GENERAL,

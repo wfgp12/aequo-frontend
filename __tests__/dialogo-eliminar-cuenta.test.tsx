@@ -1,4 +1,4 @@
-import { DialogoEliminarCuenta } from '@/components/dialogo-eliminar-cuenta';
+import { DialogoEliminarCuenta } from '@/components/perfil/dialogo-eliminar-cuenta';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 const alCancelar = jest.fn();

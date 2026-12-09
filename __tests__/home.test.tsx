@@ -11,7 +11,7 @@ jest.mock('expo-router', () => {
       cloneElement(children, { onPress: () => mockIr(href) }),
   };
 });
-jest.mock('@/lib/session', () => ({
+jest.mock('@/lib/sesion/session', () => ({
   useSession: () => ({ sesion: { usuario: { nombre: 'Ana' } } }),
 }));
 

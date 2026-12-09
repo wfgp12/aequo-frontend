@@ -10,11 +10,11 @@ import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 const mockAlmacen = new Map<string, string>();
 
 jest.mock('@/global.css', () => ({}));
-jest.mock('@/lib/firebase', () => ({
+jest.mock('@/lib/sesion/firebase', () => ({
   auth: { signOut: jest.fn().mockResolvedValue(undefined) },
 }));
-jest.mock('@/lib/google-sign-in', () => ({ signInWithGoogle: jest.fn() }));
-jest.mock('@/lib/session-storage', () => ({
+jest.mock('@/lib/sesion/google-sign-in', () => ({ signInWithGoogle: jest.fn() }));
+jest.mock('@/lib/sesion/session-storage', () => ({
   sessionStorage: {
     get: async () => mockAlmacen.get('sesion') ?? null,
     set: async (v: string) => void mockAlmacen.set('sesion', v),

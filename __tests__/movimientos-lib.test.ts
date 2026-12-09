@@ -1,11 +1,11 @@
 import type { TransaccionListada } from '@/lib/api/transacciones';
-import { encabezadoDeDia, fechaDdMmAaaa } from '@/lib/fechas';
+import { encabezadoDeDia, fechaDdMmAaaa } from '@/lib/utilidades/fechas';
 import {
   agruparPorDia,
   montoConSigno,
   subtituloDelMovimiento,
   tituloDelMovimiento,
-} from '@/lib/movimientos';
+} from '@/lib/dominio/movimientos';
 
 function movimiento(parcial: Partial<TransaccionListada> = {}): TransaccionListada {
   return {
