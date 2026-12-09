@@ -32,9 +32,10 @@ Nunca escribes `__tests__/**`, `*.test.ts(x)` ni `criterios/**` (ni por Bash: el
 | Tipos | `npx tsc --noEmit` |
 | Lint (Expo + ESLint) | `npm run lint` |
 | Formato | `npx prettier --check "{app,components,lib}/**/*.{ts,tsx}"` (o `npm run format` para aplicarlo) |
-| Mutación de un archivo de `lib/` | `npx stryker run --mutate "lib/archivo.ts"` (el arquitecto corre el completo) |
 
-Ojo: la primera prueba de cada archivo de pantallas puede pasar de 15 s con la caché fría (flaky conocido); si falla por tiempo, repite antes de concluir que algo está mal. Stryker local puede no correr en Windows; si no corre, dilo en el reporte y el CI da el puntaje.
+No corres la mutación (Stryker): la corre el arquitecto una sola vez, en la verificación, sobre los archivos de `lib/` que cambiaron.
+
+Ojo: la primera prueba de cada archivo de pantallas puede pasar de 15 s con la caché fría (flaky conocido); si falla por tiempo, repite antes de concluir que algo está mal.
 
 ## Reglas no negociables del proyecto (resumen; el detalle está en CLAUDE.md)
 
