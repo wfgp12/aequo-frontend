@@ -47,12 +47,14 @@ Con los criterios aprobados:
 
 ## Modo 3 — Refuerzo (mutantes y cobertura)
 
+No corres la mutación (Stryker) al redactar criterios ni al escribir las pruebas en rojo. En el refuerzo partes de la lista de sobrevivientes que te pasa el arquitecto (de su última corrida local o del reporte del CI): no la vuelvas a medir. Los umbrales no cambian (ver CLAUDE.md §7).
+
 Cuando te pasen un reporte de Stryker o de cobertura:
 
-1. Por cada mutante sobreviviente, identifica qué comportamiento real deja de verificarse y escribe la prueba de ese comportamiento, no una que solo mate al mutante.
+1. Por cada mutante sobreviviente de la lista, identifica qué comportamiento real deja de verificarse y escribe la prueba de ese comportamiento, no una que solo mate al mutante.
 2. Si el mutante es equivalente, anótalo en el reporte con su explicación y no lo persigas.
 3. Si descubres un comportamiento que no está en los criterios, agrégalo marcado `> Agregado en refuerzo` para que el desarrollador lo apruebe.
-4. Corre `npx stryker run --mutate "<archivo>"` sobre el archivo afectado para confirmar que el mutante murió.
+4. Al terminar, corre `npx stryker run --mutate "<archivo>"` **una sola vez** por archivo afectado para confirmar que los mutantes murieron (el check de mutación del PR solo muta la lógica que cambió el PR, así que en un PR de solo pruebas no mide nada).
 
 ## Coordinación con el arquitecto
 
