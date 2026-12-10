@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { TransactionType } from '@/lib/api/categories';
@@ -16,7 +17,7 @@ export function PaymentMethodStep({ type, onSelect, onBack }: Props) {
   return (
     <View className="flex-1">
       <Text className="mt-6 text-lg font-semibold">
-        {type === 'EXPENSE' ? '¿Cómo pagaste?' : '¿Cómo lo recibiste?'}
+        {type === 'EXPENSE' ? t('howDidYouPay') : t('howDidYouReceive')}
       </Text>
       <View className="mt-3 flex-1 gap-2">
         {paymentMethodOptions(type).map((o) => (
@@ -33,7 +34,7 @@ export function PaymentMethodStep({ type, onSelect, onBack }: Props) {
         ))}
       </View>
       <Button variant="outline" className="h-[50px] w-full" onPress={onBack}>
-        <Text className="font-semibold">Atrás</Text>
+        <Text className="font-semibold">{t('back')}</Text>
       </Button>
     </View>
   );

@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { normalizePercentage } from '@/components/savings/percentage-field';
 import { DeleteDialog } from '@/components/cards/delete-dialog';
 import { SwitchField, TextField, FormSheet } from '@/components/cards/form-sheet';
@@ -65,11 +66,11 @@ export function CardSheet({ card, onClose, onChanged, onDeleted }: Props) {
   return (
     <>
       <FormSheet
-        title={card ? 'Editar tarjeta' : 'Nueva tarjeta'}
+        title={card ? 'Editar tarjeta' : t('newCard')}
         onClose={onClose}
         notice={notice}
         saving={saving}
-        saveText="Guardar tarjeta"
+        saveText={t('saveCard')}
         onSave={() => {
           void save();
         }}
@@ -97,16 +98,16 @@ export function CardSheet({ card, onClose, onChanged, onDeleted }: Props) {
         }
       >
         <TextField
-          label="Alias"
+          label={t('alias')}
           value={alias}
           onChange={change(setAlias)}
-          placeholder="Ej: Visa Bancolombia"
+          placeholder={t('aliasExample')}
         />
         <TextField
-          label="Tasa de interés E.A."
+          label={t('interestRate')}
           value={rate}
           onChange={(text) => change(setRate)(normalizePercentage(text))}
-          placeholder="Ej: 24%"
+          placeholder={t('rateExample')}
           keyboardType="decimal-pad"
         />
         {card ? (
@@ -116,7 +117,7 @@ export function CardSheet({ card, onClose, onChanged, onDeleted }: Props) {
           </Text>
         ) : null}
         <SwitchField
-          label="Compras a 1 cuota sin intereses"
+          label={t('interestFreeSingle')}
           value={singleInstallment}
           onChange={change(setSingleInstallment)}
         />

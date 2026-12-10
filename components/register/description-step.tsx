@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { formatPesos } from '@/lib/utils/money';
@@ -49,7 +50,7 @@ export function DescriptionStep({
   summary,
   details = [],
   notices = [],
-  example = 'Ej: almuerzo con el equipo',
+  example = t('noteExample'),
   saving,
   error,
   onBack,
@@ -58,32 +59,32 @@ export function DescriptionStep({
   return (
     <View className="flex-1">
       <ScrollView className="flex-1" keyboardShouldPersistTaps="handled">
-        <Text className="mt-6 text-lg font-semibold">¿Quieres agregar una nota?</Text>
+        <Text className="mt-6 text-lg font-semibold">{t('addNoteQuestion')}</Text>
         <Text variant="muted" className="mt-1 text-xs">
-          Opcional
+          {t('optional')}
         </Text>
         <TextInput
           value={description}
           onChangeText={(t) => onChange(t.slice(0, MAX_DESCRIPTION))}
           placeholder={example}
           placeholderTextColor="#757B81"
-          accessibilityLabel="Nota"
+          accessibilityLabel={t('note')}
           maxLength={MAX_DESCRIPTION}
           editable={!saving}
           className="mt-2 h-11 rounded-lg border border-input bg-background px-3 text-foreground"
         />
 
         <View className="mt-4 rounded-xl bg-muted p-3">
-          <Text className="text-xs font-semibold">Resumen</Text>
-          <Row label="Valor" value={`$ ${formatPesos(summary.amount)}`} />
+          <Text className="text-xs font-semibold">{t('summary')}</Text>
+          <Row label={t('amount')} value={`$ ${formatPesos(summary.amount)}`} />
           {summary.category === undefined ? null : (
-            <Row label="Categoría" value={summary.category} />
+            <Row label={t('category')} value={summary.category} />
           )}
-          {summary.method === undefined ? null : <Row label="Método" value={summary.method} />}
+          {summary.method === undefined ? null : <Row label={t('method')} value={summary.method} />}
           {details.map(({ label, value }) => (
             <Row key={label} label={label} value={value} />
           ))}
-          <Row label="Fecha" value={shortDate(summary.date)} />
+          <Row label={t('date')} value={shortDate(summary.date)} />
         </View>
         {notices.map((notice) => (
           <Text key={notice} variant="muted" className="mt-2 text-xs">
@@ -100,10 +101,10 @@ export function DescriptionStep({
         ) : null}
         <View className="flex-row gap-3">
           <Button variant="outline" className="h-[50px] flex-1" onPress={onBack} disabled={saving}>
-            <Text className="font-semibold">Atrás</Text>
+            <Text className="font-semibold">{t('back')}</Text>
           </Button>
           <Button className="h-[50px] flex-1" onPress={onSave} disabled={saving}>
-            {saving ? <ActivityIndicator /> : <Text className="font-semibold">Guardar</Text>}
+            {saving ? <ActivityIndicator /> : <Text className="font-semibold">{t('save')}</Text>}
           </Button>
         </View>
       </View>

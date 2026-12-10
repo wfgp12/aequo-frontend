@@ -1,5 +1,6 @@
 import '@/global.css';
 
+import { LANGUAGE } from '@/lib/utils/language';
 import { NAV_THEME } from '@/lib/utils/theme';
 import { SessionProvider, useSession } from '@/lib/session/session';
 import { PortalHost } from '@rn-primitives/portal';
@@ -10,6 +11,9 @@ import { useColorScheme } from 'nativewind';
 import { ActivityIndicator, View } from 'react-native';
 
 export { ErrorBoundary } from 'expo-router';
+
+// La web declara su idioma (lector de pantalla, traductor del navegador); en Android e iOS no hay `document`
+if (typeof document !== 'undefined') document.documentElement.lang = LANGUAGE;
 
 function Navigation() {
   const { status } = useSession();

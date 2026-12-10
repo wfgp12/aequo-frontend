@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { formatPesos, digitsOnly } from '@/lib/utils/money';
 import { cn } from '@/lib/utils/utils';
 import { TextInput } from 'react-native';
@@ -28,7 +29,7 @@ export function AmountField({ value, onChange, className, autoFocus, editable = 
       inputMode="numeric"
       autoFocus={autoFocus}
       editable={editable}
-      accessibilityLabel="Monto en pesos"
+      accessibilityLabel={t('amountInPesos')}
       className={cn('text-foreground outline-none', className)}
     />
   );

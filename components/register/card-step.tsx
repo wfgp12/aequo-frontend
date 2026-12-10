@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { CardSheet } from '@/components/cards/card-sheet';
 import { AddButton, ListState, ListRow } from '@/components/cards/list-screen';
 import { Button } from '@/components/ui/button';
@@ -32,14 +33,14 @@ export function CardStep({ question, onSelect, onBack }: Props) {
         keyboardShouldPersistTaps="handled"
       >
         <ListState
-          loadingLabel="Cargando tus tarjetas"
+          loadingLabel={t('loadingCards')}
           loading={loading}
           failure={failure}
           onRetry={reload}
         >
           {items.length === 0 ? (
             <Text variant="muted" className="py-4 text-center">
-              Todavía no tienes tarjetas. Agrega la primera para continuar.
+              {t('noCardsYet')}
             </Text>
           ) : (
             items.map((card) => (
@@ -51,11 +52,11 @@ export function CardStep({ question, onSelect, onBack }: Props) {
               />
             ))
           )}
-          <AddButton text="+ Agregar tarjeta" onPress={() => setCreating(true)} />
+          <AddButton text={t('addCard')} onPress={() => setCreating(true)} />
         </ListState>
       </ScrollView>
       <Button variant="outline" className="h-[50px] w-full" onPress={onBack}>
-        <Text className="font-semibold">Atrás</Text>
+        <Text className="font-semibold">{t('back')}</Text>
       </Button>
       {creating ? (
         <CardSheet card={null} onClose={() => setCreating(false)} onChanged={reload} />

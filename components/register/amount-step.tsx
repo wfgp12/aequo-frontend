@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { AmountField } from '@/components/common/amount-field';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -19,7 +20,7 @@ export function AmountStep({ type, value, onChange, onNext, question }: Props) {
     <View className="flex-1">
       <View className="flex-1 items-center justify-center">
         <Text className="text-lg font-semibold">
-          {question ?? (type === 'EXPENSE' ? '¿Cuánto gastaste?' : '¿Cuánto recibiste?')}
+          {question ?? (type === 'EXPENSE' ? t('howMuchSpent') : t('howMuchReceived'))}
         </Text>
         <AmountField
           value={value}
@@ -28,11 +29,11 @@ export function AmountStep({ type, value, onChange, onNext, question }: Props) {
           className="mt-4 w-full text-center text-4xl font-bold"
         />
         <Text variant="muted" className="mt-2 text-xs">
-          Pesos colombianos (COP)
+          {t('colombianPesos')}
         </Text>
       </View>
       <Button className="h-[50px] w-full" disabled={Number(value) <= 0} onPress={onNext}>
-        <Text className="font-semibold">Siguiente</Text>
+        <Text className="font-semibold">{t('next')}</Text>
       </Button>
     </View>
   );

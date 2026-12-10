@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { TransactionType } from '@/lib/api/categories';
@@ -40,7 +41,7 @@ export function CategorySheet({
           <View className="flex-row items-center justify-between">
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Cerrar"
+              accessibilityLabel={t('close')}
               onPress={onClose}
               hitSlop={12}
             >
@@ -51,21 +52,21 @@ export function CategorySheet({
           </View>
 
           <Text variant="muted" className="mb-1 mt-4 text-xs font-semibold">
-            Tipo
+            {t('type')}
           </Text>
           <Text className="h-12 rounded-lg bg-muted px-3 py-3">
-            {type === 'INCOME' ? 'Ingreso' : 'Egreso'}
+            {type === 'INCOME' ? t('income') : t('expense')}
           </Text>
 
           <Text variant="muted" className="mb-1 mt-4 text-xs font-semibold">
-            Nombre
+            {t('name')}
           </Text>
           <TextInput
             value={name}
             onChangeText={onChangeName}
-            placeholder="Ej. Mascotas"
+            placeholder={t('categoryExample')}
             placeholderTextColor="#757B81"
-            accessibilityLabel="Nombre"
+            accessibilityLabel={t('name')}
             className="h-12 rounded-lg border border-border bg-card px-3 text-foreground"
           />
 
@@ -80,7 +81,7 @@ export function CategorySheet({
           ) : null}
 
           <Button className="mt-4 h-[50px] w-full" disabled={saving} onPress={onSave}>
-            {saving ? <ActivityIndicator /> : <Text className="font-semibold">Guardar</Text>}
+            {saving ? <ActivityIndicator /> : <Text className="font-semibold">{t('save')}</Text>}
           </Button>
           {children}
         </View>

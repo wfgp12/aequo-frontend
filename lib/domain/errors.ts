@@ -1,7 +1,8 @@
+import { t } from '@/lib/domain/texts';
+import { LANGUAGE } from '@/lib/utils/language';
 import { ApiError, NetworkError } from '@/lib/api/client';
 
-export const NETWORK_ERROR_MESSAGE =
-  'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.';
+export const NETWORK_ERROR_MESSAGE = t('networkError');
 
 /** El backend respondió con ese código de estado. */
 export const isApiStatus = (e: unknown, status: number) =>
@@ -20,8 +21,7 @@ export const isResourceGone = (e: unknown) => isApiStatus(e, 404) && !hasCode(e,
 export const isKeyReused = (e: unknown) => hasCode(e, 'IDEMPOTENCY_KEY_REUSED');
 
 /** El primer intento de crear sigue en proceso. `thing`: "movimiento", "tarjeta", "meta"... */
-export const inProgressText = (thing: string) =>
-  `Tu ${thing} todavía se está guardando. Espera unos segundos e inténtalo de nuevo.`;
+export const inProgressText = (thing: string) => t('inProgress')(thing);
 
 /** Sin conexión se explica siempre igual; cualquier otro fallo, con el texto general que se le pase. */
 export const failureMessage = (e: unknown, general: string) =>
@@ -38,9 +38,10 @@ const WITH_GENERAL_TEXT = [
 
 /**
  * Para un caso (4xx con `code`) del que la app no tiene texto: el `message` del backend y debajo su `action`.
- * Devuelve null cuando corresponde el texto de la app.
+ * Devuelve null cuando corresponde el texto de la app; en inglés siempre, porque el backend escribe en español.
  */
 export function serverMessage(e: unknown) {
+  if (LANGUAGE === 'en') return null;
   if (!(e instanceof ApiError) || !e.code || WITH_GENERAL_TEXT.includes(e.code)) return null;
   if (e.status < 400 || e.status >= 500 || e.status === 401) return null;
   return [e.message, e.action].filter(Boolean).join('\n');

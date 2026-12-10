@@ -1,4 +1,9 @@
-const MONTHS = [
+import { t } from '@/lib/domain/texts';
+import { LANGUAGE } from '@/lib/utils/language';
+
+const IN_ENGLISH = LANGUAGE === 'en';
+
+const SPANISH_MONTHS = [
   'enero',
   'febrero',
   'marzo',
@@ -12,7 +17,24 @@ const MONTHS = [
   'noviembre',
   'diciembre',
 ];
-const DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const ENGLISH_MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+const MONTHS = IN_ENGLISH ? ENGLISH_MONTHS : SPANISH_MONTHS;
+const DAYS = IN_ENGLISH
+  ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+  : ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
@@ -37,38 +59,34 @@ export function yesterday(now = new Date()) {
   return toIsoDate(d);
 }
 
-/** "jueves, 17 de septiembre de 2026" */
+/** "14 de septiembre de 2026" o "September 14, 2026" */
+function dayMonthYear(d: Date) {
+  const month = MONTHS[d.getMonth()];
+  return IN_ENGLISH
+    ? `${month} ${d.getDate()}, ${d.getFullYear()}`
+    : `${d.getDate()} de ${month} de ${d.getFullYear()}`;
+}
+
+/** "jueves, 17 de septiembre de 2026" o "Thursday, September 17, 2026" */
 export function longDate(iso: string) {
   const d = fromIsoDate(iso);
-  return `${DAYS[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]} de ${d.getFullYear()}`;
+  return `${DAYS[d.getDay()]}, ${dayMonthYear(d)}`;
 }
 
 /** "Hoy", "Ayer" o "17 de septiembre de 2026". */
 export function shortDate(iso: string, now = new Date()) {
-  if (iso === today(now)) return 'Hoy';
-  if (iso === yesterday(now)) return 'Ayer';
-  const d = fromIsoDate(iso);
-  return `${d.getDate()} de ${MONTHS[d.getMonth()]} de ${d.getFullYear()}`;
+  if (iso === today(now)) return t('today');
+  if (iso === yesterday(now)) return t('yesterday');
+  return dayMonthYear(fromIsoDate(iso));
 }
 
 export function monthName(month: number) {
   return MONTHS[month];
 }
 
-const SHORT_MONTHS = [
-  'ene',
-  'feb',
-  'mar',
-  'abr',
-  'may',
-  'jun',
-  'jul',
-  'ago',
-  'sep',
-  'oct',
-  'nov',
-  'dic',
-];
+const SHORT_MONTHS = IN_ENGLISH
+  ? ENGLISH_MONTHS.map((month) => month.slice(0, 3))
+  : ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 /** "2026-04" → "abr": el mes abreviado en minúscula, sin año (etiqueta de las gráficas). */
 export function shortMonth(period: string) {
@@ -92,23 +110,29 @@ export function currentMonth(now = new Date()) {
   return toIsoDate(now).slice(0, 7);
 }
 
-/** "17/09/2026", el formato de los campos de fecha del diseño (dd/mm/aaaa). */
+/** La fecha de los campos: "17/09/2026" (dd/mm/aaaa); en inglés "Sep 17, 2026", para no confundir día y mes. */
 export function formatDdMmYyyy(iso: string) {
   const [year, month, day] = iso.split('-');
+  if (IN_ENGLISH) return `${SHORT_MONTHS[Number(month) - 1]} ${Number(day)}, ${year}`;
   return `${day}/${month}/${year}`;
 }
 
 /** Encabezado de un día en la lista: "HOY · JUEVES 17 SEP", "AYER · MIÉRCOLES 16 SEP" o "LUNES 14 SEP". */
 export function dayHeading(iso: string, now = new Date()) {
   const d = fromIsoDate(iso);
-  const day = `${DAYS[d.getDay()]} ${d.getDate()} ${SHORT_MONTHS[d.getMonth()]}`;
-  if (iso === today(now)) return `HOY · ${day}`.toUpperCase();
-  if (iso === yesterday(now)) return `AYER · ${day}`.toUpperCase();
+  const weekDay = DAYS[d.getDay()];
+  const month = SHORT_MONTHS[d.getMonth()];
+  const day = IN_ENGLISH
+    ? `${weekDay}, ${month} ${d.getDate()}`
+    : `${weekDay} ${d.getDate()} ${month}`;
+  if (iso === today(now)) return `${t('today')} · ${day}`.toUpperCase();
+  if (iso === yesterday(now)) return `${t('yesterday')} · ${day}`.toUpperCase();
   return day.toUpperCase();
 }
 
 /** "17 sep.", el día y el mes abreviado con que el diálogo de confirmación nombra un movimiento. */
 export function dayAndShortMonth(iso: string) {
   const d = fromIsoDate(iso);
-  return `${d.getDate()} ${SHORT_MONTHS[d.getMonth()]}.`;
+  const month = SHORT_MONTHS[d.getMonth()];
+  return IN_ENGLISH ? `${month} ${d.getDate()}.` : `${d.getDate()} ${month}.`;
 }

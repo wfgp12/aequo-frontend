@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { CategorySheet } from '@/components/categories/category-sheet';
 import { createCategory, type Category, type TransactionType } from '@/lib/api/categories';
 import { parseCategoryName, saveCategoryErrorMessage } from '@/lib/domain/categories';
@@ -45,7 +46,7 @@ export function NewCategorySheet({ type, onClose, onCreated }: Props) {
 
   return (
     <CategorySheet
-      title="Nueva categoría"
+      title={t('newCategory')}
       type={type}
       name={name}
       onChangeName={(t) => {

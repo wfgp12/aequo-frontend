@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { CategoryList } from '@/components/categories/category-list';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -14,12 +15,12 @@ type Props = {
 export function CategoryStep({ type, onSelect, onBack }: Props) {
   return (
     <View className="flex-1">
-      <Text className="mt-6 text-lg font-semibold">¿En qué categoría?</Text>
+      <Text className="mt-6 text-lg font-semibold">{t('whichCategory')}</Text>
       <View className="mt-3 flex-1">
         <CategoryList type={type} onSelect={onSelect} />
       </View>
       <Button variant="outline" className="h-[50px] w-full" onPress={onBack}>
-        <Text className="font-semibold">Atrás</Text>
+        <Text className="font-semibold">{t('back')}</Text>
       </Button>
     </View>
   );

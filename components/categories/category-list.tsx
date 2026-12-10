@@ -1,7 +1,8 @@
+import { categoriesLoadFailure, categoryName } from '@/lib/domain/categories';
+import { t } from '@/lib/domain/texts';
 import { NewCategorySheet } from '@/components/categories/new-category-sheet';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { NetworkError } from '@/lib/api/client';
 import { listCategories, type Category, type TransactionType } from '@/lib/api/categories';
 import { cn } from '@/lib/utils/utils';
 import { useEffect, useState } from 'react';
@@ -37,12 +38,7 @@ export function CategoryList({ type, selectedItem, onSelect }: Props) {
       })
       .catch((e: unknown) => {
         // Un 401 ya cerró la sesión y la app vuelve al login; aquí solo se explican los demás fallos
-        if (current)
-          setError(
-            e instanceof NetworkError
-              ? 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.'
-              : 'No pudimos cargar tus categorías. Inténtalo de nuevo en unos minutos.',
-          );
+        if (current) setError(categoriesLoadFailure(e).message);
       });
     return () => {
       current = false;
@@ -62,7 +58,7 @@ export function CategoryList({ type, selectedItem, onSelect }: Props) {
           {error}
         </Text>
         <Button variant="outline" onPress={retry}>
-          <Text>Reintentar</Text>
+          <Text>{t('retry')}</Text>
         </Button>
       </View>
     );
@@ -71,13 +67,13 @@ export function CategoryList({ type, selectedItem, onSelect }: Props) {
   if (categories === null) {
     return (
       <View className="items-center justify-center py-6">
-        <ActivityIndicator accessibilityLabel="Cargando categorías" />
+        <ActivityIndicator accessibilityLabel={t('loadingCategories')} />
       </View>
     );
   }
 
   const visible = categories.filter((c) =>
-    normalizeText(c.name).includes(normalizeText(search.trim())),
+    normalizeText(categoryName(c)).includes(normalizeText(search.trim())),
   );
 
   return (
@@ -85,22 +81,22 @@ export function CategoryList({ type, selectedItem, onSelect }: Props) {
       <TextInput
         value={search}
         onChangeText={setSearch}
-        placeholder="Buscar categoría"
+        placeholder={t('searchCategory')}
         placeholderTextColor="#757B81"
-        accessibilityLabel="Buscar categoría"
+        accessibilityLabel={t('searchCategory')}
         className="h-11 rounded-lg bg-muted px-3 text-foreground"
       />
       <View className="mt-3 gap-2">
         {visible.length === 0 ? (
           <Text variant="muted" className="mt-6 text-center">
-            No encontramos categorías con ese nombre.
+            {t('noCategoriesFound')}
           </Text>
         ) : (
           visible.map((c) => (
             <Pressable
               key={c.id}
               accessibilityRole="button"
-              accessibilityLabel={c.name}
+              accessibilityLabel={categoryName(c)}
               accessibilityState={{ selected: c.id === selectedItem }}
               onPress={() => onSelect(c)}
               className={cn(
@@ -109,10 +105,10 @@ export function CategoryList({ type, selectedItem, onSelect }: Props) {
               )}
             >
               <View className="size-5 rounded-full bg-muted" />
-              <Text className="flex-1">{c.name}</Text>
+              <Text className="flex-1">{categoryName(c)}</Text>
               {c.isDefault ? null : (
                 <Text variant="muted" className="rounded-full bg-muted px-2 py-0.5 text-[10px]">
-                  Personal
+                  {t('personal')}
                 </Text>
               )}
             </Pressable>
@@ -121,11 +117,11 @@ export function CategoryList({ type, selectedItem, onSelect }: Props) {
       </View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Agregar categoría"
+        accessibilityLabel={t('addCategory')}
         onPress={() => setCreating(true)}
         className="mt-2 h-12 flex-row items-center rounded-lg border border-dashed border-border px-3"
       >
-        <Text className="font-semibold">+ Agregar categoría</Text>
+        <Text className="font-semibold">{t('addCategoryButton')}</Text>
       </Pressable>
       {creating ? (
         <NewCategorySheet

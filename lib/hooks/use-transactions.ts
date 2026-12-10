@@ -1,4 +1,5 @@
-import { NetworkError } from '@/lib/api/client';
+import { t } from '@/lib/domain/texts';
+import { failureMessage } from '@/lib/domain/errors';
 import { listTransactions, type ListedTransaction } from '@/lib/api/transactions';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -12,13 +13,6 @@ type Data = {
   error: string | null;
   loadMoreError: string | null;
 };
-
-// Lenguaje cotidiano, sin jerga técnica (RNF-04)
-function errorMessage(e: unknown, whatLoaded: string) {
-  return e instanceof NetworkError
-    ? 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.'
-    : `No pudimos cargar ${whatLoaded}. Inténtalo de nuevo en unos minutos.`;
-}
 
 // Lo que ve la pantalla de una consulta: vacío mientras carga la primera página
 function view(current: Data | null) {
@@ -65,7 +59,7 @@ export function useTransactions({ from, to }: Filters) {
             key,
             items: [],
             nextCursor: null,
-            error: errorMessage(e, 'tus movimientos'),
+            error: failureMessage(e, t('transactionsLoadFailed')),
             loadMoreError: null,
           });
       });
@@ -91,9 +85,8 @@ export function useTransactions({ from, to }: Filters) {
           : d,
       );
     } catch (e) {
-      setData((d) =>
-        d?.key === key ? { ...d, loadMoreError: errorMessage(e, 'más movimientos') } : d,
-      );
+      const loadMoreError = failureMessage(e, t('moreTransactionsLoadFailed'));
+      setData((d) => (d?.key === key ? { ...d, loadMoreError } : d));
     } finally {
       loadingMoreInFlight.current = false;
       setLoadingMore(false);

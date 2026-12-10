@@ -1,3 +1,5 @@
+import { categoryName } from '@/lib/domain/categories';
+import { t } from '@/lib/domain/texts';
 import { Confirmation } from '@/components/register/confirmation';
 import { FlowHeader } from '@/components/register/flow-header';
 import { CategoryStep } from '@/components/register/category-step';
@@ -20,7 +22,6 @@ import {
   cardSummaryRows,
   savePurchaseErrorMessage,
   INSTALLMENT_NOTE,
-  installmentAmountText,
   type CardChoice,
 } from '@/lib/domain/cards';
 import { useSaveRecord } from '@/lib/hooks/use-save-record';
@@ -30,13 +31,8 @@ import { useState, type ReactNode } from 'react';
 function errorMessage(e: unknown) {
   // 409: el backend sigue procesando el primer intento con esta misma clave
   if (isCase(e, 409, 'IDEMPOTENCY_IN_PROGRESS')) return inProgressText('movimiento');
-  if (hasCode(e, 'CATEGORY_NOT_FOUND')) {
-    return 'Esta categoría ya no existe. Vuelve atrás y elige otra.';
-  }
-  return changeErrorMessage(
-    e,
-    'No pudimos guardar tu movimiento. Revisa los datos e inténtalo de nuevo.',
-  );
+  if (hasCode(e, 'CATEGORY_NOT_FOUND')) return t('categoryGone');
+  return changeErrorMessage(e, t('saveRecordFailed')('movimiento'));
 }
 
 type Step = 'amount' | 'category' | 'method' | 'card' | 'installments' | 'date' | 'note';
@@ -132,12 +128,20 @@ export function TransactionFlow({ type, onClose }: Props) {
   if (saved) {
     const { value, category, choice } = data;
     const { purchase } = saved;
+    const amount = formatPesos(Number(value));
+    const categoryLabel = category ? categoryName(category) : '';
     return (
       <Confirmation
         message={
           purchase
-            ? `Registramos tu compra de $ ${formatPesos(Number(value))} en ${category?.name} con ${choice.card?.name}, ${installmentAmountText(purchase.installments, purchase.installment)}.`
-            : `Registramos tu ${type === 'EXPENSE' ? 'egreso' : 'ingreso'} de $ ${formatPesos(Number(value))} en ${category?.name}.`
+            ? t('purchaseSaved')({
+                amount,
+                category: categoryLabel,
+                card: choice.card?.name ?? '',
+                count: purchase.installments,
+                installment: formatPesos(purchase.installment),
+              })
+            : t(type === 'EXPENSE' ? 'expenseSaved' : 'incomeSaved')(amount, categoryLabel)
         }
         onClose={onClose}
       />
@@ -149,10 +153,10 @@ export function TransactionFlow({ type, onClose }: Props) {
       <FlowHeader
         title={
           step === 'card' || step === 'installments'
-            ? 'Tarjeta de crédito'
+            ? t('creditCardTitle')
             : type === 'EXPENSE'
-              ? 'Nuevo egreso'
-              : 'Nuevo ingreso'
+              ? t('newExpense')
+              : t('newIncome')
         }
         step={STEP_NUMBER[step]}
         onClose={onClose}
@@ -214,7 +218,7 @@ const STEPS: Record<Step, (p: StepProps) => ReactNode> = {
   ),
   card: ({ changeChoice, goTo }) => (
     <CardStep
-      question="¿Con cuál tarjeta fue?"
+      question={t('whichCard')}
       onSelect={(card) => {
         changeChoice({ card });
         goTo('installments');
@@ -250,7 +254,7 @@ const STEPS: Record<Step, (p: StepProps) => ReactNode> = {
       onChange={(description) => change({ description })}
       summary={{
         amount: Number(data.value),
-        category: data.category?.name ?? '',
+        category: data.category ? categoryName(data.category) : '',
         method: data.method ? PAYMENT_METHOD_LABEL[data.method] : '',
         date: data.date,
       }}

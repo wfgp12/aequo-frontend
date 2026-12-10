@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { Calendar } from '@/components/common/calendar';
 import { PillSelector } from '@/components/common/pill-selector';
 import { Text } from '@/components/ui/text';
@@ -8,9 +9,9 @@ import { View } from 'react-native';
 type Mode = 'today' | 'yesterday' | 'other';
 
 const OPTIONS: { value: Mode; label: string }[] = [
-  { value: 'today', label: 'Hoy' },
-  { value: 'yesterday', label: 'Ayer' },
-  { value: 'other', label: 'Otra fecha' },
+  { value: 'today', label: t('today') },
+  { value: 'yesterday', label: t('yesterday') },
+  { value: 'other', label: t('otherDate') },
 ];
 
 type Props = {

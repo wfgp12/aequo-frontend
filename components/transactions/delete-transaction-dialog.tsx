@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { deleteTransaction, type ListedTransaction } from '@/lib/api/transactions';
@@ -47,16 +48,20 @@ export function DeleteTransactionDialog({ item, onCancel, onDeleted }: Props) {
         <View
           accessibilityViewIsModal
           className="w-full max-w-[312px] rounded-2xl bg-card p-5"
-          accessibilityLabel="¿Eliminar este movimiento?"
+          accessibilityLabel={t('deleteTransactionQuestion')}
         >
-          <Text className="text-lg font-semibold">¿Eliminar este movimiento?</Text>
+          <Text className="text-lg font-semibold">{t('deleteTransactionQuestion')}</Text>
           <Text variant="muted" className="mt-2">
-            {`${transactionTitle(item)} · $ ${formatPesos(item.amount)} · ${dayAndShortMonth(item.date)} Esta acción no se puede deshacer.`}
+            {t('deleteTransactionDetail')(
+              transactionTitle(item),
+              formatPesos(item.amount),
+              dayAndShortMonth(item.date),
+            )}
           </Text>
 
           <View className="mt-4 flex-row gap-3">
             <Button variant="outline" className="flex-1" onPress={onCancel} disabled={deleting}>
-              <Text>Cancelar</Text>
+              <Text>{t('cancel')}</Text>
             </Button>
             <Button
               variant="destructive"
@@ -66,7 +71,7 @@ export function DeleteTransactionDialog({ item, onCancel, onDeleted }: Props) {
               }}
               disabled={deleting}
             >
-              {deleting ? <ActivityIndicator /> : <Text>Eliminar</Text>}
+              {deleting ? <ActivityIndicator /> : <Text>{t('remove')}</Text>}
             </Button>
           </View>
 

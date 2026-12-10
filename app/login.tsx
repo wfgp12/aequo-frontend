@@ -1,25 +1,21 @@
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { ApiError, NetworkError } from '@/lib/api/client';
+import { failureMessage, isApiStatus } from '@/lib/domain/errors';
+import { t } from '@/lib/domain/texts';
 import { devSessionAvailable } from '@/lib/session/dev-session';
 import { useSession } from '@/lib/session/session';
 import { useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
-const NO_CONNECTION = 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.';
-
 // Lenguaje cotidiano, sin jerga técnica (RNF-04)
 function errorMessage(e: unknown) {
-  if (e instanceof NetworkError) return NO_CONNECTION;
-  if (e instanceof ApiError && e.status === 401)
-    return 'No pudimos verificar tu cuenta. Inténtalo de nuevo.';
-  return 'No pudimos iniciar tu sesión. Inténtalo de nuevo en unos minutos.';
+  if (isApiStatus(e, 401)) return t('accountNotVerified');
+  return failureMessage(e, t('signInFailed'));
 }
 
 // Texto solo de desarrollo: un 404 significa que el backend no tiene activada la sesión de prueba
 function devErrorMessage(e: unknown) {
-  if (e instanceof ApiError && e.status === 404)
-    return 'La sesión de prueba no está disponible. En el backend revisa NODE_ENV=development y DEV_SESSION_ENABLED=true.';
+  if (isApiStatus(e, 404)) return t('testSessionUnavailable');
   return errorMessage(e);
 }
 
@@ -50,7 +46,7 @@ export default function Login() {
           Aequo
         </Text>
         <Text variant="muted" className="mt-4 text-center">
-          Tus finanzas claras, sin hojas de cálculo.
+          {t('tagline')}
         </Text>
 
         <View className="mt-36 w-full">
@@ -61,7 +57,7 @@ export default function Login() {
               void run(signIn, errorMessage);
             }}
             disabled={loading}
-            accessibilityLabel="Continuar con Google"
+            accessibilityLabel={t('continueWithGoogle')}
           >
             {loading ? (
               <ActivityIndicator />
@@ -71,12 +67,12 @@ export default function Login() {
                 <View className="size-5 items-center justify-center rounded-full bg-muted">
                   <Text className="text-xs font-bold">G</Text>
                 </View>
-                <Text className="font-semibold">Continuar con Google</Text>
+                <Text className="font-semibold">{t('continueWithGoogle')}</Text>
               </>
             )}
           </Button>
           <Text variant="muted" className="mt-4 text-center text-xs">
-            Al continuar aceptas el tratamiento de tus datos.
+            {t('dataNotice')}
           </Text>
         </View>
 
@@ -90,7 +86,7 @@ export default function Login() {
             }}
             disabled={loading}
           >
-            <Text>Entrar con sesión de prueba</Text>
+            <Text>{t('useTestSession')}</Text>
           </Button>
         ) : null}
 

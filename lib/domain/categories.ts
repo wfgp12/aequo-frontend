@@ -1,4 +1,6 @@
-import type { TransactionType } from '@/lib/api/categories';
+import { t } from '@/lib/domain/texts';
+import { LANGUAGE } from '@/lib/utils/language';
+import type { Category, SystemKey, TransactionType } from '@/lib/api/categories';
 import {
   isCase,
   changeErrorMessage,
@@ -13,31 +15,42 @@ import type { ParseResult } from '@/lib/hooks/use-save-sheet';
 
 const MAX_NAME = 40;
 
+const ENGLISH_NAMES: Record<SystemKey, string> = {
+  FOOD: 'Food',
+  TRANSPORT: 'Transport',
+  HOME: 'Home',
+  HEALTH: 'Health',
+  OTHER_EXPENSES: 'Other expenses',
+  OTHER_INCOME: 'Other income',
+  SALARY: 'Salary',
+};
+
+/**
+ * El nombre que se muestra. En inglés las generales se traducen por `systemKey`; las propias, las claves que la app
+ * no conoce y todo en español se ven como las manda el backend. Al guardar se envía siempre `name`.
+ */
+export function categoryName({ name, systemKey }: Pick<Category, 'name' | 'systemKey'>) {
+  return (LANGUAGE === 'en' && systemKey && ENGLISH_NAMES[systemKey]) || name;
+}
+
 export function parseCategoryName(name: string): ParseResult<{ name: string }> {
   const cleaned = name.trim();
-  if (cleaned === '') return { error: 'Escribe un nombre para la categoría.' };
-  if (cleaned.length > MAX_NAME) return { error: 'El nombre puede tener hasta 40 letras.' };
+  if (cleaned === '') return { error: t('categoryNameRequired') };
+  if (cleaned.length > MAX_NAME) return { error: t('categoryNameTooLong') };
   return { data: { name: cleaned } };
 }
 
 export function saveCategoryErrorMessage(e: unknown) {
   if (hasCode(e, 'IDEMPOTENCY_IN_PROGRESS')) return inProgressText('categoría');
-  if (isCase(e, 409, 'CATEGORY_ALREADY_EXISTS'))
-    return 'Ya existe una categoría con ese nombre. Prueba con otro.';
-  return changeErrorMessage(
-    e,
-    'No pudimos guardar la categoría. Revisa el nombre e inténtalo de nuevo.',
-  );
+  if (isCase(e, 409, 'CATEGORY_ALREADY_EXISTS')) return t('categoryExists');
+  return changeErrorMessage(e, t('saveCategoryFailed'));
 }
 
 export const deleteCategoryErrorMessage = (e: unknown) =>
   changeErrorMessage(e, 'No pudimos eliminar la categoría. Inténtalo de nuevo en unos minutos.');
 
 export const categoriesLoadFailure = (e: unknown) => ({
-  message: failureMessage(
-    e,
-    'No pudimos cargar tus categorías. Inténtalo de nuevo en unos minutos.',
-  ),
+  message: failureMessage(e, t('categoriesLoadFailed')),
   retry: true,
 });
 
