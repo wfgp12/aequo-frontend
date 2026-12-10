@@ -1,0 +1,135 @@
+import { MonthSelector } from '@/components/common/month-selector';
+import { MonthDetail } from '@/components/cards/month-detail';
+import { CardPaymentSheet } from '@/components/cards/card-payment-sheet';
+import { CardSheet } from '@/components/cards/card-sheet';
+import { MonthPayments } from '@/components/cards/month-payments';
+import { ListState, ScreenFrame } from '@/components/cards/list-screen';
+import { Button } from '@/components/ui/button';
+import { Text } from '@/components/ui/text';
+import type { Card } from '@/lib/api/cards';
+import { cardHeader, suggestedPaymentValue } from '@/lib/domain/cards';
+import { useCardDetail } from '@/lib/hooks/use-card-detail';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
+
+/** "Registrar un pago", "Editar tarjeta" y "Ver cargos fijos": solo cuando ya se tienen los datos de la tarjeta. */
+function CardActions({
+  card,
+  onPay,
+  onEdit,
+}: {
+  card: Card;
+  onPay: (card: Card) => void;
+  onEdit: (card: Card) => void;
+}) {
+  const router = useRouter();
+  return (
+    <>
+      <Button className="min-h-14" onPress={() => onPay(card)}>
+        <Text className="font-semibold">Registrar un pago</Text>
+      </Button>
+      <Button variant="outline" className="min-h-14" onPress={() => onEdit(card)}>
+        <Text className="font-semibold">Editar tarjeta</Text>
+      </Button>
+      <Button
+        variant="outline"
+        className="min-h-14"
+        onPress={() =>
+          router.push({
+            pathname: '/cards/[id]/charges',
+            params: { id: card.id, name: card.name },
+          })
+        }
+      >
+        <Text className="font-semibold">Ver cargos fijos</Text>
+      </Button>
+    </>
+  );
+}
+
+/**
+ * Detalle de una tarjeta (wireframe "Detalle de tarjeta" de Figma, solo con lo que da la API): lo que paga este mes
+ * con su desglose, lo que ya pagó (con la lista de sus pagos), lo que le queda por pagar y los meses siguientes, con
+ * selector de mes. Desde aquí se registra un pago, se edita la tarjeta y se va a sus cargos fijos. El nombre llega
+ * como parámetro de la ruta para verse al instante.
+ */
+export default function CardDetail() {
+  const router = useRouter();
+  const { id, name } = useLocalSearchParams<{ id: string; name?: string }>();
+  const {
+    month,
+    changeMonth,
+    card,
+    projection,
+    payments,
+    failure,
+    loading,
+    retry,
+    reloadCard,
+    reloadMonth,
+  } = useCardDetail(id);
+  // Las hojas guardan la tarjeta con que se abrieron: siguen en pantalla aunque el detalle vuelva a pedirla
+  const [editing, setEditing] = useState<Card | null>(null);
+  // El valor con que empieza la hoja se toma al abrirla: no cambia si las cifras se vuelven a pedir con ella abierta
+  const [paying, setPaying] = useState<{ card: Card; initialValue: string } | null>(null);
+  // Reintentar no ayuda si la tarjeta ya no existe: no hay nada más que ver ni hacer
+  const isResourceGone = failure !== null && !failure.retry;
+
+  return (
+    <ScreenFrame
+      {...cardHeader(card, name)}
+      sheet={
+        <>
+          {editing ? (
+            <CardSheet
+              key={editing.id}
+              card={editing}
+              onClose={() => setEditing(null)}
+              onChanged={reloadCard}
+              onDeleted={() => router.back()}
+            />
+          ) : null}
+          {paying ? (
+            <CardPaymentSheet
+              card={paying.card}
+              initialValue={paying.initialValue}
+              onClose={() => setPaying(null)}
+              onChanged={reloadMonth}
+            />
+          ) : null}
+        </>
+      }
+    >
+      {isResourceGone ? null : <MonthSelector month={month} onChange={changeMonth} />}
+
+      <ListState
+        loadingLabel="Cargando tu tarjeta"
+        loading={loading}
+        failure={failure}
+        onRetry={retry}
+      >
+        {projection && payments ? (
+          <MonthDetail
+            projection={projection}
+            payments={
+              <MonthPayments
+                cardId={id}
+                month={month}
+                payments={payments}
+                onChanged={reloadMonth}
+              />
+            }
+          />
+        ) : null}
+      </ListState>
+
+      {card && !isResourceGone ? (
+        <CardActions
+          card={card}
+          onPay={(t) => setPaying({ card: t, initialValue: suggestedPaymentValue(projection) })}
+          onEdit={setEditing}
+        />
+      ) : null}
+    </ScreenFrame>
+  );
+}

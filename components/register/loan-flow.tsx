@@ -1,0 +1,136 @@
+import { Confirmation } from '@/components/register/confirmation';
+import { FlowHeader } from '@/components/register/flow-header';
+import { DescriptionStep } from '@/components/register/description-step';
+import { DateStep } from '@/components/register/date-step';
+import { InterestStep } from '@/components/register/interest-step';
+import { LenderStep } from '@/components/register/lender-step';
+import { AmountStep } from '@/components/register/amount-step';
+import { createLoan, type RegisteredLoan } from '@/lib/api/debts';
+import { loanTerms, loanData, saveLoanErrorMessage, type LoanDraft } from '@/lib/domain/debts';
+import { formatPesos } from '@/lib/utils/money';
+import { today } from '@/lib/utils/dates';
+import { BORROWED_MONEY_NOTE } from '@/lib/domain/cards';
+import { useSaveRecord } from '@/lib/hooks/use-save-record';
+import { useState, type ReactNode } from 'react';
+
+type Step = 'amount' | 'lender' | 'interest' | 'date' | 'note';
+
+const ORDER: Step[] = ['amount', 'lender', 'interest', 'date', 'note'];
+
+/**
+ * Préstamo recibido, paso a paso: valor, quién prestó, interés, fecha, nota y resumen. Sin categoría ni método de
+ * pago: el dinero entra como dinero recibido (ADR-014). Si ya se le debe a esa persona, el interés no se pregunta.
+ */
+export function LoanFlow({ onClose }: { onClose: () => void }) {
+  const [step, setStep] = useState<Step>('amount');
+  const [data, setData] = useState<LoanDraft>({
+    value: '',
+    lender: { creditor: '', debt: null },
+    interest: { type: 'NO_INTEREST', percentage: '', fixed: '' },
+    date: today(),
+    description: '',
+  });
+  const { saving, error, saved, save } = useSaveRecord<RegisteredLoan>();
+
+  const change = (partial: Partial<LoanDraft>) => setData((d) => ({ ...d, ...partial }));
+
+  function saveLoan() {
+    const loan = loanData(data);
+    void save(loan, (idempotencyKey) => createLoan(loan, idempotencyKey), saveLoanErrorMessage);
+  }
+
+  if (saved) {
+    const { debtCreated, debt, loan } = saved;
+    const amount = `$ ${formatPesos(loan.amount)}`;
+    return (
+      <Confirmation
+        message={
+          debtCreated
+            ? `Registramos que ${debt.creditor} te prestó ${amount}.`
+            : `Sumamos ${amount} a lo que ya le debes a ${debt.creditor}.`
+        }
+        note={BORROWED_MONEY_NOTE}
+        onClose={onClose}
+      />
+    );
+  }
+
+  return (
+    <>
+      <FlowHeader title="Préstamo recibido" step={ORDER.indexOf(step) + 1} onClose={onClose} />
+      {STEPS[step]({
+        data,
+        saving,
+        error,
+        change,
+        goTo: setStep,
+        save: saveLoan,
+      })}
+    </>
+  );
+}
+
+type StepProps = {
+  data: LoanDraft;
+  saving: boolean;
+  error: string | null;
+  change: (partial: Partial<LoanDraft>) => void;
+  goTo: (step: Step) => void;
+  save: () => void;
+};
+
+// Cada paso dibuja su pantalla y dice a cuál se va hacia adelante y hacia atrás
+const STEPS: Record<Step, (p: StepProps) => ReactNode> = {
+  // El préstamo no es un ingreso propio, pero el valor se pide como cualquier monto
+  amount: ({ data, change, goTo }) => (
+    <AmountStep
+      type="INCOME"
+      question="¿Cuánto te prestaron?"
+      value={data.value}
+      onChange={(value) => change({ value })}
+      onNext={() => goTo('lender')}
+    />
+  ),
+  lender: ({ change, goTo }) => (
+    <LenderStep
+      onSelect={(lender) => {
+        change({ lender });
+        goTo(lender.debt ? 'date' : 'interest');
+      }}
+      onBack={() => goTo('amount')}
+    />
+  ),
+  interest: ({ data, change, goTo }) => (
+    <InterestStep
+      interest={data.interest}
+      onChange={(partial) => change({ interest: { ...data.interest, ...partial } })}
+      onNext={() => goTo('date')}
+      onBack={() => goTo('lender')}
+    />
+  ),
+  date: ({ data, change, goTo }) => (
+    <DateStep
+      date={data.date}
+      onChange={(date) => change({ date })}
+      onNext={() => goTo('note')}
+      onBack={() => goTo(data.lender.debt ? 'lender' : 'interest')}
+    />
+  ),
+  note: ({ data, saving, error, change, goTo, save }) => (
+    <DescriptionStep
+      description={data.description}
+      onChange={(description) => change({ description })}
+      summary={{ amount: Number(data.value), date: data.date }}
+      details={[
+        { label: 'Te prestó', value: data.lender.creditor },
+        { label: 'Condiciones', value: loanTerms(data) },
+      ]}
+      notices={[BORROWED_MONEY_NOTE]}
+      example="Ej: para el arriendo"
+      saving={saving}
+      error={error}
+      onBack={() => goTo('date')}
+      onSave={save}
+    />
+  ),
+};
