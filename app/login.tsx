@@ -1,43 +1,43 @@
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { ApiError, NetworkError } from '@/lib/api/client';
-import { sesionDePruebaDisponible } from '@/lib/sesion/dev-session';
-import { useSession } from '@/lib/sesion/session';
+import { devSessionAvailable } from '@/lib/session/dev-session';
+import { useSession } from '@/lib/session/session';
 import { useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
-const SIN_CONEXION = 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.';
+const NO_CONNECTION = 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.';
 
 // Lenguaje cotidiano, sin jerga técnica (RNF-04)
-function mensajeDeError(e: unknown) {
-  if (e instanceof NetworkError) return SIN_CONEXION;
+function errorMessage(e: unknown) {
+  if (e instanceof NetworkError) return NO_CONNECTION;
   if (e instanceof ApiError && e.status === 401)
     return 'No pudimos verificar tu cuenta. Inténtalo de nuevo.';
   return 'No pudimos iniciar tu sesión. Inténtalo de nuevo en unos minutos.';
 }
 
 // Texto solo de desarrollo: un 404 significa que el backend no tiene activada la sesión de prueba
-function mensajeDeErrorDePrueba(e: unknown) {
+function devErrorMessage(e: unknown) {
   if (e instanceof ApiError && e.status === 404)
     return 'La sesión de prueba no está disponible. En el backend revisa NODE_ENV=development y DEV_SESSION_ENABLED=true.';
-  return mensajeDeError(e);
+  return errorMessage(e);
 }
 
 // Medidas del wireframe "Inicio de sesión" de Figma (360×760): logo de 72 px, botón de 50 px de alto y margen de 28 px.
 export default function Login() {
-  const { iniciarSesion, iniciarSesionDePrueba } = useSession();
-  const [cargando, setCargando] = useState(false);
+  const { signIn, signInWithDevSession } = useSession();
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function ejecutar(accion: () => Promise<unknown>, mensaje: (e: unknown) => string) {
+  async function run(action: () => Promise<unknown>, message: (e: unknown) => string) {
     setError(null);
-    setCargando(true);
+    setLoading(true);
     try {
-      await accion();
+      await action();
     } catch (e) {
-      setError(mensaje(e));
+      setError(message(e));
     } finally {
-      setCargando(false);
+      setLoading(false);
     }
   }
 
@@ -58,12 +58,12 @@ export default function Login() {
             variant="outline"
             className="h-[50px] w-full"
             onPress={() => {
-              void ejecutar(iniciarSesion, mensajeDeError);
+              void run(signIn, errorMessage);
             }}
-            disabled={cargando}
+            disabled={loading}
             accessibilityLabel="Continuar con Google"
           >
-            {cargando ? (
+            {loading ? (
               <ActivityIndicator />
             ) : (
               <>
@@ -81,14 +81,14 @@ export default function Login() {
         </View>
 
         {/* No está en el wireframe: solo aparece en desarrollo, para revisar pantallas en Expo Go */}
-        {sesionDePruebaDisponible() ? (
+        {devSessionAvailable() ? (
           <Button
             variant="ghost"
             className="mt-6"
             onPress={() => {
-              void ejecutar(iniciarSesionDePrueba, mensajeDeErrorDePrueba);
+              void run(signInWithDevSession, devErrorMessage);
             }}
-            disabled={cargando}
+            disabled={loading}
           >
             <Text>Entrar con sesión de prueba</Text>
           </Button>

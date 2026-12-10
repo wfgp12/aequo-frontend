@@ -1,0 +1,33 @@
+import { Text } from '@/components/ui/text';
+import { cn } from '@/lib/utils/utils';
+import { Pressable, View } from 'react-native';
+
+type Props<T extends string> = {
+  options: { value: T; label: string }[];
+  value: T;
+  onSelect: (value: T) => void;
+};
+
+/** Opciones en una fila de botones redondeados; la elegida se anuncia como seleccionada. */
+export function PillSelector<T extends string>({ options, value, onSelect }: Props<T>) {
+  return (
+    <View className="flex-row gap-2">
+      {options.map((option) => (
+        <Pressable
+          key={option.value}
+          accessibilityRole="button"
+          accessibilityState={{ selected: value === option.value }}
+          onPress={() => onSelect(option.value)}
+          className={cn(
+            'h-10 flex-1 items-center justify-center rounded-full border border-border',
+            value === option.value && 'border-foreground bg-foreground',
+          )}
+        >
+          <Text className={cn('text-sm', value === option.value && 'text-background')}>
+            {option.label}
+          </Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}

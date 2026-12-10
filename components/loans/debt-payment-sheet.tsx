@@ -1,0 +1,134 @@
+import { AmountField } from '@/components/common/amount-field';
+import { Confirmation } from '@/components/register/confirmation';
+import { DateSelector } from '@/components/common/date-selector';
+import {
+  Field,
+  TextField,
+  FIELD_STYLE,
+  FormSheet,
+  SheetFrame,
+} from '@/components/cards/form-sheet';
+import { Text } from '@/components/ui/text';
+import {
+  createDebtPayment,
+  type RegisteredDebtPayment,
+  type DebtWithFigures,
+} from '@/lib/api/debts';
+import { MAX_DESCRIPTION } from '@/lib/api/transactions';
+import {
+  isDebtStale,
+  parseDebtPayment,
+  saveDebtPaymentErrorMessage,
+  pesosLabel,
+  isDebtPaymentRejected,
+} from '@/lib/domain/debts';
+import { today } from '@/lib/utils/dates';
+import { useSaveRecord } from '@/lib/hooks/use-save-record';
+import { useRef, useState } from 'react';
+import { View } from 'react-native';
+
+type Props = {
+  debt: DebtWithFigures;
+  onClose: () => void;
+  /** Algo cambió en el servidor (se registró el abono o se descubrió que la deuda ya no admite abonos). */
+  onChanged: () => void;
+};
+
+/**
+ * Hoja "Pago de deuda": monto, fecha y una nota opcional. Al guardar muestra la confirmación con lo que todavía se
+ * debe (el saldo que dio el backend); al cerrarla, el detalle vuelve a pedir la deuda y sus abonos.
+ */
+export function DebtPaymentSheet({ debt, onClose, onChanged }: Props) {
+  const [amount, setAmount] = useState('');
+  const [date, setDate] = useState(today);
+  const [note, setNote] = useState('');
+  const { saving, error, saved, save, setNotice } =
+    useSaveRecord<RegisteredDebtPayment>(isDebtPaymentRejected);
+  // El servidor dijo que la deuda ya está pagada o ya no existe: el detalle de atrás debe ponerse al día al cerrar
+  const stale = useRef(false);
+
+  // Cualquier cambio en el formulario deja de mostrar el aviso anterior
+  const change =
+    <T,>(setter: (value: T) => void) =>
+    (next: T) => {
+      setter(next);
+      setNotice(null);
+    };
+
+  function submit() {
+    const parsed = parseDebtPayment(amount, date, note);
+    if ('error' in parsed) return setNotice(parsed.error);
+    const { data } = parsed;
+    return save(
+      data,
+      (key) =>
+        createDebtPayment(debt.id, data, key).catch((e: unknown) => {
+          if (isDebtStale(e)) stale.current = true;
+          throw e;
+        }),
+      saveDebtPaymentErrorMessage,
+    );
+  }
+
+  function finish() {
+    onChanged();
+    onClose();
+  }
+
+  function close() {
+    // Con el guardado en vuelo no se puede salir: si se guarda, el usuario tiene que ver la confirmación
+    if (saving) return;
+    if (stale.current) onChanged();
+    onClose();
+  }
+
+  if (saved) {
+    const { payment, debt: created } = saved;
+    return (
+      <SheetFrame title="Pago de deuda" onClose={finish}>
+        <View className="py-6">
+          <Confirmation
+            message={`Registramos tu abono de ${pesosLabel(payment.amount)} a ${created.creditor}.`}
+            note={
+              created.settled
+                ? `Ya no le debes nada a ${created.creditor}.`
+                : `Todavía le debes ${pesosLabel(created.balance)}.`
+            }
+            onClose={finish}
+          />
+        </View>
+      </SheetFrame>
+    );
+  }
+
+  return (
+    <FormSheet
+      title="Pago de deuda"
+      onClose={close}
+      notice={error}
+      saving={saving}
+      saveText="Guardar abono"
+      onSave={() => {
+        void submit();
+      }}
+    >
+      <Text
+        variant="muted"
+        className="mt-2"
+      >{`${debt.creditor} · Saldo ${pesosLabel(debt.balance)}`}</Text>
+      <Field label="Monto del abono">
+        <AmountField value={amount} onChange={change(setAmount)} className={FIELD_STYLE} />
+      </Field>
+      <Field label="Fecha">
+        <DateSelector date={date} onChange={change(setDate)} />
+      </Field>
+      <TextField
+        label="Nota (opcional)"
+        name="Nota"
+        value={note}
+        onChange={(text) => change(setNote)(text.slice(0, MAX_DESCRIPTION))}
+        maxLength={MAX_DESCRIPTION}
+      />
+    </FormSheet>
+  );
+}

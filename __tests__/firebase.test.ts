@@ -1,5 +1,5 @@
-const mockInitializeApp = jest.fn(() => ({ nombre: 'app' }));
-const mockGetApp = jest.fn(() => ({ nombre: 'app-existente' }));
+const mockInitializeApp = jest.fn(() => ({ name: 'app' }));
+const mockGetApp = jest.fn(() => ({ name: 'app-existente' }));
 const mockGetApps = jest.fn();
 const mockGetAuth = jest.fn((app: unknown) => ({ app }));
 
@@ -20,20 +20,20 @@ describe('lib/firebase', () => {
     mockGetApps.mockReturnValue([]);
     process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID = 'proyecto-de-prueba';
 
-    require('@/lib/sesion/firebase');
+    require('@/lib/session/firebase');
 
     expect(mockInitializeApp).toHaveBeenCalledWith(
       expect.objectContaining({ projectId: 'proyecto-de-prueba' }),
     );
-    expect(mockGetAuth).toHaveBeenCalledWith({ nombre: 'app' });
+    expect(mockGetAuth).toHaveBeenCalledWith({ name: 'app' });
   });
 
   it('reutiliza la app si ya estaba inicializada', () => {
     mockGetApps.mockReturnValue([{}]);
 
-    require('@/lib/sesion/firebase');
+    require('@/lib/session/firebase');
 
     expect(mockInitializeApp).not.toHaveBeenCalled();
-    expect(mockGetAuth).toHaveBeenCalledWith({ nombre: 'app-existente' });
+    expect(mockGetAuth).toHaveBeenCalledWith({ name: 'app-existente' });
   });
 });

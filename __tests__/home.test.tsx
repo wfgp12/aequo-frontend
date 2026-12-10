@@ -1,18 +1,18 @@
 import Home from '@/app/index';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
-const mockIr = jest.fn();
+const mockGo = jest.fn();
 
 // Como con `asChild`, el Link le da al botón el toque que lleva a su ruta
 jest.mock('expo-router', () => {
   const { cloneElement } = require('react');
   return {
     Link: ({ children, href }: { children: React.ReactElement<any>; href: unknown }) =>
-      cloneElement(children, { onPress: () => mockIr(href) }),
+      cloneElement(children, { onPress: () => mockGo(href) }),
   };
 });
-jest.mock('@/lib/sesion/session', () => ({
-  useSession: () => ({ sesion: { usuario: { nombre: 'Ana' } } }),
+jest.mock('@/lib/session/session', () => ({
+  useSession: () => ({ session: { user: { name: 'Ana' } } }),
 }));
 
 describe('Home', () => {
@@ -28,18 +28,18 @@ describe('Home', () => {
   });
 
   it('CA-RF20-01 ofrece el botón "Reportes", junto a "Movimientos" y "Mi perfil", que lleva a /reportes', async () => {
-    mockIr.mockClear();
+    mockGo.mockClear();
     await render(<Home />);
 
     expect(screen.getByRole('button', { name: 'Movimientos' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Mi perfil' })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Reportes' }));
 
-    expect(mockIr).toHaveBeenCalledWith('/reportes');
+    expect(mockGo).toHaveBeenCalledWith('/reports');
   });
 
   it('CA-RF21-F01 ofrece el botón "Meta de ahorro", junto a "Movimientos", "Reportes" y "Mi perfil", que lleva a /meta-de-ahorro', async () => {
-    mockIr.mockClear();
+    mockGo.mockClear();
     await render(<Home />);
 
     expect(screen.getByRole('button', { name: 'Movimientos' })).toBeOnTheScreen();
@@ -47,11 +47,11 @@ describe('Home', () => {
     expect(screen.getByRole('button', { name: 'Mi perfil' })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Meta de ahorro' }));
 
-    expect(mockIr).toHaveBeenCalledWith('/meta-de-ahorro');
+    expect(mockGo).toHaveBeenCalledWith('/savings-goal');
   });
 
   it('CA-RF24-F01 ofrece el botón "Tarjetas", junto a "Movimientos", "Reportes", "Meta de ahorro" y "Mi perfil", que lleva a /tarjetas', async () => {
-    mockIr.mockClear();
+    mockGo.mockClear();
     await render(<Home />);
 
     expect(screen.getByRole('button', { name: 'Movimientos' })).toBeOnTheScreen();
@@ -60,6 +60,6 @@ describe('Home', () => {
     expect(screen.getByRole('button', { name: 'Mi perfil' })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Tarjetas' }));
 
-    expect(mockIr).toHaveBeenCalledWith('/tarjetas');
+    expect(mockGo).toHaveBeenCalledWith('/cards');
   });
 });

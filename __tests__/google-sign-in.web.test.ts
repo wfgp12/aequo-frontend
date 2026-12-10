@@ -1,7 +1,7 @@
-import { signInWithGoogle } from '@/lib/sesion/google-sign-in.web';
+import { signInWithGoogle } from '@/lib/session/google-sign-in.web';
 import { signInWithPopup } from 'firebase/auth';
 
-jest.mock('@/lib/sesion/firebase', () => ({ auth: {} }));
+jest.mock('@/lib/session/firebase', () => ({ auth: {} }));
 jest.mock('firebase/auth', () => ({
   GoogleAuthProvider: jest.fn(),
   signInWithPopup: jest.fn(),

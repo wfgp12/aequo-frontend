@@ -1,7 +1,7 @@
 import '@/global.css';
 
-import { NAV_THEME } from '@/lib/utilidades/theme';
-import { SessionProvider, useSession } from '@/lib/sesion/session';
+import { NAV_THEME } from '@/lib/utils/theme';
+import { SessionProvider, useSession } from '@/lib/session/session';
 import { PortalHost } from '@rn-primitives/portal';
 import { Stack } from 'expo-router';
 import { ThemeProvider } from 'expo-router/react-navigation';
@@ -11,11 +11,11 @@ import { ActivityIndicator, View } from 'react-native';
 
 export { ErrorBoundary } from 'expo-router';
 
-function Navegacion() {
-  const { estado } = useSession();
+function Navigation() {
+  const { status } = useSession();
 
   // Mientras se lee la sesión guardada, un indicador de carga evita mostrar el login por un instante (RNF-02)
-  if (estado === 'cargando') {
+  if (status === 'loading') {
     return (
       <View className="flex-1 items-center justify-center bg-background">
         <ActivityIndicator />
@@ -25,27 +25,27 @@ function Navegacion() {
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={estado === 'activa'}>
+      <Stack.Protected guard={status === 'active'}>
         <Stack.Screen name="index" />
-        <Stack.Screen name="perfil" />
-        <Stack.Screen name="categorias" />
-        <Stack.Screen name="registrar" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="movimientos" />
-        <Stack.Screen name="reportes" />
-        <Stack.Screen name="meta-de-ahorro" />
-        <Stack.Screen name="tarjetas/index" />
-        <Stack.Screen name="tarjetas/[id]/index" />
-        <Stack.Screen name="tarjetas/[id]/cargos" />
-        <Stack.Screen name="avance-en-efectivo" />
-        <Stack.Screen name="prestamos/index" />
-        <Stack.Screen name="prestamos/[id]" />
-        <Stack.Screen name="registrar-prestamo" />
+        <Stack.Screen name="profile" />
+        <Stack.Screen name="categories" />
+        <Stack.Screen name="new-transaction" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="transactions" />
+        <Stack.Screen name="reports" />
+        <Stack.Screen name="savings-goal" />
+        <Stack.Screen name="cards/index" />
+        <Stack.Screen name="cards/[id]/index" />
+        <Stack.Screen name="cards/[id]/charges" />
+        <Stack.Screen name="cash-advance" />
+        <Stack.Screen name="loans/index" />
+        <Stack.Screen name="loans/[id]" />
+        <Stack.Screen name="new-loan" />
       </Stack.Protected>
       {/* Solo desarrollo: revisión visual de las gráficas, sin sesión (paquete 3.2.1) */}
       <Stack.Protected guard={__DEV__}>
-        <Stack.Screen name="dev-graficas" />
+        <Stack.Screen name="dev-charts" />
       </Stack.Protected>
-      <Stack.Protected guard={estado === 'sin-sesion'}>
+      <Stack.Protected guard={status === 'signed-out'}>
         <Stack.Screen name="login" />
       </Stack.Protected>
     </Stack>
@@ -59,7 +59,7 @@ export default function RootLayout() {
     <ThemeProvider value={NAV_THEME[colorScheme ?? 'light']}>
       <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
       <SessionProvider>
-        <Navegacion />
+        <Navigation />
       </SessionProvider>
       <PortalHost />
     </ThemeProvider>

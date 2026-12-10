@@ -1,4 +1,4 @@
-import { sesionDePruebaDisponible } from '@/lib/sesion/dev-session';
+import { devSessionAvailable } from '@/lib/session/dev-session';
 
 describe('sesionDePruebaDisponible', () => {
   const original = (globalThis as { __DEV__?: boolean }).__DEV__;
@@ -8,11 +8,11 @@ describe('sesionDePruebaDisponible', () => {
 
   it('está disponible en desarrollo', () => {
     (globalThis as { __DEV__?: boolean }).__DEV__ = true;
-    expect(sesionDePruebaDisponible()).toBe(true);
+    expect(devSessionAvailable()).toBe(true);
   });
 
   it('NO está disponible en producción', () => {
     (globalThis as { __DEV__?: boolean }).__DEV__ = false;
-    expect(sesionDePruebaDisponible()).toBe(false);
+    expect(devSessionAvailable()).toBe(false);
   });
 });

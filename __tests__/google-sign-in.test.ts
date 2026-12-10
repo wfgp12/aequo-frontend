@@ -1,8 +1,8 @@
-import { signInWithGoogle } from '@/lib/sesion/google-sign-in';
+import { signInWithGoogle } from '@/lib/session/google-sign-in';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { signInWithCredential } from 'firebase/auth';
 
-jest.mock('@/lib/sesion/firebase', () => ({ auth: { nombre: 'auth' } }));
+jest.mock('@/lib/session/firebase', () => ({ auth: { name: 'auth' } }));
 jest.mock('firebase/auth', () => ({
   GoogleAuthProvider: { credential: jest.fn((token: string) => ({ token })) },
   signInWithCredential: jest.fn(),
@@ -25,10 +25,7 @@ describe('signInWithGoogle (nativo)', () => {
 
     await expect(signInWithGoogle()).resolves.toBe('id-token-firebase');
     expect(GoogleSignin.configure).toHaveBeenCalled();
-    expect(signInWithCredential).toHaveBeenCalledWith(
-      { nombre: 'auth' },
-      { token: 'token-google' },
-    );
+    expect(signInWithCredential).toHaveBeenCalledWith({ name: 'auth' }, { token: 'token-google' });
   });
 
   it('devuelve null si el usuario cancela', async () => {

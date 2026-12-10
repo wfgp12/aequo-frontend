@@ -24,48 +24,48 @@ export class NetworkError extends Error {
   }
 }
 
-export type OpcionesDeRequest = {
+export type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   token?: string;
   /** UUID de la acción del usuario: el backend no repite una creación que ya terminó con esa clave. */
-  claveIdempotencia?: string;
+  idempotencyKey?: string;
 };
 
-function cabeceras(token?: string, claveIdempotencia?: string) {
+function headers(token?: string, idempotencyKey?: string) {
   // El backend decide con la zona del dispositivo cuál es el "mes actual" de los reportes (RF-13).
   // Se lee en cada petición (no se cachea) por si el usuario viaja; si no hay valor, no se envía.
-  const zonaHoraria = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   return {
     'Content-Type': 'application/json',
-    ...(zonaHoraria ? { 'X-Zona-Horaria': zonaHoraria } : {}),
+    ...(timeZone ? { 'X-Time-Zone': timeZone } : {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    ...(claveIdempotencia ? { 'Idempotency-Key': claveIdempotencia } : {}),
+    ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
   };
 }
 
 export async function request<T>(
   path: string,
-  { method = 'GET', body, token, claveIdempotencia }: OpcionesDeRequest = {},
+  { method = 'GET', body, token, idempotencyKey }: RequestOptions = {},
 ): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${API_URL}${path}`, {
       method,
-      headers: cabeceras(token, claveIdempotencia),
+      headers: headers(token, idempotencyKey),
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
     throw new NetworkError();
   }
-  let esJson = true;
+  let isJson = true;
   const data = await res.json().catch(() => {
-    esJson = false;
+    isJson = false;
     return null;
   });
   if (!res.ok) {
     // Un error que no es JSON lo responde el hosting (502/503 mientras el servidor arranca), no el backend
-    if (!esJson) throw new NetworkError();
+    if (!isJson) throw new NetworkError();
     // message llega como string, o como string[] en los 400 de validación
     const message = Array.isArray(data?.message) ? data.message.join(', ') : data?.message;
     throw new ApiError(res.status, message ?? res.statusText, data?.code, data?.action);

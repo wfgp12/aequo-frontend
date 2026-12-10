@@ -94,7 +94,7 @@ jobs:
           # Mismas exclusiones que "mutate" en stryker.config.json
           archivos=$(git diff --name-only --diff-filter=AMR "$BASE...HEAD" \
             | grep -E '^lib/.*\.ts$' \
-            | grep -vE '\.web\.ts$|^lib/(sesion/(firebase|dev-session|google-sign-in|session-storage)|utilidades/(theme|utils))\.ts$' \
+            | grep -vE '\.web\.ts$|^lib/(session/(firebase|dev-session|google-sign-in|session-storage)|utils/(theme|utils))\.ts$' \
             | paste -sd, - || true)
           if [ -z "$archivos" ]; then
             echo "No hay archivos de logica (lib/) que mutar en este PR."

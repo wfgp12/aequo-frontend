@@ -1,9 +1,9 @@
 import { login } from '@/lib/api/auth';
 import { ApiError, NetworkError } from '@/lib/api/client';
 
-const usuario = { id: 'u1', nombre: 'Ana', email: 'ana@correo.com', fotoUrl: null };
+const user = { id: 'u1', name: 'Ana', email: 'ana@correo.com', photoUrl: null };
 
-function respuesta(status: number, body: unknown) {
+function response(status: number, body: unknown) {
   return { ok: status >= 200 && status < 300, status, statusText: 'x', json: async () => body };
 }
 
@@ -15,10 +15,10 @@ describe('Adapter de autenticación', () => {
   });
 
   it('envía el ID Token por POST /auth/login y devuelve la sesión', async () => {
-    const cuerpo = { accessToken: 'jwt', expiresIn: 86400, usuario };
-    fetchMock.mockResolvedValue(respuesta(200, cuerpo));
+    const body = { accessToken: 'jwt', expiresIn: 86400, user };
+    fetchMock.mockResolvedValue(response(200, body));
 
-    await expect(login('id-token')).resolves.toEqual(cuerpo);
+    await expect(login('id-token')).resolves.toEqual(body);
 
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toMatch(/\/auth\/login$/);
@@ -29,7 +29,7 @@ describe('Adapter de autenticación', () => {
 
   it('lanza ApiError 401 cuando el token es inválido', async () => {
     fetchMock.mockResolvedValue(
-      respuesta(401, {
+      response(401, {
         statusCode: 401,
         message: 'ID Token inválido o vencido',
         error: 'Unauthorized',
@@ -42,7 +42,7 @@ describe('Adapter de autenticación', () => {
 
   it('une los mensajes cuando el 400 trae un arreglo', async () => {
     fetchMock.mockResolvedValue(
-      respuesta(400, { message: ['idToken no puede estar vacío', 'idToken debe ser texto'] }),
+      response(400, { message: ['idToken no puede estar vacío', 'idToken debe ser texto'] }),
     );
     await expect(login('')).rejects.toMatchObject({
       status: 400,
