@@ -183,7 +183,7 @@ describe('adaptador de la meta de ahorro (/ahorro/metas)', () => {
       async (_name, call) => {
         fetchMock.mockResolvedValue(
           response(400, {
-            message: ['valorObjetivo debe ser mayor que 0', 'tipoMeta debe ser un valor válido'],
+            message: ['targetValue debe ser mayor que 0', 'goalType debe ser un valor válido'],
           }),
         );
 

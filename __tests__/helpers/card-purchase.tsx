@@ -38,7 +38,7 @@ export const FOOD = {
   name: 'Alimentación',
   type: 'EXPENSE' as const,
   isDefault: true,
-  systemKey: 'FOOD',
+  systemKey: 'FOOD' as const,
   entries: 0,
 };
 
