@@ -1,6 +1,6 @@
-import { LANGUAGE } from '@/lib/utils/language';
+import { LANGUAGE, type Language } from '@/lib/utils/language';
 
-// Diccionario de la interfaz (ADR-0018). `en` tiene el tipo de `es`: si falta un texto en inglés, tsc falla.
+// Diccionario de la interfaz (ADR-0018): cada clave con sus idiomas juntos.
 // Los datos variables van como parámetros y cada frase se escribe completa en cada idioma.
 // ponytail: faltan reportes, ahorro, tarjetas, préstamos, categorías y perfil (segunda entrega del issue #78).
 
@@ -10,398 +10,381 @@ const inProgressEs = (thing: string) =>
 const saveRecordFailedEs = (thing: string) =>
   `No pudimos guardar tu ${thing}. Revisa los datos e inténtalo de nuevo.`;
 
-const es = {
+type Purchase = {
+  amount: string;
+  category: string;
+  card: string;
+  count: number;
+  installment: string;
+};
+
+const DICTIONARY = {
   // Comunes
-  back: 'Atrás',
-  goBack: 'Volver',
-  next: 'Siguiente',
-  save: 'Guardar',
-  cancel: 'Cancelar',
-  remove: 'Eliminar',
-  close: 'Cerrar',
-  retry: 'Reintentar',
-  income: 'Ingreso',
-  expense: 'Egreso',
-  cash: 'Efectivo',
-  debitCard: 'Tarjeta débito',
-  creditCard: 'Tarjeta crédito',
-  creditCardTitle: 'Tarjeta de crédito',
-  transfer: 'Transferencia',
-  today: 'Hoy',
-  yesterday: 'Ayer',
-  otherDate: 'Otra fecha',
-  networkError: 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.',
+  back: { es: 'Atrás', en: 'Back' },
+  goBack: { es: 'Volver', en: 'Back' },
+  next: { es: 'Siguiente', en: 'Next' },
+  save: { es: 'Guardar', en: 'Save' },
+  cancel: { es: 'Cancelar', en: 'Cancel' },
+  remove: { es: 'Eliminar', en: 'Delete' },
+  close: { es: 'Cerrar', en: 'Close' },
+  retry: { es: 'Reintentar', en: 'Try again' },
+  income: { es: 'Ingreso', en: 'Income' },
+  expense: { es: 'Egreso', en: 'Expense' },
+  cash: { es: 'Efectivo', en: 'Cash' },
+  debitCard: { es: 'Tarjeta débito', en: 'Debit card' },
+  creditCard: { es: 'Tarjeta crédito', en: 'Credit card' },
+  creditCardTitle: { es: 'Tarjeta de crédito', en: 'Credit card' },
+  transfer: { es: 'Transferencia', en: 'Bank transfer' },
+  today: { es: 'Hoy', en: 'Today' },
+  yesterday: { es: 'Ayer', en: 'Yesterday' },
+  otherDate: { es: 'Otra fecha', en: 'Another date' },
+  networkError: {
+    es: 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.',
+    en: "We can't reach the server. Check your internet connection and try again.",
+  },
 
   // Fechas
-  weekDays: ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sa', 'Do'],
-  calendarTitle: (month: string, year: number) =>
-    `${month.charAt(0).toUpperCase()}${month.slice(1)} de ${year}`,
-  previousMonth: 'Mes anterior',
-  nextMonth: 'Mes siguiente',
+  weekDays: {
+    es: ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sa', 'Do'],
+    en: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
+  },
+  calendarTitle: {
+    es: (month: string, year: number) =>
+      `${month.charAt(0).toUpperCase()}${month.slice(1)} de ${year}`,
+    en: (month: string, year: number) => `${month} ${year}`,
+  },
+  previousMonth: { es: 'Mes anterior', en: 'Previous month' },
+  nextMonth: { es: 'Mes siguiente', en: 'Next month' },
 
   // Pantalla no encontrada
-  notFoundTitle: 'Pantalla no encontrada',
-  notFoundMessage: 'Esta pantalla no existe.',
-  backToHome: 'Volver al inicio',
+  notFoundTitle: { es: 'Pantalla no encontrada', en: 'Screen not found' },
+  notFoundMessage: { es: 'Esta pantalla no existe.', en: "This screen doesn't exist." },
+  backToHome: { es: 'Volver al inicio', en: 'Back to home' },
 
   // Inicio de sesión
-  tagline: 'Tus finanzas claras, sin hojas de cálculo.',
-  continueWithGoogle: 'Continuar con Google',
-  dataNotice: 'Al continuar aceptas el tratamiento de tus datos.',
-  useTestSession: 'Entrar con sesión de prueba',
-  accountNotVerified: 'No pudimos verificar tu cuenta. Inténtalo de nuevo.',
-  signInFailed: 'No pudimos iniciar tu sesión. Inténtalo de nuevo en unos minutos.',
-  testSessionUnavailable:
-    'La sesión de prueba no está disponible. En el backend revisa NODE_ENV=development y DEV_SESSION_ENABLED=true.',
+  tagline: {
+    es: 'Tus finanzas claras, sin hojas de cálculo.',
+    en: 'Your money made clear, no spreadsheets.',
+  },
+  continueWithGoogle: { es: 'Continuar con Google', en: 'Continue with Google' },
+  dataNotice: {
+    es: 'Al continuar aceptas el tratamiento de tus datos.',
+    en: 'By continuing, you agree to how we handle your data.',
+  },
+  useTestSession: { es: 'Entrar con sesión de prueba', en: 'Use test session' },
+  accountNotVerified: {
+    es: 'No pudimos verificar tu cuenta. Inténtalo de nuevo.',
+    en: "We couldn't verify your account. Please try again.",
+  },
+  signInFailed: {
+    es: 'No pudimos iniciar tu sesión. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't sign you in. Please try again in a few minutes.",
+  },
+  testSessionUnavailable: {
+    es: 'La sesión de prueba no está disponible. En el backend revisa NODE_ENV=development y DEV_SESSION_ENABLED=true.',
+    en: "The test session isn't available. In the backend, check NODE_ENV=development and DEV_SESSION_ENABLED=true.",
+  },
 
   // Inicio
-  greeting: (name?: string) => `Hola, ${name ?? ''}`,
-  addIncome: 'Registrar ingreso',
-  addExpense: 'Registrar egreso',
-  transactions: 'Movimientos',
-  reports: 'Reportes',
-  savingsGoal: 'Meta de ahorro',
-  cards: 'Tarjetas',
-  loans: 'Préstamos',
-  myCategories: 'Mis categorías',
-  myProfile: 'Mi perfil',
+  greeting: {
+    es: (name?: string) => `Hola, ${name ?? ''}`,
+    en: (name?: string) => `Hi, ${name ?? ''}`,
+  },
+  addIncome: { es: 'Registrar ingreso', en: 'Add income' },
+  addExpense: { es: 'Registrar egreso', en: 'Add expense' },
+  transactions: { es: 'Movimientos', en: 'Transactions' },
+  reports: { es: 'Reportes', en: 'Reports' },
+  savingsGoal: { es: 'Meta de ahorro', en: 'Savings goal' },
+  cards: { es: 'Tarjetas', en: 'Cards' },
+  loans: { es: 'Préstamos', en: 'Loans' },
+  myCategories: { es: 'Mis categorías', en: 'My categories' },
+  myProfile: { es: 'Mi perfil', en: 'My profile' },
 
   // Registro: encabezado, monto y categoría
-  newExpense: 'Nuevo egreso',
-  newIncome: 'Nuevo ingreso',
-  stepCount: (step: number, total: number) => `${step} de ${total}`,
-  stepLabel: (step: number, total: number) => `Paso ${step} de ${total}`,
-  howMuchSpent: '¿Cuánto gastaste?',
-  howMuchReceived: '¿Cuánto recibiste?',
-  amountInPesos: 'Monto en pesos',
-  colombianPesos: 'Pesos colombianos (COP)',
-  whichCategory: '¿En qué categoría?',
-  loadingCategories: 'Cargando categorías',
-  searchCategory: 'Buscar categoría',
-  noCategoriesFound: 'No encontramos categorías con ese nombre.',
-  personal: 'Personal',
-  addCategory: 'Agregar categoría',
-  addCategoryButton: '+ Agregar categoría',
-  categoriesLoadFailed: 'No pudimos cargar tus categorías. Inténtalo de nuevo en unos minutos.',
+  newExpense: { es: 'Nuevo egreso', en: 'New expense' },
+  newIncome: { es: 'Nuevo ingreso', en: 'New income' },
+  stepCount: {
+    es: (step: number, total: number) => `${step} de ${total}`,
+    en: (step: number, total: number) => `${step} of ${total}`,
+  },
+  stepLabel: {
+    es: (step: number, total: number) => `Paso ${step} de ${total}`,
+    en: (step: number, total: number) => `Step ${step} of ${total}`,
+  },
+  howMuchSpent: { es: '¿Cuánto gastaste?', en: 'How much did you spend?' },
+  howMuchReceived: { es: '¿Cuánto recibiste?', en: 'How much did you receive?' },
+  amountInPesos: { es: 'Monto en pesos', en: 'Amount in pesos' },
+  colombianPesos: { es: 'Pesos colombianos (COP)', en: 'Colombian pesos (COP)' },
+  whichCategory: { es: '¿En qué categoría?', en: 'Which category?' },
+  loadingCategories: { es: 'Cargando categorías', en: 'Loading categories' },
+  searchCategory: { es: 'Buscar categoría', en: 'Search category' },
+  noCategoriesFound: {
+    es: 'No encontramos categorías con ese nombre.',
+    en: "We couldn't find categories with that name.",
+  },
+  personal: { es: 'Personal', en: 'Personal' },
+  addCategory: { es: 'Agregar categoría', en: 'Add category' },
+  addCategoryButton: { es: '+ Agregar categoría', en: '+ Add category' },
+  categoriesLoadFailed: {
+    es: 'No pudimos cargar tus categorías. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load your categories. Please try again in a few minutes.",
+  },
 
   // Categoría nueva
-  newCategory: 'Nueva categoría',
-  type: 'Tipo',
-  name: 'Nombre',
-  categoryExample: 'Ej. Mascotas',
-  categoryNameRequired: 'Escribe un nombre para la categoría.',
-  categoryNameTooLong: 'El nombre puede tener hasta 40 letras.',
-  categoryExists: 'Ya existe una categoría con ese nombre. Prueba con otro.',
-  saveCategoryFailed: 'No pudimos guardar la categoría. Revisa el nombre e inténtalo de nuevo.',
+  newCategory: { es: 'Nueva categoría', en: 'New category' },
+  type: { es: 'Tipo', en: 'Type' },
+  name: { es: 'Nombre', en: 'Name' },
+  categoryExample: { es: 'Ej. Mascotas', en: 'E.g. Pets' },
+  categoryNameRequired: {
+    es: 'Escribe un nombre para la categoría.',
+    en: 'Enter a name for the category.',
+  },
+  categoryNameTooLong: {
+    es: 'El nombre puede tener hasta 40 letras.',
+    en: 'The name can have up to 40 characters.',
+  },
+  categoryExists: {
+    es: 'Ya existe una categoría con ese nombre. Prueba con otro.',
+    en: 'A category with that name already exists. Try another one.',
+  },
+  saveCategoryFailed: {
+    es: 'No pudimos guardar la categoría. Revisa el nombre e inténtalo de nuevo.',
+    en: "We couldn't save the category. Check the name and try again.",
+  },
 
   // Método de pago y tarjeta
-  howDidYouPay: '¿Cómo pagaste?',
-  howDidYouReceive: '¿Cómo lo recibiste?',
-  whichCard: '¿Con cuál tarjeta fue?',
-  loadingCards: 'Cargando tus tarjetas',
-  noCardsYet: 'Todavía no tienes tarjetas. Agrega la primera para continuar.',
-  addCard: '+ Agregar tarjeta',
-  rate: (rate: string) => `Tasa ${rate} % E.A.`,
-  cardsLoadFailed: 'No pudimos cargar tus tarjetas. Inténtalo de nuevo en unos minutos.',
-  newCard: 'Nueva tarjeta',
-  alias: 'Alias',
-  aliasExample: 'Ej: Visa Bancolombia',
-  interestRate: 'Tasa de interés E.A.',
-  rateExample: 'Ej: 24%',
-  interestFreeSingle: 'Compras a 1 cuota sin intereses',
-  saveCard: 'Guardar tarjeta',
-  aliasRequired: 'Escribe un alias para tu tarjeta.',
-  aliasTooLong: 'El alias no puede tener más de 50 caracteres.',
-  rateRequired: 'Escribe la tasa de interés. Si tu tarjeta no cobra intereses, escribe 0.',
-  rateTooHigh: 'La tasa no puede pasar de 100.',
-  cardExists: 'Ya tienes una tarjeta con ese alias. Elige otro.',
-  saveCardFailed: 'No pudimos guardar tu tarjeta. Revisa los datos e inténtalo de nuevo.',
+  howDidYouPay: { es: '¿Cómo pagaste?', en: 'How did you pay?' },
+  howDidYouReceive: { es: '¿Cómo lo recibiste?', en: 'How did you receive it?' },
+  whichCard: { es: '¿Con cuál tarjeta fue?', en: 'Which card did you use?' },
+  loadingCards: { es: 'Cargando tus tarjetas', en: 'Loading your cards' },
+  noCardsYet: {
+    es: 'Todavía no tienes tarjetas. Agrega la primera para continuar.',
+    en: "You don't have any cards yet. Add your first one to continue.",
+  },
+  addCard: { es: '+ Agregar tarjeta', en: '+ Add card' },
+  rate: {
+    es: (rate: string) => `Tasa ${rate} % E.A.`,
+    en: (rate: string) => `Yearly rate ${rate} %`,
+  },
+  cardsLoadFailed: {
+    es: 'No pudimos cargar tus tarjetas. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load your cards. Please try again in a few minutes.",
+  },
+  newCard: { es: 'Nueva tarjeta', en: 'New card' },
+  alias: { es: 'Alias', en: 'Nickname' },
+  aliasExample: { es: 'Ej: Visa Bancolombia', en: 'E.g. Visa Bancolombia' },
+  interestRate: { es: 'Tasa de interés E.A.', en: 'Yearly rate' },
+  rateExample: { es: 'Ej: 24%', en: 'E.g. 24%' },
+  interestFreeSingle: {
+    es: 'Compras a 1 cuota sin intereses',
+    en: 'No interest on 1-installment purchases',
+  },
+  saveCard: { es: 'Guardar tarjeta', en: 'Save card' },
+  aliasRequired: { es: 'Escribe un alias para tu tarjeta.', en: 'Enter a nickname for your card.' },
+  aliasTooLong: {
+    es: 'El alias no puede tener más de 50 caracteres.',
+    en: "The nickname can't be longer than 50 characters.",
+  },
+  rateRequired: {
+    es: 'Escribe la tasa de interés. Si tu tarjeta no cobra intereses, escribe 0.',
+    en: "Enter the interest rate. If your card doesn't charge interest, enter 0.",
+  },
+  rateTooHigh: { es: 'La tasa no puede pasar de 100.', en: "The rate can't be more than 100." },
+  cardExists: {
+    es: 'Ya tienes una tarjeta con ese alias. Elige otro.',
+    en: 'You already have a card with that nickname. Choose another one.',
+  },
+  saveCardFailed: {
+    es: 'No pudimos guardar tu tarjeta. Revisa los datos e inténtalo de nuevo.',
+    en: "We couldn't save your card. Check the details and try again.",
+  },
 
   // Cuotas
-  howManyInstallments: '¿Cuántas cuotas?',
-  installments: (count: number) => (count === 1 ? '1 cuota' : `${count} cuotas`),
-  other: 'Otra',
-  installmentCount: 'Número de cuotas',
-  installmentsRange: (max: number) => `Las cuotas van de 1 a ${max}.`,
-  firstPaymentQuestion: '¿En qué mes pagas la primera cuota?',
-  calculatingInstallment: 'Calculando tu cuota',
-  estimatedInstallment: 'Cuota estimada',
-  singleInstallmentNoInterest: '1 cuota: pago único, sin interés.',
-  installmentNote: 'Estimado con la tasa de tu tarjeta. El valor real de tu extracto puede variar.',
-  cardGone: 'Esta tarjeta ya no existe. Vuelve atrás y elige otra.',
-  installmentPreviewFailed: 'No pudimos calcular tu cuota. Inténtalo de nuevo.',
+  howManyInstallments: { es: '¿Cuántas cuotas?', en: 'How many installments?' },
+  installments: {
+    es: (count: number) => (count === 1 ? '1 cuota' : `${count} cuotas`),
+    en: (count: number) => (count === 1 ? '1 installment' : `${count} installments`),
+  },
+  other: { es: 'Otra', en: 'Other' },
+  installmentCount: { es: 'Número de cuotas', en: 'Number of installments' },
+  installmentsRange: {
+    es: (max: number) => `Las cuotas van de 1 a ${max}.`,
+    en: (max: number) => `Choose from 1 to ${max} installments.`,
+  },
+  firstPaymentQuestion: {
+    es: '¿En qué mes pagas la primera cuota?',
+    en: 'In which month do you pay the first installment?',
+  },
+  calculatingInstallment: { es: 'Calculando tu cuota', en: 'Calculating your installment' },
+  estimatedInstallment: { es: 'Cuota estimada', en: 'Estimated installment' },
+  singleInstallmentNoInterest: {
+    es: '1 cuota: pago único, sin interés.',
+    en: '1 installment: single payment, no interest.',
+  },
+  installmentNote: {
+    es: 'Estimado con la tasa de tu tarjeta. El valor real de tu extracto puede variar.',
+    en: "Estimated with your card's rate. The actual amount on your statement may differ.",
+  },
+  cardGone: {
+    es: 'Esta tarjeta ya no existe. Vuelve atrás y elige otra.',
+    en: 'This card no longer exists. Go back and choose another one.',
+  },
+  installmentPreviewFailed: {
+    es: 'No pudimos calcular tu cuota. Inténtalo de nuevo.',
+    en: "We couldn't calculate your installment. Please try again.",
+  },
 
   // Fecha, nota, resumen y confirmación
-  whenWasIt: '¿Cuándo fue?',
-  addNoteQuestion: '¿Quieres agregar una nota?',
-  optional: 'Opcional',
-  noteExample: 'Ej: almuerzo con el equipo',
-  note: 'Nota',
-  summary: 'Resumen',
-  amount: 'Valor',
-  category: 'Categoría',
-  method: 'Método',
-  card: 'Tarjeta',
-  installmentsLabel: 'Cuotas',
-  firstPayment: 'Primer pago',
-  lastPayment: 'Último pago',
-  date: 'Fecha',
-  allSet: '¡Listo!',
-  done: 'Listo',
-  expenseSaved: (amount: string, category: string) =>
-    `Registramos tu egreso de $ ${amount} en ${category}.`,
-  incomeSaved: (amount: string, category: string) =>
-    `Registramos tu ingreso de $ ${amount} en ${category}.`,
-  purchaseSaved: (p: {
-    amount: string;
-    category: string;
-    card: string;
-    count: number;
-    installment: string;
-  }) =>
-    `Registramos tu compra de $ ${p.amount} en ${p.category} con ${p.card}, ${
-      p.count === 1 ? 'en 1 cuota' : `a ${p.count} cuotas`
-    } de $ ${p.installment}.`,
+  whenWasIt: { es: '¿Cuándo fue?', en: 'When was it?' },
+  addNoteQuestion: { es: '¿Quieres agregar una nota?', en: 'Want to add a note?' },
+  optional: { es: 'Opcional', en: 'Optional' },
+  noteExample: { es: 'Ej: almuerzo con el equipo', en: 'E.g. lunch with the team' },
+  note: { es: 'Nota', en: 'Note' },
+  summary: { es: 'Resumen', en: 'Summary' },
+  amount: { es: 'Valor', en: 'Amount' },
+  category: { es: 'Categoría', en: 'Category' },
+  method: { es: 'Método', en: 'Method' },
+  card: { es: 'Tarjeta', en: 'Card' },
+  installmentsLabel: { es: 'Cuotas', en: 'Installments' },
+  firstPayment: { es: 'Primer pago', en: 'First payment' },
+  lastPayment: { es: 'Último pago', en: 'Last payment' },
+  date: { es: 'Fecha', en: 'Date' },
+  allSet: { es: '¡Listo!', en: 'All set!' },
+  done: { es: 'Listo', en: 'Done' },
+  expenseSaved: {
+    es: (amount: string, category: string) =>
+      `Registramos tu egreso de $ ${amount} en ${category}.`,
+    en: (amount: string, category: string) =>
+      `We recorded your $ ${amount} expense in ${category}.`,
+  },
+  incomeSaved: {
+    es: (amount: string, category: string) =>
+      `Registramos tu ingreso de $ ${amount} en ${category}.`,
+    en: (amount: string, category: string) => `We recorded your $ ${amount} income in ${category}.`,
+  },
+  purchaseSaved: {
+    es: (p: Purchase) =>
+      `Registramos tu compra de $ ${p.amount} en ${p.category} con ${p.card}, ${
+        p.count === 1 ? 'en 1 cuota' : `a ${p.count} cuotas`
+      } de $ ${p.installment}.`,
+    en: (p: Purchase) =>
+      p.count === 1
+        ? `We recorded your $ ${p.amount} purchase in ${p.category} with ${p.card}, paid in 1 installment of $ ${p.installment}.`
+        : `We recorded your $ ${p.amount} purchase in ${p.category} with ${p.card}, split into ${p.count} installments of $ ${p.installment}.`,
+  },
 
   // Errores al guardar el registro
-  inProgress: inProgressEs,
-  saveRecordFailed: saveRecordFailedEs,
-  categoryGone: 'Esta categoría ya no existe. Vuelve atrás y elige otra.',
-  cardOrCategoryGone:
-    'La tarjeta o la categoría que elegiste ya no existe. Vuelve atrás y elige otra.',
+  // Lo que todavía no tiene frase en inglés (segunda entrega) se dice completo en español
+  inProgress: {
+    es: inProgressEs,
+    en: (thing: string) =>
+      ({
+        movimiento: 'Your transaction is still being saved. Wait a few seconds and try again.',
+        compra: 'Your purchase is still being saved. Wait a few seconds and try again.',
+        categoría: 'Your category is still being saved. Wait a few seconds and try again.',
+        tarjeta: 'Your card is still being saved. Wait a few seconds and try again.',
+      })[thing] ?? inProgressEs(thing),
+  },
+  saveRecordFailed: {
+    es: saveRecordFailedEs,
+    en: (thing: string) =>
+      ({
+        movimiento: "We couldn't save your transaction. Check the details and try again.",
+        compra: "We couldn't save your purchase. Check the details and try again.",
+      })[thing] ?? saveRecordFailedEs(thing),
+  },
+  categoryGone: {
+    es: 'Esta categoría ya no existe. Vuelve atrás y elige otra.',
+    en: 'This category no longer exists. Go back and choose another one.',
+  },
+  cardOrCategoryGone: {
+    es: 'La tarjeta o la categoría que elegiste ya no existe. Vuelve atrás y elige otra.',
+    en: 'The card or category you chose no longer exists. Go back and choose another one.',
+  },
 
   // Movimientos
-  from: 'Desde',
-  to: 'Hasta',
-  noDate: 'sin fecha',
-  emptyDate: 'dd/mm/aaaa',
-  clearDate: 'Quitar esta fecha',
-  loadingTransactions: 'Cargando tus movimientos',
-  noTransactions: 'No hay movimientos en este periodo.',
-  loadingMore: 'Cargando más…',
-  transactionsLoadFailed: 'No pudimos cargar tus movimientos. Inténtalo de nuevo en unos minutos.',
-  moreTransactionsLoadFailed:
-    'No pudimos cargar más movimientos. Inténtalo de nuevo en unos minutos.',
-  noCategory: 'Sin categoría',
-  moneyReceived: 'Dinero recibido',
-  cardPayment: 'Pago de tarjeta',
-  debtPayment: 'Abono a una deuda',
+  from: { es: 'Desde', en: 'From' },
+  to: { es: 'Hasta', en: 'To' },
+  noDate: { es: 'sin fecha', en: 'no date' },
+  emptyDate: { es: 'dd/mm/aaaa', en: 'Any date' },
+  clearDate: { es: 'Quitar esta fecha', en: 'Clear this date' },
+  loadingTransactions: { es: 'Cargando tus movimientos', en: 'Loading your transactions' },
+  noTransactions: {
+    es: 'No hay movimientos en este periodo.',
+    en: 'No transactions in this period.',
+  },
+  loadingMore: { es: 'Cargando más…', en: 'Loading more…' },
+  transactionsLoadFailed: {
+    es: 'No pudimos cargar tus movimientos. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load your transactions. Please try again in a few minutes.",
+  },
+  moreTransactionsLoadFailed: {
+    es: 'No pudimos cargar más movimientos. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load more transactions. Please try again in a few minutes.",
+  },
+  noCategory: { es: 'Sin categoría', en: 'No category' },
+  moneyReceived: { es: 'Dinero recibido', en: 'Money received' },
+  cardPayment: { es: 'Pago de tarjeta', en: 'Card payment' },
+  debtPayment: { es: 'Abono a una deuda', en: 'Debt payment' },
 
   // Editar y eliminar
-  editTransaction: 'Editar movimiento',
-  paymentMethod: 'Método de pago',
-  choose: 'Elegir',
-  description: 'Descripción (opcional)',
-  addNote: 'Agrega una nota',
-  saveChanges: 'Guardar cambios',
-  deleteTransaction: 'Eliminar movimiento',
-  cardNoticeOnEdit:
-    'Las compras con tarjeta de crédito se registran desde «Registrar egreso». Aquí elige otro método.',
-  chooseIncomeCategory: 'Elige una categoría de ingreso para guardar.',
-  chooseExpenseCategory: 'Elige una categoría de egreso para guardar.',
-  categoryGoneOnEdit: 'Esta categoría ya no existe. Elige otra.',
-  transactionGone: 'Este movimiento ya no existe.',
-  cannotEditHere: 'Este movimiento viene de tarjetas o deudas y no se puede cambiar aquí.',
-  saveChangesFailed: 'No pudimos guardar los cambios. Revisa los datos e inténtalo de nuevo.',
-  deleteTransactionQuestion: '¿Eliminar este movimiento?',
-  deleteTransactionDetail: (title: string, amount: string, date: string) =>
-    `${title} · $ ${amount} · ${date} Esta acción no se puede deshacer.`,
-  cannotDeleteHere: 'Este movimiento viene de tarjetas o deudas y no se puede eliminar aquí.',
-  deleteTransactionFailed: 'No pudimos eliminar el movimiento. Inténtalo de nuevo en unos minutos.',
+  editTransaction: { es: 'Editar movimiento', en: 'Edit transaction' },
+  paymentMethod: { es: 'Método de pago', en: 'Payment method' },
+  choose: { es: 'Elegir', en: 'Choose' },
+  description: { es: 'Descripción (opcional)', en: 'Description (optional)' },
+  addNote: { es: 'Agrega una nota', en: 'Add a note' },
+  saveChanges: { es: 'Guardar cambios', en: 'Save changes' },
+  deleteTransaction: { es: 'Eliminar movimiento', en: 'Delete transaction' },
+  cardNoticeOnEdit: {
+    es: 'Las compras con tarjeta de crédito se registran desde «Registrar egreso». Aquí elige otro método.',
+    en: 'Credit card purchases are added with “Add expense”. Choose another method here.',
+  },
+  chooseIncomeCategory: {
+    es: 'Elige una categoría de ingreso para guardar.',
+    en: 'Choose an income category to save.',
+  },
+  chooseExpenseCategory: {
+    es: 'Elige una categoría de egreso para guardar.',
+    en: 'Choose an expense category to save.',
+  },
+  categoryGoneOnEdit: {
+    es: 'Esta categoría ya no existe. Elige otra.',
+    en: 'This category no longer exists. Choose another one.',
+  },
+  transactionGone: {
+    es: 'Este movimiento ya no existe.',
+    en: 'This transaction no longer exists.',
+  },
+  cannotEditHere: {
+    es: 'Este movimiento viene de tarjetas o deudas y no se puede cambiar aquí.',
+    en: "This transaction comes from cards or debts and can't be changed here.",
+  },
+  saveChangesFailed: {
+    es: 'No pudimos guardar los cambios. Revisa los datos e inténtalo de nuevo.',
+    en: "We couldn't save your changes. Check the details and try again.",
+  },
+  deleteTransactionQuestion: { es: '¿Eliminar este movimiento?', en: 'Delete this transaction?' },
+  deleteTransactionDetail: {
+    es: (title: string, amount: string, date: string) =>
+      `${title} · $ ${amount} · ${date} Esta acción no se puede deshacer.`,
+    en: (title: string, amount: string, date: string) =>
+      `${title} · $ ${amount} · ${date} This can't be undone.`,
+  },
+  cannotDeleteHere: {
+    es: 'Este movimiento viene de tarjetas o deudas y no se puede eliminar aquí.',
+    en: "This transaction comes from cards or debts and can't be deleted here.",
+  },
+  deleteTransactionFailed: {
+    es: 'No pudimos eliminar el movimiento. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't delete the transaction. Please try again in a few minutes.",
+  },
 };
 
-// Lo que todavía no tiene frase en inglés (segunda entrega) se dice completo en español
-const IN_PROGRESS_EN: Record<string, string> = {
-  movimiento: 'Your transaction is still being saved. Wait a few seconds and try again.',
-  compra: 'Your purchase is still being saved. Wait a few seconds and try again.',
-  categoría: 'Your category is still being saved. Wait a few seconds and try again.',
-  tarjeta: 'Your card is still being saved. Wait a few seconds and try again.',
-};
-const SAVE_RECORD_FAILED_EN: Record<string, string> = {
-  movimiento: "We couldn't save your transaction. Check the details and try again.",
-  compra: "We couldn't save your purchase. Check the details and try again.",
-};
-
-const en: typeof es = {
-  back: 'Back',
-  goBack: 'Back',
-  next: 'Next',
-  save: 'Save',
-  cancel: 'Cancel',
-  remove: 'Delete',
-  close: 'Close',
-  retry: 'Try again',
-  income: 'Income',
-  expense: 'Expense',
-  cash: 'Cash',
-  debitCard: 'Debit card',
-  creditCard: 'Credit card',
-  creditCardTitle: 'Credit card',
-  transfer: 'Bank transfer',
-  today: 'Today',
-  yesterday: 'Yesterday',
-  otherDate: 'Another date',
-  networkError: "We can't reach the server. Check your internet connection and try again.",
-
-  weekDays: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
-  calendarTitle: (month, year) => `${month} ${year}`,
-  previousMonth: 'Previous month',
-  nextMonth: 'Next month',
-
-  notFoundTitle: 'Screen not found',
-  notFoundMessage: "This screen doesn't exist.",
-  backToHome: 'Back to home',
-
-  tagline: 'Your money made clear, no spreadsheets.',
-  continueWithGoogle: 'Continue with Google',
-  dataNotice: 'By continuing, you agree to how we handle your data.',
-  useTestSession: 'Use test session',
-  accountNotVerified: "We couldn't verify your account. Please try again.",
-  signInFailed: "We couldn't sign you in. Please try again in a few minutes.",
-  testSessionUnavailable:
-    "The test session isn't available. In the backend, check NODE_ENV=development and DEV_SESSION_ENABLED=true.",
-
-  greeting: (name) => `Hi, ${name ?? ''}`,
-  addIncome: 'Add income',
-  addExpense: 'Add expense',
-  transactions: 'Transactions',
-  reports: 'Reports',
-  savingsGoal: 'Savings goal',
-  cards: 'Cards',
-  loans: 'Loans',
-  myCategories: 'My categories',
-  myProfile: 'My profile',
-
-  newExpense: 'New expense',
-  newIncome: 'New income',
-  stepCount: (step, total) => `${step} of ${total}`,
-  stepLabel: (step, total) => `Step ${step} of ${total}`,
-  howMuchSpent: 'How much did you spend?',
-  howMuchReceived: 'How much did you receive?',
-  amountInPesos: 'Amount in pesos',
-  colombianPesos: 'Colombian pesos (COP)',
-  whichCategory: 'Which category?',
-  loadingCategories: 'Loading categories',
-  searchCategory: 'Search category',
-  noCategoriesFound: "We couldn't find categories with that name.",
-  personal: 'Personal',
-  addCategory: 'Add category',
-  addCategoryButton: '+ Add category',
-  categoriesLoadFailed: "We couldn't load your categories. Please try again in a few minutes.",
-
-  newCategory: 'New category',
-  type: 'Type',
-  name: 'Name',
-  categoryExample: 'E.g. Pets',
-  categoryNameRequired: 'Enter a name for the category.',
-  categoryNameTooLong: 'The name can have up to 40 characters.',
-  categoryExists: 'A category with that name already exists. Try another one.',
-  saveCategoryFailed: "We couldn't save the category. Check the name and try again.",
-
-  howDidYouPay: 'How did you pay?',
-  howDidYouReceive: 'How did you receive it?',
-  whichCard: 'Which card did you use?',
-  loadingCards: 'Loading your cards',
-  noCardsYet: "You don't have any cards yet. Add your first one to continue.",
-  addCard: '+ Add card',
-  rate: (rate) => `Yearly rate ${rate} %`,
-  cardsLoadFailed: "We couldn't load your cards. Please try again in a few minutes.",
-  newCard: 'New card',
-  alias: 'Nickname',
-  aliasExample: 'E.g. Visa Bancolombia',
-  interestRate: 'Yearly rate',
-  rateExample: 'E.g. 24%',
-  interestFreeSingle: 'No interest on 1-installment purchases',
-  saveCard: 'Save card',
-  aliasRequired: 'Enter a nickname for your card.',
-  aliasTooLong: "The nickname can't be longer than 50 characters.",
-  rateRequired: "Enter the interest rate. If your card doesn't charge interest, enter 0.",
-  rateTooHigh: "The rate can't be more than 100.",
-  cardExists: 'You already have a card with that nickname. Choose another one.',
-  saveCardFailed: "We couldn't save your card. Check the details and try again.",
-
-  howManyInstallments: 'How many installments?',
-  installments: (count) => (count === 1 ? '1 installment' : `${count} installments`),
-  other: 'Other',
-  installmentCount: 'Number of installments',
-  installmentsRange: (max) => `Choose from 1 to ${max} installments.`,
-  firstPaymentQuestion: 'In which month do you pay the first installment?',
-  calculatingInstallment: 'Calculating your installment',
-  estimatedInstallment: 'Estimated installment',
-  singleInstallmentNoInterest: '1 installment: single payment, no interest.',
-  installmentNote:
-    "Estimated with your card's rate. The actual amount on your statement may differ.",
-  cardGone: 'This card no longer exists. Go back and choose another one.',
-  installmentPreviewFailed: "We couldn't calculate your installment. Please try again.",
-
-  whenWasIt: 'When was it?',
-  addNoteQuestion: 'Want to add a note?',
-  optional: 'Optional',
-  noteExample: 'E.g. lunch with the team',
-  note: 'Note',
-  summary: 'Summary',
-  amount: 'Amount',
-  category: 'Category',
-  method: 'Method',
-  card: 'Card',
-  installmentsLabel: 'Installments',
-  firstPayment: 'First payment',
-  lastPayment: 'Last payment',
-  date: 'Date',
-  allSet: 'All set!',
-  done: 'Done',
-  expenseSaved: (amount, category) => `We recorded your $ ${amount} expense in ${category}.`,
-  incomeSaved: (amount, category) => `We recorded your $ ${amount} income in ${category}.`,
-  purchaseSaved: (p) =>
-    p.count === 1
-      ? `We recorded your $ ${p.amount} purchase in ${p.category} with ${p.card}, paid in 1 installment of $ ${p.installment}.`
-      : `We recorded your $ ${p.amount} purchase in ${p.category} with ${p.card}, split into ${p.count} installments of $ ${p.installment}.`,
-
-  inProgress: (thing) => IN_PROGRESS_EN[thing] ?? inProgressEs(thing),
-  saveRecordFailed: (thing) => SAVE_RECORD_FAILED_EN[thing] ?? saveRecordFailedEs(thing),
-  categoryGone: 'This category no longer exists. Go back and choose another one.',
-  cardOrCategoryGone:
-    'The card or category you chose no longer exists. Go back and choose another one.',
-
-  from: 'From',
-  to: 'To',
-  noDate: 'no date',
-  emptyDate: 'Any date',
-  clearDate: 'Clear this date',
-  loadingTransactions: 'Loading your transactions',
-  noTransactions: 'No transactions in this period.',
-  loadingMore: 'Loading more…',
-  transactionsLoadFailed: "We couldn't load your transactions. Please try again in a few minutes.",
-  moreTransactionsLoadFailed:
-    "We couldn't load more transactions. Please try again in a few minutes.",
-  noCategory: 'No category',
-  moneyReceived: 'Money received',
-  cardPayment: 'Card payment',
-  debtPayment: 'Debt payment',
-
-  editTransaction: 'Edit transaction',
-  paymentMethod: 'Payment method',
-  choose: 'Choose',
-  description: 'Description (optional)',
-  addNote: 'Add a note',
-  saveChanges: 'Save changes',
-  deleteTransaction: 'Delete transaction',
-  cardNoticeOnEdit:
-    'Credit card purchases are added with “Add expense”. Choose another method here.',
-  chooseIncomeCategory: 'Choose an income category to save.',
-  chooseExpenseCategory: 'Choose an expense category to save.',
-  categoryGoneOnEdit: 'This category no longer exists. Choose another one.',
-  transactionGone: 'This transaction no longer exists.',
-  cannotEditHere: "This transaction comes from cards or debts and can't be changed here.",
-  saveChangesFailed: "We couldn't save your changes. Check the details and try again.",
-  deleteTransactionQuestion: 'Delete this transaction?',
-  deleteTransactionDetail: (title, amount, date) =>
-    `${title} · $ ${amount} · ${date} This can't be undone.`,
-  cannotDeleteHere: "This transaction comes from cards or debts and can't be deleted here.",
-  deleteTransactionFailed: "We couldn't delete the transaction. Please try again in a few minutes.",
-};
-
-const DICTIONARY = LANGUAGE === 'en' ? en : es;
+// Aquí tsc comprueba que cada clave tenga todos los idiomas y del mismo tipo que el español (CA-RF47-05)
+const TEXTS: {
+  [K in keyof typeof DICTIONARY]: Record<Language, (typeof DICTIONARY)[K]['es']>;
+} = DICTIONARY;
 
 /** El texto en el idioma de la app. */
-export const t = <K extends keyof typeof es>(key: K): (typeof es)[K] => DICTIONARY[key];
+export const t = <K extends keyof typeof DICTIONARY>(key: K): (typeof DICTIONARY)[K]['es'] =>
+  TEXTS[key][LANGUAGE];
