@@ -1,3 +1,5 @@
+import { categoryName } from '@/lib/domain/categories';
+import { t } from '@/lib/domain/texts';
 import { Calendar } from '@/components/common/calendar';
 import { AmountField } from '@/components/common/amount-field';
 import { CategoryList } from '@/components/categories/category-list';
@@ -68,7 +70,7 @@ function SelectorField({
         onPress={onPress}
         className="h-12 flex-row items-center justify-between rounded-lg border border-border bg-card px-3"
       >
-        <Text className={cn(value === '' && 'text-muted-foreground')}>{value || 'Elegir'}</Text>
+        <Text className={cn(value === '' && 'text-muted-foreground')}>{value || t('choose')}</Text>
         <Text variant="muted">{open ? '˄' : '˅'}</Text>
       </Pressable>
       {open ? <View className="mt-2">{children}</View> : null}
@@ -86,7 +88,7 @@ function TypeSelector({
   return (
     <View className="mt-4 flex-row gap-2 rounded-full bg-muted p-1">
       {(['INCOME', 'EXPENSE'] as const).map((value) => {
-        const label = value === 'INCOME' ? 'Ingreso' : 'Egreso';
+        const label = value === 'INCOME' ? t('income') : t('expense');
         return (
           <Pressable
             key={value}
@@ -222,20 +224,20 @@ export function EditTransactionSheet({ item, onClose, onChanged }: Props) {
             <View className="flex-row items-center justify-between">
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Cerrar"
+                accessibilityLabel={t('close')}
                 onPress={onClose}
                 hitSlop={12}
               >
                 <Text className="text-xl">✕</Text>
               </Pressable>
-              <Text className="text-lg font-semibold">Editar movimiento</Text>
+              <Text className="text-lg font-semibold">{t('editTransaction')}</Text>
               <View className="w-5" />
             </View>
 
             <ScrollView keyboardShouldPersistTaps="handled">
               <TypeSelector type={form.type} onChange={changeType} />
 
-              <Field label="Valor">
+              <Field label={t('amount')}>
                 <AmountField
                   value={form.value}
                   onChange={(value) => change({ value })}
@@ -244,8 +246,8 @@ export function EditTransactionSheet({ item, onClose, onChanged }: Props) {
               </Field>
 
               <SelectorField
-                label="Categoría"
-                value={form.category?.name ?? ''}
+                label={t('category')}
+                value={form.category ? categoryName(form.category) : ''}
                 open={open === 'category'}
                 onPress={() => toggle('category')}
               >
@@ -261,7 +263,7 @@ export function EditTransactionSheet({ item, onClose, onChanged }: Props) {
               </SelectorField>
 
               <SelectorField
-                label="Método de pago"
+                label={t('paymentMethod')}
                 value={PAYMENT_METHOD_LABEL[form.method]}
                 open={open === 'method'}
                 onPress={() => toggle('method')}
@@ -270,7 +272,7 @@ export function EditTransactionSheet({ item, onClose, onChanged }: Props) {
               </SelectorField>
 
               <SelectorField
-                label="Fecha"
+                label={t('date')}
                 value={formatDdMmYyyy(form.date)}
                 open={open === 'date'}
                 onPress={() => toggle('date')}
@@ -284,14 +286,14 @@ export function EditTransactionSheet({ item, onClose, onChanged }: Props) {
                 />
               </SelectorField>
 
-              <Field label="Descripción (opcional)">
+              <Field label={t('description')}>
                 <TextInput
                   value={form.description}
                   onChangeText={(description) => change({ description })}
-                  placeholder="Agrega una nota"
+                  placeholder={t('addNote')}
                   placeholderTextColor="#757B81"
                   maxLength={MAX_DESCRIPTION}
-                  accessibilityLabel="Descripción (opcional)"
+                  accessibilityLabel={t('description')}
                   className="h-12 rounded-lg border border-border bg-card px-3 text-foreground"
                 />
               </Field>
@@ -316,7 +318,7 @@ export function EditTransactionSheet({ item, onClose, onChanged }: Props) {
                 {saving ? (
                   <ActivityIndicator />
                 ) : (
-                  <Text className="font-semibold">Guardar cambios</Text>
+                  <Text className="font-semibold">{t('saveChanges')}</Text>
                 )}
               </Button>
               <Button
@@ -325,7 +327,7 @@ export function EditTransactionSheet({ item, onClose, onChanged }: Props) {
                 disabled={saving}
                 onPress={() => setConfirming(true)}
               >
-                <Text className="font-semibold text-destructive">Eliminar movimiento</Text>
+                <Text className="font-semibold text-destructive">{t('deleteTransaction')}</Text>
               </Button>
             </ScrollView>
           </View>

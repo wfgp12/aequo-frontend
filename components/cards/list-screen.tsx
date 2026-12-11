@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { LoadFailure } from '@/lib/hooks/use-remote-list';
@@ -43,7 +44,7 @@ export function ListState({ loadingLabel, loading, failure, onRetry, children }:
         </Text>
         {failure.retry ? (
           <Button variant="outline" onPress={onRetry}>
-            <Text>Reintentar</Text>
+            <Text>{t('retry')}</Text>
           </Button>
         ) : null}
       </View>
@@ -66,7 +67,7 @@ export function ScreenFrame({ title, subtitle, header, sheet, children }: FrameP
         <View className="mb-1 flex-row items-center gap-3">
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Volver"
+            accessibilityLabel={t('goBack')}
             onPress={() => router.back()}
             hitSlop={12}
           >

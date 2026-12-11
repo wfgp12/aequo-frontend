@@ -1,12 +1,9 @@
+import { t } from '@/lib/domain/texts';
 import { Text } from '@/components/ui/text';
 import { toIsoDate, fromIsoDate, longDate, monthName } from '@/lib/utils/dates';
 import { cn } from '@/lib/utils/utils';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-
-const capitalized = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-
-const WEEK = ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sa', 'Do'];
 
 type Props = {
   /** Fecha elegida, en formato YYYY-MM-DD. */
@@ -39,18 +36,16 @@ export function Calendar({ value, onSelect }: Props) {
       <View className="flex-row items-center justify-between">
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Mes anterior"
+          accessibilityLabel={t('previousMonth')}
           onPress={() => shiftMonth(-1)}
           hitSlop={12}
         >
           <Text className="px-2 text-xl">‹</Text>
         </Pressable>
-        <Text className="font-semibold">
-          {capitalized(monthName(month))} de {year}
-        </Text>
+        <Text className="font-semibold">{t('calendarTitle')(monthName(month), year)}</Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Mes siguiente"
+          accessibilityLabel={t('nextMonth')}
           onPress={() => shiftMonth(1)}
           hitSlop={12}
         >
@@ -59,7 +54,7 @@ export function Calendar({ value, onSelect }: Props) {
       </View>
 
       <View className="mt-2 flex-row">
-        {WEEK.map((d) => (
+        {t('weekDays').map((d) => (
           <Text key={d} variant="muted" className="flex-1 text-center text-xs">
             {d}
           </Text>

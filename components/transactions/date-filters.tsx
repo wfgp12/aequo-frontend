@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { Calendar } from '@/components/common/calendar';
 import { Text } from '@/components/ui/text';
 import { formatDdMmYyyy, today } from '@/lib/utils/dates';
@@ -28,11 +29,11 @@ export function DateFilters({ from, to, onChange }: Props) {
       <View className="flex-row gap-3">
         {(['from', 'to'] as const).map((field) => (
           <View key={field} className="flex-1">
-            <Text className="text-xs font-semibold capitalize">{field}</Text>
+            <Text className="text-xs font-semibold">{t(field)}</Text>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${field === 'from' ? 'Desde' : 'Hasta'}: ${
-                values[field] ? formatDdMmYyyy(values[field]) : 'sin fecha'
+              accessibilityLabel={`${t(field)}: ${
+                values[field] ? formatDdMmYyyy(values[field]) : t('noDate')
               }`}
               accessibilityState={{ expanded: open === field }}
               onPress={() => toggle(field)}
@@ -42,7 +43,7 @@ export function DateFilters({ from, to, onChange }: Props) {
               )}
             >
               <Text className={cn('text-sm', !values[field] && 'text-muted-foreground')}>
-                {values[field] ? formatDdMmYyyy(values[field]) : 'dd/mm/aaaa'}
+                {values[field] ? formatDdMmYyyy(values[field]) : t('emptyDate')}
               </Text>
               <Text className="text-xs">📅</Text>
             </Pressable>
@@ -69,7 +70,7 @@ export function DateFilters({ from, to, onChange }: Props) {
               hitSlop={8}
             >
               <Text variant="muted" className="text-center text-xs underline">
-                Quitar esta fecha
+                {t('clearDate')}
               </Text>
             </Pressable>
           ) : null}

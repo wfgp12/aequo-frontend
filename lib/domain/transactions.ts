@@ -1,3 +1,6 @@
+import { t } from '@/lib/domain/texts';
+import { categoryName } from '@/lib/domain/categories';
+import { LANGUAGE } from '@/lib/utils/language';
 import { isCase, changeErrorMessage, hasCode } from '@/lib/domain/errors';
 import type { Category, TransactionType } from '@/lib/api/categories';
 import { formatPesos } from '@/lib/utils/money';
@@ -22,10 +25,10 @@ export function groupByDay(items: ListedTransaction[]): DaySection[] {
 }
 
 export const PAYMENT_METHOD_LABEL: Record<ListedPaymentMethod, string> = {
-  CASH: 'Efectivo',
-  DEBIT: 'Tarjeta débito',
-  CREDIT_CARD: 'Tarjeta crédito',
-  TRANSFER: 'Transferencia',
+  CASH: t('cash'),
+  DEBIT: t('debitCard'),
+  CREDIT_CARD: t('creditCard'),
+  TRANSFER: t('transfer'),
 };
 
 /** "− $ 45.000" para un egreso y "+ $ 3.400.000" para un ingreso. */
@@ -35,10 +38,24 @@ export function signedAmount(item: Pick<ListedTransaction, 'type' | 'amount'>) {
 
 /** Cómo se llaman los movimientos que no son ordinarios: no tienen categoría y se gestionan en su módulo. */
 const FLOW_TYPE_LABEL: Partial<Record<ListedTransaction['flowType'], string>> = {
-  BORROWED_MONEY: 'Dinero recibido',
-  CARD_PAYMENT: 'Pago de tarjeta',
-  DEBT_PAYMENT: 'Abono a una deuda',
+  BORROWED_MONEY: t('moneyReceived'),
+  CARD_PAYMENT: t('cardPayment'),
+  DEBT_PAYMENT: t('debtPayment'),
 };
+
+// Las descripciones que el backend pone cuando el usuario no escribe una nota (solo fuera de lo ordinario)
+// Un Map: una nota como "constructor" no debe encontrar nada heredado de un objeto
+const ENGLISH_DEFAULT_DESCRIPTIONS = new Map([
+  ['Avance en efectivo', 'Cash advance'],
+  ['Pago de tarjeta', 'Card payment'],
+  ['Préstamo recibido', 'Loan received'],
+  ['Abono a deuda', 'Debt payment'],
+]);
+
+function shownDescription({ description, flowType }: ListedTransaction) {
+  if (LANGUAGE !== 'en' || flowType === 'REGULAR') return description;
+  return ENGLISH_DEFAULT_DESCRIPTIONS.get(description) ?? description;
+}
 
 /** Solo los movimientos ordinarios se editan o eliminan desde Movimientos (dinero recibido, pagos y abonos, no). */
 export const isEditable = (item: Pick<ListedTransaction, 'flowType'>) =>
@@ -46,8 +63,8 @@ export const isEditable = (item: Pick<ListedTransaction, 'flowType'>) =>
 
 /** Título de la fila: la nota si la hay; si no, la categoría (un pago de tarjeta no tiene: "Pago de tarjeta"). */
 export function transactionTitle(item: ListedTransaction) {
-  const noCategory = item.flowType === 'CARD_PAYMENT' ? 'Pago de tarjeta' : 'Sin categoría';
-  return item.description || item.category?.name || noCategory;
+  const noCategory = item.flowType === 'CARD_PAYMENT' ? t('cardPayment') : t('noCategory');
+  return shownDescription(item) || (item.category ? categoryName(item.category) : noCategory);
 }
 
 /** Subtítulo: "Categoría · Método" ("Pago de tarjeta · Método" y similares si no es ordinario); sin nota, solo el método. */
@@ -55,7 +72,7 @@ export function transactionSubtitle(item: ListedTransaction) {
   const method = PAYMENT_METHOD_LABEL[item.paymentMethod];
   const flowLabel = FLOW_TYPE_LABEL[item.flowType];
   if (flowLabel) return `${flowLabel} · ${method}`;
-  return item.description && item.category ? `${item.category.name} · ${method}` : method;
+  return item.description && item.category ? `${categoryName(item.category)} · ${method}` : method;
 }
 
 /** Estado del formulario de la hoja "Editar movimiento". */
@@ -64,7 +81,7 @@ export type TransactionForm = {
   /** Monto en pesos, solo dígitos. */
   value: string;
   /** null mientras el usuario no elige una del tipo nuevo. */
-  category: Pick<Category, 'id' | 'name' | 'type' | 'isDefault'> | null;
+  category: Pick<Category, 'id' | 'name' | 'type' | 'isDefault' | 'systemKey'> | null;
   method: ListedPaymentMethod;
   /** YYYY-MM-DD */
   date: string;
@@ -102,29 +119,19 @@ export function formChanges(original: ListedTransaction, f: TransactionForm): Tr
 }
 
 export function categoryNotice(type: TransactionType) {
-  return `Elige una categoría de ${type === 'INCOME' ? 'ingreso' : 'egreso'} para guardar.`;
+  return type === 'INCOME' ? t('chooseIncomeCategory') : t('chooseExpenseCategory');
 }
 
 // Lenguaje cotidiano, sin jerga técnica (RNF-04)
 export function saveTransactionErrorMessage(e: unknown) {
   // El movimiento sigue ahí: lo que se eliminó (en otro dispositivo) es la categoría elegida
-  if (hasCode(e, 'CATEGORY_NOT_FOUND')) return 'Esta categoría ya no existe. Elige otra.';
-  if (isCase(e, 404, 'TRANSACTION_NOT_FOUND')) return 'Este movimiento ya no existe.';
-  if (isCase(e, 409, 'TRANSACTION_OWNED_BY_OTHER_MODULE')) {
-    return 'Este movimiento viene de tarjetas o deudas y no se puede cambiar aquí.';
-  }
-  return changeErrorMessage(
-    e,
-    'No pudimos guardar los cambios. Revisa los datos e inténtalo de nuevo.',
-  );
+  if (hasCode(e, 'CATEGORY_NOT_FOUND')) return t('categoryGoneOnEdit');
+  if (isCase(e, 404, 'TRANSACTION_NOT_FOUND')) return t('transactionGone');
+  if (isCase(e, 409, 'TRANSACTION_OWNED_BY_OTHER_MODULE')) return t('cannotEditHere');
+  return changeErrorMessage(e, t('saveChangesFailed'));
 }
 
 export function deleteTransactionErrorMessage(e: unknown) {
-  if (isCase(e, 409, 'TRANSACTION_OWNED_BY_OTHER_MODULE')) {
-    return 'Este movimiento viene de tarjetas o deudas y no se puede eliminar aquí.';
-  }
-  return changeErrorMessage(
-    e,
-    'No pudimos eliminar el movimiento. Inténtalo de nuevo en unos minutos.',
-  );
+  if (isCase(e, 409, 'TRANSACTION_OWNED_BY_OTHER_MODULE')) return t('cannotDeleteHere');
+  return changeErrorMessage(e, t('deleteTransactionFailed'));
 }

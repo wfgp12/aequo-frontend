@@ -1,13 +1,14 @@
+import { t } from '@/lib/domain/texts';
 import type { TransactionType } from '@/lib/api/categories';
 import type { PaymentMethod } from '@/lib/api/transactions';
 
 export type PaymentMethodOption = { label: string; value: PaymentMethod | 'CREDIT_CARD' };
 
 const OPTIONS: PaymentMethodOption[] = [
-  { label: 'Efectivo', value: 'CASH' },
-  { label: 'Tarjeta débito', value: 'DEBIT' },
-  { label: 'Tarjeta crédito', value: 'CREDIT_CARD' },
-  { label: 'Transferencia', value: 'TRANSFER' },
+  { label: t('cash'), value: 'CASH' },
+  { label: t('debitCard'), value: 'DEBIT' },
+  { label: t('creditCard'), value: 'CREDIT_CARD' },
+  { label: t('transfer'), value: 'TRANSFER' },
 ];
 
 /** Los métodos con que se paga algo ya existente: una tarjeta no se paga con otra tarjeta de crédito. */
@@ -21,5 +22,4 @@ export function paymentMethodOptions(type: TransactionType) {
 }
 
 /** Al editar un movimiento no se puede pasar a tarjeta: una compra con tarjeta no es un movimiento. */
-export const CARD_NOTICE_ON_EDIT =
-  'Las compras con tarjeta de crédito se registran desde «Registrar egreso». Aquí elige otro método.';
+export const CARD_NOTICE_ON_EDIT = t('cardNoticeOnEdit');

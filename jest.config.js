@@ -1,5 +1,7 @@
 module.exports = {
   preset: 'jest-expo',
+  // La suite corre con el dispositivo en español (el simulacro de jest-expo responde en-US)
+  setupFiles: ['<rootDir>/__tests__/setup/idioma.ts'],
   moduleNameMapper: { '^@/(.*)$': '<rootDir>/$1' },
   // @rn-primitives y nativewind publican código sin compilar, así que hay que transformarlos
   transformIgnorePatterns: [

@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils/utils';
@@ -43,7 +44,7 @@ export function SheetFrame({ title, onClose, children }: FrameProps) {
           <View className="flex-row items-center justify-between">
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Volver"
+              accessibilityLabel={t('goBack')}
               onPress={onClose}
               hitSlop={12}
             >

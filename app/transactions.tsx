@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { DateFilters } from '@/components/transactions/date-filters';
 import { TransactionRow } from '@/components/transactions/transaction-row';
 import { EditTransactionSheet } from '@/components/transactions/edit-transaction-sheet';
@@ -31,13 +32,13 @@ export default function Transactions() {
         <View className="flex-row items-center gap-3">
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Volver"
+            accessibilityLabel={t('goBack')}
             onPress={() => router.back()}
             hitSlop={12}
           >
             <Text className="text-2xl">‹</Text>
           </Pressable>
-          <Text className="text-xl font-bold">Movimientos</Text>
+          <Text className="text-xl font-bold">{t('transactions')}</Text>
         </View>
 
         <View className="mt-4">
@@ -50,7 +51,7 @@ export default function Transactions() {
 
         {loading ? (
           <View className="flex-1 items-center justify-center">
-            <ActivityIndicator accessibilityLabel="Cargando tus movimientos" />
+            <ActivityIndicator accessibilityLabel={t('loadingTransactions')} />
           </View>
         ) : error ? (
           <View className="flex-1 items-center justify-center gap-4">
@@ -58,13 +59,13 @@ export default function Transactions() {
               {error}
             </Text>
             <Button variant="outline" onPress={reload}>
-              <Text>Reintentar</Text>
+              <Text>{t('retry')}</Text>
             </Button>
           </View>
         ) : items.length === 0 ? (
           <View className="flex-1 items-center justify-center">
             <Text variant="muted" className="text-center">
-              No hay movimientos en este periodo.
+              {t('noTransactions')}
             </Text>
           </View>
         ) : (
@@ -95,7 +96,7 @@ export default function Transactions() {
                   <View className="flex-row items-center gap-2">
                     <ActivityIndicator />
                     <Text variant="muted" className="text-xs">
-                      Cargando más…
+                      {t('loadingMore')}
                     </Text>
                   </View>
                 ) : loadMoreError ? (
@@ -109,7 +110,7 @@ export default function Transactions() {
                         void loadMore();
                       }}
                     >
-                      <Text>Reintentar</Text>
+                      <Text>{t('retry')}</Text>
                     </Button>
                   </View>
                 ) : null}

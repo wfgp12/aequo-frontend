@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils/utils';
 import { Pressable, View } from 'react-native';
@@ -13,7 +14,7 @@ export function FlowHeader({ title, step, onClose }: Props) {
       <View className="flex-row items-center justify-between">
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Cerrar"
+          accessibilityLabel={t('close')}
           onPress={onClose}
           hitSlop={12}
         >
@@ -21,10 +22,10 @@ export function FlowHeader({ title, step, onClose }: Props) {
         </Pressable>
         <Text className="font-semibold">{title}</Text>
         <Text variant="muted" className="text-xs">
-          {step} de {TOTAL_STEPS}
+          {t('stepCount')(step, TOTAL_STEPS)}
         </Text>
       </View>
-      <View className="mt-3 flex-row gap-1" accessibilityLabel={`Paso ${step} de ${TOTAL_STEPS}`}>
+      <View className="mt-3 flex-row gap-1" accessibilityLabel={t('stepLabel')(step, TOTAL_STEPS)}>
         {Array.from({ length: TOTAL_STEPS }, (_, i) => (
           <View
             key={i}

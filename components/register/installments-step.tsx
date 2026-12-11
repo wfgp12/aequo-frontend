@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { MonthSelector } from '@/components/common/month-selector';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -70,8 +71,8 @@ function EstimatedInstallment({
   if (view.status === 'loading') {
     return (
       <View className="mt-4 flex-row items-center gap-2">
-        <ActivityIndicator accessibilityLabel="Calculando tu cuota" />
-        <Text variant="muted">Calculando tu cuota</Text>
+        <ActivityIndicator accessibilityLabel={t('calculatingInstallment')} />
+        <Text variant="muted">{t('calculatingInstallment')}</Text>
       </View>
     );
   }
@@ -83,7 +84,7 @@ function EstimatedInstallment({
         </Text>
         {view.failure.retry ? (
           <Button variant="outline" onPress={onRetry}>
-            <Text>Reintentar</Text>
+            <Text>{t('retry')}</Text>
           </Button>
         ) : null}
       </View>
@@ -93,14 +94,14 @@ function EstimatedInstallment({
   if (installments === 1 && view.installment.interestFreeSingleInstallment) {
     return (
       <Text variant="muted" className="mt-4">
-        1 cuota: pago único, sin interés.
+        {t('singleInstallmentNoInterest')}
       </Text>
     );
   }
   return (
     <View className="mt-4 rounded-xl bg-muted p-3">
       <View className="flex-row items-center justify-between">
-        <Text variant="muted">Cuota estimada</Text>
+        <Text variant="muted">{t('estimatedInstallment')}</Text>
         <Text className="font-semibold">{`$ ${formatPesos(view.installment.installment)} x ${installments}`}</Text>
       </View>
       <Text variant="muted" className="mt-1 text-xs">
@@ -125,7 +126,7 @@ export function InstallmentsStep({ card, value, choice, onChange, onNext, onBack
         <Text variant="muted" className="mt-6 text-xs">
           {`${card.name} · ${rateText(card.effectiveAnnualRate)}`}
         </Text>
-        <Text className="mt-4 text-lg font-semibold">¿Cuántas cuotas?</Text>
+        <Text className="mt-4 text-lg font-semibold">{t('howManyInstallments')}</Text>
         <View className="mt-3 flex-row flex-wrap gap-2">
           {PRESET.map((n) => (
             <InstallmentOption
@@ -137,8 +138,8 @@ export function InstallmentsStep({ card, value, choice, onChange, onNext, onBack
             />
           ))}
           <InstallmentOption
-            label="Otra"
-            name="Otra"
+            label={t('other')}
+            name={t('other')}
             selectedDate={custom}
             onPress={() => onChange({ custom: true, installments: custom ? installments : '' })}
           />
@@ -150,20 +151,20 @@ export function InstallmentsStep({ card, value, choice, onChange, onNext, onBack
               onChangeText={(text) => onChange({ installments: digitsOnly(text).slice(0, 2) })}
               keyboardType="number-pad"
               maxLength={2}
-              accessibilityLabel="Número de cuotas"
-              placeholder="Número de cuotas"
+              accessibilityLabel={t('installmentCount')}
+              placeholder={t('installmentCount')}
               placeholderTextColor="#757B81"
               className="mt-3 h-11 rounded-lg border border-input bg-background px-3 text-foreground"
             />
             {installments !== '' && installmentCount === null ? (
               <Text variant="muted" role="alert" className="mt-2 text-xs text-destructive">
-                {`Las cuotas van de 1 a ${MAX_INSTALLMENTS}.`}
+                {t('installmentsRange')(MAX_INSTALLMENTS)}
               </Text>
             ) : null}
           </>
         ) : null}
 
-        <Text className="mt-6 text-lg font-semibold">¿En qué mes pagas la primera cuota?</Text>
+        <Text className="mt-6 text-lg font-semibold">{t('firstPaymentQuestion')}</Text>
         <MonthSelector
           month={firstPayment}
           onChange={(month) => onChange({ firstPayment: month })}
@@ -174,7 +175,7 @@ export function InstallmentsStep({ card, value, choice, onChange, onNext, onBack
 
       <View className="mt-3 flex-row gap-3">
         <Button variant="outline" className="h-[50px] flex-1" onPress={onBack}>
-          <Text className="font-semibold">Atrás</Text>
+          <Text className="font-semibold">{t('back')}</Text>
         </Button>
         <Button
           className="h-[50px] flex-1"
@@ -183,7 +184,7 @@ export function InstallmentsStep({ card, value, choice, onChange, onNext, onBack
             if (view.status === 'ready') onNext(view.installment);
           }}
         >
-          <Text className="font-semibold">Siguiente</Text>
+          <Text className="font-semibold">{t('next')}</Text>
         </Button>
       </View>
     </View>

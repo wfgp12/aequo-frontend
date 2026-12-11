@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import type {
   FixedCharge,
   InstallmentPreview,
@@ -32,7 +33,7 @@ const MAX_DESCRIPTION = 100;
 
 /** "Tasa 29,21 % E.A." */
 export const rateText = (effectiveAnnualRate: number) =>
-  `Tasa ${fractionToPercentage(effectiveAnnualRate)} % E.A.`;
+  t('rate')(fractionToPercentage(effectiveAnnualRate));
 
 /** El encabezado del detalle: el nombre de la ruta se ve al instante y el de la tarjeta lo reemplaza al llegar. */
 export const cardHeader = (card: Card | null, routeName?: string) => ({
@@ -64,12 +65,11 @@ export function parseCard(
   singleInstallment: boolean,
 ): ParseResult<CardData> {
   const name = alias.trim();
-  if (name === '') return { error: 'Escribe un alias para tu tarjeta.' };
-  if (name.length > MAX_ALIAS) return { error: 'El alias no puede tener más de 50 caracteres.' };
+  if (name === '') return { error: t('aliasRequired') };
+  if (name.length > MAX_ALIAS) return { error: t('aliasTooLong') };
   const effectiveAnnualRate = percentageToFraction(rate);
-  if (effectiveAnnualRate === null)
-    return { error: 'Escribe la tasa de interés. Si tu tarjeta no cobra intereses, escribe 0.' };
-  if (effectiveAnnualRate > 1) return { error: 'La tasa no puede pasar de 100.' };
+  if (effectiveAnnualRate === null) return { error: t('rateRequired') };
+  if (effectiveAnnualRate > 1) return { error: t('rateTooHigh') };
   return { data: { name, effectiveAnnualRate, interestFreeSingleInstallment: singleInstallment } };
 }
 
@@ -98,13 +98,9 @@ export function onlyChanged<D extends object>(current: D, nextItems: D): Partial
 
 export const saveCardErrorMessage = (e: unknown, editing: boolean) => {
   if (hasCode(e, 'IDEMPOTENCY_IN_PROGRESS')) return inProgressText('tarjeta');
-  if (isCase(e, 409, 'CARD_ALREADY_EXISTS'))
-    return 'Ya tienes una tarjeta con ese alias. Elige otro.';
+  if (isCase(e, 409, 'CARD_ALREADY_EXISTS')) return t('cardExists');
   if (editing && isCase(e, 404, 'CARD_NOT_FOUND')) return 'Esta tarjeta ya no existe.';
-  return changeErrorMessage(
-    e,
-    'No pudimos guardar tu tarjeta. Revisa los datos e inténtalo de nuevo.',
-  );
+  return changeErrorMessage(e, t('saveCardFailed'));
 };
 
 export const saveFixedChargeErrorMessage = (e: unknown, editing: boolean) => {
@@ -128,18 +124,17 @@ export const deleteFixedChargeErrorMessage = (e: unknown) =>
   changeErrorMessage(e, 'No pudimos eliminar el cargo fijo. Inténtalo de nuevo en unos minutos.');
 
 export const cardsLoadFailure = (e: unknown): LoadFailure => ({
-  message: failureMessage(e, 'No pudimos cargar tus tarjetas. Inténtalo de nuevo en unos minutos.'),
+  message: failureMessage(e, t('cardsLoadFailed')),
   retry: true,
 });
 
 // --- Compra con tarjeta y avance en efectivo: lo que se elige, se muestra y se explica ---
 
 export const MAX_INSTALLMENTS = 60;
-export const INSTALLMENT_NOTE =
-  'Estimado con la tasa de tu tarjeta. El valor real de tu extracto puede variar.';
+export const INSTALLMENT_NOTE = t('installmentNote');
 export const BORROWED_MONEY_NOTE =
   'Este dinero entra como dinero recibido: no cuenta como ingreso propio.';
-const CARD_GONE_MESSAGE = 'Esta tarjeta ya no existe. Vuelve atrás y elige otra.';
+const CARD_GONE_MESSAGE = t('cardGone');
 
 /** Cuántas cuotas y desde qué mes se paga la primera (YYYY-MM). `custom`: el número se escribe en vez de elegirse. */
 export type InstallmentsChoice = { installments: string; custom: boolean; firstPayment: string };
@@ -166,8 +161,7 @@ export function parseInstallments(text: string): number | null {
 }
 
 /** "1 cuota", "12 cuotas" */
-export const installmentsText = (installments: number) =>
-  installments === 1 ? '1 cuota' : `${installments} cuotas`;
+export const installmentsText = (installments: number) => t('installments')(installments);
 
 /** "en 1 cuota de $ 80.000" o "a 12 cuotas de $ 119.802": la cuota se redondea al peso solo al mostrarla. */
 export const installmentAmountText = (installments: number, installment: number) =>
@@ -177,11 +171,11 @@ export const installmentAmountText = (installments: number, installment: number)
 export function cardSummaryRows({ card, installments, firstPayment, preview }: CardChoice) {
   if (!card || !preview) return [];
   return [
-    { label: 'Tarjeta', value: card.name },
-    { label: 'Cuotas', value: installmentsText(Number(installments)) },
-    { label: 'Cuota estimada', value: `$ ${formatPesos(preview.installment)}` },
-    { label: 'Primer pago', value: monthInWords(firstPayment) },
-    { label: 'Último pago', value: monthInWords(preview.lastPaymentMonth) },
+    { label: t('card'), value: card.name },
+    { label: t('installmentsLabel'), value: installmentsText(Number(installments)) },
+    { label: t('estimatedInstallment'), value: `$ ${formatPesos(preview.installment)}` },
+    { label: t('firstPayment'), value: monthInWords(firstPayment) },
+    { label: t('lastPayment'), value: monthInWords(preview.lastPaymentMonth) },
   ];
 }
 
@@ -189,19 +183,12 @@ export function cardSummaryRows({ card, installments, firstPayment, preview }: C
 export function savePurchaseErrorMessage(e: unknown, thing: 'compra' | 'avance' | 'pago') {
   if (isCase(e, 409, 'IDEMPOTENCY_IN_PROGRESS')) return inProgressText(thing);
   if (hasCode(e, 'CARD_NOT_FOUND')) return CARD_GONE_MESSAGE;
-  if (hasCode(e, 'CATEGORY_NOT_FOUND')) {
-    return 'Esta categoría ya no existe. Vuelve atrás y elige otra.';
-  }
+  if (hasCode(e, 'CATEGORY_NOT_FOUND')) return t('categoryGone');
   // Sin `code` no se sabe qué falta: en la compra puede ser la tarjeta o la categoría
   if (isCase(e, 404)) {
-    return thing === 'compra'
-      ? 'La tarjeta o la categoría que elegiste ya no existe. Vuelve atrás y elige otra.'
-      : CARD_GONE_MESSAGE;
+    return thing === 'compra' ? t('cardOrCategoryGone') : CARD_GONE_MESSAGE;
   }
-  return changeErrorMessage(
-    e,
-    `No pudimos guardar tu ${thing}. Revisa los datos e inténtalo de nuevo.`,
-  );
+  return changeErrorMessage(e, t('saveRecordFailed')(thing));
 }
 
 /** Repetir la consulta no ayuda si la tarjeta ya no existe; en los demás fallos sí. */
@@ -209,7 +196,7 @@ export const installmentPreviewLoadFailure = (e: unknown): LoadFailure =>
   isResourceGone(e)
     ? { message: CARD_GONE_MESSAGE, retry: false }
     : {
-        message: failureMessage(e, 'No pudimos calcular tu cuota. Inténtalo de nuevo.'),
+        message: failureMessage(e, t('installmentPreviewFailed')),
         retry: true,
       };
 

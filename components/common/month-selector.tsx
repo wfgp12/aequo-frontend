@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { Text } from '@/components/ui/text';
 import { monthInWords, subtractMonths } from '@/lib/utils/dates';
 import { Pressable, View } from 'react-native';
@@ -14,7 +15,7 @@ export function MonthSelector({
     <View className="mt-2 flex-row items-center justify-between">
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Mes anterior"
+        accessibilityLabel={t('previousMonth')}
         onPress={() => onChange(subtractMonths(month, 1))}
         hitSlop={12}
         className="min-h-11 min-w-11 items-center justify-center"
@@ -24,7 +25,7 @@ export function MonthSelector({
       <Text className="text-lg font-semibold">{monthInWords(month)}</Text>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Mes siguiente"
+        accessibilityLabel={t('nextMonth')}
         onPress={() => onChange(subtractMonths(month, -1))}
         hitSlop={12}
         className="min-h-11 min-w-11 items-center justify-center"
