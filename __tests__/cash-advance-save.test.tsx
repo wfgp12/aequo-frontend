@@ -34,7 +34,7 @@ import {
 } from './helpers/errors';
 import { button, pending, NETWORK, UUID } from './helpers/cards';
 
-// Guardar el avance en efectivo desde el resumen (criterios/05-compra-con-tarjeta.md, CA-RF28-F08 a F13). El backend
+// Guardar el avance en efectivo desde el resumen (criteria/05-compra-con-tarjeta.md, CA-RF28-F08 a F13). El backend
 // se simula en el borde de los adaptadores; hoy es el 19 de noviembre de 2026.
 const mockBack = jest.fn();
 
@@ -398,7 +398,7 @@ describe('Guardar el avance: la clave de idempotencia', () => {
   });
 });
 
-// criterios/08-codigos-de-error.md
+// criteria/08-codigos-de-error.md
 describe('Guardar el avance: códigos de error', () => {
   async function fail(failure: Error) {
     advance.mockRejectedValueOnce(failure);

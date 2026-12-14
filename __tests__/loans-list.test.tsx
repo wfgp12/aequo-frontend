@@ -18,8 +18,8 @@ import {
 import { resetRouter, router, returnOnFocus } from './helpers/router-mock';
 import { button, pending, NETWORK, textsInOrder } from './helpers/cards';
 
-// "Mis préstamos" (criterios/06-prestamos.md, CA-RF34-F03 a F09 y CA-RF35-F05; la lista se pide con
-// `fetchDebts` desde criterios/06-abonos.md). El backend se simula en el borde del adaptador (lib/api/debts).
+// "Mis préstamos" (criteria/06-prestamos.md, CA-RF34-F03 a F09 y CA-RF35-F05; la lista se pide con
+// `fetchDebts` desde criteria/06-abonos.md). El backend se simula en el borde del adaptador (lib/api/debts).
 jest.mock('expo-router', () => require('./helpers/router-mock').expoRouterMock());
 jest.mock('@/lib/api/debts', () => ({
   listDebts: jest.fn(),

@@ -28,7 +28,7 @@ import { resetRouter, router } from './helpers/router-mock';
 import { button, theSheet, pending, NETWORK, textOfScreen } from './helpers/cards';
 
 // Pantalla "Mis categorías": ver, cambiar de tipo, estados de carga y fallo, y crear
-// (criterios/02-categorias-gestion.md, CA-RF11-F02 a F11 y F20).
+// (criteria/02-categorias-gestion.md, CA-RF11-F02 a F11 y F20).
 jest.mock('expo-router', () => require('./helpers/router-mock').expoRouterMock());
 jest.mock('@/lib/api/categories', () => ({
   listCategories: jest.fn(),

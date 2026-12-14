@@ -19,7 +19,7 @@ import { resetRouter, router } from './helpers/router-mock';
 import { button, switchItem, NETWORK, VIEW_ALL, backFromSheet } from './helpers/cards';
 
 // Detalle de la tarjeta: lo que se hace desde él, "Editar tarjeta" (la misma hoja de 5.1.3), eliminar y "Ver
-// cargos fijos" (criterios/05-detalle-de-tarjeta.md, CA-RF30-F24 a F27). El backend se simula en el borde del
+// cargos fijos" (criteria/05-detalle-de-tarjeta.md, CA-RF30-F24 a F27). El backend se simula en el borde del
 // adaptador. Hoy es el 19 de noviembre de 2026.
 jest.mock('expo-router', () => require('./helpers/router-mock').expoRouterMock());
 jest.mock('@/lib/api/cards', () => ({

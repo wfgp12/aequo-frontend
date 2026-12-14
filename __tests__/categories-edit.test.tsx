@@ -24,7 +24,7 @@ import { resetRouter } from './helpers/router-mock';
 import { button, theSheet, pending, NETWORK, textOfScreen, VIEW_ALL } from './helpers/cards';
 
 // Renombrar una categoría propia en la hoja "Editar categoría"
-// (criterios/02-categorias-gestion.md, CA-RF11-F12 a F19).
+// (criteria/02-categorias-gestion.md, CA-RF11-F12 a F19).
 jest.mock('expo-router', () => require('./helpers/router-mock').expoRouterMock());
 jest.mock('@/lib/api/categories', () => ({
   listCategories: jest.fn(),
@@ -243,7 +243,7 @@ describe('Editar categoría: cuando guardar falla', () => {
   });
 });
 
-// criterios/08-codigos-de-error.md
+// criteria/08-codigos-de-error.md
 describe('Editar categoría: códigos de error', () => {
   async function fail(failure: Error) {
     renameMock.mockRejectedValueOnce(failure);

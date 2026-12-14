@@ -12,11 +12,11 @@ import { VISA, VISA_ID, type createServerOfCards } from './cards-data';
 import { setRouteParams } from './router-mock';
 import { button, textsInOrder } from './cards';
 
-// Ayudas compartidas por las pruebas del detalle de la tarjeta (criterios/05-detalle-de-tarjeta.md). No son
+// Ayudas compartidas por las pruebas del detalle de la tarjeta (criteria/05-detalle-de-tarjeta.md). No son
 // pruebas: Jest solo corre los archivos *.test.ts(x). Los `jest.mock` no se pueden compartir: cada archivo de
 // prueba simula `expo-router` (ver ./router-mock) y `@/lib/api/cards` con, al menos, `listCards`,
 // `getCard`, `getProjection`, `createCard`, `updateCard`, `deleteCard`, `listCardPayments`,
-// `createCardPayment` y `deleteCardPayment` (criterios/05-pago-de-tarjeta.md: el detalle también pide los pagos del mes).
+// `createCardPayment` y `deleteCardPayment` (criteria/05-pago-de-tarjeta.md: el detalle también pide los pagos del mes).
 
 export { VISA, VISA_ID };
 
@@ -56,7 +56,7 @@ export function month(
 
 /**
  * Lo que responde la proyección. Si el caso no habla de pagos, `pagado` es 0 y `diferencia` es `-total`
- * (criterios/05-pago-de-tarjeta.md); la pantalla no verifica que cuadren.
+ * (criteria/05-pago-de-tarjeta.md); la pantalla no verifica que cuadren.
  */
 export function projectionOf(period: string, rest: Partial<CardProjection> = {}): CardProjection {
   const base = {
@@ -95,7 +95,7 @@ export const BEFORE_OF_FIRST_PAYMENT = projectionOf('2026-11', {
 export const ONLY_CHARGES = projectionOf('2026-11', { fixedCharges: 55000, total: 55000 });
 export const EMPTY = projectionOf('2026-11');
 
-// Lo pagado frente a lo estimado (criterios/05-pago-de-tarjeta.md): el mismo total de CON_CUOTAS con distintos pagos
+// Lo pagado frente a lo estimado (criteria/05-pago-de-tarjeta.md): el mismo total de CON_CUOTAS con distintos pagos
 export const WITHOUT_PAYMENTS = WITH_INSTALLMENTS;
 export const PAYMENT_PARTIAL = { ...WITH_INSTALLMENTS, paid: 100000, difference: -246270.05016469 };
 export const PAYMENT_EXACT = { ...WITH_INSTALLMENTS, paid: 346270.05016469, difference: 0 };

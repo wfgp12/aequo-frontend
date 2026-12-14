@@ -4,7 +4,7 @@ Estado: Aprobado (2026-11-27)
 
 Cubre la parte de RF-30 y RF-31 que quedó pendiente en 5.3.3: ver **de qué compras y avances salen las cuotas** del mes elegido. El backend ya lo entrega en `detalle`, dentro de la respuesta que el detalle de la tarjeta ya pide (`GET /tarjetas/:tarjetaId/proyeccion?mes=`); no hay consultas nuevas. El frontend no calcula nada (RNF-11): solo redondea al peso al mostrar.
 
-**Fuentes:** Especificación de Requisitos (RF-30, RF-31), CLAUDE.md (RNF-02, RNF-04, RNF-06, RNF-11), Figma sección 06, frame móvil "Detalle de tarjeta" (sección "CUOTAS PENDIENTES"), contrato `coordinacion/contratos/proyeccion.md` (cambio 5.3.6) y criterios aprobados `05-detalle-de-tarjeta.md` y `05-pago-de-tarjeta.md`.
+**Fuentes:** Especificación de Requisitos (RF-30, RF-31), CLAUDE.md (RNF-02, RNF-04, RNF-06, RNF-11), Figma sección 06, frame móvil "Detalle de tarjeta" (sección "CUOTAS PENDIENTES"), contrato `coordination/contracts/proyeccion.md` (cambio 5.3.6) y criterios aprobados `05-detalle-de-tarjeta.md` y `05-pago-de-tarjeta.md`.
 
 **Contrato que importa aquí:** `detalle: [{ compraId, descripcion, tipo: 'COMPRA' | 'AVANCE', numeroCuota, totalCuotas, cuota }]`, una entrada por compra o avance con cuota en el mes consultado, de la más reciente a la más antigua; `cuota` llega sin redondear. Los cargos fijos no vienen en la lista. Sin compras vigentes, `[]`. La API no da fecha de vencimiento.
 

@@ -23,7 +23,7 @@ import {
 } from './helpers/card-purchase';
 import { NETWORK } from './helpers/cards';
 
-// Resumen de la compra con tarjeta antes de guardar (criterios/05-compra-con-tarjeta.md, CA-RF27-F17 a F19 y la
+// Resumen de la compra con tarjeta antes de guardar (criteria/05-compra-con-tarjeta.md, CA-RF27-F17 a F19 y la
 // parte del resumen de CA-RF26-F26). Hoy es el 19 de noviembre de 2026 (reloj simulado).
 jest.mock('expo-router', () => ({
   useRouter: () => ({

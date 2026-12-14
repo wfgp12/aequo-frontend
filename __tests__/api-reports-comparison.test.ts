@@ -2,7 +2,7 @@ import { registerSessionHandler } from '@/lib/api/authenticated';
 import { ApiError, NetworkError } from '@/lib/api/client';
 import { getComparisonReport } from '@/lib/api/reports';
 
-// Contrato de GET /reportes/comparacion (criterios/03-reportes-comparacion.md, CA-RF15-01 a 08 y CA-RF16-01 a 03)
+// Contrato de GET /reportes/comparacion (criteria/03-reportes-comparacion.md, CA-RF15-01 a 08 y CA-RF16-01 a 03)
 function response(status: number, body: unknown) {
   return { ok: status >= 200 && status < 300, status, statusText: 'x', json: async () => body };
 }

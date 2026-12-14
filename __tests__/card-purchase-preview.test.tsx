@@ -38,7 +38,7 @@ import { withCode, routeNotFound } from './helpers/errors';
 import { button, pending, NETWORK } from './helpers/cards';
 
 // Registro de un egreso con tarjeta: cómo se pide la cuota estimada, qué pasa si falla y cómo se pasa a la fecha
-// (criterios/05-compra-con-tarjeta.md, CA-RF26-F15 y CA-RF27-F07 a F16). Hoy es el 19 de noviembre de 2026 y la
+// (criteria/05-compra-con-tarjeta.md, CA-RF26-F15 y CA-RF27-F07 a F16). Hoy es el 19 de noviembre de 2026 y la
 // espera de 400 ms se controla con relojes simulados.
 jest.mock('expo-router', () => ({
   useRouter: () => ({
@@ -506,7 +506,7 @@ describe('Cuota estimada: pasar a la fecha y a la nota', () => {
   });
 });
 
-// criterios/08-codigos-de-error.md
+// criteria/08-codigos-de-error.md
 describe('Cuota estimada: códigos de error', () => {
   it('CA-RNF04-11 con TARJETA_NO_ENCONTRADA dice que elija otra tarjeta, sin "Reintentar"', async () => {
     installmentPreview.mockRejectedValueOnce(withCode(404, 'CARD_NOT_FOUND', 'otro texto'));

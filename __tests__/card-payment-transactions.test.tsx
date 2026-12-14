@@ -11,7 +11,7 @@ import { transactionSubtitle, transactionTitle } from '@/lib/domain/transactions
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 // Cómo se ve un pago de tarjeta (y un abono a una deuda) en la lista de Movimientos: un egreso de solo lectura
-// (criterios/05-pago-de-tarjeta.md, CA-RF32-F39 a F41). El backend se simula en el borde de los adaptadores.
+// (criteria/05-pago-de-tarjeta.md, CA-RF32-F39 a F41). El backend se simula en el borde de los adaptadores.
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn() }) }));
 jest.mock('@/lib/api/categories', () => ({
   ...jest.requireActual('@/lib/api/categories'),

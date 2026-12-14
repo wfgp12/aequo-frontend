@@ -2,7 +2,7 @@ import { registerSessionHandler } from '@/lib/api/authenticated';
 import { deleteCategory, renameCategory } from '@/lib/api/categories';
 import { ApiError, NetworkError } from '@/lib/api/client';
 
-// Contrato de PATCH y DELETE /categorias/:id (criterios/02-categorias-gestion.md, CA-RF11-F21 y CA-RF12-F09)
+// Contrato de PATCH y DELETE /categorias/:id (criteria/02-categorias-gestion.md, CA-RF11-F21 y CA-RF12-F09)
 function response(status: number, body: unknown) {
   return { ok: status >= 200 && status < 300, status, statusText: 'x', json: async () => body };
 }

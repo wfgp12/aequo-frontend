@@ -4,9 +4,9 @@ Estado: Aprobado (2026-11-28)
 
 Cubre RF-34 (registrar un préstamo recibido), RF-35 (sumar un monto a una deuda con la misma persona) y RF-36 (sin interés o con interés) en el frontend: registrar, ver la lista, ver el detalle y eliminar un monto prestado.
 
-**Fuera de este paquete:** abonos, saldo, intereses calculados, "Debes en total", valor total, barra de progreso e historial de abonos (el backend aún no los entregaba; ahora los cubre `criterios/06-abonos.md`, aprobado el 2026-12-06, que reemplaza lo que este documento dice de ellos en CA-RF34-F06, CA-RF35-F07 y CA-RF34-F26); editar un préstamo (se elimina y se registra de nuevo); "Eliminar préstamo" completo; número de cuotas y cuota estimada; versiones de escritorio; mostrar `dineroDisponible` en reportes. Colores, tamaños y modo claro y oscuro: revisión visual.
+**Fuera de este paquete:** abonos, saldo, intereses calculados, "Debes en total", valor total, barra de progreso e historial de abonos (el backend aún no los entregaba; ahora los cubre `criteria/06-abonos.md`, aprobado el 2026-12-06, que reemplaza lo que este documento dice de ellos en CA-RF34-F06, CA-RF35-F07 y CA-RF34-F26); editar un préstamo (se elimina y se registra de nuevo); "Eliminar préstamo" completo; número de cuotas y cuota estimada; versiones de escritorio; mostrar `dineroDisponible` en reportes. Colores, tamaños y modo claro y oscuro: revisión visual.
 
-**Fuentes:** RF-34 a RF-36, contratos `coordinacion/contratos/deudas.md` (implementado) y `errores.md`, criterios del backend (paquete 6.1.2), Figma sección 07 (capturas móviles "Mis préstamos", "Detalle sin interés" y "Registro — Préstamo recibido") y los criterios ya aprobados de la app.
+**Fuentes:** RF-34 a RF-36, contratos `coordination/contracts/deudas.md` (implementado) y `errores.md`, criterios del backend (paquete 6.1.2), Figma sección 07 (capturas móviles "Mis préstamos", "Detalle sin interés" y "Registro — Préstamo recibido") y los criterios ya aprobados de la app.
 
 **Decisiones ya tomadas (2026-11-27):** interés mensual simple o interés total en pesos (nada de "E.A."); sin cuotas; el título es a quién se le debe y cada monto muestra su descripción; se elimina monto por monto. El cliente no suma ni calcula montos (RNF-11).
 
@@ -353,7 +353,7 @@ Encabezado de todos los pasos: "Cerrar", "Préstamo recibido" y "N de 5", como e
 ## No aplica en este paquete
 
 - Movimientos: el préstamo ya se ve como "Dinero recibido" y de solo lectura (criterios existentes). El backend lo guarda con método "Efectivo".
-- Abonos y saldos (RF-37, RF-38): `criterios/06-abonos.md` (paquete 6.2.2, aprobado el 2026-12-06).
+- Abonos y saldos (RF-37, RF-38): `criteria/06-abonos.md` (paquete 6.2.2, aprobado el 2026-12-06).
 
 ---
 

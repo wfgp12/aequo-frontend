@@ -38,7 +38,7 @@ import { resetRouter } from './helpers/router-mock';
 import { button, gestureBack, theSheet, pending, UUID, VIEW_ALL } from './helpers/cards';
 
 // Registrar un abono desde el detalle: el botón, la hoja "Pago de deuda", la validación y lo que se envía al guardar
-// (criterios/06-abonos.md, CA-RF37-F05 a F13). El backend se simula en el borde del adaptador (lib/api/debts). Hoy es
+// (criteria/06-abonos.md, CA-RF37-F05 a F13). El backend se simula en el borde del adaptador (lib/api/debts). Hoy es
 // el 28 de noviembre de 2026.
 jest.mock('expo-router', () => {
   const mock = require('./helpers/router-mock');

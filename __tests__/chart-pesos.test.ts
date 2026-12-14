@@ -1,6 +1,6 @@
 import { pesosLabel } from '@/components/charts/use-chart-theme';
 
-// Formato de pesos de las gráficas con negativos (criterios/03-reportes-evolucion.md, CA-RF19-29)
+// Formato de pesos de las gráficas con negativos (criteria/03-reportes-evolucion.md, CA-RF19-29)
 describe('pesos (formato de las gráficas)', () => {
   it('CA-RF19-29 escribe los negativos con el signo menos antes del signo de pesos', () => {
     expect(pesosLabel(-1500000)).toBe('-$1.500.000');

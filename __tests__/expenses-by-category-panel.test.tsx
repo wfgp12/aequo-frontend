@@ -4,7 +4,7 @@ import { getCategoryReport, type CategorySpending, type CategoryReport } from '@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
-// Tarjeta "Egresos por categoría" (criterios/03-reportes-por-categoria.md, CA-RF18-19 a 40). El backend se simula
+// Tarjeta "Egresos por categoría" (criteria/03-reportes-por-categoria.md, CA-RF18-19 a 40). El backend se simula
 // en el borde del adaptador; el ancho y el color de las barras se leen por los testID acordados.
 let mockMode: 'light' | 'dark' = 'light';
 

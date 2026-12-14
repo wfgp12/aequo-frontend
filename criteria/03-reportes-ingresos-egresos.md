@@ -7,7 +7,7 @@ Cubre RF-17 (gráfica de barras de ingresos contra egresos) en el frontend: el a
 **Fuera de este paquete:**
 - El selector de mes o rango y el dashboard (paquete 3.3.1): la tarjeta recibe el periodo por props.
 - Las gráficas de dona (3.2.3) y de línea (3.2.4), y la comparación entre periodos.
-- El envío del header `X-Zona-Horaria`: ya lo cubre `criterios/03-zona-horaria.md`.
+- El envío del header `X-Zona-Horaria`: ya lo cubre `criteria/03-zona-horaria.md`.
 - Valores negativos: aquí no hay (ingresos y egresos son >= 0; el balance negativo no se muestra en esta tarjeta).
 
 **Fuentes:** Swagger del backend (`GET /reportes/periodo`), `backend/criterios/03-reportes.md`, Figma sección 05 · Reportes, frame "Reportes — Mes" (tarjeta blanca con título "Ingresos vs egresos"; dos barras verticales: Ingresos en grafito oscuro, ejemplo $ 3.400.000, y Egresos en gris, ejemplo $ 2.150.000; el valor va encima de cada barra y la etiqueta debajo), criterios de `03-graficas.md` (3.2.1) y el patrón de carga y error de `ListaDeCategorias` y de Movimientos.
@@ -132,7 +132,7 @@ Cubre RF-17 (gráfica de barras de ingresos contra egresos) en el frontend: el a
 - **Cuando** el usuario mira la gráfica
 - **Entonces** ve `$3.400.000` sobre la barra de Ingresos y `$2.150.000` sobre la de Egresos (signo de pesos, puntos de miles, sin decimales), y debajo de cada barra su etiqueta, "Ingresos" y "Egresos".
 
-> Nota para el implementador: hoy `GraficaBarras` solo escribe las etiquetas y el eje de valores; mostrar el valor encima de cada barra es un cambio de ese componente. Debe seguir cumpliendo CA-RF17-02, 03 y 04 de `03-graficas.md`.
+> Nota para el implementer: hoy `GraficaBarras` solo escribe las etiquetas y el eje de valores; mostrar el valor encima de cada barra es un cambio de ese componente. Debe seguir cumpliendo CA-RF17-02, 03 y 04 de `03-graficas.md`.
 
 ### CA-RF17-29 — Cada barra tiene su propio color
 
@@ -145,7 +145,7 @@ Cubre RF-17 (gráfica de barras de ingresos contra egresos) en el frontend: el a
 
 > Decisión (aprobada por el desarrollador): el Figma solo define el modo claro. En oscuro el grafito (#262B32) se pierde contra el fondo (#090C11), así que Ingresos va en blanco, igual que la dona de 3.2.1 cambia su segundo color a blanco (CA-RF18-07); Egresos sigue en #757B81.
 >
-> Nota para el implementador: hoy `GraficaBarras` pinta todas las barras con el acento amarillo; necesita aceptar un color por barra sin cambiar el comportamiento por defecto (CA-RF17-05).
+> Nota para el implementer: hoy `GraficaBarras` pinta todas las barras con el acento amarillo; necesita aceptar un color por barra sin cambiar el comportamiento por defecto (CA-RF17-05).
 
 ### CA-RF17-30 — Los valores con decimales se redondean al peso al mostrarlos
 

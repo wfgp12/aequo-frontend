@@ -1,7 +1,7 @@
 import { ChartLine } from '@/components/charts/chart-line';
 import { render } from '@testing-library/react-native';
 
-// Lo nuevo de GraficaLinea para la tarjeta "Evolución del balance" (criterios/03-reportes-evolucion.md):
+// Lo nuevo de GraficaLinea para la tarjeta "Evolución del balance" (criteria/03-reportes-evolucion.md):
 // color propio (CA-RF19-30) y margenExtra (CA-RF19-36). La librería de gráficas se simula en su borde.
 const mockLineChart = jest.fn((_props: any) => null);
 let mockMode: 'light' | 'dark' = 'light';

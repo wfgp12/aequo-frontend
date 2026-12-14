@@ -18,7 +18,7 @@ import {
 import { resetRouter, router } from './helpers/router-mock';
 import { button, pending, NETWORK } from './helpers/cards';
 
-// El detalle de una deuda (criterios/06-prestamos.md, CA-RF35-F06 y F07 y CA-RF34-F07; desde criterios/06-abonos.md
+// El detalle de una deuda (criteria/06-prestamos.md, CA-RF35-F06 y F07 y CA-RF34-F07; desde criteria/06-abonos.md
 // también se piden sus abonos). No hay GET de una sola deuda: se busca en la lista que entrega listDebts.
 jest.mock('expo-router', () => {
   const mock = require('./helpers/router-mock');

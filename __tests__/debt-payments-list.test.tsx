@@ -19,7 +19,7 @@ import {
 import { resetRouter, router, returnOnFocus } from './helpers/router-mock';
 import { button, pending, NETWORK, textsInOrder } from './helpers/cards';
 
-// "Mis préstamos" con el total y el saldo de cada deuda (criterios/06-abonos.md, CA-RF38-F01 a F07 y CA-RF36-F05, la
+// "Mis préstamos" con el total y el saldo de cada deuda (criteria/06-abonos.md, CA-RF38-F01 a F07 y CA-RF36-F05, la
 // parte de la lista). El backend se simula en el borde del adaptador (lib/api/debts); la lista se pide con
 // `fetchDebts`.
 jest.mock('expo-router', () => require('./helpers/router-mock').expoRouterMock());

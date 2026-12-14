@@ -3,7 +3,7 @@ import { ApiError, NetworkError } from '@/lib/api/client';
 import { getInstallmentPreview, createCashAdvance, createPurchase } from '@/lib/api/cards';
 
 // Contrato de las compras con tarjeta, los avances en efectivo y la vista previa de la cuota
-// (criterios/05-compra-con-tarjeta.md, CA-RF26-F27 y F28, CA-RF27-F01 y F02, CA-RF28-F14).
+// (criteria/05-compra-con-tarjeta.md, CA-RF26-F27 y F28, CA-RF27-F01 y F02, CA-RF28-F14).
 function response(status: number, body: unknown) {
   return { ok: status >= 200 && status < 300, status, statusText: 'x', json: async () => body };
 }

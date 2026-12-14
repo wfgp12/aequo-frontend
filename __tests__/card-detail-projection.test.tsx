@@ -22,7 +22,7 @@ import {
 } from './helpers/card-detail';
 import { resetRouter } from './helpers/router-mock';
 
-// Detalle de la tarjeta: lo que queda por pagar y los meses siguientes (criterios/05-detalle-de-tarjeta.md,
+// Detalle de la tarjeta: lo que queda por pagar y los meses siguientes (criteria/05-detalle-de-tarjeta.md,
 // CA-RF31-F01 y F03 a F07 y F09). El cambio de mes (F02 y F08) está en detalle-tarjeta-meses.test.tsx. El backend
 // se simula en el borde del adaptador. Hoy es el 19 de noviembre de 2026.
 jest.mock('expo-router', () => require('./helpers/router-mock').expoRouterMock());

@@ -8,10 +8,10 @@ Cubre RF-19 (evolución del balance en el tiempo, gráfica de línea) en el fron
 - El selector de mes o rango y el dashboard (paquete 3.3.1): la tarjeta recibe el mes final por props.
 - La comparación entre periodos (`GET /reportes/comparacion`, RF-15 y RF-16).
 - La evolución del ahorro (la da `GET /ahorro/acumulado`; esta tarjeta es solo del balance).
-- El header `X-Zona-Horaria`: el cliente ya lo envía siempre (`criterios/03-zona-horaria.md`) y este endpoint lo ignora; no se prueba aquí.
+- El header `X-Zona-Horaria`: el cliente ya lo envía siempre (`criteria/03-zona-horaria.md`) y este endpoint lo ignora; no se prueba aquí.
 - Cualquier suma, acumulado, promedio o relleno de meses calculado en el frontend.
 
-**Fuentes:** contrato PROPUESTO por arquitecto-back en `coordinacion/contratos/reportes-comparacion-evolucion.md` y sus criterios (`backend/criterios/03-reportes-comparacion-evolucion.md`, CA-RF19-01 a 17), todavía no mezclado en el backend: **cuando el Swagger de `GET /reportes/evolucion` esté publicado hay que contrastar estos criterios con él**. Figma sección 05 · Reportes, frame "Reportes — Mes (v2…)": tarjeta blanca con título "Evolución del balance", subtítulo gris "Últimos 6 meses hasta septiembre", una línea oscura con un punto por mes (6 puntos) y, debajo, las etiquetas de mes en minúscula abreviada ("abr", "may", "jun", "jul", "ago", "sep"); el Figma no muestra valores ni eje en pesos. Criterios de `03-graficas.md` (3.2.1, `GraficaLinea`) y el patrón de carga y error de `03-reportes-ingresos-egresos.md` (3.2.2) y `03-reportes-por-categoria.md` (3.2.3).
+**Fuentes:** contrato PROPUESTO por arquitecto-back en `coordination/contracts/reportes-comparacion-evolucion.md` y sus criterios (`backend/criterios/03-reportes-comparacion-evolucion.md`, CA-RF19-01 a 17), todavía no mezclado en el backend: **cuando el Swagger de `GET /reportes/evolucion` esté publicado hay que contrastar estos criterios con él**. Figma sección 05 · Reportes, frame "Reportes — Mes (v2…)": tarjeta blanca con título "Evolución del balance", subtítulo gris "Últimos 6 meses hasta septiembre", una línea oscura con un punto por mes (6 puntos) y, debajo, las etiquetas de mes en minúscula abreviada ("abr", "may", "jun", "jul", "ago", "sep"); el Figma no muestra valores ni eje en pesos. Criterios de `03-graficas.md` (3.2.1, `GraficaLinea`) y el patrón de carga y error de `03-reportes-ingresos-egresos.md` (3.2.2) y `03-reportes-por-categoria.md` (3.2.3).
 
 **Contrato del backend que importa aquí (`GET /reportes/evolucion`, con sesión):**
 - Query opcional: `desde` y `hasta` en `YYYY-MM` (mes, ambos incluidos), independientes entre sí. Máximo 120 meses; `desde` posterior a `hasta` → `400` con `desde no puede ser posterior a hasta`; parámetros desconocidos → `400`. No usa `X-Zona-Horaria`. **Ojo:** estos meses son `YYYY-MM`, distintos del `PeriodoReporte` de `/reportes/periodo` y `/reportes/categorias` (`{ mes }` o `{ desde, hasta }` en `YYYY-MM-DD`).
@@ -248,7 +248,7 @@ Cubre RF-19 (evolución del balance en el tiempo, gráfica de línea) en el fron
 - **Cuando** se muestra la tarjeta
 - **Entonces** el ancho no pasa del tope de las gráficas (640 px antes de descontar el eje, el relleno y el borde).
 
-> Nota para el implementador: igual que `GraficaBarras`, `GraficaLinea` acepta `margenExtra`. Sin él, el comportamiento de 3.2.1 (CA-RF19-04) no cambia.
+> Nota para el implementer: igual que `GraficaBarras`, `GraficaLinea` acepta `margenExtra`. Sin él, el comportamiento de 3.2.1 (CA-RF19-04) no cambia.
 
 ### CA-RF19-37 — Sin movimientos en esos meses, un aviso sencillo
 

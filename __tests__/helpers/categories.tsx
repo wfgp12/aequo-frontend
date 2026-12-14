@@ -9,7 +9,7 @@ import {
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { button } from './cards';
 
-// Ayudas de las pruebas de "Mis categorías" (criterios/02-categorias-gestion.md). No son pruebas: Jest solo corre
+// Ayudas de las pruebas de "Mis categorías" (criteria/02-categorias-gestion.md). No son pruebas: Jest solo corre
 // los archivos *.test.ts(x). Cada archivo de prueba simula `expo-router` y `@/lib/api/categories`.
 
 export const TEXT = {

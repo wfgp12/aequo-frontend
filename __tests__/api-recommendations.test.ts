@@ -2,7 +2,7 @@ import { ApiError, NetworkError } from '@/lib/api/client';
 import { registerSessionHandler } from '@/lib/api/authenticated';
 import { getRecommendations } from '@/lib/api/recommendations';
 
-// Contrato de GET /ahorro/recomendaciones (criterios/04-recomendaciones.md, CA-RF46-F30 a F33)
+// Contrato de GET /ahorro/recomendaciones (criteria/04-recomendaciones.md, CA-RF46-F30 a F33)
 function response(status: number, body: unknown) {
   return { ok: status >= 200 && status < 300, status, statusText: 'x', json: async () => body };
 }

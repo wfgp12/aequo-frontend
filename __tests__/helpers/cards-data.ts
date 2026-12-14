@@ -2,7 +2,7 @@ import { ApiError } from '@/lib/api/client';
 import type { FixedCharge, Card } from '@/lib/api/cards';
 
 // Datos y servidor en memoria para las pruebas de las pantallas de tarjetas y cargos fijos
-// (criterios/05-tarjetas-pantallas.md). Los adaptadores se simulan con estas funciones: así las pruebas solo miran
+// (criteria/05-tarjetas-pantallas.md). Los adaptadores se simulan con estas funciones: así las pruebas solo miran
 // lo que ve el usuario, sin importar si la pantalla recarga la lista o la actualiza.
 
 const DATES = { createdAt: '2026-09-17T15:00:00.000Z', updatedAt: '2026-09-17T15:00:00.000Z' };
@@ -62,7 +62,7 @@ export function createServerOfCards(initial: Card[]) {
     items: initial.map((t) => ({ ...t })) as Card[],
     sorted: (): Card[] => [...server.items].sort(byName).map((t) => ({ ...t })),
     listMock: async (): Promise<Card[]> => server.sorted(),
-    /** GET /tarjetas/:id: la tarjeta tal como está ahora, o 404 si ya no existe (criterios/05-detalle-de-tarjeta.md). */
+    /** GET /tarjetas/:id: la tarjeta tal como está ahora, o 404 si ya no existe (criteria/05-detalle-de-tarjeta.md). */
     getMock: async (id: string): Promise<Card> => {
       const card = server.items.find((t) => t.id === id);
       if (!card) throw new ApiError(404, 'Tarjeta no encontrada');

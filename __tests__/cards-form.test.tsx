@@ -14,8 +14,8 @@ import { showDetail } from './helpers/card-detail';
 import { toggle, button, thisOn, switchItem, backFromSheet } from './helpers/cards';
 
 // Formulario de la tarjeta (hoja "Nueva tarjeta" / "Editar tarjeta"): qué contiene, cómo se escribe la tasa y
-// la validación antes de llamar al backend (criterios/05-tarjetas-pantallas.md, CA-RF24-F14 a F24). La hoja de
-// editar se abre desde el detalle de la tarjeta (criterios/05-detalle-de-tarjeta.md, CA-RF30-F24).
+// la validación antes de llamar al backend (criteria/05-tarjetas-pantallas.md, CA-RF24-F14 a F24). La hoja de
+// editar se abre desde el detalle de la tarjeta (criteria/05-detalle-de-tarjeta.md, CA-RF30-F24).
 jest.mock('expo-router', () => ({
   useRouter: () => ({ back: jest.fn(), push: jest.fn() }),
   useLocalSearchParams: () => require('./helpers/router-mock').params,

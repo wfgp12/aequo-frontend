@@ -9,8 +9,8 @@ import {
 import { longDate, monthName, subtractMonths } from '@/lib/utils/dates';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
-// Pantalla "Reportes" (criterios/03-reportes-dashboard.md, CA-RF14-01 a 15 y CA-RF20-03 a 11; con la cuarta tarjeta,
-// "Comparar meses", de criterios/03-reportes-comparacion.md, CA-RF15-23 a 30 y CA-RF16-20). El backend se simula en el
+// Pantalla "Reportes" (criteria/03-reportes-dashboard.md, CA-RF14-01 a 15 y CA-RF20-03 a 11; con la cuarta tarjeta,
+// "Comparar meses", de criteria/03-reportes-comparacion.md, CA-RF15-23 a 30 y CA-RF16-20). El backend se simula en el
 // borde de los cuatro adaptadores y la librería de gráficas en el suyo, como en las pruebas de las tarjetas.
 // Hoy es el 17 de septiembre de 2026 (reloj simulado): el mes actual es el "Septiembre 2026" del diseño.
 const mockBack = jest.fn();

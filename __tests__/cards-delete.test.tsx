@@ -29,8 +29,8 @@ import {
   VIEW_ALL,
 } from './helpers/cards';
 
-// Eliminar una tarjeta con confirmación (criterios/05-tarjetas-pantallas.md, CA-RF24-F40 a F47), desde el detalle
-// de la tarjeta: al terminar, la app regresa a "Mis tarjetas" (criterios/05-detalle-de-tarjeta.md, CA-RF30-F26).
+// Eliminar una tarjeta con confirmación (criteria/05-tarjetas-pantallas.md, CA-RF24-F40 a F47), desde el detalle
+// de la tarjeta: al terminar, la app regresa a "Mis tarjetas" (criteria/05-detalle-de-tarjeta.md, CA-RF30-F26).
 // Mientras el diálogo está abierto, la hoja y el detalle quedan detrás: se miran con VER_TODO, igual que en la
 // eliminación de movimientos.
 const mockBack = jest.fn();
@@ -276,7 +276,7 @@ describe('Eliminar una tarjeta: accesibilidad y lenguaje (RNF-04, RNF-06)', () =
   });
 });
 
-// criterios/08-codigos-de-error.md
+// criteria/08-codigos-de-error.md
 describe('Eliminar una tarjeta: códigos de error', () => {
   async function fail(failure: Error) {
     await openDialog();

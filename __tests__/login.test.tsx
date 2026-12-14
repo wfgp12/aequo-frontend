@@ -47,7 +47,7 @@ describe('Login', () => {
     expect(await screen.findByText(/No pudimos iniciar tu sesión/)).toBeOnTheScreen();
   });
 
-  // criterios/08-codigos-de-error.md
+  // criteria/08-codigos-de-error.md
   it('CA-RNF04-06 con TOKEN_GOOGLE_INVALIDO sigue en la pantalla, avisa y deja volver a intentar', async () => {
     mockStartSession.mockRejectedValue(
       withCode(401, 'INVALID_GOOGLE_TOKEN', 'ID Token inválido', 'Intenta iniciar sesión de nuevo'),

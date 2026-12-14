@@ -37,7 +37,7 @@ import { resetRouter, router } from './helpers/router-mock';
 import { button, pending, NETWORK } from './helpers/cards';
 
 // Detalle de la tarjeta: casos con ceros, errores, reintentos, tarjeta que ya no existe y cuándo aparecen los
-// botones de la tarjeta (criterios/05-detalle-de-tarjeta.md, CA-RF30-F15 a F23 y F30). El backend se simula en el
+// botones de la tarjeta (criteria/05-detalle-de-tarjeta.md, CA-RF30-F15 a F23 y F30). El backend se simula en el
 // borde del adaptador. Hoy es el 19 de noviembre de 2026.
 jest.mock('expo-router', () => require('./helpers/router-mock').expoRouterMock());
 jest.mock('@/lib/api/cards', () => ({
@@ -444,7 +444,7 @@ describe('Detalle de la tarjeta: cuándo aparecen "Editar tarjeta" y "Ver cargos
   });
 });
 
-// criterios/08-codigos-de-error.md
+// criteria/08-codigos-de-error.md
 describe('Detalle de la tarjeta: códigos de error al cargar', () => {
   it('CA-RNF04-11 con TARJETA_NO_ENCONTRADA dice que ya no existe, sin "Reintentar"', async () => {
     projectionRequested().mockRejectedValue(withCode(404, 'CARD_NOT_FOUND'));

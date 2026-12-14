@@ -6,7 +6,7 @@ import NewTransaction from '@/app/new-transaction';
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { CODES_AND_JARGON } from './helpers/errors';
 
-// Clave de idempotencia del registro (criterios/02-registro-idempotencia.md) con el router, la sesión y los
+// Clave de idempotencia del registro (criteria/02-registro-idempotencia.md) con el router, la sesión y los
 // Adapters reales. Se simulan solo los bordes del sistema: Firebase/Google, el backend (fetch) y el almacenamiento.
 const mockStore = new Map<string, string>();
 
@@ -290,7 +290,7 @@ describe('Registro: clave de idempotencia (integración)', () => {
     expect(keyOf(1)).not.toBe(keyOf(0));
   });
 
-  // criterios/08-codigos-de-error.md: lo que manda el backend pasa por el adaptador real hasta la pantalla
+  // criteria/08-codigos-de-error.md: lo que manda el backend pasa por el adaptador real hasta la pantalla
   describe('códigos de error', () => {
     const NETWORK = 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.';
     const PROCESSING =

@@ -39,7 +39,7 @@ import { resetRouter, router, setRouteParams } from './helpers/router-mock';
 import { button, pending, NETWORK } from './helpers/cards';
 
 // Detalle de la tarjeta (ruta /tarjetas/[id]): entrada, título, carga, selector de mes y accesibilidad
-// (criterios/05-detalle-de-tarjeta.md, CA-RF30-F03 a F06, F31 a F33). El backend se simula en el borde del
+// (criteria/05-detalle-de-tarjeta.md, CA-RF30-F03 a F06, F31 a F33). El backend se simula en el borde del
 // adaptador (lib/api/cards). Hoy es el 19 de noviembre de 2026.
 jest.mock('expo-router', () => require('./helpers/router-mock').expoRouterMock());
 jest.mock('@/lib/api/cards', () => ({

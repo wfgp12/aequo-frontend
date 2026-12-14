@@ -8,10 +8,10 @@ Cubre RF-18 (distribución de los egresos por categoría) en el frontend: el ada
 - El selector de mes o rango y el dashboard (paquete 3.3.1): la tarjeta recibe el periodo por props.
 - La navegación a Movimientos filtrados por categoría: la tarjeta solo avisa qué categoría se tocó (CA-RF18-29); cablearla es de otro paquete (hoy Movimientos solo filtra por fechas).
 - La dona (`GraficaDona`, 3.2.1): el Figma define para esta tarjeta una lista con barras horizontales; la dona no se usa ni se modifica aquí.
-- El envío del header `X-Zona-Horaria`: ya lo cubre `criterios/03-zona-horaria.md` (incluye `GET /reportes/categorias`).
+- El envío del header `X-Zona-Horaria`: ya lo cubre `criteria/03-zona-horaria.md` (incluye `GET /reportes/categorias`).
 - Cualquier agrupación, ordenamiento, suma o porcentaje calculado en el frontend.
 
-**Fuentes:** Swagger del backend (`GET /reportes/categorias`), `backend/src/reportes/` (servicio, controlador y DTO), Figma sección 05 · Reportes, frame "Reportes — Mes" (tarjeta blanca con título "Egresos por categoría", subtítulo gris "Toca una categoría para ver sus movimientos" y una fila por categoría: nombre a la izquierda, monto a la derecha con un ">" y debajo una barra horizontal sobre un riel gris; ejemplo: Alimentación $780.000, Hogar $520.000, Transporte $380.000, Salud $240.000, Entretenimiento $150.000, Otros egresos $100.000), y el patrón de carga y error de `criterios/03-reportes-ingresos-egresos.md` (3.2.2).
+**Fuentes:** Swagger del backend (`GET /reportes/categorias`), `backend/src/reportes/` (servicio, controlador y DTO), Figma sección 05 · Reportes, frame "Reportes — Mes" (tarjeta blanca con título "Egresos por categoría", subtítulo gris "Toca una categoría para ver sus movimientos" y una fila por categoría: nombre a la izquierda, monto a la derecha con un ">" y debajo una barra horizontal sobre un riel gris; ejemplo: Alimentación $780.000, Hogar $520.000, Transporte $380.000, Salud $240.000, Entretenimiento $150.000, Otros egresos $100.000), y el patrón de carga y error de `criteria/03-reportes-ingresos-egresos.md` (3.2.2).
 
 **Contrato del backend que importa aquí (`GET /reportes/categorias`, con sesión):**
 - Query opcional: la misma que `GET /reportes/periodo`: `mes` (`YYYY-MM`) **o** `desde` + `hasta` (`YYYY-MM-DD`, ambos incluidos y siempre juntos). Sin ninguno, el backend usa el mes actual según el header `X-Zona-Horaria`.
@@ -152,7 +152,7 @@ Cubre RF-18 (distribución de los egresos por categoría) en el frontend: el ada
 
 > Decisión (aprobada por el desarrollador): el Figma dibuja las barras relativas a la categoría mayor (la primera casi llena el riel), pero el backend entrega el `porcentaje` sobre el total, y calcular "relativo a la mayor" sería una cuenta financiera del frontend (RNF-11). Ancho = `porcentaje` del backend, sin cálculo y comprobable sin aritmética; las barras quedan más cortas que en el Figma (Alimentación se vería al 36 %, no casi llena) pero mantienen la proporción real frente al total. El porcentaje no se escribe en pantalla (el Figma no lo muestra). No se fija un ancho mínimo para porcentajes muy chicos. Alternativa descartada por ahora: pedir al backend un campo relativo a la mayor.
 >
-> Nota para el implementador: para poder comprobarlo, cada barra lleva `testID="barra-categoria"` y su ancho como porcentaje en el estilo (`width: "60%"`); el riel lleva `testID="riel-categoria"`.
+> Nota para el implementer: para poder comprobarlo, cada barra lleva `testID="barra-categoria"` y su ancho como porcentaje en el estilo (`width: "60%"`); el riel lleva `testID="riel-categoria"`.
 
 ### CA-RF18-27 — Los colores de la barra y del riel siguen el modo claro y el oscuro
 
@@ -165,7 +165,7 @@ Cubre RF-18 (distribución de los egresos por categoría) en el frontend: el ada
 
 > Decisión (aprobada por el desarrollador): el Figma solo define el modo claro (barra grafito sobre riel gris claro). Para oscuro, como en 3.2.2 (CA-RF17-29): la barra pasa a blanco para que no se pierda contra el fondo (#090C11) y el riel toma el color de las líneas guía del modo oscuro (#262B32). Son los mismos colores de `coloresDeGrafica` (la serie para la barra y las líneas para el riel), no colores nuevos.
 >
-> Nota para el implementador: los colores se aplican como `backgroundColor` en el estilo de la barra y del riel.
+> Nota para el implementer: los colores se aplican como `backgroundColor` en el estilo de la barra y del riel.
 
 ### CA-RF18-28 — Cada fila se anuncia con su nombre y su monto
 
@@ -273,4 +273,4 @@ Cubre RF-18 (distribución de los egresos por categoría) en el frontend: el ada
 
 - Criterios: 30 (CA-RF18-11 a CA-RF18-40): adaptador 8 (11 a 18), carga y errores 5 (19 a 23), qué muestra 14 (24 a 37), periodo 3 (38 a 40).
 - Decisiones aprobadas por el desarrollador: (a) ancho de la barra = `porcentaje` del backend, no relativo a la mayor (CA-RF18-26); (b) callback opcional `onElegirCategoria(categoriaId, nombre)`; sin él, las filas no son botones, sin ">" ni subtítulo (CA-RF18-29 y 30); (c) "Sin categoría" informativa, sin botón (CA-RF18-31); (d) todas las categorías, sin agrupar (CA-RF18-35); (e) vacío "No hay egresos en este periodo." (CA-RF18-36); (f) colores en oscuro: barra blanca y riel #262B32 (CA-RF18-27). Además, los textos de carga y error (CA-RF18-19 a 21) y el subtítulo visible solo con filas y callback.
-- Cambios que pide a código existente: `lib/api/reportes.ts` gana `obtenerReporteCategorias`; el hook de carga de 3.2.2 (`useReportePeriodo`) está atado a `obtenerReportePeriodo`, así que el implementador decide si lo generaliza o crea uno propio (no se prueba directamente, solo lo que se ve). Sin cambios a `GraficaDona` ni a `GraficaBarras`.
+- Cambios que pide a código existente: `lib/api/reportes.ts` gana `obtenerReporteCategorias`; el hook de carga de 3.2.2 (`useReportePeriodo`) está atado a `obtenerReportePeriodo`, así que el implementer decide si lo generaliza o crea uno propio (no se prueba directamente, solo lo que se ve). Sin cambios a `GraficaDona` ni a `GraficaBarras`.

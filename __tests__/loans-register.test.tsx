@@ -32,7 +32,7 @@ import {
 import { resetRouter, router } from './helpers/router-mock';
 import { button, pending, NETWORK, textsInOrder } from './helpers/cards';
 
-// Los pasos del registro de un préstamo (criterios/06-prestamos.md, CA-RF34-F10 a F15 y F19, CA-RF35-F01 a F03 y
+// Los pasos del registro de un préstamo (criteria/06-prestamos.md, CA-RF34-F10 a F15 y F19, CA-RF35-F01 a F03 y
 // CA-RF36-F01 a F04). El backend se simula en el borde del adaptador; hoy es el 28 de noviembre de 2026.
 let mockCanReturn = true;
 jest.mock('expo-router', () => {

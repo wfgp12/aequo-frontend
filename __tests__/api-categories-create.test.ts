@@ -2,7 +2,7 @@ import { registerSessionHandler } from '@/lib/api/authenticated';
 import { createCategory } from '@/lib/api/categories';
 import { ApiError, NetworkError } from '@/lib/api/client';
 
-// Contrato de POST /categorias (criterios/02-categorias-crear.md, CA-RF10-F23 y F24)
+// Contrato de POST /categorias (criteria/02-categorias-crear.md, CA-RF10-F23 y F24)
 function response(status: number, body: unknown) {
   return { ok: status >= 200 && status < 300, status, statusText: 'x', json: async () => body };
 }

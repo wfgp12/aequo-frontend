@@ -15,7 +15,7 @@ Entre las dos entregas, con el dispositivo en inglés, las pantallas de la segun
 ## Cómo se fija el idioma en las pruebas
 
 - La app lee el idioma con `getLocales()` de `expo-localization`, y usa `languageCode` del primer elemento.
-- El simulacro que `jest-expo` trae por defecto devuelve **`en-US`**. Por eso la suite necesita un archivo de preparación (`__tests__/setup/idioma.ts`, lo escribe el tester) que fije `es-CO`, registrado en `setupFiles` de `jest.config.js` (lo agrega el implementador).
+- El simulacro que `jest-expo` trae por defecto devuelve **`en-US`**. Por eso la suite necesita un archivo de preparación (`__tests__/setup/idioma.ts`, lo escribe el tester) que fije `es-CO`, registrado en `setupFiles` de `jest.config.js` (lo agrega el implementer).
 - Cada archivo de pruebas de pantallas en inglés simula `expo-localization` con `en-US` al inicio del archivo, con un idioma fijo para todo el archivo.
 - La elección del idioma (CA-RF47-01 a 03) se prueba en un solo archivo, con una tabla de casos sobre `deviceLanguage()` de `lib/utils/language.ts`: no recibe nada, llama a `getLocales()` cada vez y devuelve `'es'` o `'en'`. El simulacro de ese archivo cambia la lista de idiomas en cada caso.
 - Ninguna prueba existente cambia.

@@ -3,7 +3,7 @@ import { ApiError, NetworkError } from '@/lib/api/client';
 import { getPeriodReport, type PeriodReport } from '@/lib/api/reports';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
-// Tarjeta "Ingresos vs egresos" (criterios/03-reportes-ingresos-egresos.md, CA-RF17-22 a 38). El backend se simula en
+// Tarjeta "Ingresos vs egresos" (criteria/03-reportes-ingresos-egresos.md, CA-RF17-22 a 38). El backend se simula en
 // el borde del adaptador y la librería de gráficas en el suyo: cada punto que recibe se dibuja con su etiqueta
 // y su rótulo superior (`topLabelComponent`), para ver lo que vería el usuario.
 const mockBarChart = jest.fn((_props: any) => null);

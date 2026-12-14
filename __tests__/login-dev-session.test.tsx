@@ -71,7 +71,7 @@ describe('Login: sesión de prueba', () => {
     expect(await screen.findByText(/No pudimos iniciar tu sesión/)).toBeOnTheScreen();
   });
 
-  // criterios/08-codigos-de-error.md (el caso sin code es la prueba del 404 de arriba)
+  // criteria/08-codigos-de-error.md (el caso sin code es la prueba del 404 de arriba)
   it('CA-RNF04-06 un 404 con code en la sesión de prueba sigue mostrando el aviso de desarrollo', async () => {
     jest.mocked(devSessionAvailable).mockReturnValue(true);
     mockStartSessionOfTest.mockRejectedValue(routeNotFound());

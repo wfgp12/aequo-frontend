@@ -3,7 +3,7 @@ import { ApiError, NetworkError } from '@/lib/api/client';
 import { deleteCardPayment, listCardPayments, listCards, createCardPayment } from '@/lib/api/cards';
 
 // Contrato de los pagos de una tarjeta: POST /tarjetas/:tarjetaId/pagos, GET /tarjetas/:tarjetaId/pagos[?mes=] y
-// DELETE /tarjetas/:tarjetaId/pagos/:pagoId (criterios/05-pago-de-tarjeta.md, CA-RF32-F44 a F46, F48 y F51).
+// DELETE /tarjetas/:tarjetaId/pagos/:pagoId (criteria/05-pago-de-tarjeta.md, CA-RF32-F44 a F46, F48 y F51).
 // El backend se simula con `fetch`.
 function response(status: number, body: unknown) {
   return { ok: status >= 200 && status < 300, status, statusText: 'x', json: async () => body };

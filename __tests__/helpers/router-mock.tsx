@@ -2,7 +2,7 @@ import { act } from '@testing-library/react-native';
 import { useEffect, useState } from 'react';
 
 // `expo-router` simulado para las pruebas del detalle de la tarjeta y de "Mis tarjetas"
-// (criterios/05-detalle-de-tarjeta.md, "Convención de las pruebas"): `useRouter` (`back`, `push`),
+// (criteria/05-detalle-de-tarjeta.md, "Convención de las pruebas"): `useRouter` (`back`, `push`),
 // `useLocalSearchParams` y `useFocusEffect`, que ejecuta el efecto al montar la pantalla y permite volver a
 // dispararlo con `returnOnFocus()` para simular "volver a la pantalla". No son pruebas: Jest solo corre los
 // archivos *.test.ts(x). Cada archivo de prueba lo instala con:

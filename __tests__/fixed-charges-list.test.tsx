@@ -20,7 +20,7 @@ import {
   textsInOrder,
 } from './helpers/cards';
 
-// Pantalla "Cargos fijos" de una tarjeta: la lista y cómo se abre el formulario (criterios/05-tarjetas-pantallas.md,
+// Pantalla "Cargos fijos" de una tarjeta: la lista y cómo se abre el formulario (criteria/05-tarjetas-pantallas.md,
 // CA-RF29-F01 a F12, F39 a F41). El backend se simula en el borde del adaptador (lib/api/cards).
 const mockBack = jest.fn();
 const mockPush = jest.fn();
@@ -355,7 +355,7 @@ describe('Cargos fijos: accesibilidad y lenguaje (RNF-04, RNF-06, RNF-11)', () =
   });
 });
 
-// criterios/08-codigos-de-error.md
+// criteria/08-codigos-de-error.md
 describe('Cargos fijos: códigos de error al cargar', () => {
   it('CA-RNF04-11 con TARJETA_NO_ENCONTRADA dice que la tarjeta ya no existe, sin "Reintentar"', async () => {
     listMock.mockRejectedValueOnce(withCode(404, 'CARD_NOT_FOUND'));

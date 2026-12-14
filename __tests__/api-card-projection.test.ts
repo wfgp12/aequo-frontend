@@ -3,7 +3,7 @@ import { ApiError, NetworkError } from '@/lib/api/client';
 import { listCards, getProjection, getCard } from '@/lib/api/cards';
 
 // Contrato de GET /tarjetas/:tarjetaId/proyeccion?mes=YYYY-MM y de GET /tarjetas/:id
-// (criterios/05-detalle-de-tarjeta.md, CA-RF30-F34 a F37, y criterios/05-pago-de-tarjeta.md, CA-RF32-F47: la
+// (criteria/05-detalle-de-tarjeta.md, CA-RF30-F34 a F37, y criteria/05-pago-de-tarjeta.md, CA-RF32-F47: la
 // proyección también trae `pagado` y `diferencia`). El backend se simula con `fetch`.
 function response(status: number, body: unknown) {
   return { ok: status >= 200 && status < 300, status, statusText: 'x', json: async () => body };

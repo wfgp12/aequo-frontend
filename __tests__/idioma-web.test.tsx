@@ -1,4 +1,4 @@
-// El idioma del documento web (criterios/08-idiomas.md, CA-RF47-07). No hay entorno web: se pone un `document`
+// El idioma del documento web (criteria/08-idiomas.md, CA-RF47-07). No hay entorno web: se pone un `document`
 // simulado antes de cargar la app, y cada caso la carga desde cero (como al abrirla).
 jest.mock('expo-localization', () => ({
   getLocales: () => [{ languageCode: (globalThis as { testLanguage?: string }).testLanguage }],

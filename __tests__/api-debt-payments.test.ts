@@ -8,7 +8,7 @@ import {
   createDebtPayment,
 } from '@/lib/api/debts';
 
-// Contrato de los abonos y de las cifras de GET /deudas (criterios/06-abonos.md, CA-RF38-F16 y CA-RF37-F01 a F04):
+// Contrato de los abonos y de las cifras de GET /deudas (criteria/06-abonos.md, CA-RF38-F16 y CA-RF37-F01 a F04):
 // GET /deudas, POST /deudas/:deudaId/abonos, GET /deudas/:deudaId/abonos y
 // DELETE /deudas/:deudaId/abonos/:abonoId. El backend se simula con `fetch`.
 function response(status: number, body: unknown) {

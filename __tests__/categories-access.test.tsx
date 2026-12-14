@@ -3,7 +3,7 @@ import Home from '@/app/index';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 // Llegar a "Mis categorías": el botón del inicio y la ruta protegida
-// (criterios/02-categorias-gestion.md, CA-RF11-F01 y F02). Mismo armado que home.test.tsx y layout.test.tsx.
+// (criteria/02-categorias-gestion.md, CA-RF11-F01 y F02). Mismo armado que home.test.tsx y layout.test.tsx.
 let mockStatus = 'active';
 const mockGo = jest.fn();
 

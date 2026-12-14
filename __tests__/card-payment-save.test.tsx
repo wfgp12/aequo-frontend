@@ -52,7 +52,7 @@ import { resetRouter } from './helpers/router-mock';
 import { button, theSheet, pending, NETWORK, UUID, VIEW_ALL } from './helpers/cards';
 
 // Registrar un pago: lo que se ve al guardar, los errores, la clave de idempotencia y la sesión vencida
-// (criterios/05-pago-de-tarjeta.md, CA-RF32-F13 a F24, F49 y F50). El backend se simula en el borde del adaptador
+// (criteria/05-pago-de-tarjeta.md, CA-RF32-F13 a F24, F49 y F50). El backend se simula en el borde del adaptador
 // (lib/api/cards). Hoy es el 19 de noviembre de 2026.
 jest.mock('expo-router', () => require('./helpers/router-mock').expoRouterMock());
 jest.mock('@/lib/api/cards', () => ({
@@ -567,7 +567,7 @@ describe('Registrar un pago: la clave de idempotencia y la sesión', () => {
   });
 });
 
-// criterios/08-codigos-de-error.md
+// criteria/08-codigos-de-error.md
 describe('Registrar un pago: códigos de error', () => {
   async function fail(failure: Error) {
     registerPaymentMock().mockRejectedValueOnce(failure);

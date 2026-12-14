@@ -2,7 +2,7 @@ import { registerSessionHandler } from '@/lib/api/authenticated';
 import { getSavingsProgress } from '@/lib/api/savings';
 import { ApiError, NetworkError } from '@/lib/api/client';
 
-// Contrato de GET /ahorro/progreso (criterios/04-ahorro-progreso.md, CA-RF22-F33 a F35)
+// Contrato de GET /ahorro/progreso (criteria/04-ahorro-progreso.md, CA-RF22-F33 a F35)
 function response(status: number, body: unknown) {
   return { ok: status >= 200 && status < 300, status, statusText: 'x', json: async () => body };
 }

@@ -1,7 +1,7 @@
 import RootLayout from '@/app/_layout';
 import { render, screen } from '@testing-library/react-native';
 
-// Las rutas de préstamos solo existen con sesión (criterios/06-prestamos.md, CA-RF34-F02).
+// Las rutas de préstamos solo existen con sesión (criteria/06-prestamos.md, CA-RF34-F02).
 // Mismo armado que layout.test.tsx.
 let mockStatus = 'loading';
 

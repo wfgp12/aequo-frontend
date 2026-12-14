@@ -45,7 +45,7 @@ import { resetRouter } from './helpers/router-mock';
 import { button, theSheet, pending, UUID, VIEW_ALL } from './helpers/cards';
 
 // Registrar un pago desde el detalle de la tarjeta: el botón, la hoja "Nuevo pago", la validación y lo que se envía
-// al guardar (criterios/05-pago-de-tarjeta.md, CA-RF32-F01 a F12). El backend se simula en el borde del adaptador
+// al guardar (criteria/05-pago-de-tarjeta.md, CA-RF32-F01 a F12). El backend se simula en el borde del adaptador
 // (lib/api/cards). Hoy es el 19 de noviembre de 2026.
 jest.mock('expo-router', () => require('./helpers/router-mock').expoRouterMock());
 jest.mock('@/lib/api/cards', () => ({

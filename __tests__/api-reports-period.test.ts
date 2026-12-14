@@ -2,7 +2,7 @@ import { registerSessionHandler } from '@/lib/api/authenticated';
 import { ApiError, NetworkError } from '@/lib/api/client';
 import { getPeriodReport } from '@/lib/api/reports';
 
-// Contrato de GET /reportes/periodo (criterios/03-reportes-ingresos-egresos.md, CA-RF17-14 a 21)
+// Contrato de GET /reportes/periodo (criteria/03-reportes-ingresos-egresos.md, CA-RF17-14 a 21)
 function response(status: number, body: unknown) {
   return { ok: status >= 200 && status < 300, status, statusText: 'x', json: async () => body };
 }

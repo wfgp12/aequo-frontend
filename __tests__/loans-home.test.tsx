@@ -1,7 +1,7 @@
 import Home from '@/app/index';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
-// El acceso a los préstamos desde el inicio (criterios/06-prestamos.md, CA-RF34-F01). Mismo armado que
+// El acceso a los préstamos desde el inicio (criteria/06-prestamos.md, CA-RF34-F01). Mismo armado que
 // home.test.tsx.
 const mockGo = jest.fn();
 

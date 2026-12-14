@@ -21,7 +21,7 @@ import {
 import { resetRouter } from './helpers/router-mock';
 import { button, theSheet, pending, NETWORK, VIEW_ALL } from './helpers/cards';
 
-// Eliminar un monto prestado (criterios/06-prestamos.md, CA-RF34-F22 a F26; criterios/06-abonos.md, CA-RF34-F30 y
+// Eliminar un monto prestado (criteria/06-prestamos.md, CA-RF34-F22 a F26; criteria/06-abonos.md, CA-RF34-F30 y
 // F31). El backend se simula en el borde del adaptador con una lista en memoria. Para que el backend deje eliminar un
 // préstamo la deuda no puede tener abonos, así que aquí `listDebtPayments` entrega `[]` (salvo en F30 y en una de F31).
 jest.mock('expo-router', () => {

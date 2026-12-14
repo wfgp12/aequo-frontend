@@ -10,7 +10,7 @@ import { AMEX_ID, VISA_ID } from './cards-data';
 import { button, textsInOrder } from './cards';
 
 // Ayudas compartidas por las pruebas de la compra con tarjeta y del avance en efectivo
-// (criterios/05-compra-con-tarjeta.md). No son pruebas: Jest solo corre los archivos *.test.ts(x).
+// (criteria/05-compra-con-tarjeta.md). No son pruebas: Jest solo corre los archivos *.test.ts(x).
 // Los `jest.mock` no se pueden compartir: cada archivo de prueba simula sus propios adaptadores.
 
 export { AMEX_ID, VISA_ID };

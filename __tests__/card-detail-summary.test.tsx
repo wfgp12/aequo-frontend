@@ -14,7 +14,7 @@ import {
 import { resetRouter } from './helpers/router-mock';
 
 // Detalle de la tarjeta: el total del mes con su desglose, redondeado al peso y sin que la pantalla calcule nada
-// (criterios/05-detalle-de-tarjeta.md, CA-RF30-F11, F13 y F14; RNF-11). El backend se simula en el borde del
+// (criteria/05-detalle-de-tarjeta.md, CA-RF30-F11, F13 y F14; RNF-11). El backend se simula en el borde del
 // adaptador. Hoy es el 19 de noviembre de 2026.
 jest.mock('expo-router', () => require('./helpers/router-mock').expoRouterMock());
 jest.mock('@/lib/api/cards', () => ({

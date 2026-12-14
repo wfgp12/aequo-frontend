@@ -13,7 +13,7 @@ import {
   OPTION,
 } from './card-purchase';
 
-// Recorridos de la pantalla del avance en efectivo (criterios/05-compra-con-tarjeta.md, CA-RF28-F). Van aparte de
+// Recorridos de la pantalla del avance en efectivo (criteria/05-compra-con-tarjeta.md, CA-RF28-F). Van aparte de
 // las ayudas de la compra porque importan la pantalla `app/cash-advance`.
 
 /** Abre el avance, escribe el valor y espera la lista de tarjetas. */
