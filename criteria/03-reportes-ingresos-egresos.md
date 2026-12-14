@@ -10,7 +10,7 @@ Cubre RF-17 (gráfica de barras de ingresos contra egresos) en el frontend: el a
 - El envío del header `X-Zona-Horaria`: ya lo cubre `criteria/03-zona-horaria.md`.
 - Valores negativos: aquí no hay (ingresos y egresos son >= 0; el balance negativo no se muestra en esta tarjeta).
 
-**Fuentes:** Swagger del backend (`GET /reportes/periodo`), `backend/criterios/03-reportes.md`, Figma sección 05 · Reportes, frame "Reportes — Mes" (tarjeta blanca con título "Ingresos vs egresos"; dos barras verticales: Ingresos en grafito oscuro, ejemplo $ 3.400.000, y Egresos en gris, ejemplo $ 2.150.000; el valor va encima de cada barra y la etiqueta debajo), criterios de `03-graficas.md` (3.2.1) y el patrón de carga y error de `ListaDeCategorias` y de Movimientos.
+**Fuentes:** Swagger del backend (`GET /reportes/periodo`), `backend/criteria/03-reports.md`, Figma sección 05 · Reportes, frame "Reportes — Mes" (tarjeta blanca con título "Ingresos vs egresos"; dos barras verticales: Ingresos en grafito oscuro, ejemplo $ 3.400.000, y Egresos en gris, ejemplo $ 2.150.000; el valor va encima de cada barra y la etiqueta debajo), criterios de `03-graficas.md` (3.2.1) y el patrón de carga y error de `ListaDeCategorias` y de Movimientos.
 
 **Contrato del backend que importa aquí (`GET /reportes/periodo`, con sesión):**
 - Query opcional: `mes` (`YYYY-MM`) **o** `desde` + `hasta` (`YYYY-MM-DD`, ambos incluidos y siempre juntos). Sin ninguno, el backend usa el mes actual según el header `X-Zona-Horaria`.
