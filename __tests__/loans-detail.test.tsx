@@ -116,7 +116,7 @@ describe('Detalle: los montos prestados', () => {
     expect(text.indexOf('$ 200.000')).toBeLessThan(text.indexOf('$ 500.000'));
   });
 
-  it('CA-RF35-F07 no muestra barra de progreso, cuotas ni "E.A." (el resumen y el historial, en criterios/06-abonos.md)', async () => {
+  it('CA-RF35-F07 no muestra barra de progreso, cuotas ni "E.A." (el resumen y el historial, en criteria/06-abonos.md)', async () => {
     // Con un abono sin la palabra "cuota" en su nota
     payments().mockResolvedValue([PAYMENT_OCT]);
     await show();
