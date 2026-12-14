@@ -125,7 +125,7 @@ describe('Mis préstamos: las filas', () => {
     expect(texts.indexOf('Papá')).toBeLessThan(texts.indexOf(TEXT.note));
   });
 
-  it('CA-RF34-F06 no muestra cuotas ni "E.A." (los saldos y el total, en criterios/06-abonos.md)', async () => {
+  it('CA-RF34-F06 no muestra cuotas ni "E.A." (los saldos y el total, en criteria/06-abonos.md)', async () => {
     await show();
 
     expect(flat()).not.toMatch(/cuota|E\.A\./i);
