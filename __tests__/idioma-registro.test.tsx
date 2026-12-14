@@ -15,7 +15,7 @@ import {
 import { button, pending, textsInOrder, theSheet, UUID } from './helpers/cards';
 import { unknown, withCode } from './helpers/errors';
 
-// Registro de ingreso y egreso en inglés (criterios/08-idiomas.md). Hoy es el jueves 17 de septiembre de 2026; el
+// Registro de ingreso y egreso en inglés (criteria/08-idiomas.md). Hoy es el jueves 17 de septiembre de 2026; el
 // backend se simula en el borde de los adaptadores.
 jest.mock('expo-localization', () => require('./helpers/english').ENGLISH);
 

@@ -43,7 +43,7 @@ import { resetRouter, router, returnOnFocus } from './helpers/router-mock';
 import { button, pending, NETWORK } from './helpers/cards';
 
 // Lo pagado frente a lo estimado y la lista de pagos del mes en el detalle de la tarjeta
-// (criterios/05-pago-de-tarjeta.md, CA-RF32-F25 a F33). El backend se simula en el borde del adaptador
+// (criteria/05-pago-de-tarjeta.md, CA-RF32-F25 a F33). El backend se simula en el borde del adaptador
 // (lib/api/cards). Hoy es el 19 de noviembre de 2026.
 jest.mock('expo-router', () => require('./helpers/router-mock').expoRouterMock());
 jest.mock('@/lib/api/cards', () => ({

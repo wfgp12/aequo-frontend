@@ -97,7 +97,7 @@ describe('Perfil: eliminar la cuenta', () => {
     expect(screen.queryByText(/No pudimos eliminar tu cuenta\./)).toBeNull();
   });
 
-  // criterios/08-codigos-de-error.md
+  // criteria/08-codigos-de-error.md
   it('CA-RNF04-17 con ERROR_INTERNO muestra el texto general, sin el message ni el action', async () => {
     jest
       .mocked(deleteAccount)

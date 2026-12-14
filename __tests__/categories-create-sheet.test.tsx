@@ -13,7 +13,7 @@ import {
   ONLY_MESSAGE,
 } from './helpers/errors';
 
-// Crear una categoría desde el selector (criterios/02-categorias-crear.md): el botón "+ Agregar categoría" y la
+// Crear una categoría desde el selector (criteria/02-categorias-crear.md): el botón "+ Agregar categoría" y la
 // hoja "Nueva categoría" en ListaDeCategorias, con el backend simulado en el borde del adaptador.
 jest.mock('@/lib/api/categories', () => ({ listCategories: jest.fn(), createCategory: jest.fn() }));
 
@@ -534,7 +534,7 @@ describe('Crear categoría desde el selector (hoja "Nueva categoría")', () => {
     );
   });
 
-  // criterios/08-codigos-de-error.md
+  // criteria/08-codigos-de-error.md
   describe('códigos de error', () => {
     async function fail(failure: Error) {
       createMock.mockRejectedValueOnce(failure);

@@ -32,7 +32,7 @@ import {
 import { resetRouter, router } from './helpers/router-mock';
 import { button, theSheet, pending, NETWORK } from './helpers/cards';
 
-// El detalle de una deuda con su resumen, el botón de abonar y el historial de abonos (criterios/06-abonos.md,
+// El detalle de una deuda con su resumen, el botón de abonar y el historial de abonos (criteria/06-abonos.md,
 // CA-RF38-F08 a F15, F17 y CA-RF36-F05). El backend se simula en el borde del adaptador (lib/api/debts); el detalle
 // pide `listDebts` y `listDebtPayments` a la vez.
 jest.mock('expo-router', () => {

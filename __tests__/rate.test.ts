@@ -1,7 +1,7 @@
 import { fractionToPercentage, percentageToFraction } from '@/lib/domain/rate';
 
 // Conversión de la tasa entre el porcentaje que escribe la persona y la fracción de la API
-// (criterios/05-tarjetas-pantallas.md, CA-RF24-F23 y CA-RF24-F24). Es presentación, no un cálculo financiero:
+// (criteria/05-tarjetas-pantallas.md, CA-RF24-F23 y CA-RF24-F24). Es presentación, no un cálculo financiero:
 // tiene que ser exacta en decimales (29,21 es 0.2921, no 0.29210000000000004).
 
 describe('porcentajeAFraccion', () => {

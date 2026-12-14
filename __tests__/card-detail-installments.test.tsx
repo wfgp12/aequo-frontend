@@ -29,7 +29,7 @@ import {
 import { resetRouter, router, returnOnFocus } from './helpers/router-mock';
 import { button, pending, textsInOrder } from './helpers/cards';
 
-// Las cuotas por compra en el detalle de la tarjeta (criterios/05-cuotas-pendientes.md). Salen del `detalle` de la
+// Las cuotas por compra en el detalle de la tarjeta (criteria/05-cuotas-pendientes.md). Salen del `detalle` de la
 // proyección que la pantalla ya pide. El backend se simula en el borde del adaptador. Hoy es el 19 de noviembre de
 // 2026.
 jest.mock('expo-router', () => require('./helpers/router-mock').expoRouterMock());

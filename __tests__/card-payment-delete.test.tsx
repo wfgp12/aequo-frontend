@@ -23,7 +23,7 @@ import { deletePaymentMock, registerPaymentMock, TEXT_PAYMENT } from './helpers/
 import { resetRouter } from './helpers/router-mock';
 import { button, theSheet, pending, NETWORK, VIEW_ALL } from './helpers/cards';
 
-// Eliminar un pago desde el detalle de la tarjeta (criterios/05-pago-de-tarjeta.md, CA-RF32-F34 a F38). El backend
+// Eliminar un pago desde el detalle de la tarjeta (criteria/05-pago-de-tarjeta.md, CA-RF32-F34 a F38). El backend
 // se simula en el borde del adaptador (lib/api/cards) con una lista de pagos en memoria: lo que se elimina es lo
 // que el detalle vuelve a mostrar. Hoy es el 19 de noviembre de 2026.
 jest.mock('expo-router', () => require('./helpers/router-mock').expoRouterMock());
@@ -244,7 +244,7 @@ describe('Eliminar un pago: si falla', () => {
   });
 });
 
-// criterios/08-codigos-de-error.md
+// criteria/08-codigos-de-error.md
 describe('Eliminar un pago: códigos de error', () => {
   it('CA-RNF04-11 con PAGO_NO_ENCONTRADO se da por eliminado, sin aviso', async () => {
     const server = await withPayments();

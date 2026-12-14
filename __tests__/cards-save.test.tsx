@@ -31,9 +31,9 @@ import {
 } from './helpers/cards';
 
 // Guardar una tarjeta nueva o editar una existente, y los errores al guardar
-// (criterios/05-tarjetas-pantallas.md, CA-RF24-F25 a F39). El backend se simula con un servidor en memoria en el
+// (criteria/05-tarjetas-pantallas.md, CA-RF24-F25 a F39). El backend se simula con un servidor en memoria en el
 // borde del adaptador: así las pruebas solo miran lo que ve el usuario. Editar una tarjeta se hace desde su detalle
-// (criterios/05-detalle-de-tarjeta.md, CA-RF30-F24 y F25); crear, desde "Mis tarjetas".
+// (criteria/05-detalle-de-tarjeta.md, CA-RF30-F24 y F25); crear, desde "Mis tarjetas".
 jest.mock('expo-router', () => ({
   useRouter: () => ({ back: jest.fn(), push: jest.fn() }),
   useLocalSearchParams: () => require('./helpers/router-mock').params,
@@ -512,7 +512,7 @@ function createWithError(error: Error) {
   createMock.mockRejectedValueOnce(error);
 }
 
-// criterios/08-codigos-de-error.md
+// criteria/08-codigos-de-error.md
 describe('Guardar una tarjeta: códigos de error', () => {
   async function failOnCreate(failure: Error) {
     await newFilled();

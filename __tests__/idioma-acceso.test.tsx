@@ -7,7 +7,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { NETWORK_EN, SPANISH_MARKS } from './helpers/english';
 import { textOfScreen } from './helpers/cards';
 
-// Pantalla no encontrada, inicio de sesión e inicio en inglés (criterios/08-idiomas.md). El idioma es inglés salvo
+// Pantalla no encontrada, inicio de sesión e inicio en inglés (criteria/08-idiomas.md). El idioma es inglés salvo
 // que una prueba cambie el del dispositivo con la app ya abierta (CA-RF47-04).
 jest.mock('expo-localization', () => ({
   getLocales: () => [

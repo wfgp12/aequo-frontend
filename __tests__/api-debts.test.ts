@@ -3,8 +3,8 @@ import { ApiError, NetworkError } from '@/lib/api/client';
 import { deleteLoan, listDebts, createLoan } from '@/lib/api/debts';
 
 // Contrato de los préstamos recibidos: POST /deudas/prestamos, GET /deudas y
-// DELETE /deudas/:deudaId/prestamos/:prestamoId (criterios/06-prestamos.md, CA-RF34-F27 a F29;
-// coordinacion/contratos/deudas.md). El backend se simula con `fetch`.
+// DELETE /deudas/:deudaId/prestamos/:prestamoId (criteria/06-prestamos.md, CA-RF34-F27 a F29;
+// coordination/contracts/deudas.md). El backend se simula con `fetch`.
 function response(status: number, body: unknown) {
   return { ok: status >= 200 && status < 300, status, statusText: 'x', json: async () => body };
 }

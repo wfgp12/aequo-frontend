@@ -1,4 +1,4 @@
-// Diccionario, fechas y reglas de presentación en los dos idiomas (criterios/08-idiomas.md, tabla "Textos").
+// Diccionario, fechas y reglas de presentación en los dos idiomas (criteria/08-idiomas.md, tabla "Textos").
 // Los textos esperados salen de esa tabla; no se copian del diccionario.
 //
 // Cada módulo se pide DENTRO de la prueba y con `require` literal: así el idioma se decide en cada caso y Stryker

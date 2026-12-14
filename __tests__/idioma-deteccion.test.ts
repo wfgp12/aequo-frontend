@@ -1,4 +1,4 @@
-// Elección del idioma (criterios/08-idiomas.md, CA-RF47-01 a 03): una tabla de casos sobre `deviceLanguage()`, que
+// Elección del idioma (criteria/08-idiomas.md, CA-RF47-01 a 03): una tabla de casos sobre `deviceLanguage()`, que
 // no recibe nada, lee `getLocales()` cada vez y devuelve 'es' o 'en'.
 const mockGetLocales = jest.fn();
 jest.mock('expo-localization', () => ({ getLocales: () => mockGetLocales() }));

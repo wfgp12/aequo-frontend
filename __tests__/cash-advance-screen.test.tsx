@@ -43,7 +43,7 @@ import {
 import { createServerOfCards } from './helpers/cards-data';
 import { button, pending, NETWORK, UUID, backFromSheet } from './helpers/cards';
 
-// Pantalla del avance en efectivo, los pasos hasta el resumen (criterios/05-compra-con-tarjeta.md, CA-RF28-F03 a F07
+// Pantalla del avance en efectivo, los pasos hasta el resumen (criteria/05-compra-con-tarjeta.md, CA-RF28-F03 a F07
 // y F16). El backend se simula en el borde de los adaptadores; hoy es el 19 de noviembre de 2026.
 const mockBack = jest.fn();
 

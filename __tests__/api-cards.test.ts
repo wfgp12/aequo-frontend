@@ -11,7 +11,7 @@ import {
   listCards,
 } from '@/lib/api/cards';
 
-// Contrato de /tarjetas y /tarjetas/:tarjetaId/cargos (criterios/05-tarjetas-pantallas.md,
+// Contrato de /tarjetas y /tarjetas/:tarjetaId/cargos (criteria/05-tarjetas-pantallas.md,
 // CA-RF24-F52 a F56 y CA-RF29-F42 a F46)
 function response(status: number, body: unknown) {
   return { ok: status >= 200 && status < 300, status, statusText: 'x', json: async () => body };

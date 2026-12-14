@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
 
 // Ayudas compartidas por las pruebas de las pantallas de tarjetas y de cargos fijos
-// (criterios/05-tarjetas-pantallas.md). No son pruebas: Jest solo corre los archivos *.test.ts(x).
+// (criteria/05-tarjetas-pantallas.md). No son pruebas: Jest solo corre los archivos *.test.ts(x).
 
 // Mismo formato que valida el backend para Idempotency-Key
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

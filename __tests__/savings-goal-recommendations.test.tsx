@@ -26,7 +26,7 @@ import {
 } from './helpers/errors';
 import { theSheet, pending, textsInOrder, VIEW_ALL } from './helpers/cards';
 
-// Recomendaciones de la pantalla "Meta de ahorro" (criterios/04-recomendaciones.md, CA-RF46-F01 a F29).
+// Recomendaciones de la pantalla "Meta de ahorro" (criteria/04-recomendaciones.md, CA-RF46-F01 a F29).
 // El backend se simula en el borde del adaptador (lib/api/savings y lib/api/recommendations). Hoy es el 17 de
 // septiembre de 2026 (reloj simulado): el mes actual es 2026-09. La pantalla no escribe los textos de las
 // recomendaciones: muestra los `mensaje` que "responde" el backend simulado.

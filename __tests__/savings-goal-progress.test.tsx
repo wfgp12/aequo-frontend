@@ -12,7 +12,7 @@ import {
 import { ApiError, NetworkError } from '@/lib/api/client';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
-// Tarjeta de progreso de la pantalla "Meta de ahorro" (criterios/04-ahorro-progreso.md, CA-RF22-F01 a F32).
+// Tarjeta de progreso de la pantalla "Meta de ahorro" (criteria/04-ahorro-progreso.md, CA-RF22-F01 a F32).
 // El backend se simula en el borde del adaptador (lib/api/savings). Hoy es el 17 de septiembre de 2026 (reloj
 // simulado): el mes actual es 2026-09. Las cifras las "responde" el backend simulado: la tarjeta no calcula nada.
 const mockBack = jest.fn();

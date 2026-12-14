@@ -17,7 +17,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import { router, setRouteParams } from './router-mock';
 import { button, textsInOrder, VIEW_ALL, backFromSheet } from './cards';
 
-// Ayudas de las pruebas de préstamos y abonos (criterios/06-prestamos.md y criterios/06-abonos.md). No son pruebas:
+// Ayudas de las pruebas de préstamos y abonos (criteria/06-prestamos.md y criteria/06-abonos.md). No son pruebas:
 // Jest solo corre los archivos *.test.ts(x). Cada archivo de prueba simula `expo-router` y `@/lib/api/debts` (los
 // `jest.mock` no se comparten) con las siete funciones del adaptador:
 //   jest.mock('@/lib/api/debts', () => ({ listDebts: jest.fn(), fetchDebts: jest.fn(),
@@ -44,7 +44,7 @@ export const TEXT = {
   errorDelete: 'No pudimos eliminar el préstamo. Inténtalo de nuevo en unos minutos.',
 };
 
-/** Los textos nuevos de los abonos (criterios/06-abonos.md, decisión D10). */
+/** Los textos nuevos de los abonos (criteria/06-abonos.md, decisión D10). */
 export const TEXT_PAYMENT = {
   history: 'HISTORIAL DE ABONOS',
   borrowed: 'LO QUE TE HAN PRESTADO',

@@ -27,7 +27,7 @@ import {
 import { resetRouter } from './helpers/router-mock';
 import { button, theSheet, pending, NETWORK } from './helpers/cards';
 
-// Eliminar un abono desde el historial del detalle (criterios/06-abonos.md, CA-RF37-F20 a F23). El backend se
+// Eliminar un abono desde el historial del detalle (criteria/06-abonos.md, CA-RF37-F20 a F23). El backend se
 // simula en el borde del adaptador con una deuda y sus abonos en memoria: al eliminar un abono, la siguiente consulta
 // ya no lo trae y la deuda trae las cifras nuevas.
 jest.mock('expo-router', () => {

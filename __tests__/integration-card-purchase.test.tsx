@@ -7,7 +7,7 @@ import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { wait, flat, useClock, empty } from './helpers/card-purchase';
 import { UUID } from './helpers/cards';
 
-// Compra con tarjeta de punta a punta (criterios/05-compra-con-tarjeta.md, CA-RF26-F16, F18, F25 y F27, CA-RF27-F01 y
+// Compra con tarjeta de punta a punta (criteria/05-compra-con-tarjeta.md, CA-RF26-F16, F18, F25 y F27, CA-RF27-F01 y
 // F15, y el 401 de CA-RF26-F05) con el router, la sesión y los Adapters reales. Se simulan solo los bordes del
 // sistema: Firebase/Google, el backend (fetch) y el almacenamiento. Hoy es el 19 de noviembre de 2026 (reloj simulado: la espera de 400 ms
 // de la cuota se adelanta a mano).

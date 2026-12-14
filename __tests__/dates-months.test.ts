@@ -1,6 +1,6 @@
 import { currentMonth, shortMonth, subtractMonths } from '@/lib/utils/dates';
 
-// Utilidades de presentación de la tarjeta "Evolución del balance" (criterios/03-reportes-evolucion.md):
+// Utilidades de presentación de la tarjeta "Evolución del balance" (criteria/03-reportes-evolucion.md):
 // etiquetas de mes (CA-RF19-25), ventana de 6 meses (CA-RF19-38 y 39) y mes actual del dispositivo (CA-RF19-40).
 describe('mesCorto', () => {
   it('CA-RF19-25 abrevia los doce meses en minúscula y sin año', () => {

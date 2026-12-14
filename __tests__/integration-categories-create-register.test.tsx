@@ -5,7 +5,7 @@ import Profile from '@/app/profile';
 import NewTransaction from '@/app/new-transaction';
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 
-// Crear una categoría desde el paso 2 del registro (criterios/02-categorias-crear.md) con el router, la sesión y los
+// Crear una categoría desde el paso 2 del registro (criteria/02-categorias-crear.md) con el router, la sesión y los
 // Adapters reales. Se simulan solo los bordes del sistema: Firebase/Google, el backend (fetch) y el almacenamiento.
 const mockStore = new Map<string, string>();
 

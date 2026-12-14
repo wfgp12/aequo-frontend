@@ -7,7 +7,7 @@ import {
 import { useRecommendations } from '@/lib/hooks/use-recommendations';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
-// El hook de las recomendaciones (criterios/04-recomendaciones.md, CA-RF46-F23 a F27). El backend se simula en el
+// El hook de las recomendaciones (criteria/04-recomendaciones.md, CA-RF46-F23 a F27). El backend se simula en el
 // borde del adaptador (lib/api/recommendations).
 jest.mock('@/lib/api/recommendations', () => ({ getRecommendations: jest.fn() }));
 

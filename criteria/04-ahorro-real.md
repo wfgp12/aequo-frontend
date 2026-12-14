@@ -13,7 +13,7 @@ Cubre RF-23 en el frontend: el usuario **escribe cuánto pudo ahorrar** en un me
 - Crear metas de meses anteriores.
 - Colores, tamaños, tipografía y posición exacta, en modo claro y oscuro: **revisión visual**, no se prueba con Jest.
 
-**Fuentes:** Especificación de Requisitos (RF-23; CU-12: sin periodos anteriores el acumulado es cero), CLAUDE.md (RNF-02, RNF-04, RNF-06, RNF-11; eliminar siempre pide confirmación), contratos `coordinacion/contratos/ahorro-metas.md` y `ahorro-progreso.md`, código del backend (`backend/src/ahorro`), `04-ahorro-meta.md` y `04-ahorro-progreso.md`. El Figma (sección 09, frame "Meta de ahorro", 19:2) **no tiene** pantalla para anotar el ahorro ni para ver el acumulado: se propone la solución mínima con las piezas que ya existen (decisión D1).
+**Fuentes:** Especificación de Requisitos (RF-23; CU-12: sin periodos anteriores el acumulado es cero), CLAUDE.md (RNF-02, RNF-04, RNF-06, RNF-11; eliminar siempre pide confirmación), contratos `coordination/contracts/ahorro-metas.md` y `ahorro-progreso.md`, código del backend (`backend/src/ahorro`), `04-ahorro-meta.md` y `04-ahorro-progreso.md`. El Figma (sección 09, frame "Meta de ahorro", 19:2) **no tiene** pantalla para anotar el ahorro ni para ver el acumulado: se propone la solución mínima con las piezas que ya existen (decisión D1).
 
 **Contrato del backend que importa aquí** (comprobado en el código; todas las rutas con sesión; el `401` lo resuelve el cliente HTTP compartido):
 - `GET /ahorro/acumulado?hasta=YYYY-MM` → `200 { total, meses: [{ periodo, ahorroReal, acumulado }] }`, de la meta más antigua a la más reciente. Los meses sin meta no aparecen. Sin metas, `{ total: 0, meses: [] }`. Sin redondear. No trae el `id` de la meta.
@@ -300,7 +300,7 @@ con `total` 400000.
 - CA-RF21-F39: cambia el texto por D8 (`TEXTO.conAhorro` en `meta-de-ahorro-pantalla.test.tsx` y `meta-de-ahorro-progreso.test.tsx`).
 - Los `jest.mock('@/lib/api/ahorro')` de esas dos pruebas deben sumar `obtenerAhorroAcumulado` y `guardarAhorroReal`.
 - `04-ahorro-progreso.md` dejaba el acumulado fuera: queda cubierto aquí.
-- Con la aprobación, el frontend da su conformidad a `GET /ahorro/acumulado` (ya anotada en `coordinacion/contratos/ahorro-progreso.md`).
+- Con la aprobación, el frontend da su conformidad a `GET /ahorro/acumulado` (ya anotada en `coordination/contracts/ahorro-progreso.md`).
 
 ## Resumen
 

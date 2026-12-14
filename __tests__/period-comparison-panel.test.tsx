@@ -3,7 +3,7 @@ import { ApiError, NetworkError } from '@/lib/api/client';
 import { getComparisonReport, type ComparisonReport, type ComparisonType } from '@/lib/api/reports';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 
-// Tarjeta "Comparar meses" (criterios/03-reportes-comparacion.md, CA-RF15-09 a 22 y CA-RF16-04 a 19). El backend se
+// Tarjeta "Comparar meses" (criteria/03-reportes-comparacion.md, CA-RF15-09 a 22 y CA-RF16-04 a 19). El backend se
 // simula en el borde del adaptador; el hook se prueba a través de la tarjeta. Hoy es el 17 de septiembre de 2026.
 jest.mock('@/lib/api/reports', () => ({ getComparisonReport: jest.fn() }));
 

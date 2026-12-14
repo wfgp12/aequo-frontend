@@ -19,7 +19,7 @@ import {
 import { button, pending, textsInOrder, theSheet } from './helpers/cards';
 import { unknown, withCode } from './helpers/errors';
 
-// Edición y eliminación de un movimiento en inglés (criterios/08-idiomas.md). Hoy es el 17 de septiembre de 2026; el
+// Edición y eliminación de un movimiento en inglés (criteria/08-idiomas.md). Hoy es el 17 de septiembre de 2026; el
 // backend se simula en el borde de los adaptadores.
 jest.mock('expo-localization', () => require('./helpers/english').ENGLISH);
 

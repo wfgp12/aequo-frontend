@@ -31,7 +31,7 @@ import { resetRouter } from './helpers/router-mock';
 import { button, theSheet } from './helpers/cards';
 
 // Accesibilidad y lenguaje cotidiano de lo nuevo: botón, hoja, confirmación, avisos, bloque de lo pagado, lista,
-// diálogo de eliminar (criterios/05-pago-de-tarjeta.md, CA-RF32-F42 y F43; RNF-04 y RNF-06). El backend se simula
+// diálogo de eliminar (criteria/05-pago-de-tarjeta.md, CA-RF32-F42 y F43; RNF-04 y RNF-06). El backend se simula
 // en el borde del adaptador (lib/api/cards). Hoy es el 19 de noviembre de 2026.
 jest.mock('expo-router', () => require('./helpers/router-mock').expoRouterMock());
 jest.mock('@/lib/api/cards', () => ({

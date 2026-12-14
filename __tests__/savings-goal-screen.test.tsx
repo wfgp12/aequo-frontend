@@ -20,7 +20,7 @@ import {
   routeNotFound,
 } from './helpers/errors';
 
-// Pantalla "Meta de ahorro" (criterios/04-ahorro-meta.md, CA-RF21-F03 a F45). El backend se simula en el borde del
+// Pantalla "Meta de ahorro" (criteria/04-ahorro-meta.md, CA-RF21-F03 a F45). El backend se simula en el borde del
 // adaptador (lib/api/savings). Hoy es el 17 de septiembre de 2026 (reloj simulado): el mes actual es 2026-09.
 const mockBack = jest.fn();
 
@@ -1272,7 +1272,7 @@ describe('Meta de ahorro: accesibilidad y lenguaje (RNF-04, RNF-06, RNF-11)', ()
   });
 });
 
-// criterios/08-codigos-de-error.md
+// criteria/08-codigos-de-error.md
 describe('Meta de ahorro: códigos de error', () => {
   async function failOnCreate(failure: Error) {
     createMock.mockRejectedValueOnce(failure);

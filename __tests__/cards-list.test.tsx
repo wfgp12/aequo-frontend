@@ -26,8 +26,8 @@ import {
   backFromSheet,
 } from './helpers/cards';
 
-// Pantalla "Mis tarjetas": la lista y cómo se abre el formulario (criterios/05-tarjetas-pantallas.md, CA-RF24-F03
-// a F12, F48 a F51; la fila abre el detalle desde el paquete 5.3.3: criterios/05-detalle-de-tarjeta.md, CA-RF30-F01
+// Pantalla "Mis tarjetas": la lista y cómo se abre el formulario (criteria/05-tarjetas-pantallas.md, CA-RF24-F03
+// a F12, F48 a F51; la fila abre el detalle desde el paquete 5.3.3: criteria/05-detalle-de-tarjeta.md, CA-RF30-F01
 // y F29). El formulario de editar se abre desde el detalle de la tarjeta. El backend se simula en el borde del
 // adaptador (lib/api/cards).
 const mockBack = jest.fn();

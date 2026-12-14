@@ -19,7 +19,7 @@ import { withCode, unknown, httpError, MESSAGE_AND_ACTION, routeNotFound } from 
 import { resetRouter } from './helpers/router-mock';
 import { button, pending, NETWORK, textOfScreen, VIEW_ALL } from './helpers/cards';
 
-// Eliminar una categoría propia con confirmación (criterios/02-categorias-gestion.md, CA-RF12-F01 a F08).
+// Eliminar una categoría propia con confirmación (criteria/02-categorias-gestion.md, CA-RF12-F01 a F08).
 jest.mock('expo-router', () => require('./helpers/router-mock').expoRouterMock());
 jest.mock('@/lib/api/categories', () => ({
   listCategories: jest.fn(),
@@ -221,7 +221,7 @@ describe('Eliminar categoría: confirmar', () => {
   });
 });
 
-// criterios/08-codigos-de-error.md
+// criteria/08-codigos-de-error.md
 describe('Eliminar categoría: códigos de error', () => {
   async function fail(failure: Error) {
     await openDialog();

@@ -8,7 +8,7 @@ import {
 } from '@/lib/api/transactions';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
-// Crear una categoría desde la hoja "Editar movimiento" (criterios/02-categorias-crear.md). Igual que
+// Crear una categoría desde la hoja "Editar movimiento" (criteria/02-categorias-crear.md). Igual que
 // movimientos-edicion.test.tsx: el backend se simula en el borde de los adaptadores con un servidor en memoria.
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn() }) }));
 jest.mock('@/lib/api/categories', () => ({ listCategories: jest.fn(), createCategory: jest.fn() }));

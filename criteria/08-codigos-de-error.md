@@ -2,7 +2,7 @@
 
 Estado: Aprobado (2026-11-27)
 
-Paquete 8.3.9 (código provisional). Fuente: `coordinacion/contratos/errores.md` (propuesto por el backend el 2026-11-27, sin implementar).
+Paquete 8.3.9 (código provisional). Fuente: `coordination/contracts/errores.md` (propuesto por el backend el 2026-11-27, sin implementar).
 
 ## Contrato que se usa
 

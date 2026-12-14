@@ -1,6 +1,6 @@
 import type { Category, SystemKey, TransactionType } from '@/lib/api/categories';
 
-// Ayudas de las pruebas de la app en inglés (criterios/08-idiomas.md). No son pruebas: Jest solo corre los archivos
+// Ayudas de las pruebas de la app en inglés (criteria/08-idiomas.md). No son pruebas: Jest solo corre los archivos
 // *.test.ts(x). Cada archivo simula el idioma al inicio, antes de que cargue la app:
 //   jest.mock('expo-localization', () => require('./helpers/english').ENGLISH);
 

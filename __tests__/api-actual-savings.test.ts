@@ -3,7 +3,7 @@ import { saveActualSavings, getCumulativeSavings, type CumulativeSavings } from 
 import { ApiError, NetworkError } from '@/lib/api/client';
 
 // Contrato de GET /ahorro/acumulado y de PATCH /ahorro/metas/:id con `actualSavings`
-// (criterios/04-ahorro-real.md, CA-RF23-F32 a F34)
+// (criteria/04-ahorro-real.md, CA-RF23-F32 a F34)
 function response(status: number, body: unknown) {
   return { ok: status >= 200 && status < 300, status, statusText: 'x', json: async () => body };
 }

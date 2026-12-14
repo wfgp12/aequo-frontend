@@ -236,7 +236,7 @@ Cubre los tres componentes base de gráficas (`components/graficas/`) y la panta
 - **Cuando** se piden los colores de gráfica
 - **Entonces** se obtienen los colores del modo claro.
 
-> Nota para el implementador: CA-RF17-09 y CA-RF17-10 corresponden a `coloresDeGrafica` en `lib/theme.ts`; aunque se numeran bajo RF-17 por ser el primer consumidor, sirven a las tres gráficas. Los dos modos de las pruebas de los componentes (CA-RF17-05, CA-RF18-07, CA-RF19-05) se activan con el modo de color de `nativewind`, y el ancho (CA-RF17-04, CA-RF19-04) con las dimensiones de la ventana.
+> Nota para el implementer: CA-RF17-09 y CA-RF17-10 corresponden a `coloresDeGrafica` en `lib/theme.ts`; aunque se numeran bajo RF-17 por ser el primer consumidor, sirven a las tres gráficas. Los dos modos de las pruebas de los componentes (CA-RF17-05, CA-RF18-07, CA-RF19-05) se activan con el modo de color de `nativewind`, y el ancho (CA-RF17-04, CA-RF19-04) con las dimensiones de la ventana.
 
 ---
 

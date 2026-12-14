@@ -42,7 +42,7 @@ import {
 } from './helpers/errors';
 import { button, pending, NETWORK, UUID } from './helpers/cards';
 
-// Guardar una compra con tarjeta desde el resumen (criterios/05-compra-con-tarjeta.md, CA-RF26-F16 a F25 y la parte de
+// Guardar una compra con tarjeta desde el resumen (criteria/05-compra-con-tarjeta.md, CA-RF26-F16 a F25 y la parte de
 // los avisos de F26). El backend se simula en el borde de los adaptadores; hoy es el 19 de noviembre de 2026.
 const mockBack = jest.fn();
 
@@ -515,7 +515,7 @@ describe('Guardar la compra: la clave de idempotencia', () => {
   });
 });
 
-// criterios/08-codigos-de-error.md
+// criteria/08-codigos-de-error.md
 describe('Guardar la compra: códigos de error', () => {
   /** Falla el primer guardado con `fallo`, espera el aviso y lo devuelve. */
   async function fail(failure: Error) {

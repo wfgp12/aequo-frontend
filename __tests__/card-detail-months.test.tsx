@@ -32,7 +32,7 @@ import { resetRouter, returnOnFocus } from './helpers/router-mock';
 import { button, pending } from './helpers/cards';
 
 // Detalle de la tarjeta: cambiar de mes, rótulos según el mes, meses siguientes de cada mes y volver a la
-// pantalla (criterios/05-detalle-de-tarjeta.md, CA-RF30-F07 a F10, F12 y F28, CA-RF31-F02 y F08). El backend se
+// pantalla (criteria/05-detalle-de-tarjeta.md, CA-RF30-F07 a F10, F12 y F28, CA-RF31-F02 y F08). El backend se
 // simula en el borde del adaptador. Hoy es el 19 de noviembre de 2026.
 jest.mock('expo-router', () => require('./helpers/router-mock').expoRouterMock());
 jest.mock('@/lib/api/cards', () => ({

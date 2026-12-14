@@ -2,7 +2,7 @@ import { registerSessionHandler } from '@/lib/api/authenticated';
 import { updateGoal, createGoal, deleteGoal, getMonthGoal } from '@/lib/api/savings';
 import { ApiError, NetworkError } from '@/lib/api/client';
 
-// Contrato de /ahorro/metas (criterios/04-ahorro-meta.md, CA-RF21-F46 a F50)
+// Contrato de /ahorro/metas (criteria/04-ahorro-meta.md, CA-RF21-F46 a F50)
 function response(status: number, body: unknown) {
   return { ok: status >= 200 && status < 300, status, statusText: 'x', json: async () => body };
 }

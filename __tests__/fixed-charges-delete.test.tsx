@@ -20,7 +20,7 @@ import {
   VIEW_ALL,
 } from './helpers/cards';
 
-// Eliminar un cargo fijo con confirmación (criterios/05-tarjetas-pantallas.md, CA-RF29-F32 a F38). Mientras el
+// Eliminar un cargo fijo con confirmación (criteria/05-tarjetas-pantallas.md, CA-RF29-F32 a F38). Mientras el
 // diálogo está abierto, la hoja y la lista quedan detrás: se miran con VER_TODO.
 jest.mock('expo-router', () => ({
   useRouter: () => ({ back: jest.fn(), push: jest.fn(), replace: jest.fn() }),
@@ -239,7 +239,7 @@ describe('Eliminar un cargo fijo: accesibilidad y lenguaje (RNF-04, RNF-06)', ()
   });
 });
 
-// criterios/08-codigos-de-error.md
+// criteria/08-codigos-de-error.md
 describe('Eliminar un cargo fijo: códigos de error', () => {
   it.each(['CHARGE_NOT_FOUND', 'CARD_NOT_FOUND'])(
     'CA-RNF04-11 con %s el diálogo se cierra sin aviso y la lista ya no lo muestra',

@@ -27,7 +27,7 @@ import { createServerOfCards } from './helpers/cards-data';
 import { button, pending, NETWORK, textOfScreen, UUID, backFromSheet } from './helpers/cards';
 
 // Registro de un egreso con tarjeta, primera parte: elegir la tarjeta
-// (criterios/05-compra-con-tarjeta.md, CA-RF26-F01, F03 a F10 y F26). El backend se simula en el borde de los
+// (criteria/05-compra-con-tarjeta.md, CA-RF26-F01, F03 a F10 y F26). El backend se simula en el borde de los
 // adaptadores; la fecha está fija en el 19 de noviembre de 2026.
 const mockBack = jest.fn();
 let mockType = 'EXPENSE';

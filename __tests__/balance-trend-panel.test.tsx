@@ -3,7 +3,7 @@ import { ApiError, NetworkError } from '@/lib/api/client';
 import { getTrendReport, type TrendReport } from '@/lib/api/reports';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
-// Tarjeta "Evolución del balance" (criterios/03-reportes-evolucion.md, CA-RF19-18 a 42). El backend se simula en el
+// Tarjeta "Evolución del balance" (criteria/03-reportes-evolucion.md, CA-RF19-18 a 42). El backend se simula en el
 // borde del adaptador y la librería de gráficas en el suyo: cada punto que recibe se dibuja con su etiqueta.
 const mockLineChart = jest.fn((_props: any) => null);
 let mockMode: 'light' | 'dark' = 'light';

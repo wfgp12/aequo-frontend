@@ -8,7 +8,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { showDetail, EMPTY, VISA_ID, type Options } from './card-detail';
 import { button, backFromSheet, VIEW_ALL } from './cards';
 
-// Ayudas compartidas por las pruebas del pago de una tarjeta (criterios/05-pago-de-tarjeta.md). No son pruebas: Jest
+// Ayudas compartidas por las pruebas del pago de una tarjeta (criteria/05-pago-de-tarjeta.md). No son pruebas: Jest
 // solo corre los archivos *.test.ts(x). Los `jest.mock` no se pueden compartir: cada archivo de prueba simula
 // `expo-router` (ver ./router-mock) y `@/lib/api/cards` con las funciones que pide ./card-detail.
 

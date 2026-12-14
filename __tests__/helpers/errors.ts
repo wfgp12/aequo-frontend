@@ -1,6 +1,6 @@
 import { ApiError } from '@/lib/api/client';
 
-// Ayudas de las pruebas de los códigos de error (criterios/08-codigos-de-error.md). No son pruebas: Jest solo corre
+// Ayudas de las pruebas de los códigos de error (criteria/08-codigos-de-error.md). No son pruebas: Jest solo corre
 // los archivos *.test.ts(x).
 
 /**

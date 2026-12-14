@@ -18,7 +18,7 @@ import {
 } from './helpers/english';
 import { button, pending, textsInOrder } from './helpers/cards';
 
-// Lista de movimientos y filtros de fecha en inglés (criterios/08-idiomas.md). Hoy es el jueves 17 de septiembre de
+// Lista de movimientos y filtros de fecha en inglés (criteria/08-idiomas.md). Hoy es el jueves 17 de septiembre de
 // 2026; el backend se simula en el borde de los adaptadores.
 jest.mock('expo-localization', () => require('./helpers/english').ENGLISH);
 

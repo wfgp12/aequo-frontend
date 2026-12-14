@@ -23,7 +23,7 @@ import {
 } from './helpers/errors';
 import { button, theSheet, pending, NETWORK, textsInOrder, VIEW_ALL } from './helpers/cards';
 
-// Anotar el ahorro real y ver el acumulado en "Meta de ahorro" (criterios/04-ahorro-real.md, CA-RF23-F01 a F31).
+// Anotar el ahorro real y ver el acumulado en "Meta de ahorro" (criteria/04-ahorro-real.md, CA-RF23-F01 a F31).
 // El backend se simula en el borde del adaptador (lib/api/savings) con metas en memoria que se comportan como el
 // backend: el acumulado sale de lo guardado en cada meta. Hoy es el 17 de septiembre de 2026 (reloj simulado).
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn() }) }));
@@ -1000,7 +1000,7 @@ describe('Ahorro anotado: accesibilidad y lenguaje (RNF-04, RNF-06)', () => {
   );
 });
 
-// criterios/08-codigos-de-error.md
+// criteria/08-codigos-de-error.md
 describe('Ahorro anotado: códigos de error', () => {
   async function failOnRecord(failure: Error) {
     await showSheet();

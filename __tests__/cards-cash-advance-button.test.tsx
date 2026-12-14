@@ -5,7 +5,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AMEX_T, VISA_T } from './helpers/card-purchase';
 import { button, pending, textOfScreen } from './helpers/cards';
 
-// El botón "Avance en efectivo" de "Mis tarjetas" (criterios/05-compra-con-tarjeta.md, CA-RF28-F01). El backend se
+// El botón "Avance en efectivo" de "Mis tarjetas" (criteria/05-compra-con-tarjeta.md, CA-RF28-F01). El backend se
 // simula en el borde del adaptador (lib/api/cards); el recorrido real por el router está en
 // integracion-avance-en-efectivo.test.tsx.
 const mockPush = jest.fn();
@@ -13,7 +13,7 @@ const mockNavigate = jest.fn();
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ back: jest.fn(), push: mockPush, navigate: mockNavigate }),
-  // "Mis tarjetas" vuelve a pedir su lista al recuperar el foco (criterios/05-detalle-de-tarjeta.md, CA-RF30-F29)
+  // "Mis tarjetas" vuelve a pedir su lista al recuperar el foco (criteria/05-detalle-de-tarjeta.md, CA-RF30-F29)
   useFocusEffect: require('./helpers/router-mock').useFocusEffectMock,
 }));
 jest.mock('@/lib/api/cards', () => ({

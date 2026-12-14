@@ -19,7 +19,7 @@ import {
   routeNotFound,
 } from './helpers/errors';
 
-// Edición y eliminación de un movimiento (criterios/02-registro-edicion-eliminacion.md).
+// Edición y eliminación de un movimiento (criteria/02-registro-edicion-eliminacion.md).
 // Se simula el backend en el borde de los adaptadores con un servidor en memoria: así las pruebas solo miran
 // lo que ve el usuario, sin importar si la lista se recarga o se actualiza la fila.
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn() }) }));
@@ -87,7 +87,7 @@ function pending<T>() {
 }
 
 const VIEW_ALL = { includeHiddenElements: true };
-// Cambió con el paquete 5.2.4 (criterios/05-compra-con-tarjeta.md, decisión G2): la tarjeta ya se registra desde el egreso
+// Cambió con el paquete 5.2.4 (criteria/05-compra-con-tarjeta.md, decisión G2): la tarjeta ya se registra desde el egreso
 const NOTICE_CARD =
   'Las compras con tarjeta de crédito se registran desde «Registrar egreso». Aquí elige otro método.';
 const NETWORK = 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.';
@@ -569,7 +569,7 @@ describe('Movimientos: editar y eliminar', () => {
     });
   });
 
-  // criterios/08-codigos-de-error.md
+  // criteria/08-codigos-de-error.md
   describe('códigos de error', () => {
     const NO_SAVED = 'No pudimos guardar los cambios. Revisa los datos e inténtalo de nuevo.';
     const NO_DELETED = 'No pudimos eliminar el movimiento. Inténtalo de nuevo en unos minutos.';

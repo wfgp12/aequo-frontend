@@ -14,7 +14,7 @@ import { button, pending, textsInOrder, theSheet, toggle, UUID } from './helpers
 import { AMEX_T, installmentOf, purchaseOf, VISA_ID, VISA_T } from './helpers/card-purchase';
 import { unknown, withCode } from './helpers/errors';
 
-// Compra con tarjeta de crédito en inglés (criterios/08-idiomas.md). Hoy es el 17 de septiembre de 2026; el backend
+// Compra con tarjeta de crédito en inglés (criteria/08-idiomas.md). Hoy es el 17 de septiembre de 2026; el backend
 // se simula en el borde de los adaptadores.
 jest.mock('expo-localization', () => require('./helpers/english').ENGLISH);
 

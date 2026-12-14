@@ -38,7 +38,7 @@ import {
 } from './helpers/card-purchase';
 
 // Registro de un egreso con tarjeta, segunda parte: las cuotas, el mes del primer pago y la cuota estimada
-// (criterios/05-compra-con-tarjeta.md, CA-RF26-F02 y F11 a F14, CA-RF27-F03 a F06). Hoy es el 19 de noviembre de
+// (criteria/05-compra-con-tarjeta.md, CA-RF26-F02 y F11 a F14, CA-RF27-F03 a F06). Hoy es el 19 de noviembre de
 // 2026 (reloj simulado).
 jest.mock('expo-router', () => ({
   useRouter: () => ({

@@ -35,7 +35,7 @@ import {
 import { resetRouter } from './helpers/router-mock';
 import { button, theSheet } from './helpers/cards';
 
-// Lenguaje y accesibilidad de lo nuevo de los abonos (criterios/06-abonos.md, CA-RF37-F24 y F25). El backend se simula
+// Lenguaje y accesibilidad de lo nuevo de los abonos (criteria/06-abonos.md, CA-RF37-F24 y F25). El backend se simula
 // en el borde del adaptador (lib/api/debts). Hoy es el 28 de noviembre de 2026.
 jest.mock('expo-router', () => {
   const mock = require('./helpers/router-mock');

@@ -1,7 +1,7 @@
 import { ChartBars } from '@/components/charts/chart-bars';
 import { render, screen } from '@testing-library/react-native';
 
-// Lo nuevo de GraficaBarras en 3.2.2 (criterios/03-reportes-ingresos-egresos.md, CA-RF17-28): el valor en pesos
+// Lo nuevo de GraficaBarras en 3.2.2 (criteria/03-reportes-ingresos-egresos.md, CA-RF17-28): el valor en pesos
 // va sobre cada barra. La librería se simula en su borde: cada punto que recibe puede traer su `topLabelComponent`
 // (el rótulo sobre la barra) y aquí se dibuja junto a su etiqueta, para ver lo que vería el usuario.
 jest.mock('react-native-gifted-charts', () => {

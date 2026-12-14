@@ -7,7 +7,7 @@ import { FOOD, useSeptemberClock } from './helpers/english';
 import { button, theSheet } from './helpers/cards';
 import { MESSAGE_AND_ACTION, unknown } from './helpers/errors';
 
-// Lo que debe seguir (o quedar) en español (criterios/08-idiomas.md). El idioma es el es-CO que fija
+// Lo que debe seguir (o quedar) en español (criteria/08-idiomas.md). El idioma es el es-CO que fija
 // __tests__/setup/idioma.ts para toda la suite.
 jest.mock('expo-router', () => {
   const { Text } = require('react-native');

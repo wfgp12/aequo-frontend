@@ -9,7 +9,7 @@ import {
 import { today } from '@/lib/utils/dates';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
-// El dinero del avance en efectivo en la lista de Movimientos (criterios/05-compra-con-tarjeta.md, CA-RF28-F15).
+// El dinero del avance en efectivo en la lista de Movimientos (criteria/05-compra-con-tarjeta.md, CA-RF28-F15).
 // El backend se simula en el borde de los adaptadores.
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn() }) }));
 jest.mock('@/lib/api/categories', () => ({

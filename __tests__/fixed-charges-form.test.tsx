@@ -28,7 +28,7 @@ import {
 } from './helpers/cards';
 
 // Formulario del cargo fijo (hoja "Nuevo cargo fijo" / "Editar cargo fijo"): contenido, validación, guardar,
-// activar o desactivar y errores al guardar (criterios/05-tarjetas-pantallas.md, CA-RF29-F13 a F31).
+// activar o desactivar y errores al guardar (criteria/05-tarjetas-pantallas.md, CA-RF29-F13 a F31).
 jest.mock('expo-router', () => ({
   useRouter: () => ({ back: jest.fn(), push: jest.fn(), replace: jest.fn() }),
   useLocalSearchParams: () => ({ id: '66a0b3c4d5e6f70012ab34cd', name: 'Visa Bancolombia' }),
@@ -628,7 +628,7 @@ describe('Errores al guardar un cargo', () => {
   });
 });
 
-// criterios/08-codigos-de-error.md
+// criteria/08-codigos-de-error.md
 describe('Guardar un cargo: códigos de error', () => {
   async function failOnCreate(failure: Error) {
     await newFilled();

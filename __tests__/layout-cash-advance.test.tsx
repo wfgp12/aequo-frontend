@@ -1,7 +1,7 @@
 import RootLayout from '@/app/_layout';
 import { render, screen } from '@testing-library/react-native';
 
-// La ruta del avance en efectivo solo existe con sesión (criterios/05-compra-con-tarjeta.md, CA-RF28-F02).
+// La ruta del avance en efectivo solo existe con sesión (criteria/05-compra-con-tarjeta.md, CA-RF28-F02).
 // Mismo armado que layout.test.tsx.
 let mockStatus = 'loading';
 

@@ -1,6 +1,6 @@
 import { ApiError, NetworkError, request } from '@/lib/api/client';
 
-// Refuerzo (criterios/02-registro-idempotencia.md, "Cliente HTTP compartido"): comportamiento común a todas las llamadas.
+// Refuerzo (criteria/02-registro-idempotencia.md, "Cliente HTTP compartido"): comportamiento común a todas las llamadas.
 describe('cliente HTTP (request)', () => {
   const fetchMock = jest.fn();
 
@@ -70,7 +70,7 @@ describe('cliente HTTP (request)', () => {
   });
 });
 
-// criterios/08-codigos-de-error.md
+// criteria/08-codigos-de-error.md
 describe('cliente HTTP: códigos de error', () => {
   const fetchMock = jest.fn();
 

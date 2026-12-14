@@ -1,6 +1,6 @@
 import { ApiError, request } from '@/lib/api/client';
 
-// criterios/03-zona-horaria.md (RF-13): el cliente HTTP le dice al backend en qué zona está la persona.
+// criteria/03-zona-horaria.md (RF-13): el cliente HTTP le dice al backend en qué zona está la persona.
 describe('cliente HTTP: header X-Zona-Horaria', () => {
   const fetchMock = jest.fn();
   let zoneOfDevice: string | undefined;

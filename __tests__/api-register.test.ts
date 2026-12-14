@@ -67,7 +67,7 @@ describe('Adapters del registro', () => {
       description: 'almuerzo',
     };
 
-    // Contrato aprobado (criterios/02-registro-idempotencia.md): la clave entra como segundo parámetro
+    // Contrato aprobado (criteria/02-registro-idempotencia.md): la clave entra como segundo parámetro
     const key = '0b9d3c1e-6a52-4f7e-9d8e-2c4f1a7b5e60';
 
     it('envía POST /transacciones con el contrato del backend y devuelve lo creado', async () => {
