@@ -1,5 +1,7 @@
 # CLAUDE.md — Aequo Frontend
 
+> Este repo sigue el flujo v1-es (skills en español: `proyecto-desarrollo`). No usar las skills en inglés ni sus nombres de archivo.
+
 **Nombre del proyecto:** Aequo
 **Este repositorio:** `aequo-frontend` — interfaz del proyecto en **React Native con Expo**: una sola base de código para la versión web y las apps de Android e iOS.
 **Repositorio hermano:** `aequo-backend` (NestJS + MongoDB). Este frontend consume la API expuesta por ese backend; no comparten código, solo el contrato de la API.
@@ -83,6 +85,15 @@ Reglas de uso:
 - Antes de construir una pantalla, **abrir su frame en Figma** y respetar su estructura, textos y estilos. Si hay que desviarse (por limitaciones técnicas o de plataforma), señalarlo y preguntar antes.
 - Los textos de los mockups son la referencia del lenguaje cotidiano de la interfaz (RNF-04).
 - Si la consulta a Figma por MCP agota el límite del plan gratuito, pedirle al desarrollador la captura del frame en lugar de reintentar.
+
+### 5.2 Interfaz
+
+- Cada vista implementa todos sus estados: cargando, vacío, error, parcial, éxito, deshabilitado y sin permiso.
+- Sin valores sueltos de color, espaciado o radios: solo los tokens o variables del tema que ya existan.
+- Nada de emojis como íconos, gradientes de color, glows ni texto con gradiente, y nada de animaciones en bucle. Un solo set de íconos.
+- Contraste AA, foco visible y objetivos táctiles de 44 px o más.
+
+Estas reglas las revisa el `revisor` en la compuerta B de los cambios de UI (`.claude/agents/revisor.md`).
 
 ## 6. Requisitos no funcionales relevantes para este repositorio
 

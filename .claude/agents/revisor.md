@@ -24,6 +24,16 @@ Busca, en este orden:
 
 Contrasta el diff con los criterios y busca: lógica que no cumple un criterio o hace de más (alcance), estados sin cubrir (carga, error, vacío, 401), carreras entre respuestas y efectos sin limpiar, textos inventados que no vienen del criterio ni de Figma, dependencias o configuración tocadas sin que nadie lo pidiera, cambios en `__tests__/` o `criterios/` hechos por el implementador, accesibilidad (roles, etiquetas, tamaños de toque, contraste, modo oscuro), duplicación, complejidad y código muerto.
 
+## Gate B para cambios de UI
+
+Si el diff toca pantallas o componentes (`app/`, `components/`), además de lo anterior comprueba estas reglas (`CLAUDE.md`, sección 5.2). Un ítem que falle es `bloquea`:
+1. Cada vista implementa todos sus estados: cargando, vacío, error, parcial, éxito, deshabilitado y sin permiso.
+2. Sin valores sueltos de color, espaciado o radios: solo los tokens o variables del tema que ya existan.
+3. Nada de emojis como íconos, gradientes de color, glows ni texto con gradiente, y nada de animaciones en bucle. Un solo set de íconos.
+4. Contraste AA, foco visible y objetivos táctiles de 44 px o más.
+
+Revisa solo lo que el diff agrega o cambia; lo que ya estaba así en el repo, repórtalo aparte como `opcional`.
+
 ## Cómo reportas (breve: máximo ~400 palabras)
 
 Una lista numerada de hallazgos. Cada uno lleva: `archivo:línea` o ID de criterio, qué ves, por qué importa y tu sugerencia, y una **severidad**: `bloquea` (rompe un criterio o una regla, o produce un resultado incorrecto), `conviene` o `opcional`. Marca con **[DISCUTIBLE]** lo que sea una preferencia o tenga dos salidas razonables, y en ese caso da las dos opciones y cuál recomiendas, para que decida el desarrollador. Separa lo que verificaste (leído o comprobado) de lo que solo sospechas. Al final, una línea: `Veredicto: pasa / pasa con cambios / no pasa`. Si no encuentras nada serio, dilo en una línea; no rellenes. Sin elogios ni resúmenes de lo que ya sabe el arquitecto.
