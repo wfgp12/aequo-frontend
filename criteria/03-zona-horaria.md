@@ -74,7 +74,7 @@ Cubre RF-13 en el frontend: el "mes actual" de los reportes depende de la zona h
 ## No aplica en este paquete
 
 - Pantallas, estados de carga, vacío y error visibles: este paquete no toca pantallas; los verá el paquete de Reportes que consuma estas rutas.
-- Qué mes se calcula y cuándo cambia de mes: es del backend (`aequo-backend/criterios/03-reportes-zona-horaria.md`).
+- Qué mes se calcula y cuándo cambia de mes: es del backend (`aequo-backend/criteria/03-reports-time-zone.md`).
 - Estado de carga y arranque en frío de Render (RNF-02): ya los cubre cada pantalla; enviar un header no cambia la espera.
 - Doble toque: el header no depende de acciones del usuario.
 - Pruebas de CORS: son del backend y del despliegue.

@@ -2,7 +2,7 @@
 
 Cada archivo de esta carpeta cubre un módulo de la EDT (por ejemplo `05-tarjetas.md`). Los redacta el agente tester a partir del RF, el wireframe de Figma y el contrato del Swagger, y solo pasan a pruebas cuando el desarrollador los aprueba. Las pruebas usan el ID del criterio en su nombre, así se puede ir del requisito a la prueba y de vuelta.
 
-Aquí van los criterios de lo que **ve y hace el usuario**. Las reglas de cálculo (cuotas, saldos, indicadores) se especifican en `aequo-backend/criterios/`.
+Aquí van los criterios de lo que **ve y hace el usuario**. Las reglas de cálculo (cuotas, saldos, indicadores) se especifican en `aequo-backend/criteria/`.
 
 Estado: Borrador | Aprobado (fecha)
 
