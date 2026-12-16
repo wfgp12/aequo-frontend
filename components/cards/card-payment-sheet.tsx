@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { AmountField } from '@/components/common/amount-field';
 import { Confirmation } from '@/components/register/confirmation';
 import { DateSelector } from '@/components/common/date-selector';
@@ -12,7 +13,7 @@ import {
 import { Text } from '@/components/ui/text';
 import { createCardPayment, type RegisteredCardPayment, type Card } from '@/lib/api/cards';
 import { MAX_DESCRIPTION, type PaymentMethod } from '@/lib/api/transactions';
-import { formatPesos } from '@/lib/utils/money';
+import { signedPesos } from '@/lib/utils/money';
 import { isResourceGone } from '@/lib/domain/errors';
 import { today, monthInWords } from '@/lib/utils/dates';
 import { NON_CREDIT_METHODS } from '@/lib/domain/payment-methods';
@@ -43,17 +44,24 @@ function PaymentConfirmation({
   const { comparison } = payment;
   // El pago puede ser de otro mes que el del detalle: el mes siempre se nombra
   return (
-    <SheetFrame title="Nuevo pago" onClose={onClose}>
+    <SheetFrame title={t('newPayment')} onClose={onClose}>
       <View className="py-6">
         <Confirmation
-          message={`Registramos tu pago de $ ${formatPesos(payment.value)} a ${card.name}.`}
+          message={t('cardPaymentSaved')(signedPesos(payment.value), card.name)}
           onClose={onClose}
         >
           {/* Sin comparación el pago igual quedó guardado: no se pone nada en su lugar */}
           {comparison && (
             <>
-              <Text>{`Estimado de ${monthInWords(comparison.month)}: $ ${formatPesos(comparison.estimated)}`}</Text>
-              <Text>{`Pagado en ${monthInWords(comparison.month)}: $ ${formatPesos(comparison.paid)}`}</Text>
+              <Text>
+                {t('estimateFor')(
+                  monthInWords(comparison.month),
+                  signedPesos(comparison.estimated),
+                )}
+              </Text>
+              <Text>
+                {t('paidInMonth')(monthInWords(comparison.month), signedPesos(comparison.paid))}
+              </Text>
               <Text className="font-semibold">{differenceText(comparison.difference)}</Text>
             </>
           )}
@@ -113,27 +121,27 @@ export function CardPaymentSheet({ card, initialValue, onClose, onChanged }: Pro
 
   return (
     <FormSheet
-      title="Nuevo pago"
+      title={t('newPayment')}
       onClose={onClose}
       notice={error}
       saving={saving}
-      saveText="Guardar pago"
+      saveText={t('savePayment')}
       onSave={() => {
         void submit();
       }}
     >
-      <Field label="Valor del pago">
+      <Field label={t('paymentValue')}>
         <AmountField value={value} onChange={change(setValue)} className={FIELD_STYLE} />
       </Field>
-      <Field label="Fecha del pago">
+      <Field label={t('paymentDate')}>
         <DateSelector date={date} onChange={change(setDate)} />
       </Field>
-      <Field label="Cómo pagaste">
+      <Field label={t('howYouPaid')}>
         <PillSelector options={NON_CREDIT_METHODS} value={method} onSelect={change(setMethod)} />
       </Field>
       <TextField
-        label="Nota (opcional)"
-        name="Nota"
+        label={t('optionalNote')}
+        name={t('note')}
         value={note}
         onChange={(text) => change(setNote)(text.slice(0, MAX_DESCRIPTION))}
         maxLength={MAX_DESCRIPTION}

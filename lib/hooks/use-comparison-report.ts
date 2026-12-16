@@ -1,8 +1,8 @@
 import { getComparisonReport, type ReportPeriod, type ComparisonType } from '@/lib/api/reports';
+import { t } from '@/lib/domain/texts';
 import { useReport } from '@/lib/hooks/use-report';
 
-const LOAD_ERROR =
-  'No pudimos cargar la comparación entre meses. Inténtalo de nuevo en unos minutos.';
+const LOAD_ERROR = t('comparisonFailed');
 
 // Funciones estables para el hook genérico; la comparación solo entiende rangos de meses, no un mes suelto
 const forType = (type: ComparisonType) => (period?: ReportPeriod) =>

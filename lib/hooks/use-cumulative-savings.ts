@@ -1,14 +1,12 @@
 import { getCumulativeSavings } from '@/lib/api/savings';
 import { failureMessage } from '@/lib/domain/errors';
+import { t } from '@/lib/domain/texts';
 import { useRemoteResource } from '@/lib/hooks/use-remote-resource';
 import { useCallback } from 'react';
 
 function cumulativeFailure(e: unknown) {
   return {
-    message: failureMessage(
-      e,
-      'No pudimos cargar tu ahorro anotado. Inténtalo de nuevo en unos minutos.',
-    ),
+    message: failureMessage(e, t('recordedLoadFailed')),
     retry: true,
   };
 }

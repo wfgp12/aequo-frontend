@@ -1,21 +1,17 @@
+import { t } from '@/lib/domain/texts';
 import { DateFilters } from '@/components/transactions/date-filters';
 import { PeriodComparisonPanel } from '@/components/reports/period-comparison-panel';
 import { ExpensesByCategoryPanel } from '@/components/reports/expenses-by-category-panel';
 import { BalanceTrendPanel } from '@/components/reports/balance-trend-panel';
 import { IncomeExpensesPanel } from '@/components/reports/income-expenses-panel';
 import { Text } from '@/components/ui/text';
-import { today, currentMonth, monthName, subtractMonths } from '@/lib/utils/dates';
+import { today, currentMonth, capitalizedMonth, subtractMonths } from '@/lib/utils/dates';
 import { cn } from '@/lib/utils/utils';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 type Mode = 'month' | 'range';
-
-const fullName = (month: string) => {
-  const name = monthName(Number(month.slice(5, 7)) - 1);
-  return `${name[0].toUpperCase()}${name.slice(1)} ${month.slice(0, 4)}`;
-};
 
 /**
  * Reportes (wireframe "Reportes" de Figma): las tres tarjetas del periodo elegido, por mes o por rango de
@@ -33,9 +29,9 @@ export default function Reports() {
     mode !== 'range'
       ? null
       : !from || !to
-        ? 'Elige las dos fechas para ver tu reporte.'
+        ? t('chooseBothDates')
         : from > to
-          ? 'La fecha Desde no puede ser posterior a la fecha Hasta.'
+          ? t('fromAfterTo')
           : null;
   const period = mode === 'month' ? { month } : { from, to };
   // Las tarjetas de 6 meses terminan en el mes elegido o, en un rango, en el mes de "Hasta"
@@ -50,13 +46,13 @@ export default function Reports() {
         <View className="flex-row items-center gap-3">
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Volver"
+            accessibilityLabel={t('goBack')}
             onPress={() => router.back()}
             hitSlop={12}
           >
             <Text className="text-2xl">‹</Text>
           </Pressable>
-          <Text className="text-xl font-bold">Reportes</Text>
+          <Text className="text-xl font-bold">{t('reports')}</Text>
         </View>
 
         <View accessibilityRole="tablist" className="flex-row gap-2">
@@ -64,7 +60,7 @@ export default function Reports() {
             <Pressable
               key={value}
               accessibilityRole="tab"
-              accessibilityLabel={value === 'month' ? 'Mes' : 'Rango'}
+              accessibilityLabel={value === 'month' ? t('month') : t('range')}
               accessibilityState={{ selected: mode === value }}
               onPress={() => setMode(value)}
               className={cn(
@@ -73,7 +69,7 @@ export default function Reports() {
               )}
             >
               <Text className={cn('font-semibold', mode === value && 'text-primary-foreground')}>
-                {value === 'month' ? 'Mes' : 'Rango'}
+                {value === 'month' ? t('month') : t('range')}
               </Text>
             </Pressable>
           ))}
@@ -83,17 +79,17 @@ export default function Reports() {
           <View className="flex-row items-center justify-between">
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Mes anterior"
+              accessibilityLabel={t('previousMonth')}
               onPress={() => setMonth(subtractMonths(month, 1))}
               hitSlop={12}
               className="min-h-11 min-w-11 items-center justify-center"
             >
               <Text className="text-2xl">‹</Text>
             </Pressable>
-            <Text className="text-lg font-semibold">{fullName(month)}</Text>
+            <Text className="text-lg font-semibold">{capitalizedMonth(month)}</Text>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Mes siguiente"
+              accessibilityLabel={t('nextMonth')}
               accessibilityState={{ disabled: isCurrentMonth }}
               disabled={isCurrentMonth}
               onPress={() => setMonth(subtractMonths(month, -1))}

@@ -1,4 +1,5 @@
 import { authenticatedRequest } from './authenticated';
+import type { SystemKey } from './categories';
 
 /** Un mes (YYYY-MM) o un rango de fechas (YYYY-MM-DD, ambas incluidas). Sin periodo, el backend usa el mes actual. */
 export type ReportPeriod = { month: string } | { from: string; to: string };
@@ -19,6 +20,8 @@ export type PeriodReport = {
 export type CategorySpending = {
   categoryId: string | null;
   name: string;
+  /** Clave de las categorías generales, para traducirlas; el backend aún puede no enviarla. */
+  systemKey?: SystemKey | null;
   total: number;
   /** Porcentaje del total de egresos del periodo, ya calculado por el backend. */
   percentage: number;

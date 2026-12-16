@@ -2,13 +2,23 @@ import { LANGUAGE, type Language } from '@/lib/utils/language';
 
 // Diccionario de la interfaz (ADR-0018): cada clave con sus idiomas juntos.
 // Los datos variables van como parámetros y cada frase se escribe completa en cada idioma.
-// ponytail: faltan reportes, ahorro, tarjetas, préstamos, categorías y perfil (segunda entrega del issue #78).
 
-/** El primer intento de crear sigue en proceso. `thing` se interpola en la frase en español. */
-const inProgressEs = (thing: string) =>
-  `Tu ${thing} todavía se está guardando. Espera unos segundos e inténtalo de nuevo.`;
-const saveRecordFailedEs = (thing: string) =>
-  `No pudimos guardar tu ${thing}. Revisa los datos e inténtalo de nuevo.`;
+/** Cómo se dice en inglés lo que en español se interpola en los avisos de guardado. */
+const THINGS = {
+  movimiento: 'transaction',
+  compra: 'purchase',
+  categoría: 'category',
+  tarjeta: 'card',
+  meta: 'goal',
+  préstamo: 'loan',
+  abono: 'payment',
+  pago: 'payment',
+  avance: 'cash advance',
+  'cargo fijo': 'fixed charge',
+};
+
+/** Lo que se puede guardar, con el nombre que se interpola en la frase en español. */
+export type Thing = keyof typeof THINGS;
 
 type Purchase = {
   amount: string;
@@ -16,6 +26,26 @@ type Purchase = {
   card: string;
   count: number;
   installment: string;
+};
+
+/** El avance en efectivo no tiene categoría. */
+type Advance = Omit<Purchase, 'category'>;
+
+type Flow = 'EXPENSE' | 'INCOME';
+
+const categoryNoticeEs = (type: Flow, count: number) => {
+  const target = `a la categoría "Otros ${type === 'INCOME' ? 'ingresos' : 'egresos'}".`;
+  if (count === 0) return `Lo que hayas anotado con esta categoría no se borra: pasará ${target}`;
+  if (count === 1) return `Su movimiento no se borra: pasará ${target}`;
+  return `Sus ${count} movimientos no se borran: pasarán ${target}`;
+};
+
+const categoryNoticeEn = (type: Flow, count: number) => {
+  const target = `to "Other ${type === 'INCOME' ? 'income' : 'expenses'}".`;
+  if (count === 0)
+    return `Anything you added under this category isn't deleted: it will move ${target}`;
+  if (count === 1) return `Its transaction isn't deleted: it will move ${target}`;
+  return `Its ${count} transactions aren't deleted: they will move ${target}`;
 };
 
 const DICTIONARY = {
@@ -273,25 +303,17 @@ const DICTIONARY = {
         : `We recorded your $ ${p.amount} purchase in ${p.category} with ${p.card}, split into ${p.count} installments of $ ${p.installment}.`,
   },
 
-  // Errores al guardar el registro
-  // Lo que todavía no tiene frase en inglés (segunda entrega) se dice completo en español
+  // Errores al guardar
   inProgress: {
-    es: inProgressEs,
-    en: (thing: string) =>
-      ({
-        movimiento: 'Your transaction is still being saved. Wait a few seconds and try again.',
-        compra: 'Your purchase is still being saved. Wait a few seconds and try again.',
-        categoría: 'Your category is still being saved. Wait a few seconds and try again.',
-        tarjeta: 'Your card is still being saved. Wait a few seconds and try again.',
-      })[thing] ?? inProgressEs(thing),
+    es: (thing: Thing) =>
+      `Tu ${thing} todavía se está guardando. Espera unos segundos e inténtalo de nuevo.`,
+    en: (thing: Thing) =>
+      `Your ${THINGS[thing]} is still being saved. Wait a few seconds and try again.`,
   },
   saveRecordFailed: {
-    es: saveRecordFailedEs,
-    en: (thing: string) =>
-      ({
-        movimiento: "We couldn't save your transaction. Check the details and try again.",
-        compra: "We couldn't save your purchase. Check the details and try again.",
-      })[thing] ?? saveRecordFailedEs(thing),
+    es: (thing: Thing) => `No pudimos guardar tu ${thing}. Revisa los datos e inténtalo de nuevo.`,
+    en: (thing: Thing) =>
+      `We couldn't save your ${THINGS[thing]}. Check the details and try again.`,
   },
   categoryGone: {
     es: 'Esta categoría ya no existe. Vuelve atrás y elige otra.',
@@ -378,6 +400,734 @@ const DICTIONARY = {
     es: 'No pudimos eliminar el movimiento. Inténtalo de nuevo en unos minutos.',
     en: "We couldn't delete the transaction. Please try again in a few minutes.",
   },
+
+  // Reportes
+  month: { es: 'Mes', en: 'Month' },
+  range: { es: 'Rango', en: 'Range' },
+  chooseBothDates: {
+    es: 'Elige las dos fechas para ver tu reporte.',
+    en: 'Choose both dates to see your report.',
+  },
+  fromAfterTo: {
+    es: 'La fecha Desde no puede ser posterior a la fecha Hasta.',
+    en: "The From date can't be after the To date.",
+  },
+  incomeVsExpenses: { es: 'Ingresos vs egresos', en: 'Income vs expenses' },
+  incomePlural: { es: 'Ingresos', en: 'Income' },
+  expensePlural: { es: 'Egresos', en: 'Expenses' },
+  loadingIncomeExpenses: { es: 'Cargando ingresos y egresos', en: 'Loading income and expenses' },
+  periodReportFailed: {
+    es: 'No pudimos cargar tus ingresos y egresos. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load your income and expenses. Please try again in a few minutes.",
+  },
+  expensesByCategory: { es: 'Egresos por categoría', en: 'Expenses by category' },
+  tapCategory: {
+    es: 'Toca una categoría para ver sus movimientos',
+    en: 'Tap a category to see its transactions',
+  },
+  loadingExpensesByCategory: {
+    es: 'Cargando egresos por categoría',
+    en: 'Loading expenses by category',
+  },
+  noExpenses: { es: 'No hay egresos en este periodo.', en: 'No expenses in this period.' },
+  categoryReportFailed: {
+    es: 'No pudimos cargar tus egresos por categoría. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load your expenses by category. Please try again in a few minutes.",
+  },
+  balanceTrend: { es: 'Evolución del balance', en: 'Balance trend' },
+  loadingTrend: { es: 'Cargando evolución del balance', en: 'Loading balance trend' },
+  noTransactionsInMonths: {
+    es: 'No hay movimientos en estos meses.',
+    en: 'No transactions in these months.',
+  },
+  trendFailed: {
+    es: 'No pudimos cargar la evolución de tu balance. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load your balance trend. Please try again in a few minutes.",
+  },
+  compareMonths: { es: 'Comparar meses', en: 'Compare months' },
+  comparisonType: { es: 'Tipo de comparación', en: 'Comparison type' },
+  balance: { es: 'Balance', en: 'Balance' },
+  incomeAndExpenses: { es: 'Ingresos y egresos', en: 'Income and expenses' },
+  byCategory: { es: 'Por categoría', en: 'By category' },
+  loadingComparison: { es: 'Cargando comparación de meses', en: 'Loading month comparison' },
+  noExpensesThisMonth: { es: 'Sin gastos este mes.', en: 'No expenses this month.' },
+  comparisonFailed: {
+    es: 'No pudimos cargar la comparación entre meses. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load the month comparison. Please try again in a few minutes.",
+  },
+
+  // Meta de ahorro: avance y meta
+  loadingGoal: { es: 'Cargando tu meta de ahorro', en: 'Loading your savings goal' },
+  goalLoadFailed: {
+    es: 'No pudimos cargar tu meta de ahorro. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load your savings goal. Please try again in a few minutes.",
+  },
+  loadingProgress: { es: 'Cargando tu progreso de ahorro', en: 'Loading your savings progress' },
+  retryProgress: { es: 'Reintentar progreso de ahorro', en: 'Try loading savings progress again' },
+  progressLoadFailed: {
+    es: 'No pudimos cargar tu progreso de ahorro. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load your savings progress. Please try again in a few minutes.",
+  },
+  thisMonthSavings: { es: 'Ahorro de este mes', en: "This month's savings" },
+  goalProgress: { es: 'Avance de tu meta de ahorro', en: 'Savings goal progress' },
+  goalMet: { es: '¡Cumpliste tu meta de este mes!', en: "You reached this month's goal!" },
+  noGoalYet: {
+    es: 'Todavía no fijaste tu meta de este mes. Hazlo más abajo y verás tu avance aquí.',
+    en: "You haven't set this month's goal yet. Set it below to see your progress here.",
+  },
+  noIncomeForGoal: {
+    es: 'Todavía no hay ingresos este mes para medir tu meta. Cuando registres uno, verás tu avance.',
+    en: "There's no income this month to measure your goal yet. Add one to see your progress.",
+  },
+  goalAsAmount: { es: 'Monto', en: 'Amount' },
+  percentage: { es: 'Porcentaje', en: 'Percentage' },
+  amountHelp: {
+    es: 'Es lo que quieres que te quede cada mes después de restar tus egresos a tus ingresos.',
+    en: "It's what you want to have left each month after subtracting your expenses from your income.",
+  },
+  percentageHelp: {
+    es: 'Es la parte de tus ingresos que quieres que te quede cada mes, después de restar tus egresos.',
+    en: "It's the share of your income you want to have left each month, after subtracting your expenses.",
+  },
+  monthlyGoal: { es: 'Meta mensual', en: 'Monthly goal' },
+  incomePercentage: { es: 'Porcentaje de tus ingresos', en: 'Percentage of your income' },
+  ofYourIncome: { es: '% de tus ingresos', en: '% of your income' },
+  saveGoal: { es: 'Guardar meta', en: 'Save goal' },
+  removeGoal: { es: 'Quitar meta', en: 'Remove goal' },
+  amountRequired: {
+    es: 'Escribe un monto mayor que cero.',
+    en: 'Enter an amount greater than zero.',
+  },
+  percentageRequired: {
+    es: 'Escribe un porcentaje mayor que 0.',
+    en: 'Enter a percentage greater than 0.',
+  },
+  percentageTooHigh: {
+    es: 'El porcentaje no puede pasar de 100.',
+    en: "The percentage can't be more than 100.",
+  },
+  goalSaved: { es: 'Meta guardada.', en: 'Goal saved.' },
+  goalRemoved: { es: 'Meta quitada.', en: 'Goal removed.' },
+  goalAlreadyExists: {
+    es: 'Ya tienes una meta para este mes. Te mostramos la que está guardada.',
+    en: "You already have a goal for this month. Here's the saved one.",
+  },
+  goalGone: {
+    es: 'Esta meta ya no existe. Vuelve a guardarla para crearla de nuevo.',
+    en: 'This goal no longer exists. Save it again to create it.',
+  },
+  saveGoalFailed: {
+    es: 'No pudimos guardar tu meta. Revisa el valor e inténtalo de nuevo.',
+    en: "We couldn't save your goal. Check the value and try again.",
+  },
+  removeGoalQuestion: { es: '¿Quitar tu meta de ahorro?', en: 'Remove your savings goal?' },
+  removeConfirm: { es: 'Quitar', en: 'Remove' },
+  goalHasSavings: {
+    es: 'Ya anotaste ahorro en este mes, así que la meta no se puede quitar. Borra primero lo anotado.',
+    en: "You already recorded savings this month, so the goal can't be removed. Delete what you recorded first.",
+  },
+  removeGoalFailed: {
+    es: 'No pudimos quitar tu meta. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't remove your goal. Please try again in a few minutes.",
+  },
+
+  // Meta de ahorro: ahorro anotado
+  recordedSavings: { es: 'Ahorro que has anotado', en: "Savings you've recorded" },
+  loadingRecorded: { es: 'Cargando tu ahorro anotado', en: 'Loading your recorded savings' },
+  retryRecorded: { es: 'Reintentar ahorro anotado', en: 'Try loading recorded savings again' },
+  recordedLoadFailed: {
+    es: 'No pudimos cargar tu ahorro anotado. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load your recorded savings. Please try again in a few minutes.",
+  },
+  noGoalMonths: {
+    es: 'Todavía no hay meses con meta. Cuando fijes tu meta, podrás anotar aquí cuánto ahorraste.',
+    en: 'No months with a goal yet. Once you set your goal, you can record here how much you saved.',
+  },
+  totalRecorded: { es: 'Total anotado', en: 'Total recorded' },
+  notRecorded: { es: 'Sin anotar', en: 'Not recorded' },
+  record: { es: 'Anotar', en: 'Record' },
+  change: { es: 'Cambiar', en: 'Change' },
+  howMuchSaved: { es: '¿Cuánto pudiste ahorrar?', en: 'How much did you manage to save?' },
+  savedHelp: {
+    es: 'Es lo que de verdad lograste guardar ese mes. Lo escribes tú.',
+    en: "It's what you actually managed to put aside that month. You enter it.",
+  },
+  recordSavings: { es: 'Guardar ahorro', en: 'Record savings' },
+  savedRequired: { es: 'Escribe cuánto ahorraste.', en: 'Enter how much you saved.' },
+  monthWithoutGoal: {
+    es: 'Ese mes ya no tiene meta, así que no se puede anotar el ahorro.',
+    en: "That month no longer has a goal, so savings can't be recorded.",
+  },
+  recordFailed: {
+    es: 'No pudimos guardar tu ahorro. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't record your savings. Please try again in a few minutes.",
+  },
+  deleteRecorded: { es: 'Borrar lo anotado', en: 'Delete what you recorded' },
+  deleteRecordedQuestion: { es: '¿Borrar lo anotado?', en: 'Delete what you recorded?' },
+  deleteRecordedFailed: {
+    es: 'No pudimos borrar lo anotado. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't delete what you recorded. Please try again in a few minutes.",
+  },
+
+  // Recomendaciones (las frases de cada código se prueban abajo, con recommendationText)
+  recommendationsTitle: {
+    es: 'Recomendaciones para tu ahorro',
+    en: 'Recommendations for your savings',
+  },
+  loadingRecommendations: {
+    es: 'Cargando tus recomendaciones',
+    en: 'Loading your recommendations',
+  },
+  retryRecommendations: {
+    es: 'Reintentar recomendaciones',
+    en: 'Try loading recommendations again',
+  },
+  recommendationsLoadFailed: {
+    es: 'No pudimos cargar tus recomendaciones. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load your recommendations. Please try again in a few minutes.",
+  },
+
+  // Tarjetas, edición y cargos fijos
+  myCards: { es: 'Mis tarjetas', en: 'My cards' },
+  noCards: {
+    es: 'Todavía no tienes tarjetas. Agrega la primera para empezar.',
+    en: "You don't have any cards yet. Add your first one to get started.",
+  },
+  cashAdvance: { es: 'Avance en efectivo', en: 'Cash advance' },
+  editCard: { es: 'Editar tarjeta', en: 'Edit card' },
+  fixedCharges: { es: 'Cargos fijos', en: 'Fixed charges' },
+  deleteCard: { es: 'Eliminar tarjeta', en: 'Delete card' },
+  rateChangeNote: {
+    es: 'Si cambias la tasa, aplica solo a las compras nuevas. Las anteriores conservan la que tenían.',
+    en: 'If you change the rate, it only applies to new purchases. Earlier ones keep the rate they had.',
+  },
+  cardDoesNotExist: { es: 'Esta tarjeta ya no existe.', en: 'This card no longer exists.' },
+  deleteCardQuestion: { es: '¿Eliminar esta tarjeta?', en: 'Delete this card?' },
+  cardHasRecords: {
+    es: 'Esta tarjeta ya tiene compras o pagos registrados y no se puede eliminar.',
+    en: "This card already has purchases or payments and can't be deleted.",
+  },
+  deleteCardFailed: {
+    es: 'No pudimos eliminar tu tarjeta. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't delete your card. Please try again in a few minutes.",
+  },
+  loadingFixedCharges: { es: 'Cargando tus cargos fijos', en: 'Loading your fixed charges' },
+  noFixedCharges: {
+    es: 'Esta tarjeta no tiene cargos fijos. Agrega los que te cobran cada mes, como una suscripción.',
+    en: "This card has no fixed charges. Add the ones you're billed every month, like a subscription.",
+  },
+  activeSection: { es: 'ACTIVOS ESTE MES', en: 'ACTIVE THIS MONTH' },
+  inactiveSection: { es: 'INACTIVOS', en: 'INACTIVE' },
+  addFixedCharge: { es: '+ Agregar cargo fijo', en: '+ Add fixed charge' },
+  newFixedCharge: { es: 'Nuevo cargo fijo', en: 'New fixed charge' },
+  editFixedCharge: { es: 'Editar cargo fijo', en: 'Edit fixed charge' },
+  chargeDescription: { es: 'Descripción', en: 'Description' },
+  chargeExample: { es: 'Ej: Netflix', en: 'E.g. Netflix' },
+  monthlyValue: { es: 'Valor al mes', en: 'Amount per month' },
+  activeThisMonth: { es: 'Activo este mes', en: 'Active this month' },
+  saveFixedCharge: { es: 'Guardar cargo fijo', en: 'Save fixed charge' },
+  deleteFixedCharge: { es: 'Eliminar cargo fijo', en: 'Delete fixed charge' },
+  chargeDescriptionRequired: {
+    es: 'Escribe una descripción para el cargo.',
+    en: 'Enter a description for the charge.',
+  },
+  chargeDescriptionTooLong: {
+    es: 'La descripción no puede tener más de 100 caracteres.',
+    en: "The description can't be longer than 100 characters.",
+  },
+  valueRequired: {
+    es: 'Escribe un valor mayor que cero.',
+    en: 'Enter an amount greater than zero.',
+  },
+  chargeGone: { es: 'Este cargo fijo ya no existe.', en: 'This fixed charge no longer exists.' },
+  saveChargeFailed: {
+    es: 'No pudimos guardar el cargo fijo. Revisa los datos e inténtalo de nuevo.',
+    en: "We couldn't save the fixed charge. Check the details and try again.",
+  },
+  chargesLoadFailed: {
+    es: 'No pudimos cargar los cargos fijos. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load the fixed charges. Please try again in a few minutes.",
+  },
+  deleteChargeQuestion: { es: '¿Eliminar este cargo fijo?', en: 'Delete this fixed charge?' },
+  deleteChargeFailed: {
+    es: 'No pudimos eliminar el cargo fijo. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't delete the fixed charge. Please try again in a few minutes.",
+  },
+
+  // Detalle de tarjeta y pagos
+  addPayment: { es: 'Registrar un pago', en: 'Add payment' },
+  viewFixedCharges: { es: 'Ver cargos fijos', en: 'View fixed charges' },
+  loadingCard: { es: 'Cargando tu tarjeta', en: 'Loading your card' },
+  cardLoadFailed: {
+    es: 'No pudimos cargar tu tarjeta. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load your card. Please try again in a few minutes.",
+  },
+  youPayThisMonth: { es: 'Este mes pagas', en: 'You pay this month' },
+  paidThisMonth: { es: 'Este mes has pagado', en: 'Paid this month' },
+  paidExact: { es: 'Pagaste justo lo estimado', en: 'You paid exactly the estimate' },
+  leftAfterThisMonth: {
+    es: 'Te queda por pagar después de este mes',
+    en: 'Left to pay after this month',
+  },
+  balanceNote: {
+    es: 'Suma las cuotas que faltan, con sus intereses. No incluye los cargos fijos.',
+    en: "Adds up the remaining installments, with interest. Fixed charges aren't included.",
+  },
+  noPendingPayments: {
+    es: 'No tienes pagos pendientes con esta tarjeta. Cuando registres compras a cuotas o cargos fijos, los verás aquí.',
+    en: 'You have nothing left to pay on this card. Installment purchases and fixed charges you add will show up here.',
+  },
+  installmentsThisMonth: { es: 'Cuotas de este mes', en: 'Installments this month' },
+  singlePayment: { es: 'pago único', en: 'single payment' },
+  comingMonths: { es: 'Próximos meses', en: 'Coming months' },
+  yourPaymentsThisMonth: { es: 'Tus pagos de este mes', en: 'Your payments this month' },
+  deleteCardPaymentQuestion: { es: '¿Eliminar este pago?', en: 'Delete this payment?' },
+  deleteCardPaymentFailed: {
+    es: 'No pudimos eliminar el pago. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't delete the payment. Please try again in a few minutes.",
+  },
+  newPayment: { es: 'Nuevo pago', en: 'New payment' },
+  paymentValue: { es: 'Valor del pago', en: 'Payment amount' },
+  paymentDate: { es: 'Fecha del pago', en: 'Payment date' },
+  howYouPaid: { es: 'Cómo pagaste', en: 'How you paid' },
+  optionalNote: { es: 'Nota (opcional)', en: 'Note (optional)' },
+  savePayment: { es: 'Guardar pago', en: 'Save payment' },
+
+  // Avance en efectivo
+  howMuchNeeded: { es: '¿Cuánto dinero necesitas?', en: 'How much money do you need?' },
+  whichCardAdvance: {
+    es: '¿Con cuál tarjeta necesitas el avance?',
+    en: 'Which card do you need the advance from?',
+  },
+  borrowedMoneyNote: {
+    es: 'Este dinero entra como dinero recibido: no cuenta como ingreso propio.',
+    en: 'This counts as money received, not as your own income.',
+  },
+
+  // Préstamos: lista y detalle
+  myLoans: { es: 'Mis préstamos', en: 'My loans' },
+  loadingLoans: { es: 'Cargando tus préstamos', en: 'Loading your loans' },
+  loansLoadFailed: {
+    es: 'No pudimos cargar tus préstamos. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load your loans. Please try again in a few minutes.",
+  },
+  totalOwed: { es: 'Debes en total', en: 'Total you owe' },
+  noLoans: {
+    es: 'Todavía no tienes préstamos. Registra el primero cuando alguien te preste dinero.',
+    en: "You don't have any loans yet. Add your first one when someone lends you money.",
+  },
+  noInterest: { es: 'Sin interés', en: 'No interest' },
+  paidOff: { es: 'Pagada', en: 'Paid off' },
+  addLoan: { es: '+ Registrar préstamo', en: '+ Add loan' },
+  loanMoneyNote: {
+    es: 'El dinero que te prestan cuenta como dinero recibido, no como ingreso propio.',
+    en: 'Money lent to you counts as money received, not as your own income.',
+  },
+  loan: { es: 'Préstamo', en: 'Loan' },
+  loadingLoan: { es: 'Cargando el préstamo', en: 'Loading the loan' },
+  loanGone: { es: 'Este préstamo ya no existe.', en: 'This loan no longer exists.' },
+  pendingBalance: { es: 'Saldo pendiente', en: 'Left to pay' },
+  balanceInFavor: { es: 'Saldo a tu favor', en: 'Balance in your favor' },
+  borrowed: { es: 'Prestado', en: 'Borrowed' },
+  interest: { es: 'Intereses', en: 'Interest' },
+  paidSoFar: { es: 'Abonado', en: 'Paid' },
+  addDebtPayment: { es: 'Registrar abono', en: 'Add payment' },
+  debtAlreadyPaid: {
+    es: 'Esta deuda ya está pagada: no necesita más abonos.',
+    en: "This debt is already paid off: it doesn't need more payments.",
+  },
+  paymentHistory: { es: 'HISTORIAL DE ABONOS', en: 'PAYMENT HISTORY' },
+  noDebtPayments: {
+    es: 'Todavía no has registrado abonos.',
+    en: "You haven't added any payments yet.",
+  },
+  borrowedSection: { es: 'LO QUE TE HAN PRESTADO', en: "WHAT YOU'VE BORROWED" },
+  loanReceived: { es: 'Préstamo recibido', en: 'Loan received' },
+  deleteDebtPaymentQuestion: { es: '¿Eliminar este abono?', en: 'Delete this payment?' },
+  debtAlreadyActive: {
+    es: 'Ya tienes otra deuda activa con esta persona, así que no se puede volver a abrir esta. Salda o elimina primero la otra.',
+    en: "You already have another open debt with this person, so this one can't be reopened. Pay off or delete the other one first.",
+  },
+  deleteDebtPaymentFailed: {
+    es: 'No pudimos eliminar el abono. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't delete the payment. Please try again in a few minutes.",
+  },
+  deleteLoanQuestion: { es: '¿Eliminar este préstamo?', en: 'Delete this loan?' },
+  loanHasPayments: {
+    es: 'Esta deuda ya tiene abonos, así que no se puede eliminar ninguno de sus préstamos. Elimina primero sus abonos.',
+    en: 'This debt already has payments, so none of its loans can be deleted. Delete its payments first.',
+  },
+  deleteLoanFailed: {
+    es: 'No pudimos eliminar el préstamo. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't delete the loan. Please try again in a few minutes.",
+  },
+
+  // Préstamos: abono y registro
+  debtPaymentTitle: { es: 'Pago de deuda', en: 'Debt payment' },
+  paymentAmount: { es: 'Monto del abono', en: 'Payment amount' },
+  saveDebtPayment: { es: 'Guardar abono', en: 'Save payment' },
+  paymentTooHigh: {
+    es: 'Ese abono es más de lo que debes. Revisa el valor e inténtalo con uno menor.',
+    en: 'That payment is more than you owe. Check the amount and try a smaller one.',
+  },
+  saveDebtPaymentFailed: {
+    es: 'No pudimos guardar tu abono. Revisa los datos e inténtalo de nuevo.',
+    en: "We couldn't save your payment. Check the details and try again.",
+  },
+  howMuchBorrowed: { es: '¿Cuánto te prestaron?', en: 'How much did you borrow?' },
+  whoLent: { es: '¿Quién te prestó?', en: 'Who lent you the money?' },
+  newLender: { es: '+ Nuevo prestamista', en: '+ New lender' },
+  lenderName: { es: '¿Cómo se llama?', en: "What's their name?" },
+  hasInterest: { es: '¿Tiene interés?', en: 'Is there interest?' },
+  everyMonth: { es: 'Cada mes', en: 'Monthly' },
+  fixedValue: { es: 'Valor fijo', en: 'Fixed amount' },
+  monthlyPercentage: { es: 'Porcentaje de interés al mes', en: 'Monthly interest percentage' },
+  monthlyExample: { es: 'Ej: 2 es 2 % al mes', en: 'E.g. 2 means 2 % per month' },
+  fixedHelp: {
+    es: 'Es el interés total, no por mes',
+    en: "It's the total interest, not per month",
+  },
+  lentBy: { es: 'Te prestó', en: 'Lent by' },
+  terms: { es: 'Condiciones', en: 'Terms' },
+  loanNoteExample: { es: 'Ej: para el arriendo', en: 'E.g. for the rent' },
+  interestMismatch: {
+    es: 'Ya le debes a esta persona con otro interés. Vuelve atrás y elígela en la lista para conservarlo.',
+    en: 'You already owe this person with different interest. Go back and pick them from the list to keep it.',
+  },
+  concurrentLoan: {
+    es: 'Se estaba guardando otro préstamo de esta persona. Inténtalo de nuevo.',
+    en: 'Another loan from this person was being saved. Please try again.',
+  },
+  saveLoanFailed: {
+    es: 'No pudimos guardar tu préstamo. Revisa los datos e inténtalo de nuevo.',
+    en: "We couldn't save your loan. Check the details and try again.",
+  },
+
+  // Mis categorías
+  loadingMyCategories: { es: 'Cargando tus categorías', en: 'Loading your categories' },
+  ownSection: { es: 'TUS CATEGORÍAS', en: 'YOUR CATEGORIES' },
+  generalSection: { es: 'GENERALES', en: 'GENERAL' },
+  noOwnCategories: {
+    es: 'Todavía no tienes categorías propias.',
+    en: "You don't have your own categories yet.",
+  },
+  newExpenseCategory: { es: '+ Nueva categoría de egreso', en: '+ New expense category' },
+  newIncomeCategory: { es: '+ Nueva categoría de ingreso', en: '+ New income category' },
+  generalNote: {
+    es: 'Las categorías generales son de Aequo y no se pueden editar.',
+    en: "General categories come from Aequo and can't be edited.",
+  },
+  editCategory: { es: 'Editar categoría', en: 'Edit category' },
+  deleteCategory: { es: 'Eliminar categoría', en: 'Delete category' },
+  categoryDoesNotExist: {
+    es: 'Esta categoría ya no existe.',
+    en: 'This category no longer exists.',
+  },
+  deleteCategoryFailed: {
+    es: 'No pudimos eliminar la categoría. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't delete the category. Please try again in a few minutes.",
+  },
+
+  // Perfil
+  profile: { es: 'Perfil', en: 'Profile' },
+  loadingProfile: { es: 'Cargando tu perfil', en: 'Loading your profile' },
+  profilePhoto: { es: 'Tu foto de perfil', en: 'Your profile photo' },
+  profileLoadFailed: {
+    es: 'No pudimos cargar tu perfil. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load your profile. Please try again in a few minutes.",
+  },
+  signInMethod: { es: 'Inicio de sesión', en: 'Sign-in' },
+  googleAccountNote: {
+    es: 'Tu nombre y foto vienen de tu cuenta de Google.',
+    en: 'Your name and photo come from your Google account.',
+  },
+  signOut: { es: 'Cerrar sesión', en: 'Sign out' },
+  dangerZone: { es: 'Zona de peligro', en: 'Danger zone' },
+  dangerZoneNote: {
+    es: 'Eliminar tu cuenta borra para siempre todos tus movimientos, tarjetas, préstamos, presupuesto, categorías y metas.',
+    en: 'Deleting your account permanently erases all your transactions, cards, loans, budget, categories and goals.',
+  },
+  deleteMyAccount: { es: 'Eliminar mi cuenta', en: 'Delete my account' },
+  deleteAccountQuestion: { es: '¿Eliminar tu cuenta?', en: 'Delete your account?' },
+  deleteAccountDetail: {
+    es: 'Se borrarán para siempre tus movimientos, tarjetas, préstamos, presupuesto, categorías personalizadas y tu meta de ahorro. Esta acción no se puede deshacer.',
+    en: "Your transactions, cards, loans, budget, custom categories and savings goal will be permanently erased. This can't be undone.",
+  },
+  typeToConfirm: { es: 'Escribe ELIMINAR para confirmar', en: 'Type DELETE to confirm' },
+  confirmationWord: { es: 'ELIMINAR', en: 'DELETE' },
+  deleteAccount: { es: 'Eliminar cuenta', en: 'Delete account' },
+  exactWordNote: {
+    es: 'El botón se habilita al escribir la palabra exacta.',
+    en: 'The button turns on when you type the exact word.',
+  },
+  deleteAccountFailed: {
+    es: 'No pudimos eliminar tu cuenta. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't delete your account. Please try again in a few minutes.",
+  },
+
+  // Frases con datos: los montos llegan con su "$" y los meses y fechas, ya escritos
+  incomeExpensesDescription: {
+    es: (income: string, expenses: string) => `Ingresos de ${income} y egresos de ${expenses}`,
+    en: (income: string, expenses: string) => `Income of ${income} and expenses of ${expenses}`,
+  },
+  lastSixMonths: {
+    es: (month: string) => `Últimos 6 meses hasta ${month}`,
+    en: (month: string) => `Last 6 months up to ${month}`,
+  },
+  trendDescription: {
+    es: (from: string, to: string) => `Evolución del balance de ${from} a ${to}`,
+    en: (from: string, to: string) => `Balance trend from ${from} to ${to}`,
+  },
+  monthAndYear: {
+    es: (month: string, year: string) => `${month} de ${year}`,
+    en: (month: string, year: string) => `${month} ${year}`,
+  },
+  monthBalance: {
+    es: (month: string, amount: string) => `${month}, balance ${amount}`,
+    en: (month: string, amount: string) => `${month}, balance ${amount}`,
+  },
+  monthIncomeExpenses: {
+    es: (month: string, income: string, expenses: string) =>
+      `${month}, ingresos ${income}, egresos ${expenses}`,
+    en: (month: string, income: string, expenses: string) =>
+      `${month}, income ${income}, expenses ${expenses}`,
+  },
+  monthTotal: {
+    es: (month: string, amount: string) => `${month}, total ${amount}`,
+    en: (month: string, amount: string) => `${month}, total ${amount}`,
+  },
+  amountLeft: {
+    es: (amount: string) => `Te faltan ${amount} para tu meta`,
+    en: (amount: string) => `You need ${amount} more to reach your goal`,
+  },
+  savedExtra: {
+    es: (amount: string) => `Ahorraste ${amount} más de lo que querías.`,
+    en: (amount: string) => `You saved ${amount} more than you planned.`,
+  },
+  goalForMonth: {
+    es: (month: string) => `Esta meta es para ${month}. Cada mes puedes fijar la tuya.`,
+    en: (month: string) => `This goal is for ${month}. You can set a new one every month.`,
+  },
+  removeGoalDetail: {
+    es: (month: string) => `Se quitará la meta de ${month}. Esta acción no se puede deshacer.`,
+    en: (month: string) => `The goal for ${month} will be removed. This can't be undone.`,
+  },
+  totalRecordedLabel: {
+    es: (amount: string) => `Total anotado, ${amount}`,
+    en: (amount: string) => `Total recorded, ${amount}`,
+  },
+  youRecorded: {
+    es: (amount: string) => `Anotaste ${amount}`,
+    en: (amount: string) => `You recorded ${amount}`,
+  },
+  soFar: {
+    es: (amount: string) => `Llevas ${amount}`,
+    en: (amount: string) => `So far ${amount}`,
+  },
+  notRecordedRow: {
+    es: (month: string, total: string) => `${month}, sin anotar, llevas ${total}`,
+    en: (month: string, total: string) => `${month}, not recorded, so far ${total}`,
+  },
+  recordedRow: {
+    es: (month: string, amount: string, total: string) =>
+      `${month}, anotaste ${amount}, llevas ${total}`,
+    en: (month: string, amount: string, total: string) =>
+      `${month}, you recorded ${amount}, so far ${total}`,
+  },
+  recordFor: {
+    es: (month: string) => `Anotar el ahorro de ${month}`,
+    en: (month: string) => `Record savings for ${month}`,
+  },
+  changeFor: {
+    es: (month: string) => `Cambiar el ahorro de ${month}`,
+    en: (month: string) => `Change savings for ${month}`,
+  },
+  savingsFor: {
+    es: (month: string) => `Ahorro de ${month}`,
+    en: (month: string) => `Savings for ${month}`,
+  },
+  deleteRecordedDetail: {
+    es: (month: string) =>
+      `Se borrará el ahorro anotado de ${month}. La meta de ese mes no cambia.`,
+    en: (month: string) =>
+      `The savings recorded for ${month} will be deleted. That month's goal stays the same.`,
+  },
+  deleteCardDetail: {
+    es: (card: string) =>
+      `${card}. Se eliminarán también sus cargos fijos. Esta acción no se puede deshacer.`,
+    en: (card: string) => `${card}. Its fixed charges will be deleted too. This can't be undone.`,
+  },
+  perMonth: {
+    es: (amount: string) => `${amount} al mes`,
+    en: (amount: string) => `${amount} a month`,
+  },
+  deleteChargeDetail: {
+    es: (description: string, amount: string) =>
+      `${description} · ${amount} al mes. Esta acción no se puede deshacer.`,
+    en: (description: string, amount: string) =>
+      `${description} · ${amount} a month. This can't be undone.`,
+  },
+  youPayIn: {
+    es: (month: string) => `Pagas en ${month}`,
+    en: (month: string) => `You pay in ${month}`,
+  },
+  installmentsAmount: {
+    es: (amount: string) => `Cuotas ${amount}`,
+    en: (amount: string) => `Installments ${amount}`,
+  },
+  fixedChargesAmount: {
+    es: (amount: string) => `Cargos fijos ${amount}`,
+    en: (amount: string) => `Fixed charges ${amount}`,
+  },
+  paidIn: {
+    es: (month: string) => `Has pagado en ${month}`,
+    en: (month: string) => `Paid in ${month}`,
+  },
+  stillOwe: {
+    es: (amount: string) => `Te falta pagar ${amount}`,
+    en: (amount: string) => `You still owe ${amount}`,
+  },
+  paidExtra: {
+    es: (amount: string) => `Pagaste de más ${amount}`,
+    en: (amount: string) => `You paid ${amount} extra`,
+  },
+  leftAfter: {
+    es: (month: string) => `Te queda por pagar después de ${month}`,
+    en: (month: string) => `Left to pay after ${month}`,
+  },
+  installmentsIn: {
+    es: (month: string) => `Cuotas de ${month}`,
+    en: (month: string) => `Installments in ${month}`,
+  },
+  installmentOf: {
+    es: (number: number, total: number) => `cuota ${number} de ${total}`,
+    en: (number: number, total: number) => `installment ${number} of ${total}`,
+  },
+  installmentShort: {
+    es: (number: number, total: number) => `cuota ${number}/${total}`,
+    en: (number: number, total: number) => `installment ${number}/${total}`,
+  },
+  yourPaymentsIn: {
+    es: (month: string) => `Tus pagos de ${month}`,
+    en: (month: string) => `Your payments in ${month}`,
+  },
+  deletePaymentLabel: {
+    es: (amount: string, date: string) => `Eliminar el pago de ${amount}, ${date}`,
+    en: (amount: string, date: string) => `Delete the ${amount} payment, ${date}`,
+  },
+  deleteCardPaymentDetail: {
+    es: (description: string, amount: string, date: string) =>
+      `${description} · ${amount} · ${date}. Esta acción no se puede deshacer.`,
+    en: (description: string, amount: string, date: string) =>
+      `${description} · ${amount} · ${date}. This can't be undone.`,
+  },
+  cardPaymentSaved: {
+    es: (amount: string, card: string) => `Registramos tu pago de ${amount} a ${card}.`,
+    en: (amount: string, card: string) => `We recorded your ${amount} payment to ${card}.`,
+  },
+  estimateFor: {
+    es: (month: string, amount: string) => `Estimado de ${month}: ${amount}`,
+    en: (month: string, amount: string) => `Estimate for ${month}: ${amount}`,
+  },
+  paidInMonth: {
+    es: (month: string, amount: string) => `Pagado en ${month}: ${amount}`,
+    en: (month: string, amount: string) => `Paid in ${month}: ${amount}`,
+  },
+  cashAdvanceSaved: {
+    es: (p: Advance) =>
+      `Registramos tu avance de ${p.amount} con ${p.card}, ${
+        p.count === 1 ? 'en 1 cuota' : `a ${p.count} cuotas`
+      } de ${p.installment}.`,
+    en: (p: Advance) =>
+      p.count === 1
+        ? `We recorded your ${p.amount} cash advance with ${p.card}, paid in 1 installment of ${p.installment}.`
+        : `We recorded your ${p.amount} cash advance with ${p.card}, split into ${p.count} installments of ${p.installment}.`,
+  },
+  totalOwedLabel: {
+    es: (amount: string) => `Debes en total, ${amount}`,
+    en: (amount: string) => `Total you owe, ${amount}`,
+  },
+  monthlyRate: {
+    es: (rate: string) => `Interés: ${rate} % al mes`,
+    en: (rate: string) => `Interest: ${rate} % per month`,
+  },
+  totalInterest: {
+    es: (amount: string) => `Interés total: ${amount}`,
+    en: (amount: string) => `Total interest: ${amount}`,
+  },
+  loanCount: {
+    es: (count: number) => (count === 1 ? '1 préstamo' : `${count} préstamos`),
+    en: (count: number) => (count === 1 ? '1 loan' : `${count} loans`),
+  },
+  inFavor: {
+    es: (amount: string) => `A tu favor ${amount}`,
+    en: (amount: string) => `In your favor ${amount}`,
+  },
+  leftToPayLabel: {
+    es: (amount: string) => `Saldo ${amount}`,
+    en: (amount: string) => `Left to pay ${amount}`,
+  },
+  inFavorLabel: {
+    es: (amount: string) => `Saldo a tu favor ${amount}`,
+    en: (amount: string) => `Balance in your favor ${amount}`,
+  },
+  deleteDebtPaymentLabel: {
+    es: (amount: string, date: string) => `Eliminar el abono de ${amount}, ${date}`,
+    en: (amount: string, date: string) => `Delete the ${amount} payment, ${date}`,
+  },
+  deleteLoanLabel: {
+    es: (amount: string, date: string) => `Eliminar el préstamo de ${amount}, ${date}`,
+    en: (amount: string, date: string) => `Delete the ${amount} loan, ${date}`,
+  },
+  deleteDebtPaymentDetail: {
+    es: (amount: string, date: string) =>
+      `Se quitará el abono de ${amount} (${date}) y su movimiento. El saldo de la deuda volverá a subir. Esta acción no se puede deshacer.`,
+    en: (amount: string, date: string) =>
+      `The ${amount} payment (${date}) and its transaction will be removed. What you owe will go back up. This can't be undone.`,
+  },
+  deleteLoanDetail: {
+    es: (amount: string, date: string) =>
+      `Se quitará el préstamo de ${amount} (${date}) y su movimiento. Esta acción no se puede deshacer.`,
+    en: (amount: string, date: string) =>
+      `The ${amount} loan (${date}) and its transaction will be removed. This can't be undone.`,
+  },
+  deleteOnlyLoanDetail: {
+    es: (amount: string, date: string, creditor: string) =>
+      `Se quitará el préstamo de ${amount} (${date}) y su movimiento. Esta acción no se puede deshacer. Es el único, así que ${creditor} saldrá de tus préstamos.`,
+    en: (amount: string, date: string, creditor: string) =>
+      `The ${amount} loan (${date}) and its transaction will be removed. This can't be undone. It's the only one, so ${creditor} will be removed from your loans.`,
+  },
+  debtPaymentSaved: {
+    es: (amount: string, creditor: string) => `Registramos tu abono de ${amount} a ${creditor}.`,
+    en: (amount: string, creditor: string) => `We recorded your ${amount} payment to ${creditor}.`,
+  },
+  debtSettled: {
+    es: (creditor: string) => `Ya no le debes nada a ${creditor}.`,
+    en: (creditor: string) => `You no longer owe ${creditor} anything.`,
+  },
+  stillOweDebt: {
+    es: (amount: string) => `Todavía le debes ${amount}.`,
+    en: (amount: string) => `You still owe ${amount}.`,
+  },
+  loanSaved: {
+    es: (creditor: string, amount: string) => `Registramos que ${creditor} te prestó ${amount}.`,
+    en: (creditor: string, amount: string) => `We recorded that ${creditor} lent you ${amount}.`,
+  },
+  loanAdded: {
+    es: (amount: string, creditor: string) =>
+      `Sumamos ${amount} a lo que ya le debes a ${creditor}.`,
+    en: (amount: string, creditor: string) =>
+      `We added ${amount} to what you already owe ${creditor}.`,
+  },
+  transactionCount: {
+    es: (count: number) => (count === 1 ? '1 movimiento' : `${count} movimientos`),
+    en: (count: number) => (count === 1 ? '1 transaction' : `${count} transactions`),
+  },
+  deleteCategoryQuestion: {
+    es: (name: string) => `¿Eliminar "${name}"?`,
+    en: (name: string) => `Delete "${name}"?`,
+  },
+  deleteCategoryNotice: { es: categoryNoticeEs, en: categoryNoticeEn },
 };
 
 // Aquí tsc comprueba que cada clave tenga todos los idiomas y del mismo tipo que el español (CA-RF47-05)

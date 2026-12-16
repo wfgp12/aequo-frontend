@@ -1,4 +1,4 @@
-import { t } from '@/lib/domain/texts';
+import { t, type Thing } from '@/lib/domain/texts';
 import { LANGUAGE } from '@/lib/utils/language';
 import { ApiError, NetworkError } from '@/lib/api/client';
 
@@ -20,8 +20,8 @@ export const isResourceGone = (e: unknown) => isApiStatus(e, 404) && !hasCode(e,
 /** La clave de idempotencia ya se usó con otros datos: el siguiente intento necesita una nueva. */
 export const isKeyReused = (e: unknown) => hasCode(e, 'IDEMPOTENCY_KEY_REUSED');
 
-/** El primer intento de crear sigue en proceso. `thing`: "movimiento", "tarjeta", "meta"... */
-export const inProgressText = (thing: string) => t('inProgress')(thing);
+/** El primer intento de crear sigue en proceso. */
+export const inProgressText = (thing: Thing) => t('inProgress')(thing);
 
 /** Sin conexión se explica siempre igual; cualquier otro fallo, con el texto general que se le pase. */
 export const failureMessage = (e: unknown, general: string) =>

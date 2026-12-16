@@ -1,6 +1,7 @@
 import { t } from '@/lib/domain/texts';
 import { LANGUAGE } from '@/lib/utils/language';
-import type { Category, SystemKey, TransactionType } from '@/lib/api/categories';
+import type { SystemKey, TransactionType } from '@/lib/api/categories';
+import type { CategorySpending } from '@/lib/api/reports';
 import {
   isCase,
   changeErrorMessage,
@@ -15,22 +16,33 @@ import type { ParseResult } from '@/lib/hooks/use-save-sheet';
 
 const MAX_NAME = 40;
 
-const ENGLISH_NAMES: Record<SystemKey, string> = {
-  FOOD: 'Food',
-  TRANSPORT: 'Transport',
-  HOME: 'Home',
-  HEALTH: 'Health',
-  OTHER_EXPENSES: 'Other expenses',
-  OTHER_INCOME: 'Other income',
-  SALARY: 'Salary',
+// El español es el que manda el backend: sirve para reconocer una descripción que quedó guardada con él
+const GENERAL_NAMES: Record<SystemKey, { es: string; en: string }> = {
+  FOOD: { es: 'Alimentación', en: 'Food' },
+  TRANSPORT: { es: 'Transporte', en: 'Transport' },
+  HOME: { es: 'Hogar', en: 'Home' },
+  HEALTH: { es: 'Salud', en: 'Health' },
+  OTHER_EXPENSES: { es: 'Otros egresos', en: 'Other expenses' },
+  OTHER_INCOME: { es: 'Otros ingresos', en: 'Other income' },
+  SALARY: { es: 'Salario', en: 'Salary' },
 };
 
 /**
  * El nombre que se muestra. En inglés las generales se traducen por `systemKey`; las propias, las claves que la app
  * no conoce y todo en español se ven como las manda el backend. Al guardar se envía siempre `name`.
  */
-export function categoryName({ name, systemKey }: Pick<Category, 'name' | 'systemKey'>) {
-  return (LANGUAGE === 'en' && systemKey && ENGLISH_NAMES[systemKey]) || name;
+export function categoryName({ name, systemKey }: { name: string; systemKey?: SystemKey | null }) {
+  return (LANGUAGE === 'en' && systemKey && GENERAL_NAMES[systemKey]?.en) || name;
+}
+
+/** El nombre de un gasto de los reportes, donde `categoryId: null` es lo que no tiene categoría. */
+export const spendingName = (spending: CategorySpending) =>
+  spending.categoryId === null ? t('noCategory') : categoryName(spending);
+
+/** Un texto que es exactamente el nombre de una categoría general (la descripción por defecto de una compra). */
+export function translatedGeneralName(text: string) {
+  const general = Object.values(GENERAL_NAMES).find(({ es }) => es === text);
+  return LANGUAGE === 'en' && general ? general.en : text;
 }
 
 export function parseCategoryName(name: string): ParseResult<{ name: string }> {
@@ -47,24 +59,16 @@ export function saveCategoryErrorMessage(e: unknown) {
 }
 
 export const deleteCategoryErrorMessage = (e: unknown) =>
-  changeErrorMessage(e, 'No pudimos eliminar la categoría. Inténtalo de nuevo en unos minutos.');
+  changeErrorMessage(e, t('deleteCategoryFailed'));
 
 export const categoriesLoadFailure = (e: unknown) => ({
   message: failureMessage(e, t('categoriesLoadFailed')),
   retry: true,
 });
 
-export const transactionCountText = (count: number) =>
-  `${count} ${count === 1 ? 'movimiento' : 'movimientos'}`;
-
 /**
  * Qué pasa con lo anotado al eliminar: pasa a la categoría "Otros" del mismo tipo. Con 0 no se dice "no tiene
  * movimientos" porque el conteo no incluye las compras con tarjeta.
  */
-export function deleteCategoryNotice(type: TransactionType, transactions: number) {
-  const destination = `a la categoría "Otros ${type === 'INCOME' ? 'ingresos' : 'egresos'}".`;
-  if (transactions === 0)
-    return `Lo que hayas anotado con esta categoría no se borra: pasará ${destination}`;
-  if (transactions === 1) return `Su movimiento no se borra: pasará ${destination}`;
-  return `Sus ${transactions} movimientos no se borran: pasarán ${destination}`;
-}
+export const deleteCategoryNotice = (type: TransactionType, transactions: number) =>
+  t('deleteCategoryNotice')(type, transactions);

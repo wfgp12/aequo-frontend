@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { ActualSavings } from '@/components/savings/actual-savings';
 import { GoalForm } from '@/components/savings/goal-form';
 import { SavingsRecommendations } from '@/components/savings/savings-recommendations';
@@ -20,7 +21,7 @@ import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 export default function SavingsGoalScreen() {
   const router = useRouter();
   const month = currentMonth();
-  const longMonth = `${monthName(Number(month.slice(5, 7)) - 1)} de ${month.slice(0, 4)}`;
+  const longMonth = t('monthAndYear')(monthName(Number(month.slice(5, 7)) - 1), month.slice(0, 4));
   const { loading, goal, error, reload } = useMonthGoal(month);
   // Cada carga es independiente: el progreso no espera a la meta ni al revés
   const savingsProgress = useSavingsProgress(month);
@@ -37,13 +38,13 @@ export default function SavingsGoalScreen() {
         <View className="flex-row items-center gap-3">
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Volver"
+            accessibilityLabel={t('goBack')}
             onPress={() => router.back()}
             hitSlop={12}
           >
             <Text className="text-2xl">‹</Text>
           </Pressable>
-          <Text className="text-xl font-bold">Meta de ahorro</Text>
+          <Text className="text-xl font-bold">{t('savingsGoal')}</Text>
         </View>
 
         <SavingsProgressPanel
@@ -58,7 +59,7 @@ export default function SavingsGoalScreen() {
 
         {loading ? (
           <View className="items-center py-10">
-            <ActivityIndicator accessibilityLabel="Cargando tu meta de ahorro" />
+            <ActivityIndicator accessibilityLabel={t('loadingGoal')} />
           </View>
         ) : error ? (
           <View className="items-center gap-3 py-6">
@@ -66,7 +67,7 @@ export default function SavingsGoalScreen() {
               {error}
             </Text>
             <Button variant="outline" onPress={reload}>
-              <Text>Reintentar</Text>
+              <Text>{t('retry')}</Text>
             </Button>
           </View>
         ) : (

@@ -98,6 +98,12 @@ export function monthInWords(period: string) {
   return `${MONTHS[Number(period.slice(5, 7)) - 1]} ${period.slice(0, 4)}`;
 }
 
+/** "2026-12" → "Diciembre 2026": para encabezados y filas. */
+export function capitalizedMonth(period: string) {
+  const text = monthInWords(period);
+  return `${text[0].toUpperCase()}${text.slice(1)}`;
+}
+
 /** Retrocede `count` meses un mes YYYY-MM, cruzando el año si hace falta (negativo: avanza). */
 export function subtractMonths(period: string, count: number) {
   const [year, month] = period.split('-').map(Number);

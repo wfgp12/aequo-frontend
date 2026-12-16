@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { AmountField } from '@/components/common/amount-field';
 import { Confirmation } from '@/components/register/confirmation';
 import { DateSelector } from '@/components/common/date-selector';
@@ -85,14 +86,14 @@ export function DebtPaymentSheet({ debt, onClose, onChanged }: Props) {
   if (saved) {
     const { payment, debt: created } = saved;
     return (
-      <SheetFrame title="Pago de deuda" onClose={finish}>
+      <SheetFrame title={t('debtPaymentTitle')} onClose={finish}>
         <View className="py-6">
           <Confirmation
-            message={`Registramos tu abono de ${pesosLabel(payment.amount)} a ${created.creditor}.`}
+            message={t('debtPaymentSaved')(pesosLabel(payment.amount), created.creditor)}
             note={
               created.settled
-                ? `Ya no le debes nada a ${created.creditor}.`
-                : `Todavía le debes ${pesosLabel(created.balance)}.`
+                ? t('debtSettled')(created.creditor)
+                : t('stillOweDebt')(pesosLabel(created.balance))
             }
             onClose={finish}
           />
@@ -103,11 +104,11 @@ export function DebtPaymentSheet({ debt, onClose, onChanged }: Props) {
 
   return (
     <FormSheet
-      title="Pago de deuda"
+      title={t('debtPaymentTitle')}
       onClose={close}
       notice={error}
       saving={saving}
-      saveText="Guardar abono"
+      saveText={t('saveDebtPayment')}
       onSave={() => {
         void submit();
       }}
@@ -115,16 +116,16 @@ export function DebtPaymentSheet({ debt, onClose, onChanged }: Props) {
       <Text
         variant="muted"
         className="mt-2"
-      >{`${debt.creditor} · Saldo ${pesosLabel(debt.balance)}`}</Text>
-      <Field label="Monto del abono">
+      >{`${debt.creditor} · ${t('leftToPayLabel')(pesosLabel(debt.balance))}`}</Text>
+      <Field label={t('paymentAmount')}>
         <AmountField value={amount} onChange={change(setAmount)} className={FIELD_STYLE} />
       </Field>
-      <Field label="Fecha">
+      <Field label={t('date')}>
         <DateSelector date={date} onChange={change(setDate)} />
       </Field>
       <TextField
-        label="Nota (opcional)"
-        name="Nota"
+        label={t('optionalNote')}
+        name={t('note')}
         value={note}
         onChange={(text) => change(setNote)(text.slice(0, MAX_DESCRIPTION))}
         maxLength={MAX_DESCRIPTION}

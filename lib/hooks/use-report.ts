@@ -1,5 +1,6 @@
-import { ApiError, NetworkError } from '@/lib/api/client';
+import { ApiError } from '@/lib/api/client';
 import type { ReportPeriod } from '@/lib/api/reports';
+import { failureMessage } from '@/lib/domain/errors';
 import { useEffect, useState } from 'react';
 
 type Data<T> = {
@@ -42,11 +43,7 @@ export function useReport<T>(
         // Un 401 ya cerró la sesión y la app vuelve al login: sin aviso propio. Los demás fallos se explican (RNF-04).
         if (!active) return;
         const error =
-          e instanceof ApiError && e.status === 401
-            ? null
-            : e instanceof NetworkError
-              ? 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.'
-              : errorText;
+          e instanceof ApiError && e.status === 401 ? null : failureMessage(e, errorText);
         setData({ key, report: null, error });
       });
     return () => {

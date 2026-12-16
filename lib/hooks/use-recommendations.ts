@@ -1,4 +1,6 @@
-import { ApiError, NetworkError } from '@/lib/api/client';
+import { ApiError } from '@/lib/api/client';
+import { failureMessage } from '@/lib/domain/errors';
+import { t } from '@/lib/domain/texts';
 import { getRecommendations, type Recommendation } from '@/lib/api/recommendations';
 import { useEffect, useState } from 'react';
 
@@ -8,13 +10,6 @@ type Data = {
   recommendations: Recommendation[];
   error: string | null;
 };
-
-// Lenguaje cotidiano, sin jerga técnica (RNF-04)
-function errorMessage(e: unknown) {
-  return e instanceof NetworkError
-    ? 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.'
-    : 'No pudimos cargar tus recomendaciones. Inténtalo de nuevo en unos minutos.';
-}
 
 /**
  * Las recomendaciones de ahorro de un mes, con su estado de carga y error. `reload` las pide de nuevo
@@ -37,7 +32,11 @@ export function useRecommendations(month: string) {
       .catch((e: unknown) => {
         // Un 401 ya cerró la sesión y la app vuelve al login: sin aviso propio, se queda cargando
         if (active && !(e instanceof ApiError && e.status === 401))
-          setData({ key, recommendations: [], error: errorMessage(e) });
+          setData({
+            key,
+            recommendations: [],
+            error: failureMessage(e, t('recommendationsLoadFailed')),
+          });
       });
     return () => {
       active = false;

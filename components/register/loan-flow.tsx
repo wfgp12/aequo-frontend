@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { Confirmation } from '@/components/register/confirmation';
 import { FlowHeader } from '@/components/register/flow-header';
 import { DescriptionStep } from '@/components/register/description-step';
@@ -7,7 +8,7 @@ import { LenderStep } from '@/components/register/lender-step';
 import { AmountStep } from '@/components/register/amount-step';
 import { createLoan, type RegisteredLoan } from '@/lib/api/debts';
 import { loanTerms, loanData, saveLoanErrorMessage, type LoanDraft } from '@/lib/domain/debts';
-import { formatPesos } from '@/lib/utils/money';
+import { signedPesos } from '@/lib/utils/money';
 import { today } from '@/lib/utils/dates';
 import { BORROWED_MONEY_NOTE } from '@/lib/domain/cards';
 import { useSaveRecord } from '@/lib/hooks/use-save-record';
@@ -41,13 +42,13 @@ export function LoanFlow({ onClose }: { onClose: () => void }) {
 
   if (saved) {
     const { debtCreated, debt, loan } = saved;
-    const amount = `$ ${formatPesos(loan.amount)}`;
+    const amount = signedPesos(loan.amount);
     return (
       <Confirmation
         message={
           debtCreated
-            ? `Registramos que ${debt.creditor} te prestó ${amount}.`
-            : `Sumamos ${amount} a lo que ya le debes a ${debt.creditor}.`
+            ? t('loanSaved')(debt.creditor, amount)
+            : t('loanAdded')(amount, debt.creditor)
         }
         note={BORROWED_MONEY_NOTE}
         onClose={onClose}
@@ -57,7 +58,7 @@ export function LoanFlow({ onClose }: { onClose: () => void }) {
 
   return (
     <>
-      <FlowHeader title="Préstamo recibido" step={ORDER.indexOf(step) + 1} onClose={onClose} />
+      <FlowHeader title={t('loanReceived')} step={ORDER.indexOf(step) + 1} onClose={onClose} />
       {STEPS[step]({
         data,
         saving,
@@ -85,7 +86,7 @@ const STEPS: Record<Step, (p: StepProps) => ReactNode> = {
   amount: ({ data, change, goTo }) => (
     <AmountStep
       type="INCOME"
-      question="¿Cuánto te prestaron?"
+      question={t('howMuchBorrowed')}
       value={data.value}
       onChange={(value) => change({ value })}
       onNext={() => goTo('lender')}
@@ -122,11 +123,11 @@ const STEPS: Record<Step, (p: StepProps) => ReactNode> = {
       onChange={(description) => change({ description })}
       summary={{ amount: Number(data.value), date: data.date }}
       details={[
-        { label: 'Te prestó', value: data.lender.creditor },
-        { label: 'Condiciones', value: loanTerms(data) },
+        { label: t('lentBy'), value: data.lender.creditor },
+        { label: t('terms'), value: loanTerms(data) },
       ]}
       notices={[BORROWED_MONEY_NOTE]}
-      example="Ej: para el arriendo"
+      example={t('loanNoteExample')}
       saving={saving}
       error={error}
       onBack={() => goTo('date')}

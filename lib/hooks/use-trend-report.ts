@@ -1,8 +1,8 @@
 import { getTrendReport, type ReportPeriod } from '@/lib/api/reports';
+import { t } from '@/lib/domain/texts';
 import { useReport } from '@/lib/hooks/use-report';
 
-const LOAD_ERROR =
-  'No pudimos cargar la evolución de tu balance. Inténtalo de nuevo en unos minutos.';
+const LOAD_ERROR = t('trendFailed');
 
 // Función estable para el hook genérico; la evolución solo entiende rangos de meses, no un mes suelto
 const get = (period?: ReportPeriod) =>

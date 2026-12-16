@@ -10,7 +10,7 @@ import type {
   Card,
 } from '@/lib/api/cards';
 import type { PaymentMethod } from '@/lib/api/transactions';
-import { formatPesos } from '@/lib/utils/money';
+import { formatPesos, signedPesos } from '@/lib/utils/money';
 import {
   isCase,
   changeErrorMessage,
@@ -37,12 +37,12 @@ export const rateText = (effectiveAnnualRate: number) =>
 
 /** El encabezado del detalle: el nombre de la ruta se ve al instante y el de la tarjeta lo reemplaza al llegar. */
 export const cardHeader = (card: Card | null, routeName?: string) => ({
-  title: card?.name ?? (routeName || 'Tarjeta'),
+  title: card?.name ?? (routeName || t('card')),
   subtitle: card ? rateText(card.effectiveAnnualRate) : undefined,
 });
 
 /** "$ 45.000 al mes" */
-export const perMonthText = (value: number) => `$ ${formatPesos(value)} al mes`;
+export const perMonthText = (value: number) => t('perMonth')(signedPesos(value));
 
 /** Lo que el formulario de la tarjeta muestra al abrirse: vacío para una nueva, lo guardado para una existente. */
 export const cardFields = (card: Card | null) => ({
@@ -80,10 +80,9 @@ export function parseFixedCharge(
   active: boolean,
 ): ParseResult<FixedChargeData> {
   const text = description.trim();
-  if (text === '') return { error: 'Escribe una descripción para el cargo.' };
-  if (text.length > MAX_DESCRIPTION)
-    return { error: 'La descripción no puede tener más de 100 caracteres.' };
-  if (!(Number(value) > 0)) return { error: 'Escribe un valor mayor que cero.' };
+  if (text === '') return { error: t('chargeDescriptionRequired') };
+  if (text.length > MAX_DESCRIPTION) return { error: t('chargeDescriptionTooLong') };
+  if (!(Number(value) > 0)) return { error: t('valueRequired') };
   return { data: { description: text, value: Number(value), active } };
 }
 
@@ -99,29 +98,25 @@ export function onlyChanged<D extends object>(current: D, nextItems: D): Partial
 export const saveCardErrorMessage = (e: unknown, editing: boolean) => {
   if (hasCode(e, 'IDEMPOTENCY_IN_PROGRESS')) return inProgressText('tarjeta');
   if (isCase(e, 409, 'CARD_ALREADY_EXISTS')) return t('cardExists');
-  if (editing && isCase(e, 404, 'CARD_NOT_FOUND')) return 'Esta tarjeta ya no existe.';
+  if (editing && isCase(e, 404, 'CARD_NOT_FOUND')) return t('cardDoesNotExist');
   return changeErrorMessage(e, t('saveCardFailed'));
 };
 
 export const saveFixedChargeErrorMessage = (e: unknown, editing: boolean) => {
   if (hasCode(e, 'IDEMPOTENCY_IN_PROGRESS')) return inProgressText('cargo fijo');
-  if (hasCode(e, 'CARD_NOT_FOUND')) return 'Esta tarjeta ya no existe.';
+  if (hasCode(e, 'CARD_NOT_FOUND')) return t('cardDoesNotExist');
   // Sin `code`, al editar lo que falta es el cargo y al crear, la tarjeta
-  if (isCase(e, 404, 'CHARGE_NOT_FOUND'))
-    return editing ? 'Este cargo fijo ya no existe.' : 'Esta tarjeta ya no existe.';
-  return changeErrorMessage(
-    e,
-    'No pudimos guardar el cargo fijo. Revisa los datos e inténtalo de nuevo.',
-  );
+  if (isCase(e, 404, 'CHARGE_NOT_FOUND')) return editing ? t('chargeGone') : t('cardDoesNotExist');
+  return changeErrorMessage(e, t('saveChargeFailed'));
 };
 
 export const deleteCardErrorMessage = (e: unknown) =>
   isCase(e, 409, 'CARD_HAS_PURCHASES', 'CARD_HAS_PAYMENTS')
-    ? 'Esta tarjeta ya tiene compras o pagos registrados y no se puede eliminar.'
-    : changeErrorMessage(e, 'No pudimos eliminar tu tarjeta. Inténtalo de nuevo en unos minutos.');
+    ? t('cardHasRecords')
+    : changeErrorMessage(e, t('deleteCardFailed'));
 
 export const deleteFixedChargeErrorMessage = (e: unknown) =>
-  changeErrorMessage(e, 'No pudimos eliminar el cargo fijo. Inténtalo de nuevo en unos minutos.');
+  changeErrorMessage(e, t('deleteChargeFailed'));
 
 export const cardsLoadFailure = (e: unknown): LoadFailure => ({
   message: failureMessage(e, t('cardsLoadFailed')),
@@ -132,8 +127,7 @@ export const cardsLoadFailure = (e: unknown): LoadFailure => ({
 
 export const MAX_INSTALLMENTS = 60;
 export const INSTALLMENT_NOTE = t('installmentNote');
-export const BORROWED_MONEY_NOTE =
-  'Este dinero entra como dinero recibido: no cuenta como ingreso propio.';
+export const BORROWED_MONEY_NOTE = t('borrowedMoneyNote');
 const CARD_GONE_MESSAGE = t('cardGone');
 
 /** Cuántas cuotas y desde qué mes se paga la primera (YYYY-MM). `custom`: el número se escribe en vez de elegirse. */
@@ -162,10 +156,6 @@ export function parseInstallments(text: string): number | null {
 
 /** "1 cuota", "12 cuotas" */
 export const installmentsText = (installments: number) => t('installments')(installments);
-
-/** "en 1 cuota de $ 80.000" o "a 12 cuotas de $ 119.802": la cuota se redondea al peso solo al mostrarla. */
-export const installmentAmountText = (installments: number, installment: number) =>
-  `${installments === 1 ? 'en' : 'a'} ${installmentsText(installments)} de $ ${formatPesos(installment)}`;
 
 /** Las filas del resumen que son de la tarjeta; todo sale del backend, el mes del último pago incluido. */
 export function cardSummaryRows({ card, installments, firstPayment, preview }: CardChoice) {
@@ -205,16 +195,12 @@ const singleCardLoadFailure =
   (general: string) =>
   (e: unknown): LoadFailure =>
     isResourceGone(e)
-      ? { message: 'Esta tarjeta ya no existe.', retry: false }
+      ? { message: t('cardDoesNotExist'), retry: false }
       : { message: failureMessage(e, general), retry: true };
 
-export const fixedChargesLoadFailure = singleCardLoadFailure(
-  'No pudimos cargar los cargos fijos. Inténtalo de nuevo en unos minutos.',
-);
+export const fixedChargesLoadFailure = singleCardLoadFailure(t('chargesLoadFailed'));
 
-export const cardDetailLoadFailure = singleCardLoadFailure(
-  'No pudimos cargar tu tarjeta. Inténtalo de nuevo en unos minutos.',
-);
+export const cardDetailLoadFailure = singleCardLoadFailure(t('cardLoadFailed'));
 
 // --- Pagos de la tarjeta: lo que se escribe, se muestra y se explica ---
 
@@ -225,7 +211,7 @@ export function parseCardPayment(
   paymentMethod: PaymentMethod,
   note: string,
 ): ParseResult<CardPaymentData> {
-  if (!(Number(value) > 0)) return { error: 'Escribe un valor mayor que cero.' };
+  if (!(Number(value) > 0)) return { error: t('valueRequired') };
   const description = note.trim();
   return {
     data: { value: Number(value), date, paymentMethod, ...(description ? { description } : {}) },
@@ -241,18 +227,16 @@ export function suggestedPaymentValue(projection: CardProjection | null) {
 
 /** "Te falta pagar $ X", "Pagaste de más $ X" o "Pagaste justo lo estimado" (menos de medio peso cuenta como justo). */
 export function differenceText(difference: number) {
-  const pesosLabel = formatPesos(Math.abs(difference));
-  if (pesosLabel === '0') return 'Pagaste justo lo estimado';
-  return difference < 0 ? `Te falta pagar $ ${pesosLabel}` : `Pagaste de más $ ${pesosLabel}`;
+  const amount = signedPesos(Math.abs(difference));
+  if (amount === '$ 0') return t('paidExact');
+  return difference < 0 ? t('stillOwe')(amount) : t('paidExtra')(amount);
 }
 
 export const saveCardPaymentErrorMessage = (e: unknown) =>
-  isCase(e, 404, 'CARD_NOT_FOUND')
-    ? 'Esta tarjeta ya no existe.'
-    : savePurchaseErrorMessage(e, 'pago');
+  isCase(e, 404, 'CARD_NOT_FOUND') ? t('cardDoesNotExist') : savePurchaseErrorMessage(e, 'pago');
 
 export const deleteCardPaymentErrorMessage = (e: unknown) =>
-  changeErrorMessage(e, 'No pudimos eliminar el pago. Inténtalo de nuevo en unos minutos.');
+  changeErrorMessage(e, t('deleteCardPaymentFailed'));
 
 /** "Hoy · Transferencia" o "15 de noviembre de 2026 · Transferencia". */
 export const paymentDateAndMethod = (payment: Pick<CardPayment, 'date' | 'paymentMethod'>) =>

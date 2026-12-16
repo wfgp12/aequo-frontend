@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { CardSheet } from '@/components/cards/card-sheet';
 import { AddButton, ListRow, ListScreen } from '@/components/cards/list-screen';
 import { Button } from '@/components/ui/button';
@@ -20,8 +21,8 @@ export default function Cards() {
 
   return (
     <ListScreen
-      title="Mis tarjetas"
-      loadingLabel="Cargando tus tarjetas"
+      title={t('myCards')}
+      loadingLabel={t('loadingCards')}
       loading={loading}
       failure={failure}
       onRetry={reload}
@@ -33,7 +34,7 @@ export default function Cards() {
     >
       {items.length === 0 ? (
         <Text variant="muted" className="py-4 text-center">
-          Todavía no tienes tarjetas. Agrega la primera para empezar.
+          {t('noCards')}
         </Text>
       ) : (
         items.map((card) => (
@@ -50,10 +51,10 @@ export default function Cards() {
           />
         ))
       )}
-      <AddButton text="+ Agregar tarjeta" onPress={() => setCreating(true)} />
+      <AddButton text={t('addCard')} onPress={() => setCreating(true)} />
       {items.length > 0 ? (
         <Button variant="outline" className="min-h-14" onPress={() => router.push('/cash-advance')}>
-          <Text className="font-semibold">Avance en efectivo</Text>
+          <Text className="font-semibold">{t('cashAdvance')}</Text>
         </Button>
       ) : null}
     </ListScreen>

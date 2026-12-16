@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { Confirmation } from '@/components/register/confirmation';
 import { FlowHeader } from '@/components/register/flow-header';
 import { InstallmentsStep } from '@/components/register/installments-step';
@@ -6,7 +7,7 @@ import { CardStep } from '@/components/register/card-step';
 import { DateStep } from '@/components/register/date-step';
 import { AmountStep } from '@/components/register/amount-step';
 import { createCashAdvance, type CashAdvanceData } from '@/lib/api/cards';
-import { formatPesos } from '@/lib/utils/money';
+import { signedPesos } from '@/lib/utils/money';
 import { today } from '@/lib/utils/dates';
 import {
   BORROWED_MONEY_NOTE,
@@ -14,7 +15,6 @@ import {
   cardSummaryRows,
   savePurchaseErrorMessage,
   INSTALLMENT_NOTE,
-  installmentAmountText,
   type CardChoice,
 } from '@/lib/domain/cards';
 import { useSaveRecord } from '@/lib/hooks/use-save-record';
@@ -73,7 +73,12 @@ export function CashAdvanceFlow({ onClose }: { onClose: () => void }) {
   if (saved) {
     return (
       <Confirmation
-        message={`Registramos tu avance de $ ${formatPesos(Number(value))} con ${choice.card?.name}, ${installmentAmountText(saved.installments, saved.installment)}.`}
+        message={t('cashAdvanceSaved')({
+          amount: signedPesos(Number(value)),
+          card: choice.card?.name ?? '',
+          count: saved.installments,
+          installment: signedPesos(saved.installment),
+        })}
         note={BORROWED_MONEY_NOTE}
         onClose={onClose}
       />
@@ -82,7 +87,7 @@ export function CashAdvanceFlow({ onClose }: { onClose: () => void }) {
 
   return (
     <>
-      <FlowHeader title="Avance en efectivo" step={ORDER.indexOf(step) + 1} onClose={onClose} />
+      <FlowHeader title={t('cashAdvance')} step={ORDER.indexOf(step) + 1} onClose={onClose} />
       {STEPS[step]({
         data,
         saving,
@@ -114,7 +119,7 @@ const STEPS: Record<Step, (p: StepProps) => ReactNode> = {
   amount: ({ data, change, goTo }) => (
     <AmountStep
       type="INCOME"
-      question="¿Cuánto dinero necesitas?"
+      question={t('howMuchNeeded')}
       value={data.value}
       onChange={(value) => change({ value })}
       onNext={() => goTo('card')}
@@ -122,7 +127,7 @@ const STEPS: Record<Step, (p: StepProps) => ReactNode> = {
   ),
   card: ({ changeChoice, goTo }) => (
     <CardStep
-      question="¿Con cuál tarjeta necesitas el avance?"
+      question={t('whichCardAdvance')}
       onSelect={(card) => {
         changeChoice({ card });
         goTo('installments');

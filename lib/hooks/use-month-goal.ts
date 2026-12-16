@@ -1,5 +1,7 @@
 import { getMonthGoal, type SavingsGoal } from '@/lib/api/savings';
-import { ApiError, NetworkError } from '@/lib/api/client';
+import { ApiError } from '@/lib/api/client';
+import { failureMessage } from '@/lib/domain/errors';
+import { t } from '@/lib/domain/texts';
 import { useEffect, useState } from 'react';
 
 type Data = {
@@ -8,13 +10,6 @@ type Data = {
   goal: SavingsGoal | null;
   error: string | null;
 };
-
-// Lenguaje cotidiano, sin jerga técnica (RNF-04)
-function errorMessage(e: unknown) {
-  return e instanceof NetworkError
-    ? 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.'
-    : 'No pudimos cargar tu meta de ahorro. Inténtalo de nuevo en unos minutos.';
-}
 
 /** La meta de ahorro de un mes (null si todavía no hay), con su estado de carga y error y la opción de reintentar. */
 export function useMonthGoal(month: string) {
@@ -34,7 +29,7 @@ export function useMonthGoal(month: string) {
       .catch((e: unknown) => {
         // Un 401 ya cerró la sesión y la app vuelve al login: sin aviso propio, se queda cargando
         if (active && !(e instanceof ApiError && e.status === 401))
-          setData({ key, goal: null, error: errorMessage(e) });
+          setData({ key, goal: null, error: failureMessage(e, t('goalLoadFailed')) });
       });
     return () => {
       active = false;

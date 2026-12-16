@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { PercentageField } from '@/components/savings/percentage-field';
 import { RemoveGoalDialog } from '@/components/savings/remove-goal-dialog';
 import { AmountField } from '@/components/common/amount-field';
@@ -27,18 +28,16 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 type Notice = { text: string; success?: boolean };
 
 const TYPES: { type: GoalType; name: string }[] = [
-  { type: 'FIXED_AMOUNT', name: 'Monto' },
-  { type: 'PERCENTAGE', name: 'Porcentaje' },
+  { type: 'FIXED_AMOUNT', name: t('goalAsAmount') },
+  { type: 'PERCENTAGE', name: t('percentage') },
 ];
 
 const HELP: Record<GoalType, string> = {
-  FIXED_AMOUNT:
-    'Es lo que quieres que te quede cada mes después de restar tus egresos a tus ingresos.',
-  PERCENTAGE:
-    'Es la parte de tus ingresos que quieres que te quede cada mes, después de restar tus egresos.',
+  FIXED_AMOUNT: t('amountHelp'),
+  PERCENTAGE: t('percentageHelp'),
 };
 
-const GENERAL_ERROR = 'No pudimos guardar tu meta. Revisa el valor e inténtalo de nuevo.';
+const GENERAL_ERROR = t('saveGoalFailed');
 
 type ParseResult = { value: number } | { error: string };
 
@@ -47,13 +46,9 @@ function parseValue(type: GoalType, text: string): ParseResult {
   const value = Number(text.replace(',', '.')) || 0;
   if (value <= 0)
     return {
-      error:
-        type === 'FIXED_AMOUNT'
-          ? 'Escribe un monto mayor que cero.'
-          : 'Escribe un porcentaje mayor que 0.',
+      error: type === 'FIXED_AMOUNT' ? t('amountRequired') : t('percentageRequired'),
     };
-  if (type === 'PERCENTAGE' && value > 100)
-    return { error: 'El porcentaje no puede pasar de 100.' };
+  if (type === 'PERCENTAGE' && value > 100) return { error: t('percentageTooHigh') };
   return { value };
 }
 
@@ -115,7 +110,7 @@ function RemoveGoal({
   return (
     <>
       <Button variant="ghost" onPress={() => setConfirming(true)}>
-        <Text>Quitar meta</Text>
+        <Text>{t('removeGoal')}</Text>
       </Button>
       {confirming ? (
         <RemoveGoalDialog
@@ -190,7 +185,7 @@ export function GoalForm({ initialGoal, month, longMonth, onGoalChanged }: Props
       const existing = await getMonthGoal(month);
       // Si ya no está (la quitaron justo después), se conserva lo escrito y el siguiente guardado crea
       if (existing) showGoal(existing);
-      setNotice({ text: 'Ya tienes una meta para este mes. Te mostramos la que está guardada.' });
+      setNotice({ text: t('goalAlreadyExists') });
     } catch (e) {
       if (!isApiStatus(e, 401)) setNotice({ text: GENERAL_ERROR });
     }
@@ -208,7 +203,7 @@ export function GoalForm({ initialGoal, month, longMonth, onGoalChanged }: Props
       onGoalChanged();
       return setNotice({
         text: isCase(e, 404, 'GOAL_NOT_FOUND')
-          ? 'Esta meta ya no existe. Vuelve a guardarla para crearla de nuevo.'
+          ? t('goalGone')
           : changeErrorMessage(e, GENERAL_ERROR),
       });
     }
@@ -228,7 +223,7 @@ export function GoalForm({ initialGoal, month, longMonth, onGoalChanged }: Props
     setSaving(true);
     try {
       showGoal(await submit(parsedValue.value));
-      setNotice({ text: 'Meta guardada.', success: true });
+      setNotice({ text: t('goalSaved'), success: true });
       onGoalChanged();
     } catch (e) {
       await explainFailure(e);
@@ -243,7 +238,7 @@ export function GoalForm({ initialGoal, month, longMonth, onGoalChanged }: Props
     setValues({ FIXED_AMOUNT: '', PERCENTAGE: '' });
     setType('FIXED_AMOUNT');
     attempt.current = null;
-    setNotice({ text: 'Meta quitada.', success: true });
+    setNotice({ text: t('goalRemoved'), success: true });
     onGoalChanged();
   }
 
@@ -253,7 +248,7 @@ export function GoalForm({ initialGoal, month, longMonth, onGoalChanged }: Props
 
       <View>
         <Text variant="muted" className="mb-1 text-xs font-semibold">
-          Meta mensual
+          {t('monthlyGoal')}
         </Text>
         {type === 'FIXED_AMOUNT' ? (
           <AmountField
@@ -274,7 +269,7 @@ export function GoalForm({ initialGoal, month, longMonth, onGoalChanged }: Props
       </View>
 
       <Text variant="muted" className="text-xs">
-        {`Esta meta es para ${longMonth}. Cada mes puedes fijar la tuya.`}
+        {t('goalForMonth')(longMonth)}
       </Text>
 
       <GoalNotice notice={notice} />
@@ -286,7 +281,7 @@ export function GoalForm({ initialGoal, month, longMonth, onGoalChanged }: Props
           void save();
         }}
       >
-        {saving ? <ActivityIndicator /> : <Text className="font-semibold">Guardar meta</Text>}
+        {saving ? <ActivityIndicator /> : <Text className="font-semibold">{t('saveGoal')}</Text>}
       </Button>
 
       {goalId ? <RemoveGoal goalId={goalId} longMonth={longMonth} onRemoved={onRemoved} /> : null}

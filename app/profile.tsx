@@ -1,28 +1,22 @@
+import { t } from '@/lib/domain/texts';
 import { DeleteAccountDialog } from '@/components/profile/delete-account-dialog';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { ApiError, NetworkError } from '@/lib/api/client';
+import { ApiError } from '@/lib/api/client';
 import type { User } from '@/lib/api/auth';
 import { deleteAccount, getProfile } from '@/lib/api/users';
-import { serverMessage } from '@/lib/domain/errors';
+import { changeErrorMessage, failureMessage } from '@/lib/domain/errors';
 import { useSession } from '@/lib/session/session';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, View } from 'react-native';
-
-// Lenguaje cotidiano, sin jerga técnica (RNF-04)
-function errorMessage(e: unknown) {
-  return e instanceof NetworkError
-    ? 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.'
-    : 'No pudimos cargar tu perfil. Inténtalo de nuevo en unos minutos.';
-}
 
 function Photo({ user }: { user: User }) {
   if (user.photoUrl) {
     return (
       <Image
         source={{ uri: user.photoUrl }}
-        accessibilityLabel="Tu foto de perfil"
+        accessibilityLabel={t('profilePhoto')}
         className="size-[72px] rounded-full bg-muted"
       />
     );
@@ -57,7 +51,7 @@ export default function Profile() {
       })
       .catch((e: unknown) => {
         // Un 401 ya cerró la sesión y la app vuelve al login; aquí solo se explican los demás fallos
-        if (current) setError(errorMessage(e));
+        if (current) setError(failureMessage(e, t('profileLoadFailed')));
       })
       .finally(() => {
         if (current) setLoading(false);
@@ -90,9 +84,7 @@ export default function Profile() {
     } catch (e) {
       // Un 401 ya cerró la sesión y la app vuelve al login; aquí solo se explican los demás fallos
       if (e instanceof ApiError && e.status === 401) return;
-      setDeleteError(
-        serverMessage(e) ?? 'No pudimos eliminar tu cuenta. Inténtalo de nuevo en unos minutos.',
-      );
+      setDeleteError(changeErrorMessage(e, t('deleteAccountFailed')));
       deletionInProgress.current = false;
       setDeleting(false);
     }
@@ -103,18 +95,18 @@ export default function Profile() {
       <View className="flex-row items-center gap-3">
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Volver"
+          accessibilityLabel={t('goBack')}
           onPress={() => router.back()}
           hitSlop={12}
         >
           <Text className="text-2xl">‹</Text>
         </Pressable>
-        <Text variant="large">Perfil</Text>
+        <Text variant="large">{t('profile')}</Text>
       </View>
 
       {loading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator accessibilityLabel="Cargando tu perfil" />
+          <ActivityIndicator accessibilityLabel={t('loadingProfile')} />
         </View>
       ) : error || !user ? (
         <View className="flex-1 items-center justify-center gap-4">
@@ -122,7 +114,7 @@ export default function Profile() {
             {error}
           </Text>
           <Button variant="outline" onPress={retry}>
-            <Text>Reintentar</Text>
+            <Text>{t('retry')}</Text>
           </Button>
         </View>
       ) : (
@@ -137,12 +129,12 @@ export default function Profile() {
 
           <View className="mt-8 w-full rounded-xl border border-border bg-card px-4 py-3">
             <View className="flex-row items-center justify-between">
-              <Text variant="muted">Inicio de sesión</Text>
+              <Text variant="muted">{t('signInMethod')}</Text>
               <Text className="font-semibold">Google</Text>
             </View>
           </View>
           <Text variant="muted" className="mt-3 w-full text-xs">
-            Tu nombre y foto vienen de tu cuenta de Google.
+            {t('googleAccountNote')}
           </Text>
 
           <Button
@@ -152,21 +144,20 @@ export default function Profile() {
               void signOut();
             }}
           >
-            <Text className="font-semibold">Cerrar sesión</Text>
+            <Text className="font-semibold">{t('signOut')}</Text>
           </Button>
 
           <View className="mt-12 w-full">
-            <Text className="text-xs font-semibold">Zona de peligro</Text>
+            <Text className="text-xs font-semibold">{t('dangerZone')}</Text>
             <Text variant="muted" className="mt-1 text-xs">
-              Eliminar tu cuenta borra para siempre todos tus movimientos, tarjetas, préstamos,
-              presupuesto, categorías y metas.
+              {t('dangerZoneNote')}
             </Text>
             <Button
               variant="outline"
               className="mt-3 h-[50px] w-full"
               onPress={() => setDialogOpen(true)}
             >
-              <Text className="font-semibold">Eliminar mi cuenta</Text>
+              <Text className="font-semibold">{t('deleteMyAccount')}</Text>
             </Button>
           </View>
         </View>

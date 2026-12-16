@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { ChartBars } from '@/components/charts/chart-bars';
 import { pesosLabel, useChartTheme } from '@/components/charts/use-chart-theme';
 import { Button } from '@/components/ui/button';
@@ -18,10 +19,10 @@ export function IncomeExpensesPanel(period: Props) {
 
   return (
     <View className="gap-3 rounded-xl border border-border bg-card p-4">
-      <Text variant="large">Ingresos vs egresos</Text>
+      <Text variant="large">{t('incomeVsExpenses')}</Text>
       {loading ? (
         <View className="items-center justify-center py-6">
-          <ActivityIndicator accessibilityLabel="Cargando ingresos y egresos" />
+          <ActivityIndicator accessibilityLabel={t('loadingIncomeExpenses')} />
         </View>
       ) : error ? (
         <View className="items-center justify-center gap-4 py-6">
@@ -29,20 +30,23 @@ export function IncomeExpensesPanel(period: Props) {
             {error}
           </Text>
           <Button variant="outline" onPress={retry}>
-            <Text>Reintentar</Text>
+            <Text>{t('retry')}</Text>
           </Button>
         </View>
       ) : report && report.income === 0 && report.expenses === 0 ? (
         <Text variant="muted" className="py-6 text-center">
-          No hay movimientos en este periodo.
+          {t('noTransactions')}
         </Text>
       ) : report ? (
         <ChartBars
           marginExtra={PANEL_PADDING}
-          description={`Ingresos de ${pesosLabel(report.income)} y egresos de ${pesosLabel(report.expenses)}`}
+          description={t('incomeExpensesDescription')(
+            pesosLabel(report.income),
+            pesosLabel(report.expenses),
+          )}
           data={[
-            { label: 'Ingresos', value: report.income, color: incomeColor },
-            { label: 'Egresos', value: report.expenses, color: expensesColor },
+            { label: t('incomePlural'), value: report.income, color: incomeColor },
+            { label: t('expensePlural'), value: report.expenses, color: expensesColor },
           ]}
         />
       ) : null}

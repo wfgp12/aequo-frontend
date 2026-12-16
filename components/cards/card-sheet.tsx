@@ -66,7 +66,7 @@ export function CardSheet({ card, onClose, onChanged, onDeleted }: Props) {
   return (
     <>
       <FormSheet
-        title={card ? 'Editar tarjeta' : t('newCard')}
+        title={card ? t('editCard') : t('newCard')}
         onClose={onClose}
         notice={notice}
         saving={saving}
@@ -83,7 +83,7 @@ export function CardSheet({ card, onClose, onChanged, onDeleted }: Props) {
                 disabled={saving}
                 onPress={() => goToCharges(card)}
               >
-                <Text className="font-semibold">Cargos fijos</Text>
+                <Text className="font-semibold">{t('fixedCharges')}</Text>
               </Button>
               <Button
                 variant="outline"
@@ -91,7 +91,7 @@ export function CardSheet({ card, onClose, onChanged, onDeleted }: Props) {
                 disabled={saving}
                 onPress={() => setConfirming(true)}
               >
-                <Text className="font-semibold text-destructive">Eliminar tarjeta</Text>
+                <Text className="font-semibold text-destructive">{t('deleteCard')}</Text>
               </Button>
             </>
           ) : null
@@ -112,8 +112,7 @@ export function CardSheet({ card, onClose, onChanged, onDeleted }: Props) {
         />
         {card ? (
           <Text variant="muted" className="mt-2 text-xs">
-            Si cambias la tasa, aplica solo a las compras nuevas. Las anteriores conservan la que
-            tenían.
+            {t('rateChangeNote')}
           </Text>
         ) : null}
         <SwitchField
@@ -125,8 +124,8 @@ export function CardSheet({ card, onClose, onChanged, onDeleted }: Props) {
 
       {card && confirming ? (
         <DeleteDialog
-          title="¿Eliminar esta tarjeta?"
-          detail={`${card.name}. Se eliminarán también sus cargos fijos. Esta acción no se puede deshacer.`}
+          title={t('deleteCardQuestion')}
+          detail={t('deleteCardDetail')(card.name)}
           deleteItem={() => deleteCard(card.id)}
           errorMessage={deleteCardErrorMessage}
           onCancel={() => setConfirming(false)}

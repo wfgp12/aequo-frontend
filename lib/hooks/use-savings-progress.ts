@@ -1,5 +1,7 @@
 import { getSavingsProgress, type SavingsProgress } from '@/lib/api/savings';
-import { ApiError, NetworkError } from '@/lib/api/client';
+import { ApiError } from '@/lib/api/client';
+import { failureMessage } from '@/lib/domain/errors';
+import { t } from '@/lib/domain/texts';
 import { useEffect, useState } from 'react';
 
 type Data = {
@@ -8,13 +10,6 @@ type Data = {
   progress: SavingsProgress | null;
   error: string | null;
 };
-
-// Lenguaje cotidiano, sin jerga técnica (RNF-04)
-function errorMessage(e: unknown) {
-  return e instanceof NetworkError
-    ? 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.'
-    : 'No pudimos cargar tu progreso de ahorro. Inténtalo de nuevo en unos minutos.';
-}
 
 /**
  * El progreso del ahorro de un mes, con su estado de carga y error. `reload` lo pide de nuevo (reintento o
@@ -37,7 +32,7 @@ export function useSavingsProgress(month: string) {
       .catch((e: unknown) => {
         // Un 401 ya cerró la sesión y la app vuelve al login: sin aviso propio, se queda cargando
         if (active && !(e instanceof ApiError && e.status === 401))
-          setData({ key, progress: null, error: errorMessage(e) });
+          setData({ key, progress: null, error: failureMessage(e, t('progressLoadFailed')) });
       });
     return () => {
       active = false;

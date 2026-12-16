@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { AmountField } from '@/components/common/amount-field';
 import { DeleteDialog } from '@/components/cards/delete-dialog';
 import { Field, FIELD_STYLE, FormSheet } from '@/components/cards/form-sheet';
@@ -22,11 +23,10 @@ async function recordSavings(period: string, actualSavings: number) {
 
 const saveTransactionErrorMessage = (e: unknown) =>
   isCase(e, 404, 'GOAL_NOT_FOUND')
-    ? 'Ese mes ya no tiene meta, así que no se puede anotar el ahorro.'
-    : changeErrorMessage(e, 'No pudimos guardar tu ahorro. Inténtalo de nuevo en unos minutos.');
+    ? t('monthWithoutGoal')
+    : changeErrorMessage(e, t('recordFailed'));
 
-const deleteErrorMessage = (e: unknown) =>
-  changeErrorMessage(e, 'No pudimos borrar lo anotado. Inténtalo de nuevo en unos minutos.');
+const deleteErrorMessage = (e: unknown) => changeErrorMessage(e, t('deleteRecordedFailed'));
 
 type Props = {
   /** YYYY-MM */
@@ -48,7 +48,7 @@ export function ActualSavingsSheet({ period, actualSavings, onClose, onChanged }
 
   const { notice, saving, clearNotice, save } = useSaveSheet<{ actualSavings: number }>({
     parse: () =>
-      value ? { data: { actualSavings: Number(value) } } : { error: 'Escribe cuánto ahorraste.' },
+      value ? { data: { actualSavings: Number(value) } } : { error: t('savedRequired') },
     edit: {
       changes: (data) => (data.actualSavings === saved ? {} : data),
       submit: () => recordSavings(period, Number(value)),
@@ -63,11 +63,11 @@ export function ActualSavingsSheet({ period, actualSavings, onClose, onChanged }
   return (
     <>
       <FormSheet
-        title={`Ahorro de ${month}`}
+        title={t('savingsFor')(month)}
         onClose={onClose}
         notice={notice}
         saving={saving}
-        saveText="Guardar ahorro"
+        saveText={t('recordSavings')}
         onSave={() => {
           void save();
         }}
@@ -79,12 +79,12 @@ export function ActualSavingsSheet({ period, actualSavings, onClose, onChanged }
               disabled={saving}
               onPress={() => setConfirming(true)}
             >
-              <Text className="font-semibold text-destructive">Borrar lo anotado</Text>
+              <Text className="font-semibold text-destructive">{t('deleteRecorded')}</Text>
             </Button>
           ) : null
         }
       >
-        <Field label="¿Cuánto pudiste ahorrar?">
+        <Field label={t('howMuchSaved')}>
           <AmountField
             value={value}
             onChange={(digits) => {
@@ -95,14 +95,14 @@ export function ActualSavingsSheet({ period, actualSavings, onClose, onChanged }
           />
         </Field>
         <Text variant="muted" className="mt-2 text-xs">
-          Es lo que de verdad lograste guardar ese mes. Lo escribes tú.
+          {t('savedHelp')}
         </Text>
       </FormSheet>
 
       {confirming ? (
         <DeleteDialog
-          title="¿Borrar lo anotado?"
-          detail={`Se borrará el ahorro anotado de ${month}. La meta de ese mes no cambia.`}
+          title={t('deleteRecordedQuestion')}
+          detail={t('deleteRecordedDetail')(month)}
           deleteItem={() => recordSavings(period, 0)}
           errorMessage={deleteErrorMessage}
           onCancel={() => setConfirming(false)}

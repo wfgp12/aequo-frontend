@@ -52,10 +52,13 @@ const ENGLISH_DEFAULT_DESCRIPTIONS = new Map([
   ['Abono a deuda', 'Debt payment'],
 ]);
 
-function shownDescription({ description, flowType }: ListedTransaction) {
-  if (LANGUAGE !== 'en' || flowType === 'REGULAR') return description;
-  return ENGLISH_DEFAULT_DESCRIPTIONS.get(description) ?? description;
+/** La nota que puso el sistema, traducida solo si coincide exacta; cualquier otra se ve tal cual. */
+export function systemDescription(description: string) {
+  return (LANGUAGE === 'en' && ENGLISH_DEFAULT_DESCRIPTIONS.get(description)) || description;
 }
+
+const shownDescription = ({ description, flowType }: ListedTransaction) =>
+  flowType === 'REGULAR' ? description : systemDescription(description);
 
 /** Solo los movimientos ordinarios se editan o eliminan desde Movimientos (dinero recibido, pagos y abonos, no). */
 export const isEditable = (item: Pick<ListedTransaction, 'flowType'>) =>

@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { FixedChargeSheet } from '@/components/cards/fixed-charge-sheet';
 import { AddButton, ListRow, ListScreen } from '@/components/cards/list-screen';
 import { Text } from '@/components/ui/text';
@@ -47,9 +48,9 @@ export default function FixedCharges() {
 
   return (
     <ListScreen
-      title={name || 'Cargos fijos'}
-      subtitle={name ? 'Cargos fijos' : undefined}
-      loadingLabel="Cargando tus cargos fijos"
+      title={name || t('fixedCharges')}
+      subtitle={name ? t('fixedCharges') : undefined}
+      loadingLabel={t('loadingFixedCharges')}
       loading={loading}
       failure={failure}
       onRetry={reload}
@@ -67,20 +68,23 @@ export default function FixedCharges() {
     >
       {items.length === 0 ? (
         <Text variant="muted" className="py-4 text-center">
-          Esta tarjeta no tiene cargos fijos. Agrega los que te cobran cada mes, como una
-          suscripción.
+          {t('noFixedCharges')}
         </Text>
       ) : (
         <>
           <Section
-            title="ACTIVOS ESTE MES"
+            title={t('activeSection')}
             charges={items.filter((c) => c.active)}
             onSelect={setSheet}
           />
-          <Section title="INACTIVOS" charges={items.filter((c) => !c.active)} onSelect={setSheet} />
+          <Section
+            title={t('inactiveSection')}
+            charges={items.filter((c) => !c.active)}
+            onSelect={setSheet}
+          />
         </>
       )}
-      <AddButton text="+ Agregar cargo fijo" onPress={() => setSheet('new')} />
+      <AddButton text={t('addFixedCharge')} onPress={() => setSheet('new')} />
     </ListScreen>
   );
 }

@@ -1,16 +1,9 @@
+import { KNOWN_CODES, recommendationText } from '@/lib/domain/recommendations';
+import { t } from '@/lib/domain/texts';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { Recommendation } from '@/lib/api/recommendations';
 import { ActivityIndicator, View } from 'react-native';
-
-// Los avisos que la app sabe mostrar: un código nuevo del backend se ignora hasta que se agregue aquí
-const KNOWN_CODES = [
-  'NO_GOAL',
-  'EXPENSES_EXCEED_INCOME',
-  'GOAL_AT_RISK',
-  'CATEGORY_SPIKE',
-  'GOAL_MET',
-];
 
 type Props = {
   loading: boolean;
@@ -19,12 +12,12 @@ type Props = {
   onRetry: () => void;
 };
 
-/** Recomendaciones de ahorro del mes (RF-46): los textos los redacta el backend, aquí solo se muestran. */
+/** Recomendaciones de ahorro del mes (RF-46): en español con el texto del backend; en inglés las arma la app. */
 export function SavingsRecommendations({ loading, recommendations, error, onRetry }: Props) {
   if (loading)
     return (
       <View className="items-center py-4">
-        <ActivityIndicator accessibilityLabel="Cargando tus recomendaciones" />
+        <ActivityIndicator accessibilityLabel={t('loadingRecommendations')} />
       </View>
     );
 
@@ -37,10 +30,10 @@ export function SavingsRecommendations({ loading, recommendations, error, onRetr
         <Button
           variant="outline"
           accessibilityRole="button"
-          accessibilityLabel="Reintentar recomendaciones"
+          accessibilityLabel={t('retryRecommendations')}
           onPress={onRetry}
         >
-          <Text>Reintentar</Text>
+          <Text>{t('retry')}</Text>
         </Button>
       </View>
     );
@@ -51,11 +44,11 @@ export function SavingsRecommendations({ loading, recommendations, error, onRetr
   return (
     <View className="gap-2">
       <Text role="heading" className="text-lg font-semibold">
-        Recomendaciones para tu ahorro
+        {t('recommendationsTitle')}
       </Text>
       {visible.map((r) => (
         <View key={r.code} className="rounded-xl border border-border bg-card p-4">
-          <Text>{r.message}</Text>
+          <Text>{recommendationText(r)}</Text>
         </View>
       ))}
     </View>
