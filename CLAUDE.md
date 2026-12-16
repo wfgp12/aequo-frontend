@@ -142,7 +142,7 @@ Flow per WBS package:
 4. **Verification**: the architect runs the full suite, `npx tsc --noEmit`, lint and Stryker on the changed `lib/` files, reviews the diff, launches the `reviewer` on the uncommitted diff (gate B; serious findings are fixed with the `implementer` before going on, and if there is a disagreement the developer decides) and makes the `feat:` / `fix:` / `refactor:` commit, publishes the branch and opens the PR (see section 9.1). Then the CI runs Sonar, coverage, `npm audit` and Stryker on the changed logic.
 5. **Reinforcement**: if Stryker leaves surviving mutants or coverage is missing, the report goes to the `tester` (never to the implementer), which adds the tests in a separate `test:` commit. For that, the architect frees the branch in this folder and opens it in the tester's worktree.
 
-Stryker only mutates `lib/` (adapters, session, money and date utilities); the screens are covered with Testing Library tests and coverage, not with mutation.
+Stryker only mutates `lib/` (adapters, session, money and date utilities); the screens are covered with Testing Library tests and coverage, not with mutation. The text dictionary (`lib/domain/texts.ts`) is excluded: its tests already check every text in both languages, and mutating it made the CI take over an hour.
 
 Thresholds: minimum 60% coverage in components; minimum *mutation score* of 75% in `lib/` (`stryker.config.json`, raised over time). See the Quality Management Plan.
 
