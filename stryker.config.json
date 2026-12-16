@@ -16,6 +16,7 @@
     "!lib/session/firebase.ts",
     "!lib/utils/theme.ts",
     "!lib/utils/utils.ts",
+    "!lib/domain/texts.ts",
     "!lib/session/dev-session.ts",
     "!lib/**/*.web.ts",
     "!lib/session/google-sign-in.ts",
