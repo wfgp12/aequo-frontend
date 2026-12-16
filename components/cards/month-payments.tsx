@@ -1,9 +1,10 @@
+import { t } from '@/lib/domain/texts';
 import { DeleteDialog } from '@/components/cards/delete-dialog';
 import { Text } from '@/components/ui/text';
 import { deleteCardPayment, type CardPayment } from '@/lib/api/cards';
 import { formatPesos } from '@/lib/utils/money';
 import { shortDate, currentMonth, monthInWords } from '@/lib/utils/dates';
-import { PAYMENT_METHOD_LABEL } from '@/lib/domain/transactions';
+import { PAYMENT_METHOD_LABEL, systemDescription } from '@/lib/domain/transactions';
 import { deleteCardPaymentErrorMessage } from '@/lib/domain/cards';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -28,11 +29,14 @@ export function MonthPayments({ cardId, month, payments, onChanged }: Props) {
   return (
     <>
       <Text className="mt-2 text-lg font-semibold">
-        {month === currentMonth() ? 'Tus pagos de este mes' : `Tus pagos de ${monthInWords(month)}`}
+        {month === currentMonth()
+          ? t('yourPaymentsThisMonth')
+          : t('yourPaymentsIn')(monthInWords(month))}
       </Text>
       {payments.map((payment) => {
         const date = shortDate(payment.date);
         const method = PAYMENT_METHOD_LABEL[payment.paymentMethod];
+        const description = systemDescription(payment.description);
         return (
           <View
             key={payment.id}
@@ -40,23 +44,23 @@ export function MonthPayments({ cardId, month, payments, onChanged }: Props) {
           >
             <View
               accessible
-              accessibilityLabel={`${payment.description}, ${pesosLabel(payment.value)}, ${date}, ${method}`}
+              accessibilityLabel={`${description}, ${pesosLabel(payment.value)}, ${date}, ${method}`}
               className="flex-1"
             >
               <View className="flex-row items-center justify-between gap-2">
-                <Text className="flex-1 font-semibold">{payment.description}</Text>
+                <Text className="flex-1 font-semibold">{description}</Text>
                 <Text className="font-semibold">{pesosLabel(payment.value)}</Text>
               </View>
               <Text variant="muted">{`${date} · ${method}`}</Text>
             </View>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`Eliminar el pago de ${pesosLabel(payment.value)}, ${date}`}
+              accessibilityLabel={t('deletePaymentLabel')(pesosLabel(payment.value), date)}
               onPress={() => setToDelete(payment)}
               hitSlop={8}
               className="min-h-11 justify-center"
             >
-              <Text className="text-sm font-semibold text-destructive">Eliminar</Text>
+              <Text className="text-sm font-semibold text-destructive">{t('remove')}</Text>
             </Pressable>
           </View>
         );
@@ -64,8 +68,12 @@ export function MonthPayments({ cardId, month, payments, onChanged }: Props) {
 
       {toDelete ? (
         <DeleteDialog
-          title="¿Eliminar este pago?"
-          detail={`${toDelete.description} · ${pesosLabel(toDelete.value)} · ${shortDate(toDelete.date)}. Esta acción no se puede deshacer.`}
+          title={t('deleteCardPaymentQuestion')}
+          detail={t('deleteCardPaymentDetail')(
+            systemDescription(toDelete.description),
+            pesosLabel(toDelete.value),
+            shortDate(toDelete.date),
+          )}
           deleteItem={() => deleteCardPayment(cardId, toDelete.id)}
           errorMessage={deleteCardPaymentErrorMessage}
           onCancel={() => setToDelete(null)}

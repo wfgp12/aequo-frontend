@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils/utils';
 import { TextInput, View } from 'react-native';
@@ -26,8 +27,8 @@ export function PercentageField({
   value,
   onChange,
   className,
-  label = 'Porcentaje de tus ingresos',
-  suffix = '% de tus ingresos',
+  label = t('incomePercentage'),
+  suffix = t('ofYourIncome'),
 }: Props) {
   return (
     <View className={cn('flex-row items-center gap-2', className)}>

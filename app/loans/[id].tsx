@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { DebtDetailRow, DebtSummary } from '@/components/loans/debt-detail';
 import { DebtPaymentSheet } from '@/components/loans/debt-payment-sheet';
 import { DeleteDialog } from '@/components/cards/delete-dialog';
@@ -41,7 +42,7 @@ function DebtContent({ debt, payments, open }: ContentProps) {
   return (
     <>
       <Text variant="muted">
-        {`${interestText(debt.interestType, debt.interestValue)}${debt.settled ? ' · Pagada' : ''}`}
+        {`${interestText(debt.interestType, debt.interestValue)}${debt.settled ? ` · ${t('paidOff')}` : ''}`}
       </Text>
       <DebtSummary debt={debt} />
       {debt.settled ? (
@@ -50,34 +51,34 @@ function DebtContent({ debt, payments, open }: ContentProps) {
         </Text>
       ) : (
         <Button className="h-[50px] w-full" onPress={() => open({ type: 'pay' })}>
-          <Text className="font-semibold">Registrar abono</Text>
+          <Text className="font-semibold">{t('addDebtPayment')}</Text>
         </Button>
       )}
 
       <Text variant="muted" className={SECTION}>
-        HISTORIAL DE ABONOS
+        {t('paymentHistory')}
       </Text>
       {payments.length === 0 ? (
-        <Text variant="muted">Todavía no has registrado abonos.</Text>
+        <Text variant="muted">{t('noDebtPayments')}</Text>
       ) : (
         payments.map((payment) => (
           <DebtDetailRow
             key={payment.id}
             {...payment}
-            thing="abono"
+            deleteLabel={t('deleteDebtPaymentLabel')}
             onDelete={() => open({ type: 'payment', payment })}
           />
         ))
       )}
 
       <Text variant="muted" className={SECTION}>
-        LO QUE TE HAN PRESTADO
+        {t('borrowedSection')}
       </Text>
       {debt.loans.map((loan) => (
         <DebtDetailRow
           key={loan.id}
           {...loan}
-          thing="préstamo"
+          deleteLabel={t('deleteLoanLabel')}
           onDelete={() => open({ type: 'loan', loan })}
         />
       ))}
@@ -112,8 +113,8 @@ export default function DebtDetail() {
       const { payment } = open;
       return (
         <DeleteDialog
-          title="¿Eliminar este abono?"
-          detail={`Se quitará el abono de ${pesosLabel(payment.amount)} (${shortDate(payment.date)}) y su movimiento. El saldo de la deuda volverá a subir. Esta acción no se puede deshacer.`}
+          title={t('deleteDebtPaymentQuestion')}
+          detail={t('deleteDebtPaymentDetail')(pesosLabel(payment.amount), shortDate(payment.date))}
           deleteItem={() => deleteDebtPayment(debt.id, payment.id)}
           errorMessage={deleteDebtPaymentErrorMessage}
           onCancel={close}
@@ -125,14 +126,16 @@ export default function DebtDetail() {
       );
     }
     const { loan } = open;
+    const amount = pesosLabel(loan.amount);
+    const date = shortDate(loan.date);
     return (
       <DeleteDialog
-        title="¿Eliminar este préstamo?"
-        detail={`Se quitará el préstamo de ${pesosLabel(loan.amount)} (${shortDate(loan.date)}) y su movimiento. Esta acción no se puede deshacer.${
+        title={t('deleteLoanQuestion')}
+        detail={
           debt.loans.length === 1
-            ? ` Es el único, así que ${debt.creditor} saldrá de tus préstamos.`
-            : ''
-        }`}
+            ? t('deleteOnlyLoanDetail')(amount, date, debt.creditor)
+            : t('deleteLoanDetail')(amount, date)
+        }
         deleteItem={() => deleteLoan(debt.id, loan.id)}
         errorMessage={deleteLoanErrorMessage}
         onCancel={close}
@@ -143,8 +146,8 @@ export default function DebtDetail() {
 
   return (
     <ListScreen
-      title={name || debt?.creditor || 'Préstamo'}
-      loadingLabel="Cargando el préstamo"
+      title={name || debt?.creditor || t('loan')}
+      loadingLabel={t('loadingLoan')}
       loading={loading}
       failure={failure}
       onRetry={reload}

@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { deleteGoal } from '@/lib/api/savings';
@@ -7,8 +8,8 @@ import { ActivityIndicator, Modal, View } from 'react-native';
 
 const removeErrorMessage = (e: unknown) =>
   isCase(e, 409, 'GOAL_HAS_SAVINGS')
-    ? 'Ya anotaste ahorro en este mes, así que la meta no se puede quitar. Borra primero lo anotado.'
-    : changeErrorMessage(e, 'No pudimos quitar tu meta. Inténtalo de nuevo en unos minutos.');
+    ? t('goalHasSavings')
+    : changeErrorMessage(e, t('removeGoalFailed'));
 
 type Props = {
   goalId: string;
@@ -51,16 +52,16 @@ export function RemoveGoalDialog({ goalId, month, onCancel, onRemoved }: Props) 
         <View
           accessibilityViewIsModal
           className="w-full max-w-[312px] rounded-2xl bg-card p-5"
-          accessibilityLabel="¿Quitar tu meta de ahorro?"
+          accessibilityLabel={t('removeGoalQuestion')}
         >
-          <Text className="text-lg font-semibold">¿Quitar tu meta de ahorro?</Text>
+          <Text className="text-lg font-semibold">{t('removeGoalQuestion')}</Text>
           <Text variant="muted" className="mt-2">
-            {`Se quitará la meta de ${month}. Esta acción no se puede deshacer.`}
+            {t('removeGoalDetail')(month)}
           </Text>
 
           <View className="mt-4 flex-row gap-3">
             <Button variant="outline" className="flex-1" onPress={onCancel} disabled={removing}>
-              <Text>Cancelar</Text>
+              <Text>{t('cancel')}</Text>
             </Button>
             <Button
               variant="destructive"
@@ -70,7 +71,7 @@ export function RemoveGoalDialog({ goalId, month, onCancel, onRemoved }: Props) 
               }}
               disabled={removing}
             >
-              {removing ? <ActivityIndicator /> : <Text>Quitar</Text>}
+              {removing ? <ActivityIndicator /> : <Text>{t('removeConfirm')}</Text>}
             </Button>
           </View>
 

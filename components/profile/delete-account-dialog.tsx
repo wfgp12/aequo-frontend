@@ -1,9 +1,10 @@
+import { t } from '@/lib/domain/texts';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { useState } from 'react';
 import { ActivityIndicator, Modal, TextInput, View } from 'react-native';
 
-export const CONFIRMATION_WORD = 'ELIMINAR';
+export const CONFIRMATION_WORD = t('confirmationWord');
 
 type Props = {
   deleting: boolean;
@@ -24,21 +25,20 @@ export function DeleteAccountDialog({ deleting, error, onCancel, onConfirm }: Pr
         <View
           accessibilityViewIsModal
           className="w-full max-w-[312px] rounded-2xl bg-card p-5"
-          accessibilityLabel="¿Eliminar tu cuenta?"
+          accessibilityLabel={t('deleteAccountQuestion')}
         >
-          <Text className="text-lg font-semibold">¿Eliminar tu cuenta?</Text>
+          <Text className="text-lg font-semibold">{t('deleteAccountQuestion')}</Text>
           <Text variant="muted" className="mt-2">
-            Se borrarán para siempre tus movimientos, tarjetas, préstamos, presupuesto, categorías
-            personalizadas y tu meta de ahorro. Esta acción no se puede deshacer.
+            {t('deleteAccountDetail')}
           </Text>
 
-          <Text className="mt-4 text-xs font-semibold">Escribe ELIMINAR para confirmar</Text>
+          <Text className="mt-4 text-xs font-semibold">{t('typeToConfirm')}</Text>
           <TextInput
             value={text}
             onChangeText={setText}
             placeholder={CONFIRMATION_WORD}
             placeholderTextColor="#757B81"
-            accessibilityLabel="Escribe ELIMINAR para confirmar"
+            accessibilityLabel={t('typeToConfirm')}
             autoCapitalize="characters"
             autoCorrect={false}
             editable={!deleting}
@@ -47,7 +47,7 @@ export function DeleteAccountDialog({ deleting, error, onCancel, onConfirm }: Pr
 
           <View className="mt-4 flex-row gap-3">
             <Button variant="outline" className="flex-1" onPress={onCancel} disabled={deleting}>
-              <Text>Cancelar</Text>
+              <Text>{t('cancel')}</Text>
             </Button>
             <Button
               variant="destructive"
@@ -55,12 +55,12 @@ export function DeleteAccountDialog({ deleting, error, onCancel, onConfirm }: Pr
               onPress={onConfirm}
               disabled={!enabled}
             >
-              {deleting ? <ActivityIndicator /> : <Text>Eliminar cuenta</Text>}
+              {deleting ? <ActivityIndicator /> : <Text>{t('deleteAccount')}</Text>}
             </Button>
           </View>
 
           <Text variant="muted" className="mt-3 text-xs">
-            El botón se habilita al escribir la palabra exacta.
+            {t('exactWordNote')}
           </Text>
           {error ? (
             <Text variant="muted" role="alert" className="mt-3 text-xs text-destructive">

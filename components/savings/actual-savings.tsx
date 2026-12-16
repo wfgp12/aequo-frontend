@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { ActualSavingsSheet } from '@/components/savings/actual-savings-sheet';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -15,26 +16,31 @@ function MonthRow({ month, onSelect }: { month: Month; onSelect: () => void }) {
   const name = monthInWords(month.period);
   // El backend no distingue "no lo escribí" de 0
   const notRecorded = month.actualSavings === 0;
-  const recordedText = notRecorded ? 'Sin anotar' : `Anotaste ${signedPesos(month.actualSavings)}`;
-  const cumulativeText = `Llevas ${signedPesos(month.cumulative)}`;
-  const action = notRecorded ? 'Anotar' : 'Cambiar';
+  const amount = signedPesos(month.actualSavings);
+  const cumulative = signedPesos(month.cumulative);
+  const recordedText = notRecorded ? t('notRecorded') : t('youRecorded')(amount);
+  const action = notRecorded ? t('record') : t('change');
 
   return (
     <View className="min-h-14 flex-row items-center gap-3 rounded-xl border border-border bg-card px-4 py-2">
       <View
         accessible
-        accessibilityLabel={`${name}, ${recordedText.toLowerCase()}, ${cumulativeText.toLowerCase()}`}
+        accessibilityLabel={
+          notRecorded
+            ? t('notRecordedRow')(name, cumulative)
+            : t('recordedRow')(name, amount, cumulative)
+        }
         className="flex-1"
       >
         <Text className="font-semibold">{name}</Text>
         <Text>{recordedText}</Text>
-        <Text variant="muted">{cumulativeText}</Text>
+        <Text variant="muted">{t('soFar')(cumulative)}</Text>
       </View>
       <Button
         variant="outline"
         className="min-h-11"
         accessibilityRole="button"
-        accessibilityLabel={`${action} el ahorro de ${name}`}
+        accessibilityLabel={notRecorded ? t('recordFor')(name) : t('changeFor')(name)}
         onPress={onSelect}
       >
         <Text>{action}</Text>
@@ -55,7 +61,7 @@ function Content({
   if (loading)
     return (
       <View className="items-center py-6">
-        <ActivityIndicator accessibilityLabel="Cargando tu ahorro anotado" />
+        <ActivityIndicator accessibilityLabel={t('loadingRecorded')} />
       </View>
     );
 
@@ -68,26 +74,21 @@ function Content({
         <Button
           variant="outline"
           accessibilityRole="button"
-          accessibilityLabel="Reintentar ahorro anotado"
+          accessibilityLabel={t('retryRecorded')}
           onPress={reload}
         >
-          <Text>Reintentar</Text>
+          <Text>{t('retry')}</Text>
         </Button>
       </View>
     );
 
-  if (data.months.length === 0)
-    return (
-      <Text variant="muted">
-        Todavía no hay meses con meta. Cuando fijes tu meta, podrás anotar aquí cuánto ahorraste.
-      </Text>
-    );
+  if (data.months.length === 0) return <Text variant="muted">{t('noGoalMonths')}</Text>;
 
   const total = signedPesos(data.total);
   return (
     <>
-      <View accessible accessibilityLabel={`Total anotado, ${total}`}>
-        <Text variant="muted">Total anotado</Text>
+      <View accessible accessibilityLabel={t('totalRecordedLabel')(total)}>
+        <Text variant="muted">{t('totalRecorded')}</Text>
         <Text className="text-xl font-bold">{total}</Text>
       </View>
       {/* El backend los entrega del más antiguo al más reciente */}
@@ -105,7 +106,7 @@ export function ActualSavings(cumulative: Props) {
 
   return (
     <View className="mt-2 gap-3">
-      <Text variant="large">Ahorro que has anotado</Text>
+      <Text variant="large">{t('recordedSavings')}</Text>
       <Content {...cumulative} onSelect={setSelected} />
       {selected ? (
         <ActualSavingsSheet

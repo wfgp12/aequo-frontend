@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { AddButton, ListRow, ListScreen } from '@/components/cards/list-screen';
 import { Text } from '@/components/ui/text';
 import { pesosLabel, debtSubtitle, balanceView } from '@/lib/domain/debts';
@@ -17,8 +18,8 @@ export default function MyLoans() {
 
   return (
     <ListScreen
-      title="Mis préstamos"
-      loadingLabel="Cargando tus préstamos"
+      title={t('myLoans')}
+      loadingLabel={t('loadingLoans')}
       loading={loading}
       failure={failure}
       onRetry={reload}
@@ -26,16 +27,16 @@ export default function MyLoans() {
       {data && items.length > 0 ? (
         <View
           accessible
-          accessibilityLabel={`Debes en total, ${pesosLabel(data.totalOwed)}`}
+          accessibilityLabel={t('totalOwedLabel')(pesosLabel(data.totalOwed))}
           className="rounded-xl border border-border bg-card p-4"
         >
-          <Text variant="muted">Debes en total</Text>
+          <Text variant="muted">{t('totalOwed')}</Text>
           <Text className="text-3xl font-bold">{pesosLabel(data.totalOwed)}</Text>
         </View>
       ) : null}
       {items.length === 0 ? (
         <Text variant="muted" className="py-4 text-center">
-          Todavía no tienes préstamos. Registra el primero cuando alguien te preste dinero.
+          {t('noLoans')}
         </Text>
       ) : (
         items.map((debt) => {
@@ -45,8 +46,10 @@ export default function MyLoans() {
               key={debt.id}
               title={debt.creditor}
               detail={debtSubtitle(debt)}
-              right={balance.inFavor ? `A tu favor ${balance.pesosLabel}` : balance.pesosLabel}
-              rightLabel={`${balance.inFavor ? 'Saldo a tu favor' : 'Saldo'} ${balance.pesosLabel}`}
+              right={balance.inFavor ? t('inFavor')(balance.pesosLabel) : balance.pesosLabel}
+              rightLabel={t(balance.inFavor ? 'inFavorLabel' : 'leftToPayLabel')(
+                balance.pesosLabel,
+              )}
               onPress={() =>
                 router.push({
                   pathname: '/loans/[id]',
@@ -57,10 +60,10 @@ export default function MyLoans() {
           );
         })
       )}
-      <AddButton text="+ Registrar préstamo" onPress={() => router.push('/new-loan')} />
+      <AddButton text={t('addLoan')} onPress={() => router.push('/new-loan')} />
       {items.length > 0 ? (
         <Text variant="muted" className="text-xs">
-          El dinero que te prestan cuenta como dinero recibido, no como ingreso propio.
+          {t('loanMoneyNote')}
         </Text>
       ) : null}
     </ListScreen>

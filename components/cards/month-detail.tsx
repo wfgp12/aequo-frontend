@@ -1,17 +1,16 @@
+import { t } from '@/lib/domain/texts';
 import { Text } from '@/components/ui/text';
 import type { MonthInstallment, ProjectedMonth, CardProjection } from '@/lib/api/cards';
 import { formatPesos } from '@/lib/utils/money';
 import { currentMonth, monthInWords } from '@/lib/utils/dates';
+import { systemDescription } from '@/lib/domain/transactions';
+import { translatedGeneralName } from '@/lib/domain/categories';
 import { INSTALLMENT_NOTE, differenceText } from '@/lib/domain/cards';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 // Lo que el backend calcula para una tarjeta en un mes (RF-30 y RF-31). Todo viene hecho: aquí solo se redondea al
 // peso al mostrar, sin sumar ni restar nada (RNF-11).
-
-const BALANCE_NOTE = 'Suma las cuotas que faltan, con sus intereses. No incluye los cargos fijos.';
-const NO_PAYMENTS =
-  'No tienes pagos pendientes con esta tarjeta. Cuando registres compras a cuotas o cargos fijos, los verás aquí.';
 
 const pesosLabel = (value: number) => `$ ${formatPesos(value)}`;
 
@@ -42,9 +41,13 @@ function Figure({
 
 /** Una compra o avance con cuota en el mes; solo se lee. La descripción se ve completa, sin recortes. */
 function InstallmentRow({ item }: { item: MonthInstallment }) {
-  const { description, installmentNumber, totalInstallments } = item;
+  const { installmentNumber, totalInstallments } = item;
+  // Solo lo que puso el sistema (avance o nombre de una categoría general) se traduce
+  const description = translatedGeneralName(systemDescription(item.description));
   const single = totalInstallments === 1;
-  const phrase = single ? 'pago único' : `cuota ${installmentNumber} de ${totalInstallments}`;
+  const phrase = single
+    ? t('singlePayment')
+    : t('installmentOf')(installmentNumber, totalInstallments);
   return (
     <View
       accessible
@@ -53,7 +56,7 @@ function InstallmentRow({ item }: { item: MonthInstallment }) {
     >
       <View className="size-9 rounded-full bg-muted" />
       <Text className="flex-1 font-semibold">
-        {`${description} · ${single ? 'pago único' : `cuota ${installmentNumber}/${totalInstallments}`}`}
+        {`${description} · ${single ? phrase : t('installmentShort')(installmentNumber, totalInstallments)}`}
       </Text>
       <Text className="font-semibold">{pesosLabel(item.installment)}</Text>
     </View>
@@ -61,11 +64,11 @@ function InstallmentRow({ item }: { item: MonthInstallment }) {
 }
 
 /** Sin cuotas no hay sección. Un backend sin actualizar no manda `details`: se omite en vez de romper la pantalla. */
-function InstallmentsSection({ name, details }: { name: string; details?: MonthInstallment[] }) {
+function InstallmentsSection({ title, details }: { title: string; details?: MonthInstallment[] }) {
   if (!details?.length) return null;
   return (
     <>
-      <Text className="mt-2 text-lg font-semibold">{`Cuotas de ${name}`}</Text>
+      <Text className="mt-2 text-lg font-semibold">{title}</Text>
       {details.map((item) => (
         <InstallmentRow key={item.purchaseId} item={item} />
       ))}
@@ -78,16 +81,35 @@ function MonthRow({ month }: { month: ProjectedMonth }) {
   return (
     <View
       accessible
-      accessibilityLabel={`${name}, total ${pesosLabel(month.total)}`}
+      accessibilityLabel={t('monthTotal')(name, pesosLabel(month.total))}
       className="min-h-14 justify-center rounded-xl border border-border bg-card px-4 py-2"
     >
       <View className="flex-row items-center justify-between">
         <Text className="font-semibold">{name}</Text>
         <Text className="font-semibold">{pesosLabel(month.total)}</Text>
       </View>
-      <Text variant="muted">{`Cuotas ${pesosLabel(month.installments)} · Cargos fijos ${pesosLabel(month.fixedCharges)}`}</Text>
+      <Text variant="muted">{`${t('installmentsAmount')(pesosLabel(month.installments))} · ${t('fixedChargesAmount')(pesosLabel(month.fixedCharges))}`}</Text>
     </View>
   );
+}
+
+/** Los rótulos del mes elegido: "este mes" o el mes por su nombre. */
+function captionsOf(period: string) {
+  if (period === currentMonth()) {
+    return {
+      total: t('youPayThisMonth'),
+      paid: t('paidThisMonth'),
+      left: t('leftAfterThisMonth'),
+      installments: t('installmentsThisMonth'),
+    };
+  }
+  const name = monthInWords(period);
+  return {
+    total: t('youPayIn')(name),
+    paid: t('paidIn')(name),
+    left: t('leftAfter')(name),
+    installments: t('installmentsIn')(name),
+  };
 }
 
 /**
@@ -109,51 +131,40 @@ export function MonthDetail({
   if (!hasForMonth && projection.outstandingBalance === 0 && followingMonths.length === 0) {
     return (
       <Text variant="muted" className="py-4 text-center">
-        {NO_PAYMENTS}
+        {t('noPendingPayments')}
       </Text>
     );
   }
 
-  const thisMonth = projection.month === currentMonth();
-  const name = thisMonth ? 'este mes' : monthInWords(projection.month);
+  const captions = captionsOf(projection.month);
   return (
     <>
-      <Figure
-        caption={thisMonth ? 'Este mes pagas' : `Pagas en ${name}`}
-        value={projection.total}
-        large
-      >
-        <Text>{`Cuotas ${pesosLabel(projection.installments)}`}</Text>
-        <Text>{`Cargos fijos ${pesosLabel(projection.fixedCharges)}`}</Text>
+      <Figure caption={captions.total} value={projection.total} large>
+        <Text>{t('installmentsAmount')(pesosLabel(projection.installments))}</Text>
+        <Text>{t('fixedChargesAmount')(pesosLabel(projection.fixedCharges))}</Text>
         <Text variant="muted" className="text-xs">
           {INSTALLMENT_NOTE}
         </Text>
       </Figure>
 
       {hasForMonth ? (
-        <Figure
-          caption={thisMonth ? 'Este mes has pagado' : `Has pagado en ${name}`}
-          value={projection.paid}
-        >
+        <Figure caption={captions.paid} value={projection.paid}>
           <Text className="font-semibold">{differenceText(projection.difference)}</Text>
         </Figure>
       ) : null}
       {payments}
 
-      <Figure
-        caption={`Te queda por pagar después de ${name}`}
-        value={projection.outstandingBalance}
-      >
+      <Figure caption={captions.left} value={projection.outstandingBalance}>
         <Text variant="muted" className="text-xs">
-          {BALANCE_NOTE}
+          {t('balanceNote')}
         </Text>
       </Figure>
 
-      <InstallmentsSection name={name} details={projection.details} />
+      <InstallmentsSection title={captions.installments} details={projection.details} />
 
       {followingMonths.length ? (
         <>
-          <Text className="mt-2 text-lg font-semibold">Próximos meses</Text>
+          <Text className="mt-2 text-lg font-semibold">{t('comingMonths')}</Text>
           {followingMonths.map((month) => (
             <MonthRow key={month.month} month={month} />
           ))}

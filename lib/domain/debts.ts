@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import type { DebtPaymentData, LoanData, Debt, DebtWithLoans, InterestType } from '@/lib/api/debts';
 import { formatPesos } from '@/lib/utils/money';
 import {
@@ -19,8 +20,8 @@ import type { LoadFailure } from '@/lib/hooks/use-remote-list';
 
 export const MAX_CREDITOR_LENGTH = 50;
 
-export const LOAN_GONE_MESSAGE = 'Este préstamo ya no existe.';
-export const DEBT_SETTLED_MESSAGE = 'Esta deuda ya está pagada: no necesita más abonos.';
+export const LOAN_GONE_MESSAGE = t('loanGone');
+export const DEBT_SETTLED_MESSAGE = t('debtAlreadyPaid');
 
 /** "$ 550.000": se redondea al peso solo al mostrar. */
 export const pesosLabel = (value: number) => `$ ${formatPesos(value)}`;
@@ -36,15 +37,15 @@ export function balanceView(balance: number) {
 
 /** "Sin interés", "Interés: 1,5 % al mes" o "Interés total: $ 50.000". */
 export function interestText(type: InterestType, value: number) {
-  if (type === 'RATE') return `Interés: ${fractionToPercentage(value)} % al mes`;
-  if (type === 'FIXED_AMOUNT') return `Interés total: $ ${formatPesos(value)}`;
-  return 'Sin interés';
+  if (type === 'RATE') return t('monthlyRate')(fractionToPercentage(value));
+  if (type === 'FIXED_AMOUNT') return t('totalInterest')(pesosLabel(value));
+  return t('noInterest');
 }
 
 /** La línea bajo el nombre en la lista: "Sin interés · 2 préstamos · Pagada". Sin montos. */
 export function debtSubtitle({ interestType, interestValue, loans, settled }: DebtWithLoans) {
-  const count = loans.length === 1 ? '1 préstamo' : `${loans.length} préstamos`;
-  return [interestText(interestType, interestValue), count, settled ? 'Pagada' : '']
+  const count = t('loanCount')(loans.length);
+  return [interestText(interestType, interestValue), count, settled ? t('paidOff') : '']
     .filter(Boolean)
     .join(' · ');
 }
@@ -112,31 +113,25 @@ export function loanTerms({ lender, interest }: LoanDraft) {
 // --- Cómo se explica cada fallo ---
 
 export const loansLoadFailure = (e: unknown): LoadFailure => ({
-  message: failureMessage(
-    e,
-    'No pudimos cargar tus préstamos. Inténtalo de nuevo en unos minutos.',
-  ),
+  message: failureMessage(e, t('loansLoadFailed')),
   retry: true,
 });
 
 export function saveLoanErrorMessage(e: unknown) {
   if (hasCode(e, 'IDEMPOTENCY_IN_PROGRESS')) return inProgressText('préstamo');
   if (hasCode(e, 'DEBT_INTEREST_MISMATCH')) {
-    return 'Ya le debes a esta persona con otro interés. Vuelve atrás y elígela en la lista para conservarlo.';
+    return t('interestMismatch');
   }
   if (hasCode(e, 'DEBT_CONCURRENT_REGISTRATION')) {
-    return 'Se estaba guardando otro préstamo de esta persona. Inténtalo de nuevo.';
+    return t('concurrentLoan');
   }
-  return changeErrorMessage(
-    e,
-    'No pudimos guardar tu préstamo. Revisa los datos e inténtalo de nuevo.',
-  );
+  return changeErrorMessage(e, t('saveLoanFailed'));
 }
 
 export const deleteLoanErrorMessage = (e: unknown) =>
   isCase(e, 409, 'DEBT_HAS_PAYMENTS')
-    ? 'Esta deuda ya tiene abonos, así que no se puede eliminar ninguno de sus préstamos. Elimina primero sus abonos.'
-    : changeErrorMessage(e, 'No pudimos eliminar el préstamo. Inténtalo de nuevo en unos minutos.');
+    ? t('loanHasPayments')
+    : changeErrorMessage(e, t('deleteLoanFailed'));
 
 /** Al cargar el detalle: que la deuda ya no exista no se arregla reintentando. */
 export const debtDetailLoadFailure = (e: unknown): LoadFailure =>
@@ -150,7 +145,7 @@ export function parseDebtPayment(
   date: string,
   note: string,
 ): ParseResult<DebtPaymentData> {
-  if (!(Number(amount) > 0)) return { error: 'Escribe un valor mayor que cero.' };
+  if (!(Number(amount) > 0)) return { error: t('valueRequired') };
   const description = note.trim();
   return { data: { amount: Number(amount), date, ...(description ? { description } : {}) } };
 }
@@ -168,17 +163,14 @@ export const isDebtStale = (e: unknown) => hasCode(e, 'DEBT_SETTLED') || isResou
 export function saveDebtPaymentErrorMessage(e: unknown) {
   if (hasCode(e, 'IDEMPOTENCY_IN_PROGRESS')) return inProgressText('abono');
   if (hasCode(e, 'DEBT_PAYMENT_EXCEEDS_BALANCE')) {
-    return 'Ese abono es más de lo que debes. Revisa el valor e inténtalo con uno menor.';
+    return t('paymentTooHigh');
   }
   if (hasCode(e, 'DEBT_SETTLED')) return DEBT_SETTLED_MESSAGE;
   if (isResourceGone(e)) return LOAN_GONE_MESSAGE;
-  return changeErrorMessage(
-    e,
-    'No pudimos guardar tu abono. Revisa los datos e inténtalo de nuevo.',
-  );
+  return changeErrorMessage(e, t('saveDebtPaymentFailed'));
 }
 
 export const deleteDebtPaymentErrorMessage = (e: unknown) =>
   hasCode(e, 'DEBT_ALREADY_ACTIVE')
-    ? 'Ya tienes otra deuda activa con esta persona, así que no se puede volver a abrir esta. Salda o elimina primero la otra.'
-    : changeErrorMessage(e, 'No pudimos eliminar el abono. Inténtalo de nuevo en unos minutos.');
+    ? t('debtAlreadyActive')
+    : changeErrorMessage(e, t('deleteDebtPaymentFailed'));

@@ -1,3 +1,5 @@
+import { signedPesos } from '@/lib/utils/money';
+import { t } from '@/lib/domain/texts';
 import { AmountField } from '@/components/common/amount-field';
 import { DeleteDialog } from '@/components/cards/delete-dialog';
 import {
@@ -22,7 +24,6 @@ import {
   deleteFixedChargeErrorMessage,
   saveFixedChargeErrorMessage,
   onlyChanged,
-  perMonthText,
 } from '@/lib/domain/cards';
 import { useSaveSheet } from '@/lib/hooks/use-save-sheet';
 import { useState } from 'react';
@@ -70,11 +71,11 @@ export function FixedChargeSheet({ cardId, charge, onClose, onChanged }: Props) 
   return (
     <>
       <FormSheet
-        title={charge ? 'Editar cargo fijo' : 'Nuevo cargo fijo'}
+        title={charge ? t('editFixedCharge') : t('newFixedCharge')}
         onClose={onClose}
         notice={notice}
         saving={saving}
-        saveText="Guardar cargo fijo"
+        saveText={t('saveFixedCharge')}
         onSave={() => {
           void save();
         }}
@@ -86,27 +87,27 @@ export function FixedChargeSheet({ cardId, charge, onClose, onChanged }: Props) 
               disabled={saving}
               onPress={() => setConfirming(true)}
             >
-              <Text className="font-semibold text-destructive">Eliminar cargo fijo</Text>
+              <Text className="font-semibold text-destructive">{t('deleteFixedCharge')}</Text>
             </Button>
           ) : null
         }
       >
         <TextField
-          label="Descripción"
+          label={t('chargeDescription')}
           value={description}
           onChange={change(setDescription)}
-          placeholder="Ej: Netflix"
+          placeholder={t('chargeExample')}
         />
-        <Field label="Valor al mes">
+        <Field label={t('monthlyValue')}>
           <AmountField value={value} onChange={change(setValue)} className={FIELD_STYLE} />
         </Field>
-        <SwitchField label="Activo este mes" value={active} onChange={change(setActive)} />
+        <SwitchField label={t('activeThisMonth')} value={active} onChange={change(setActive)} />
       </FormSheet>
 
       {charge && confirming ? (
         <DeleteDialog
-          title="¿Eliminar este cargo fijo?"
-          detail={`${charge.description} · ${perMonthText(charge.value)}. Esta acción no se puede deshacer.`}
+          title={t('deleteChargeQuestion')}
+          detail={t('deleteChargeDetail')(charge.description, signedPesos(charge.value))}
           deleteItem={() => deleteFixedCharge(cardId, charge.id)}
           errorMessage={deleteFixedChargeErrorMessage}
           onCancel={() => setConfirming(false)}

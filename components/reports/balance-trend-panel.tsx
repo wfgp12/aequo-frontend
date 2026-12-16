@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { ChartLine } from '@/components/charts/chart-line';
 import { useChartTheme } from '@/components/charts/use-chart-theme';
 import { Button } from '@/components/ui/button';
@@ -12,8 +13,10 @@ type Props = {
 };
 
 /** "septiembre" o, si hace falta distinguir el año, "septiembre de 2025". */
-const fullName = (period: string, withYear: boolean) =>
-  `${monthName(Number(period.slice(5, 7)) - 1)}${withYear ? ` de ${period.slice(0, 4)}` : ''}`;
+function fullName(period: string, withYear: boolean) {
+  const name = monthName(Number(period.slice(5, 7)) - 1);
+  return withYear ? t('monthAndYear')(name, period.slice(0, 4)) : name;
+}
 
 /** Tarjeta "Evolución del balance" (RF-19): una línea con el balance de cada uno de los últimos 6 meses. */
 export function BalanceTrendPanel({ month }: Props) {
@@ -25,11 +28,11 @@ export function BalanceTrendPanel({ month }: Props) {
 
   return (
     <View className="gap-3 rounded-xl border border-border bg-card p-4">
-      <Text variant="large">Evolución del balance</Text>
-      <Text variant="muted">Últimos 6 meses hasta {fullName(to, false)}</Text>
+      <Text variant="large">{t('balanceTrend')}</Text>
+      <Text variant="muted">{t('lastSixMonths')(fullName(to, false))}</Text>
       {loading ? (
         <View className="items-center justify-center py-6">
-          <ActivityIndicator accessibilityLabel="Cargando evolución del balance" />
+          <ActivityIndicator accessibilityLabel={t('loadingTrend')} />
         </View>
       ) : error ? (
         <View className="items-center justify-center gap-4 py-6">
@@ -37,17 +40,20 @@ export function BalanceTrendPanel({ month }: Props) {
             {error}
           </Text>
           <Button variant="outline" onPress={retry}>
-            <Text>Reintentar</Text>
+            <Text>{t('retry')}</Text>
           </Button>
         </View>
       ) : report && report.points.length === 0 ? (
         <Text variant="muted" className="py-6 text-center">
-          No hay movimientos en estos meses.
+          {t('noTransactionsInMonths')}
         </Text>
       ) : report ? (
         <ChartLine
           data={report.points.map((p) => ({ label: shortMonth(p.period), value: p.balance }))}
-          description={`Evolución del balance de ${fullName(from, crossesYear)} a ${fullName(to, crossesYear)}`}
+          description={t('trendDescription')(
+            fullName(from, crossesYear),
+            fullName(to, crossesYear),
+          )}
           color={colors.series[1]}
           // Relleno de la tarjeta (p-4 + borde), como en las otras tarjetas
           marginExtra={34}

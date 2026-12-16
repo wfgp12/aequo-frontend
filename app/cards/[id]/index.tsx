@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { MonthSelector } from '@/components/common/month-selector';
 import { MonthDetail } from '@/components/cards/month-detail';
 import { CardPaymentSheet } from '@/components/cards/card-payment-sheet';
@@ -26,10 +27,10 @@ function CardActions({
   return (
     <>
       <Button className="min-h-14" onPress={() => onPay(card)}>
-        <Text className="font-semibold">Registrar un pago</Text>
+        <Text className="font-semibold">{t('addPayment')}</Text>
       </Button>
       <Button variant="outline" className="min-h-14" onPress={() => onEdit(card)}>
-        <Text className="font-semibold">Editar tarjeta</Text>
+        <Text className="font-semibold">{t('editCard')}</Text>
       </Button>
       <Button
         variant="outline"
@@ -41,7 +42,7 @@ function CardActions({
           })
         }
       >
-        <Text className="font-semibold">Ver cargos fijos</Text>
+        <Text className="font-semibold">{t('viewFixedCharges')}</Text>
       </Button>
     </>
   );
@@ -103,7 +104,7 @@ export default function CardDetail() {
       {isResourceGone ? null : <MonthSelector month={month} onChange={changeMonth} />}
 
       <ListState
-        loadingLabel="Cargando tu tarjeta"
+        loadingLabel={t('loadingCard')}
         loading={loading}
         failure={failure}
         onRetry={retry}

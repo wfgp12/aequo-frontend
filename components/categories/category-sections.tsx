@@ -1,7 +1,8 @@
+import { t } from '@/lib/domain/texts';
 import { AddButton, ListRow } from '@/components/cards/list-screen';
 import { Text } from '@/components/ui/text';
 import type { Category, TransactionType } from '@/lib/api/categories';
-import { transactionCountText } from '@/lib/domain/categories';
+import { categoryName } from '@/lib/domain/categories';
 import { View } from 'react-native';
 
 type Props = {
@@ -24,28 +25,28 @@ export function CategorySections({ type, categories, onEdit, onNew }: Props) {
 
   return (
     <>
-      <Title>TUS CATEGORÍAS</Title>
+      <Title>{t('ownSection')}</Title>
       {own.length === 0 ? (
         <Text variant="muted" className="py-4 text-center">
-          Todavía no tienes categorías propias.
+          {t('noOwnCategories')}
         </Text>
       ) : (
         own.map((c) => (
           <ListRow
             key={c.id}
             title={c.name}
-            detail={transactionCountText(c.entries)}
+            detail={t('transactionCount')(c.entries)}
             withArrow
             onPress={() => onEdit(c)}
           />
         ))
       )}
       <AddButton
-        text={`+ Nueva categoría de ${type === 'INCOME' ? 'ingreso' : 'egreso'}`}
+        text={t(type === 'INCOME' ? 'newIncomeCategory' : 'newExpenseCategory')}
         onPress={onNew}
       />
 
-      <Title>GENERALES</Title>
+      <Title>{t('generalSection')}</Title>
       {categories
         .filter((c) => c.isDefault)
         .map((c) => (
@@ -53,11 +54,11 @@ export function CategorySections({ type, categories, onEdit, onNew }: Props) {
             key={c.id}
             className="min-h-14 justify-center rounded-xl border border-border bg-card px-4 py-2"
           >
-            <Text>{c.name}</Text>
+            <Text>{categoryName(c)}</Text>
           </View>
         ))}
       <Text variant="muted" className="text-center text-xs">
-        Las categorías generales son de Aequo y no se pueden editar.
+        {t('generalNote')}
       </Text>
     </>
   );

@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { CategorySheet } from '@/components/categories/category-sheet';
 import { DeleteDialog } from '@/components/cards/delete-dialog';
 import { Button } from '@/components/ui/button';
@@ -35,7 +36,7 @@ export function EditCategorySheet({ category, onClose, onChanged }: Props) {
     create: () => Promise.resolve(),
     errorMessage: (e) =>
       isCase(e, 404, 'CATEGORY_NOT_FOUND')
-        ? 'Esta categoría ya no existe.'
+        ? t('categoryDoesNotExist')
         : saveCategoryErrorMessage(e),
     onChanged,
     onClose,
@@ -44,11 +45,11 @@ export function EditCategorySheet({ category, onClose, onChanged }: Props) {
   return (
     <>
       <CategorySheet
-        title="Editar categoría"
+        title={t('editCategory')}
         type={category.type}
         name={name}
-        onChangeName={(t) => {
-          setName(t);
+        onChangeName={(text) => {
+          setName(text);
           clearNotice();
         }}
         notice={notice}
@@ -64,13 +65,13 @@ export function EditCategorySheet({ category, onClose, onChanged }: Props) {
           disabled={saving}
           onPress={() => setConfirming(true)}
         >
-          <Text className="font-semibold text-destructive">Eliminar categoría</Text>
+          <Text className="font-semibold text-destructive">{t('deleteCategory')}</Text>
         </Button>
       </CategorySheet>
 
       {confirming ? (
         <DeleteDialog
-          title={`¿Eliminar "${category.name}"?`}
+          title={t('deleteCategoryQuestion')(category.name)}
           detail={deleteCategoryNotice(category.type, category.entries)}
           deleteItem={() => deleteCategory(category.id)}
           errorMessage={deleteCategoryErrorMessage}

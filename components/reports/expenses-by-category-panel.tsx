@@ -1,3 +1,5 @@
+import { spendingName } from '@/lib/domain/categories';
+import { t } from '@/lib/domain/texts';
 import { pesosLabel, useChartTheme } from '@/components/charts/use-chart-theme';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -22,11 +24,12 @@ type RowProps = {
 
 /** Una categoría: nombre y monto, con su barra (el porcentaje ya viene calculado por el backend). */
 function Row({ category, barColor, trackColor, onPress }: RowProps) {
+  const name = spendingName(category);
   const content = (
     <>
       <View className="flex-row items-center gap-2">
         <Text numberOfLines={1} className="flex-1">
-          {category.name}
+          {name}
         </Text>
         <Text>{pesosLabel(category.total)}</Text>
         {onPress ? <Text variant="muted">&gt;</Text> : null}
@@ -44,7 +47,7 @@ function Row({ category, barColor, trackColor, onPress }: RowProps) {
       </View>
     </>
   );
-  const label = `${category.name}, ${pesosLabel(category.total)}`;
+  const label = `${name}, ${pesosLabel(category.total)}`;
 
   return onPress ? (
     <Pressable
@@ -70,13 +73,11 @@ export function ExpensesByCategoryPanel({ onSelectCategory, ...period }: Props) 
 
   return (
     <View className="gap-3 rounded-xl border border-border bg-card p-4">
-      <Text variant="large">Egresos por categoría</Text>
-      {hasExpenses && onSelectCategory ? (
-        <Text variant="muted">Toca una categoría para ver sus movimientos</Text>
-      ) : null}
+      <Text variant="large">{t('expensesByCategory')}</Text>
+      {hasExpenses && onSelectCategory ? <Text variant="muted">{t('tapCategory')}</Text> : null}
       {loading ? (
         <View className="items-center justify-center py-6">
-          <ActivityIndicator accessibilityLabel="Cargando egresos por categoría" />
+          <ActivityIndicator accessibilityLabel={t('loadingExpensesByCategory')} />
         </View>
       ) : error ? (
         <View className="items-center justify-center gap-4 py-6">
@@ -84,12 +85,12 @@ export function ExpensesByCategoryPanel({ onSelectCategory, ...period }: Props) 
             {error}
           </Text>
           <Button variant="outline" onPress={retry}>
-            <Text>Reintentar</Text>
+            <Text>{t('retry')}</Text>
           </Button>
         </View>
       ) : report && !hasExpenses ? (
         <Text variant="muted" className="py-6 text-center">
-          No hay egresos en este periodo.
+          {t('noExpenses')}
         </Text>
       ) : report ? (
         report.categories.map((c, i) => (
@@ -101,7 +102,7 @@ export function ExpensesByCategoryPanel({ onSelectCategory, ...period }: Props) 
             // "Sin categoría" no tiene movimientos que listar por id: no es botón
             onPress={
               onSelectCategory && c.categoryId !== null
-                ? () => onSelectCategory(c.categoryId as string, c.name)
+                ? () => onSelectCategory(c.categoryId as string, spendingName(c))
                 : undefined
             }
           />

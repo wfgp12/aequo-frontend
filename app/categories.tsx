@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { EditCategorySheet } from '@/components/categories/edit-category-sheet';
 import { NewCategorySheet } from '@/components/categories/new-category-sheet';
 import { CategorySections } from '@/components/categories/category-sections';
@@ -8,8 +9,8 @@ import { useCategories } from '@/lib/hooks/use-categories';
 import { useState } from 'react';
 
 const TYPES: { value: TransactionType; label: string }[] = [
-  { value: 'EXPENSE', label: 'Egresos' },
-  { value: 'INCOME', label: 'Ingresos' },
+  { value: 'EXPENSE', label: t('expensePlural') },
+  { value: 'INCOME', label: t('incomePlural') },
 ];
 
 /**
@@ -24,9 +25,9 @@ export default function Categories() {
 
   return (
     <ListScreen
-      title="Mis categorías"
+      title={t('myCategories')}
       header={<PillSelector options={TYPES} value={type} onSelect={setType} />}
-      loadingLabel="Cargando tus categorías"
+      loadingLabel={t('loadingMyCategories')}
       loading={loading}
       failure={failure}
       onRetry={reload}

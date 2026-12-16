@@ -1,3 +1,4 @@
+import { t } from '@/lib/domain/texts';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { isApiStatus, isResourceGone } from '@/lib/domain/errors';
@@ -64,7 +65,7 @@ export function DeleteDialog({
 
           <View className="mt-4 flex-row gap-3">
             <Button variant="outline" className="flex-1" onPress={onCancel} disabled={deleting}>
-              <Text>Cancelar</Text>
+              <Text>{t('cancel')}</Text>
             </Button>
             <Button
               variant="destructive"
@@ -74,7 +75,7 @@ export function DeleteDialog({
               }}
               disabled={deleting}
             >
-              {deleting ? <ActivityIndicator /> : <Text>Eliminar</Text>}
+              {deleting ? <ActivityIndicator /> : <Text>{t('remove')}</Text>}
             </Button>
           </View>
 
