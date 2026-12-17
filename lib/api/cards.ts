@@ -200,6 +200,14 @@ export function createPurchase(cardId: string, data: PurchaseData, idempotencyKe
   });
 }
 
+/** GET /cards/:cardId/purchases?type=PURCHASE: solo las compras (sin avances), en el orden del backend. */
+export async function listPurchases(cardId: string): Promise<CreditPurchase[]> {
+  const { items } = await authenticatedRequest<{ items: CreditPurchase[] }>(
+    `/cards/${cardId}/purchases?type=PURCHASE`,
+  );
+  return items;
+}
+
 /** POST /cards/:cardId/cash-advances, con clave de idempotencia. Además crea el dinero recibido en efectivo. */
 export function createCashAdvance(cardId: string, data: CashAdvanceData, idempotencyKey: string) {
   return authenticatedRequest<CreditPurchase>(`/cards/${cardId}/cash-advances`, {

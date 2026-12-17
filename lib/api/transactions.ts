@@ -52,6 +52,8 @@ export type TransactionFilters = {
   from?: string;
   /** Fecha final, incluida (YYYY-MM-DD). */
   to?: string;
+  /** Solo ingresos o solo egresos. */
+  type?: TransactionType;
   limit?: number;
   /** Cursor opaco que devolvió la página anterior. */
   cursor?: string;

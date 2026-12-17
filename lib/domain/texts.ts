@@ -15,6 +15,7 @@ const THINGS = {
   pago: 'payment',
   avance: 'cash advance',
   'cargo fijo': 'fixed charge',
+  'gasto fijo': 'fixed expense',
 };
 
 /** Lo que se puede guardar, con el nombre que se interpola en la frase en español. */
@@ -129,6 +130,7 @@ const DICTIONARY = {
   loans: { es: 'Préstamos', en: 'Loans' },
   myCategories: { es: 'Mis categorías', en: 'My categories' },
   myProfile: { es: 'Mi perfil', en: 'My profile' },
+  budget: { es: 'Presupuesto', en: 'Budget' },
 
   // Registro: encabezado, monto y categoría
   newExpense: { es: 'Nuevo egreso', en: 'New expense' },
@@ -1128,6 +1130,198 @@ const DICTIONARY = {
     en: (name: string) => `Delete "${name}"?`,
   },
   deleteCategoryNotice: { es: categoryNoticeEs, en: categoryNoticeEn },
+
+  // Presupuesto: pantalla principal
+  loadingBudget: { es: 'Cargando tu presupuesto', en: 'Loading your budget' },
+  budgetLoadFailed: {
+    es: 'No pudimos cargar tu presupuesto. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load your budget. Please try again in a few minutes.",
+  },
+  loadingFixedExpenses: { es: 'Cargando tus gastos fijos', en: 'Loading your fixed expenses' },
+  fixedExpensesLoadFailed: {
+    es: 'No pudimos cargar tus gastos fijos. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load your fixed expenses. Please try again in a few minutes.",
+  },
+  leftToPay: { es: 'Te falta pagar', en: 'Left to pay' },
+  nothingPending: {
+    es: 'No tienes nada pendiente este mes.',
+    en: 'You have nothing pending this month.',
+  },
+  unpaidFixedExpenses: { es: 'Gastos fijos sin pagar', en: 'Unpaid fixed expenses' },
+  cardsEstimate: { es: 'Tarjetas (estimado)', en: 'Cards (estimate)' },
+  upToDate: { es: 'Al día', en: 'Up to date' },
+  fixedExpenses: { es: 'Gastos fijos', en: 'Fixed expenses' },
+  noFixedExpenses: {
+    es: 'No tienes gastos fijos en este mes. Los de otros meses no se copian.',
+    en: "You don't have fixed expenses this month. Those from other months aren't copied.",
+  },
+  addFixedExpense: { es: '+ Agregar gasto fijo', en: '+ Add fixed expense' },
+  paid: { es: 'Pagado', en: 'Paid' },
+  paidByCard: { es: 'Pagado con tarjeta', en: 'Paid by card' },
+  paidEstimate: {
+    es: (amount: string) => `Pagado · estimado ${amount}`,
+    en: (amount: string) => `Paid · estimate ${amount}`,
+  },
+  paidByCardEstimate: {
+    es: (amount: string) => `Pagado con tarjeta · estimado ${amount}`,
+    en: (amount: string) => `Paid by card · estimate ${amount}`,
+  },
+  estimatePending: { es: 'Estimado · pendiente', en: 'Estimate · pending' },
+  noBudgetCategories: {
+    es: 'Todavía no hay gastos ni límites en este mes.',
+    en: 'There are no expenses or limits this month yet.',
+  },
+  noLimit: { es: 'Sin límite', en: 'No limit' },
+  overBy: {
+    es: (amount: string) => `Te pasaste por ${amount}`,
+    en: (amount: string) => `Over by ${amount}`,
+  },
+  projectedAmount: {
+    es: (amount: string) => `Proyectado: ${amount}`,
+    en: (amount: string) => `Projected: ${amount}`,
+  },
+  spentOfLimit: {
+    es: (spent: string, limit: string) => `gastado ${spent} de ${limit}`,
+    en: (spent: string, limit: string) => `spent ${spent} of ${limit}`,
+  },
+  spentAmount: {
+    es: (spent: string) => `gastado ${spent}`,
+    en: (spent: string) => `spent ${spent}`,
+  },
+  budgeted: { es: 'Presupuestado', en: 'Budgeted' },
+  spent: { es: 'Gastado', en: 'Spent' },
+  projected: { es: 'Proyectado', en: 'Projected' },
+  editLimits: { es: 'Editar límites por categoría', en: 'Edit category limits' },
+
+  // Presupuesto: límites por categoría
+  categoryLimits: { es: 'Límites por categoría', en: 'Category limits' },
+  limitsHelp: { es: 'Cada mes tiene sus propios límites.', en: 'Each month has its own limits.' },
+  limitsFallback: {
+    es: 'Sin límite propio se usa la suma de tus gastos fijos.',
+    en: 'With no limit of its own, the total of your fixed expenses is used.',
+  },
+  loadingLimits: { es: 'Cargando tus límites', en: 'Loading your limits' },
+  limitsLoadFailed: {
+    es: 'No pudimos cargar tus límites. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load your limits. Please try again in a few minutes.",
+  },
+  noExpenseCategories: {
+    es: 'Todavía no tienes categorías de egresos.',
+    en: "You don't have any expense categories yet.",
+  },
+  limitOf: {
+    es: (name: string) => `Límite de ${name}`,
+    en: (name: string) => `${name} limit`,
+  },
+  monthLimit: { es: 'Límite del mes', en: "Month's limit" },
+  removeLimit: { es: 'Quitar límite', en: 'Remove limit' },
+  removeLimitQuestion: { es: '¿Quitar este límite?', en: 'Remove this limit?' },
+  removeLimitDetail: {
+    es: (name: string, month: string) =>
+      `${name} quedará sin límite en ${month}. Tus gastos no se borran.`,
+    en: (name: string, month: string) =>
+      `${name} will have no limit in ${month}. Your expenses aren't deleted.`,
+  },
+  saveLimitFailed: {
+    es: 'No pudimos guardar el límite. Revisa el valor e inténtalo de nuevo.',
+    en: "We couldn't save the limit. Check the amount and try again.",
+  },
+  removeLimitFailed: {
+    es: 'No pudimos quitar el límite. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't remove the limit. Please try again in a few minutes.",
+  },
+
+  // Presupuesto: hoja del gasto fijo
+  fixedExpense: { es: 'Gasto fijo', en: 'Fixed expense' },
+  expenseExample: { es: 'Ej: Arriendo', en: 'E.g. Rent' },
+  chooseCategory: { es: 'Elegir categoría', en: 'Choose category' },
+  estimatedMonthly: { es: 'Valor estimado mensual', en: 'Estimated monthly amount' },
+  fixedExpenseNote: {
+    es: 'Los cargos fijos de tus tarjetas ya se cuentan en Tarjetas y los abonos se registran en Préstamos: no los agregues aquí.',
+    en: "Your cards' fixed charges are already counted in Cards, and payments are recorded in Loans: don't add them here.",
+  },
+  markAsPaid: { es: 'Marcar como pagado', en: 'Mark as paid' },
+  removeFromMonth: { es: 'Quitar de este mes', en: 'Remove from this month' },
+  expenseNameRequired: { es: 'Escribe el nombre del gasto.', en: 'Enter the expense name.' },
+  categoryRequired: { es: 'Elige una categoría.', en: 'Choose a category.' },
+  obligationGone: {
+    es: 'Este gasto fijo ya no existe.',
+    en: 'This fixed expense no longer exists.',
+  },
+  removeExpenseQuestion: { es: '¿Quitar este gasto fijo?', en: 'Remove this fixed expense?' },
+  removeExpenseDetail: {
+    es: (name: string, month: string) =>
+      `Se quitará "${name}" de ${month}. No se borra ningún gasto ya registrado.`,
+    en: (name: string, month: string) =>
+      `"${name}" will be removed from ${month}. No expense you already recorded is deleted.`,
+  },
+  removeExpenseFailed: {
+    es: 'No pudimos quitar el gasto fijo. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't remove the fixed expense. Please try again in a few minutes.",
+  },
+
+  // Presupuesto: marcar como pagado y deshacer
+  howDidYouPayIt: { es: '¿Cómo lo pagaste?', en: 'How did you pay?' },
+  payNow: { es: 'Registrar el pago ahora', en: 'Record the payment now' },
+  payNoted: { es: 'Ya lo anoté en Movimientos', en: 'I already noted it in Transactions' },
+  payByCard: { es: 'Lo pagué con tarjeta de crédito', en: 'I paid with a credit card' },
+  payNotedHelp: {
+    es: 'Si ya lo anotaste, elígelo para no contarlo dos veces.',
+    en: "If you already noted it, choose it so it isn't counted twice.",
+  },
+  amountPaid: { es: 'Valor pagado', en: 'Amount paid' },
+  paymentMethodRequired: { es: 'Elige cómo pagaste.', en: 'Choose how you paid.' },
+  dateRequired: { es: 'Elige la fecha.', en: 'Choose the date.' },
+  loadingPurchases: { es: 'Cargando tus compras', en: 'Loading your purchases' },
+  pickerLoadFailed: {
+    es: 'No pudimos cargar la lista. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load the list. Please try again in a few minutes.",
+  },
+  noExpensesToChoose: {
+    es: 'No hay gastos anotados para elegir.',
+    en: 'There are no recorded expenses to choose from.',
+  },
+  noCardsToChoose: {
+    es: 'No tienes tarjetas. Regístrala en Tarjetas.',
+    en: "You don't have any cards. Add one in Cards.",
+  },
+  noPurchases: {
+    es: 'Esta tarjeta no tiene compras. Regístrala en Tarjetas.',
+    en: 'This card has no purchases. Add one in Cards.',
+  },
+  seeMore: { es: 'Ver más', en: 'See more' },
+  alreadyPaid: {
+    es: 'Este gasto fijo ya está pagado. Para cambiar el pago, primero deshazlo.',
+    en: 'This fixed expense is already paid. To change the payment, undo it first.',
+  },
+  expenseInUse: {
+    es: 'Con este gasto ya pagaste otro gasto fijo. Elige otro o registra uno nuevo.',
+    en: 'You already used this expense to pay another fixed expense. Choose another one or record a new one.',
+  },
+  chosenTransactionGone: {
+    es: 'Este movimiento ya no existe. Elige otro.',
+    en: 'This transaction no longer exists. Choose another one.',
+  },
+  chosenPurchaseGone: {
+    es: 'Esta compra ya no existe. Elige otra.',
+    en: 'This purchase no longer exists. Choose another one.',
+  },
+  undoPayment: { es: 'Deshacer el pago', en: 'Undo payment' },
+  undoPaymentQuestion: { es: '¿Deshacer el pago?', en: 'Undo the payment?' },
+  undoDetailTransaction: {
+    es: (name: string) =>
+      `"${name}" quedará pendiente. El gasto no se borra: sigue en Movimientos. Si no lo hiciste, elimínalo allí.`,
+    en: (name: string) =>
+      `"${name}" will go back to pending. The expense isn't deleted: it stays in Transactions. If you didn't make it, delete it there.`,
+  },
+  undoDetailCard: {
+    es: (name: string) => `"${name}" quedará pendiente. La compra con tarjeta no se borra.`,
+    en: (name: string) => `"${name}" will go back to pending. The card purchase isn't deleted.`,
+  },
+  undoPaymentFailed: {
+    es: 'No pudimos deshacer el pago. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't undo the payment. Please try again in a few minutes.",
+  },
 };
 
 // Aquí tsc comprueba que cada clave tenga todos los idiomas y del mismo tipo que el español (CA-RF47-05)

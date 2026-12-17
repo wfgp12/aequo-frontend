@@ -4,7 +4,8 @@ import { Pressable, View } from 'react-native';
 
 type Props<T extends string> = {
   options: { value: T; label: string }[];
-  value: T;
+  /** La opción elegida; null mientras no hay ninguna. */
+  value: T | null;
   onSelect: (value: T) => void;
 };
 
