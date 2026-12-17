@@ -12,6 +12,10 @@ type Props = {
   deleteItem: () => Promise<void>;
   /** Mensaje para un fallo del backend o de la red (el 401 y el "ya no existe" no llegan aquí). */
   errorMessage: (e: unknown) => string;
+  /** El texto del botón que confirma; por defecto "Eliminar". */
+  confirmText?: string;
+  /** Con true, el gesto "atrás" no cierra el diálogo mientras la acción sigue en curso. */
+  lockWhileDeleting?: boolean;
   onCancel: () => void;
   /** Ya no existe (se eliminó ahora o ya estaba eliminado). */
   onDeleted: () => void;
@@ -23,6 +27,8 @@ export function DeleteDialog({
   detail,
   deleteItem,
   errorMessage,
+  confirmText = t('remove'),
+  lockWhileDeleting = false,
   onCancel,
   onDeleted,
 }: Props) {
@@ -51,7 +57,13 @@ export function DeleteDialog({
   }
 
   return (
-    <Modal transparent animationType="fade" onRequestClose={onCancel}>
+    <Modal
+      transparent
+      animationType="fade"
+      onRequestClose={() => {
+        if (!(lockWhileDeleting && deleting)) onCancel();
+      }}
+    >
       <View className="flex-1 items-center justify-center bg-black/50 px-6">
         <View
           accessibilityViewIsModal
@@ -75,7 +87,7 @@ export function DeleteDialog({
               }}
               disabled={deleting}
             >
-              {deleting ? <ActivityIndicator /> : <Text>{t('remove')}</Text>}
+              {deleting ? <ActivityIndicator /> : <Text>{confirmText}</Text>}
             </Button>
           </View>
 

@@ -2,6 +2,7 @@ import { t } from '@/lib/domain/texts';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { LoadFailure } from '@/lib/hooks/use-remote-list';
+import { cn } from '@/lib/utils/utils';
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
@@ -110,10 +111,14 @@ export function ListRow({
   right,
   rightLabel,
   withArrow,
+  selected,
   onPress,
 }: {
   title: string;
-  detail: string;
+  /** Una línea pequeña bajo el título; sin ella, la fila lleva solo el título. */
+  detail?: string;
+  /** Para las listas donde se elige una fila: la elegida se anuncia como seleccionada y se resalta. */
+  selected?: boolean;
   /** Un valor a la derecha (un saldo) y cómo lo dice el lector de pantalla: "Saldo $ 550.000". */
   right?: string;
   rightLabel?: string;
@@ -124,15 +129,26 @@ export function ListRow({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${title}, ${detail}${right ? `, ${rightLabel ?? right}` : ''}`}
+      accessibilityLabel={[title, detail, right ? (rightLabel ?? right) : undefined]
+        .filter((part) => part !== undefined)
+        .join(', ')}
+      accessibilityState={selected === undefined ? undefined : { selected }}
       onPress={onPress}
-      className="min-h-14 flex-row items-center gap-3 rounded-xl border border-border bg-card px-4 py-2"
+      className={cn(
+        'min-h-14 flex-row items-center gap-3 rounded-xl border border-border bg-card px-4 py-2',
+        selected && 'border-foreground',
+      )}
     >
       <View className="flex-1">
         <Text className="font-semibold">{title}</Text>
-        <Text variant="muted">{detail}</Text>
+        {detail === undefined ? null : <Text variant="muted">{detail}</Text>}
       </View>
       {right ? <Text className="font-semibold">{right}</Text> : null}
+      {selected ? (
+        <Text className="text-xl font-semibold" importantForAccessibility="no-hide-descendants">
+          ✓
+        </Text>
+      ) : null}
       {withArrow ? (
         <Text variant="muted" className="text-xl">
           ›

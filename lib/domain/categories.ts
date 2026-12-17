@@ -36,8 +36,9 @@ export function categoryName({ name, systemKey }: { name: string; systemKey?: Sy
 }
 
 /** El nombre de un gasto de los reportes, donde `categoryId: null` es lo que no tiene categoría. */
-export const spendingName = (spending: CategorySpending) =>
-  spending.categoryId === null ? t('noCategory') : categoryName(spending);
+export const spendingName = (
+  spending: Pick<CategorySpending, 'categoryId' | 'name' | 'systemKey'>,
+) => (spending.categoryId === null ? t('noCategory') : categoryName(spending));
 
 /** Un texto que es exactamente el nombre de una categoría general (la descripción por defecto de una compra). */
 export function translatedGeneralName(text: string) {

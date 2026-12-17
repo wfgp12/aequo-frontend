@@ -26,6 +26,8 @@ type Props = Omit<FrameProps, 'children'> & {
   saving: boolean;
   saveText: string;
   onSave: () => void;
+  /** Deshabilita "Guardar" sin mostrar el indicador (por ejemplo, cuando lo que se edita ya no existe). */
+  saveDisabled?: boolean;
   /** Los campos del formulario. */
   children: ReactNode;
   /** Botones y notas que van después de "Guardar" (solo al editar). */
@@ -61,30 +63,35 @@ export function SheetFrame({ title, onClose, children }: FrameProps) {
   );
 }
 
-/** Hoja de formulario sobre la lista: "Volver", los campos, el aviso y el botón de guardar con su indicador. */
-export function FormSheet({
-  title,
-  onClose,
+/** El aviso y el botón de guardar con su indicador: el final de un formulario dentro de una hoja. */
+export function FormFooter({
   notice,
   saving,
   saveText,
   onSave,
-  children,
-  actions,
-}: Props & { children: ReactNode }) {
+  saveDisabled = false,
+}: Pick<Props, 'notice' | 'saving' | 'saveText' | 'onSave' | 'saveDisabled'>) {
   return (
-    <SheetFrame title={title} onClose={onClose}>
-      {children}
-
+    <>
       {notice ? (
         <Text variant="muted" role="alert" className="mt-4 text-center text-xs text-destructive">
           {notice}
         </Text>
       ) : null}
 
-      <Button className="mt-4 h-[50px] w-full" disabled={saving} onPress={onSave}>
+      <Button className="mt-4 h-[50px] w-full" disabled={saving || saveDisabled} onPress={onSave}>
         {saving ? <ActivityIndicator /> : <Text className="font-semibold">{saveText}</Text>}
       </Button>
+    </>
+  );
+}
+
+/** Hoja de formulario sobre la lista: "Volver", los campos, el aviso y el botón de guardar con su indicador. */
+export function FormSheet({ title, onClose, children, actions, ...footer }: Props) {
+  return (
+    <SheetFrame title={title} onClose={onClose}>
+      {children}
+      <FormFooter {...footer} />
       {actions}
     </SheetFrame>
   );

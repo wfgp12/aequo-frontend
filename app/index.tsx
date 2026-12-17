@@ -50,6 +50,11 @@ export default function Home() {
             <Text>{t('loans')}</Text>
           </Button>
         </Link>
+        <Link href="/budget" asChild>
+          <Button variant="outline">
+            <Text>{t('budget')}</Text>
+          </Button>
+        </Link>
         <Link href="/categories" asChild>
           <Button variant="outline">
             <Text>{t('myCategories')}</Text>

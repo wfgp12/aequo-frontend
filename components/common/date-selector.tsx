@@ -15,20 +15,23 @@ const OPTIONS: { value: Mode; label: string }[] = [
 ];
 
 type Props = {
-  /** Fecha elegida, en formato YYYY-MM-DD. */
+  /** Fecha elegida, en formato YYYY-MM-DD; vacía si todavía no hay ninguna (no se marca ninguna opción). */
   date: string;
   onChange: (iso: string) => void;
+  /** El mes (YYYY-MM) con que abre el calendario cuando no hay fecha elegida. */
+  initialMonth?: string;
 };
 
-function initialMode(date: string): Mode {
+function initialMode(date: string): Mode | null {
+  if (date === '') return null;
   if (date === today()) return 'today';
   if (date === yesterday()) return 'yesterday';
   return 'other';
 }
 
 /** Hoy, ayer u otra fecha con calendario, con la fecha elegida en letras debajo. */
-export function DateSelector({ date, onChange }: Props) {
-  const [mode, setMode] = useState<Mode>(() => initialMode(date));
+export function DateSelector({ date, onChange, initialMonth }: Props) {
+  const [mode, setMode] = useState<Mode | null>(() => initialMode(date));
 
   function select(next: Mode) {
     setMode(next);
@@ -39,12 +42,14 @@ export function DateSelector({ date, onChange }: Props) {
   return (
     <View>
       <PillSelector options={OPTIONS} value={mode} onSelect={select} />
-      <Text variant="muted" className="mt-3 text-xs">
-        {longDate(date)}
-      </Text>
+      {date ? (
+        <Text variant="muted" className="mt-3 text-xs">
+          {longDate(date)}
+        </Text>
+      ) : null}
       {mode === 'other' ? (
         <View className="mt-3">
-          <Calendar value={date} onSelect={onChange} />
+          <Calendar value={date} onSelect={onChange} initialMonth={initialMonth} />
         </View>
       ) : null}
     </View>

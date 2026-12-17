@@ -1,19 +1,21 @@
 import { t } from '@/lib/domain/texts';
 import { Text } from '@/components/ui/text';
-import { toIsoDate, fromIsoDate, longDate, monthName } from '@/lib/utils/dates';
+import { toIsoDate, fromIsoDate, longDate, monthName, currentMonth } from '@/lib/utils/dates';
 import { cn } from '@/lib/utils/utils';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 type Props = {
-  /** Fecha elegida, en formato YYYY-MM-DD. */
+  /** Fecha elegida, en formato YYYY-MM-DD; vacía si todavía no hay ninguna (no se resalta ningún día). */
   value: string;
   onSelect: (iso: string) => void;
+  /** El mes (YYYY-MM) con que abre cuando no hay fecha elegida; por defecto, el mes de hoy. */
+  initialMonth?: string;
 };
 
 /** Calendario mensual simple (semana desde el lunes), igual en web, Android e iPhone y sin dependencias. */
-export function Calendar({ value, onSelect }: Props) {
-  const selectedDate = fromIsoDate(value);
+export function Calendar({ value, onSelect, initialMonth = currentMonth() }: Props) {
+  const selectedDate = fromIsoDate(value || `${initialMonth}-01`);
   const [year, setYear] = useState(selectedDate.getFullYear());
   const [month, setMonth] = useState(selectedDate.getMonth());
 
