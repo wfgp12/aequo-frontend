@@ -1479,6 +1479,45 @@ const DICTIONARY = {
     es: 'Este mes tus ingresos no alcanzan para todos los aportes: solo se descuenta lo que ingresó.',
     en: "This month your income isn't enough to cover every contribution: only what came in is deducted.",
   },
+  indicatorsTitle: { es: 'Indicadores del mes', en: "This month's indicators" },
+  loadingIndicators: { es: 'Cargando tus indicadores', en: 'Loading your indicators' },
+  indicatorsLoadFailed: {
+    es: 'No pudimos cargar tus indicadores. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load your indicators. Try again in a few minutes.",
+  },
+  deductedContributions: { es: 'Aportes descontados', en: 'Contributions deducted' },
+  contributionsNote: {
+    es: 'Los aportes de seguridad social se descuentan de tu ingreso propio. Los porcentajes se calculan sobre tu ingreso neto. Ya están tomados en cuenta: no necesitas registrarlos como egreso.',
+    en: "Your social security contributions are deducted from your own income. Percentages are based on your net income. They are already counted: you don't need to record them as an expense.",
+  },
+  moneyOut: { es: 'Lo que salió', en: 'Money out' },
+  moneyOutHelp: {
+    es: 'Incluye lo que pagaste de tarjetas y a tus deudas.',
+    en: 'Includes what you paid on cards and toward your debts.',
+  },
+  leftThisMonth: { es: 'Te quedó este mes', en: 'Left this month' },
+  indicatorsSavingsNote: {
+    es: 'Aquí tu ahorro se calcula con tu ingreso neto. En «Meta de ahorro» se calcula con tu ingreso sin aportes.',
+    en: 'Here your savings are calculated with your net income. In "Savings goal" they are calculated with your income before contributions.',
+  },
+  spentOfIncome: { es: 'Gastado de tu ingreso', en: 'Spent of your income' },
+  savedOfIncome: { es: 'Ahorrado de tu ingreso', en: 'Saved of your income' },
+  overspentMonth: {
+    es: 'Este mes gastaste más de lo que ganaste.',
+    en: 'This month you spent more than you earned.',
+  },
+  noBaseForPercentages: {
+    es: 'Sin ingreso este mes, no podemos calcular los porcentajes.',
+    en: "With no income this month, we can't calculate the percentages.",
+  },
+  receivedNote: {
+    es: 'Préstamos y avances. No cuenta como ingreso propio.',
+    en: 'Loans and advances. It does not count as your own income.',
+  },
+  percentValue: {
+    es: (value: number) => `${value} %`,
+    en: (value: number) => `${value}%`,
+  },
 };
 
 // Aquí tsc comprueba que cada clave tenga todos los idiomas y del mismo tipo que el español (CA-RF47-05)
