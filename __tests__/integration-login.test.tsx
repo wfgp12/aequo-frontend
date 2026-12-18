@@ -4,6 +4,7 @@ import Login from '@/app/login';
 import Profile from '@/app/profile';
 import { signInWithGoogle } from '@/lib/session/google-sign-in';
 import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { fetchWithGeneration, withoutGeneration } from './helpers/generation-fetch';
 
 // Flujo completo de inicio de sesión (paquete 1.1.5). Se simulan solo los bordes del sistema:
 // Firebase/Google (la verificación del token), el backend (fetch) y el almacenamiento.
@@ -45,7 +46,8 @@ describe('Flujo de inicio de sesión (integración)', () => {
 
   it('éxito: sin sesión muestra el login, entra con Google y llega a la vista principal', async () => {
     jest.mocked(signInWithGoogle).mockResolvedValue('id-token-firebase');
-    fetchMock.mockResolvedValue(
+    fetchWithGeneration(
+      fetchMock,
       response(200, { accessToken: 'jwt-propio', expiresIn: 86400, user }),
     );
     await renderRouter(routes, { initialUrl: '/' });
@@ -58,9 +60,10 @@ describe('Flujo de inicio de sesión (integración)', () => {
     expect(await screen.findByText('Hola, Ana Prueba')).toBeOnTheScreen();
     expect(screen.queryByText('Continuar con Google')).toBeNull();
 
-    // El backend recibió el ID Token de Firebase una sola vez, y la app guardó su propio JWT
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const [url, init] = fetchMock.mock.calls[0];
+    // El backend recibió el ID Token de Firebase una sola vez, y la app guardó su propio JWT. Ya con sesión, la app
+    // pide además la generación de ingresos recurrentes (CA-RF44-F01): no cuenta como llamada del inicio de sesión.
+    expect(withoutGeneration(fetchMock)).toHaveLength(1);
+    const [url, init] = withoutGeneration(fetchMock)[0];
     expect(url).toMatch(/\/auth\/login$/);
     expect(JSON.parse(init.body)).toEqual({ idToken: 'id-token-firebase' });
     expect(JSON.parse(mockStore.get('session') as string).accessToken).toBe('jwt-propio');
@@ -111,11 +114,13 @@ describe('Flujo de inicio de sesión (integración)', () => {
 
   it('con una sesión guardada y vigente abre directo la vista principal', async () => {
     sessionSaved(Date.now() + 60_000);
+    fetchWithGeneration(fetchMock, response(200, user));
     await renderRouter(routes, { initialUrl: '/' });
 
     expect(await screen.findByText('Hola, Ana Prueba')).toBeOnTheScreen();
     expect(screen.queryByText('Continuar con Google')).toBeNull();
-    expect(fetchMock).not.toHaveBeenCalled();
+    // Abrir con sesión no vuelve a iniciar sesión ni pide nada más (la generación de ingresos recurrentes es de la app)
+    expect(withoutGeneration(fetchMock)).toHaveLength(0);
   });
 
   it('con una sesión guardada pero vencida vuelve al login y la descarta', async () => {
@@ -129,7 +134,7 @@ describe('Flujo de inicio de sesión (integración)', () => {
 
   it('cerrar sesión vuelve al login y borra la sesión guardada', async () => {
     sessionSaved(Date.now() + 60_000);
-    fetchMock.mockResolvedValue(response(200, user));
+    fetchWithGeneration(fetchMock, response(200, user));
     await renderRouter(routes, { initialUrl: '/' });
 
     await fireEvent.press(await screen.findByText('Mi perfil'));

@@ -1,5 +1,6 @@
 import { t } from '@/lib/domain/texts';
 import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils/utils';
 import type { ReactNode } from 'react';
@@ -8,7 +9,6 @@ import {
   Modal,
   Pressable,
   ScrollView,
-  Switch,
   TextInput,
   View,
   type TextInputProps,
@@ -28,6 +28,8 @@ type Props = Omit<FrameProps, 'children'> & {
   onSave: () => void;
   /** Deshabilita "Guardar" sin mostrar el indicador (por ejemplo, cuando lo que se edita ya no existe). */
   saveDisabled?: boolean;
+  /** El aviso no es un error (por ejemplo, "Configuración guardada"): se ve con el color del texto normal. */
+  noticeIsNeutral?: boolean;
   /** Los campos del formulario. */
   children: ReactNode;
   /** Botones y notas que van después de "Guardar" (solo al editar). */
@@ -70,16 +72,30 @@ export function FormFooter({
   saveText,
   onSave,
   saveDisabled = false,
-}: Pick<Props, 'notice' | 'saving' | 'saveText' | 'onSave' | 'saveDisabled'>) {
+  noticeIsNeutral = false,
+}: Pick<Props, 'notice' | 'saving' | 'saveText' | 'onSave' | 'saveDisabled' | 'noticeIsNeutral'>) {
   return (
     <>
       {notice ? (
-        <Text variant="muted" role="alert" className="mt-4 text-center text-xs text-destructive">
+        <Text
+          variant="muted"
+          role="alert"
+          className={cn(
+            'mt-4 text-center text-xs',
+            noticeIsNeutral ? 'text-foreground' : 'text-destructive',
+          )}
+        >
           {notice}
         </Text>
       ) : null}
 
-      <Button className="mt-4 h-[50px] w-full" disabled={saving || saveDisabled} onPress={onSave}>
+      <Button
+        className="mt-4 h-[50px] w-full"
+        // Sin esto el botón pierde su nombre mientras muestra el indicador de guardado
+        accessibilityLabel={saveText}
+        disabled={saving || saveDisabled}
+        onPress={onSave}
+      >
         {saving ? <ActivityIndicator /> : <Text className="font-semibold">{saveText}</Text>}
       </Button>
     </>
@@ -138,15 +154,45 @@ export function TextField({
   );
 }
 
+/** Un campo que se elige en otra vista: una fila que la abre y muestra lo elegido (o su ayuda, en gris). */
+export function SelectField({
+  label,
+  value,
+  isPlaceholder,
+  onPress,
+}: {
+  label: string;
+  value: string;
+  /** Todavía no hay nada elegido: `value` es la ayuda. */
+  isPlaceholder?: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Field label={label}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${label}, ${value}`}
+        onPress={onPress}
+        className="h-12 flex-row items-center justify-between rounded-lg border border-border bg-card px-3"
+      >
+        <Text className={cn(isPlaceholder && 'text-muted-foreground')}>{value}</Text>
+        <Text variant="muted">›</Text>
+      </Pressable>
+    </Field>
+  );
+}
+
 /** Fila con un interruptor: se anuncia como interruptor con el nombre de la etiqueta y su estado. */
 export function SwitchField({
   label,
   value,
   onChange,
+  disabled,
 }: {
   label: string;
   value: boolean;
   onChange: (value: boolean) => void;
+  disabled?: boolean;
 }) {
   return (
     <View className="mt-4 min-h-14 flex-row items-center justify-between gap-3">
@@ -155,7 +201,7 @@ export function SwitchField({
         accessibilityLabel={label}
         value={value}
         onValueChange={onChange}
-        trackColor={{ true: '#FFD300' }}
+        disabled={disabled}
       />
     </View>
   );

@@ -4,6 +4,7 @@ import Login from '@/app/login';
 import Profile from '@/app/profile';
 import { authenticatedRequest } from '@/lib/api/authenticated';
 import { act, renderRouter, screen } from 'expo-router/testing-library';
+import { fetchWithGeneration, withoutGeneration } from './helpers/generation-fetch';
 
 // Guard de sesión del frontend (paquete 1.2): con la sesión y el router reales, una ruta protegida
 // que responde 401 o una sesión que vence deben devolver al usuario al login.
@@ -39,11 +40,12 @@ describe('Guard de sesión (integración)', () => {
     mockStore.clear();
     fetchMock.mockReset();
     globalThis.fetch = fetchMock as unknown as typeof fetch;
+    fetchWithGeneration(fetchMock, response(200, {}));
   });
 
   it('una llamada autenticada envía el JWT guardado de la sesión', async () => {
     sessionSaved(Date.now() + 60_000);
-    fetchMock.mockResolvedValue(response(200, { id: 'u1' }));
+    fetchWithGeneration(fetchMock, response(200, { id: 'u1' }));
     await renderRouter(routes, { initialUrl: '/' });
     await screen.findByText('Hola, Ana Prueba');
 
@@ -51,13 +53,15 @@ describe('Guard de sesión (integración)', () => {
       await authenticatedRequest('/users/me');
     });
 
-    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe('Bearer jwt-guardado');
+    expect(withoutGeneration(fetchMock)[0][1].headers.Authorization).toBe('Bearer jwt-guardado');
     expect(screen.getByText('Hola, Ana Prueba')).toBeOnTheScreen();
   });
 
   it('si el backend responde 401 a una ruta protegida, cierra la sesión y vuelve al login', async () => {
     sessionSaved(Date.now() + 60_000);
-    fetchMock.mockResolvedValue(
+    // Solo la ruta protegida responde 401: la generación de ingresos recurrentes de la apertura sale bien
+    fetchWithGeneration(
+      fetchMock,
       response(401, {
         statusCode: 401,
         message: 'Sesión inválida o vencida',

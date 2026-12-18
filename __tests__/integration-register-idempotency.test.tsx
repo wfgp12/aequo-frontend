@@ -5,6 +5,7 @@ import Profile from '@/app/profile';
 import NewTransaction from '@/app/new-transaction';
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { CODES_AND_JARGON } from './helpers/errors';
+import { fetchWithGeneration } from './helpers/generation-fetch';
 
 // Clave de idempotencia del registro (criteria/02-registro-idempotencia.md) con el router, la sesión y los
 // Adapters reales. Se simulan solo los bordes del sistema: Firebase/Google, el backend (fetch) y el almacenamiento.
@@ -341,8 +342,8 @@ describe('Registro: clave de idempotencia (integración)', () => {
     );
 
     it('CA-RNF04-02 un 503 que no es JSON al cargar el perfil se ve como sin conexión y deja reintentar', async () => {
-      fetchMock.mockResolvedValueOnce(pageOfHosting(503));
-      fetchMock.mockResolvedValue(response(200, user));
+      // La generación de ingresos recurrentes de la apertura (CA-RF44-F01) se responde aparte para que no consuma el 503
+      fetchWithGeneration(fetchMock, pageOfHosting(503), response(200, user));
       mockStore.set(
         'session',
         JSON.stringify({ accessToken: 'jwt-guardado', user, expiresAt: Date.now() + 60_000 }),

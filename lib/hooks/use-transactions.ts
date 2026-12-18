@@ -1,6 +1,7 @@
 import { t } from '@/lib/domain/texts';
 import { failureMessage } from '@/lib/domain/errors';
 import { listTransactions, type ListedTransaction } from '@/lib/api/transactions';
+import { onGenerated } from '@/lib/session/recurring-generation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 type Filters = { from?: string; to?: string };
@@ -34,6 +35,9 @@ export function useTransactions({ from, to }: Filters) {
   const [data, setData] = useState<Data | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const loadingMoreInFlight = useRef(false);
+
+  // Si la generación de ingresos recurrentes creó movimientos, se vuelve a pedir desde la primera página (D15)
+  useEffect(() => onGenerated(() => setAttempt((n) => n + 1)), []);
 
   const key = `${from ?? ''}|${to ?? ''}|${attempt}`;
   // Los datos son de otra consulta (o aún no hay ninguno): se está cargando la primera página

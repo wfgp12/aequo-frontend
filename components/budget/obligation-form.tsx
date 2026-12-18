@@ -1,31 +1,18 @@
 import { t } from '@/lib/domain/texts';
 import { AmountField } from '@/components/common/amount-field';
-import { Field, FIELD_STYLE, FormFooter, TextField } from '@/components/cards/form-sheet';
+import {
+  Field,
+  FIELD_STYLE,
+  FormFooter,
+  SelectField,
+  TextField,
+} from '@/components/cards/form-sheet';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { FixedObligation } from '@/lib/api/budgets';
 import type { useObligationForm } from '@/lib/hooks/use-obligation-form';
-import { cn } from '@/lib/utils/utils';
-import { Pressable } from 'react-native';
 
 const MAX_NAME = 100;
-
-/** El campo "Categoría": una fila que abre el selector y muestra la elegida. */
-function CategoryField({ name, onPress }: { name: string; onPress: () => void }) {
-  return (
-    <Field label={t('category')}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${t('category')}, ${name}`}
-        onPress={onPress}
-        className="h-12 flex-row items-center justify-between rounded-lg border border-border bg-card px-3"
-      >
-        <Text className={cn(name === t('chooseCategory') && 'text-muted-foreground')}>{name}</Text>
-        <Text variant="muted">›</Text>
-      </Pressable>
-    </Field>
-  );
-}
 
 type Props = {
   form: ReturnType<typeof useObligationForm>;
@@ -61,7 +48,12 @@ export function ObligationForm({
         placeholder={t('expenseExample')}
         maxLength={MAX_NAME}
       />
-      <CategoryField name={form.categoryText} onPress={onChooseCategory} />
+      <SelectField
+        label={t('category')}
+        value={form.categoryText}
+        isPlaceholder={form.categoryText === t('chooseCategory')}
+        onPress={onChooseCategory}
+      />
       <Field label={t('estimatedMonthly')}>
         <AmountField value={form.value} onChange={form.setValue} className={FIELD_STYLE} />
       </Field>
