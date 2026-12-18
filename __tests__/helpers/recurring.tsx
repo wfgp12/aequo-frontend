@@ -8,6 +8,7 @@ import {
 } from '@/lib/api/recurring-incomes';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { gestureBack, theSheet } from './cards';
+import { say } from './language';
 import { CATEGORIES, INCOMES, SALARY } from './recurring-data';
 import { resetRouter } from './router-mock';
 
@@ -132,26 +133,28 @@ export const listSwitch = (name: string) => screen.getByRole('switch', { name })
 export const sheetSwitch = (name: string) => theSheet().getByRole('switch', { name });
 
 // --- La hoja "Ingreso recurrente" ---
+// Los nombres se buscan en el idioma activo de la prueba (español, o inglés si el archivo simula `expo-localization`).
 
-export const descriptionField = () => theSheet().getByPlaceholderText('Ej: Salario');
-export const dayField = () => theSheet().getByPlaceholderText('Ej: 30');
+export const descriptionField = () => theSheet().getByPlaceholderText(say('Ej: Salario', 'E.g. Salary'));
+export const dayField = () => theSheet().getByPlaceholderText(say('Ej: 30', 'E.g. 30'));
 export const amountField = () => theSheet().getByPlaceholderText('$ 0');
 export const writeDescription = (value: string) => fireEvent.changeText(descriptionField(), value);
 export const writeAmount = (value: string) => fireEvent.changeText(amountField(), value);
 export const writeDay = (value: string) => fireEvent.changeText(dayField(), value);
-export const save = () => sheetButton('Guardar ingreso recurrente');
+export const save = () => sheetButton(say('Guardar ingreso recurrente', 'Save recurring income'));
+export const back = () => sheetButton(say('Volver', 'Back'));
 
 /** Intenta salir de la hoja con "Volver" y con el gesto "atrás". */
 export async function tryToLeave() {
-  const back = theSheet().queryByRole('button', { name: 'Volver' });
-  if (back) await fireEvent.press(back);
+  const leave = theSheet().queryByRole('button', { name: say('Volver', 'Back') });
+  if (leave) await fireEvent.press(leave);
   await gestureBack();
 }
 
 /** Cierra con "Volver" todo lo que esté abierto, paso por paso. */
 export async function closeSheets() {
   for (let step = 0; step < 6 && modals() > 0; step++) {
-    await fireEvent.press(sheetButton('Volver'));
+    await fireEvent.press(back());
   }
 }
 
@@ -172,14 +175,14 @@ export type Fill = {
 /** Llena la hoja nueva con lo dado (por defecto, un ingreso completo y válido). */
 export async function fill({
   description = 'Salario',
-  category = 'Salario',
-  method = 'Transferencia',
+  category = say('Salario', 'Salary'),
+  method = say('Transferencia', 'Bank transfer'),
   amount = '3500000',
   day = '30',
 }: Fill = {}) {
   await writeDescription(description);
-  if (category) await choose('Elegir categoría', category);
-  if (method) await choose('Elegir método', method);
+  if (category) await choose(say('Elegir categoría', 'Choose category'), category);
+  if (method) await choose(say('Elegir método', 'Choose method'), method);
   await writeAmount(amount);
   await writeDay(day);
 }

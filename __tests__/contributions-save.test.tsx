@@ -145,7 +145,11 @@ describe('Seguridad social: validar antes de guardar', () => {
 
     await waitFor(() => expect(api.put).toHaveBeenCalledTimes(1));
     expect(sent()).toMatchObject({ healthPercentage: 4, pensionPercentage: 0, arlPercentage: 0 });
-    expect(screen.queryByRole('alert')).toBeNull();
+    // Ningún aviso de validación (ni de "obligatorio"). El de "Configuración guardada" (CA-RF45-F17) sí puede salir,
+    // por eso no se descarta cualquier alerta, solo estos textos.
+    await act(async () => {});
+    expect(screen.queryByText(/obligatori|requerid|required/i)).toBeNull();
+    for (const warning of [INCOMPLETE, RANGE, SUM]) expect(screen.queryByText(warning)).toBeNull();
   });
 });
 

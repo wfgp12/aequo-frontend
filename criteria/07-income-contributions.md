@@ -466,6 +466,9 @@ El backend no mueve el primer mes al cambiar el día (`PATCH`), y al reactivar l
 | Hoy es el día de este ingreso / Guardar igual | Today is this income's day / Save anyway |
 | Cargando tus ingresos recurrentes | Loading your recurring income |
 | Categoría actual / Cargando categoría | Current category / Loading category |
+| Elegir categoría / Elegir método | Choose category / Choose method |
+| Ej: Salario / Ej: 30 | E.g. Salary / E.g. 30 |
+| Volver | Back |
 
 - **Y** los demás textos tienen su versión en inglés en el diccionario, sin ninguno en español en la pantalla; los montos siguen el formato del idioma.
 
