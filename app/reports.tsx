@@ -4,6 +4,7 @@ import { PeriodComparisonPanel } from '@/components/reports/period-comparison-pa
 import { ExpensesByCategoryPanel } from '@/components/reports/expenses-by-category-panel';
 import { BalanceTrendPanel } from '@/components/reports/balance-trend-panel';
 import { IncomeExpensesPanel } from '@/components/reports/income-expenses-panel';
+import { IndicatorsPanel } from '@/components/reports/indicators-panel';
 import { Text } from '@/components/ui/text';
 import { today, currentMonth, capitalizedMonth, subtractMonths } from '@/lib/utils/dates';
 import { cn } from '@/lib/utils/utils';
@@ -13,9 +14,30 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 type Mode = 'month' | 'range';
 
+type PanelsProps = {
+  mode: Mode;
+  month: string;
+  period: { month: string } | { from: string; to: string };
+  endMonth: string;
+};
+
+/** Las tarjetas del periodo elegido; los indicadores solo salen por mes, porque el backend no los da por rango. */
+function Panels({ mode, month, period, endMonth }: PanelsProps) {
+  return (
+    <>
+      {mode === 'month' ? <IndicatorsPanel month={month} /> : null}
+      <IncomeExpensesPanel {...period} />
+      <ExpensesByCategoryPanel {...period} />
+      <BalanceTrendPanel month={endMonth} />
+      <PeriodComparisonPanel month={endMonth} />
+    </>
+  );
+}
+
 /**
- * Reportes (wireframe "Reportes" de Figma): las tres tarjetas del periodo elegido, por mes o por rango de
- * fechas. Cada pestaña recuerda lo elegido mientras la pantalla esté abierta; al salir se pierde.
+ * Reportes (wireframe "Reportes" de Figma): las tarjetas del periodo elegido, por mes o por rango de fechas. Cada
+ * pestaña recuerda lo elegido mientras la pantalla esté abierta; al salir se pierde. Los indicadores del mes (RF-43)
+ * solo se ven en la pestaña "Mes": el backend los da por mes.
  */
 export default function Reports() {
   const router = useRouter();
@@ -115,12 +137,7 @@ export default function Reports() {
             {notice}
           </Text>
         ) : (
-          <>
-            <IncomeExpensesPanel {...period} />
-            <ExpensesByCategoryPanel {...period} />
-            <BalanceTrendPanel month={endMonth} />
-            <PeriodComparisonPanel month={endMonth} />
-          </>
+          <Panels mode={mode} month={month} period={period} endMonth={endMonth} />
         )}
       </ScrollView>
     </View>
