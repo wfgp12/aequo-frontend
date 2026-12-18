@@ -16,6 +16,7 @@ const THINGS = {
   avance: 'cash advance',
   'cargo fijo': 'fixed charge',
   'gasto fijo': 'fixed expense',
+  'ingreso recurrente': 'recurring income',
 };
 
 /** Lo que se puede guardar, con el nombre que se interpola en la frase en español. */
@@ -1321,6 +1322,162 @@ const DICTIONARY = {
   undoPaymentFailed: {
     es: 'No pudimos deshacer el pago. Inténtalo de nuevo en unos minutos.',
     en: "We couldn't undo the payment. Please try again in a few minutes.",
+  },
+
+  // Ingresos recurrentes
+  recurringIncomes: { es: 'Ingresos recurrentes', en: 'Recurring income' },
+  recurringIncome: { es: 'Ingreso recurrente', en: 'Recurring income' },
+  whatTheyAre: { es: 'Qué son', en: 'What they are' },
+  recurringIntro: {
+    es: 'Se agregan automáticamente cada mes hasta que los desactives.',
+    en: 'They are added automatically every month until you turn them off.',
+  },
+  addRecurringIncome: { es: '+ Agregar ingreso recurrente', en: '+ Add recurring income' },
+  loadingRecurringIncomes: {
+    es: 'Cargando tus ingresos recurrentes',
+    en: 'Loading your recurring income',
+  },
+  recurringLoadFailed: {
+    es: 'No pudimos cargar tus ingresos recurrentes. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load your recurring income. Please try again in a few minutes.",
+  },
+  noRecurringIncomes: {
+    es: 'Todavía no tienes ingresos recurrentes. Agrega tu salario u otro ingreso que llegue cada mes.',
+    en: "You don't have any recurring income yet. Add your salary or any other income that arrives every month.",
+  },
+  recurringSubtitle: {
+    es: (method: string, day: number) => `${method} · día ${day} de cada mes`,
+    en: (method: string, day: number) => `${method} · day ${day} of each month`,
+  },
+  turnedOff: { es: 'Desactivado', en: 'Turned off' },
+  recurringPrepareFailed: {
+    es: 'No pudimos actualizar tus ingresos recurrentes. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't update your recurring income. Please try again in a few minutes.",
+  },
+  recurringToggleFailed: {
+    es: 'No pudimos cambiar el ingreso recurrente. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't change the recurring income. Please try again in a few minutes.",
+  },
+  recurringDeleteFailed: {
+    es: 'No pudimos eliminar el ingreso recurrente. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't delete the recurring income. Please try again in a few minutes.",
+  },
+  recurringGone: {
+    es: 'Este ingreso recurrente ya no existe.',
+    en: 'This recurring income no longer exists.',
+  },
+  todayIsTheDay: { es: 'Hoy es el día de este ingreso', en: "Today is this income's day" },
+  todayOnCreate: {
+    es: 'Este mes se va a agregar ahora. Si ya lo registraste a mano, quedaría dos veces.',
+    en: "This month's income will be added now. If you already entered it by hand, it would appear twice.",
+  },
+  todayOnReactivate: {
+    es: 'Si hoy es el día de llegada y este mes aún no se había agregado, se agregará ahora; si ya lo registraste a mano, quedaría dos veces.',
+    en: "If today is the arrival day and this month's income hasn't been added yet, it will be added now; if you already entered it by hand, it would appear twice.",
+  },
+  saveAnyway: { es: 'Guardar igual', en: 'Save anyway' },
+  descriptionLabel: { es: 'Descripción', en: 'Description' },
+  recurringExample: { es: 'Ej: Salario', en: 'E.g. Salary' },
+  amountLabel: { es: 'Monto', en: 'Amount' },
+  chooseMethod: { es: 'Elegir método', en: 'Choose method' },
+  dayOfMonth: { es: 'Día del mes en que llega', en: 'Day of the month it arrives' },
+  dayExample: { es: 'Ej: 30', en: 'E.g. 30' },
+  shortMonthNote: {
+    es: 'Si el mes tiene menos días, se agrega el último día del mes.',
+    en: 'If the month has fewer days, it is added on the last day of the month.',
+  },
+  howItWorks: { es: 'Cómo funciona', en: 'How it works' },
+  recurringHow: {
+    es: 'Este ingreso se agrega automáticamente cada mes, en la fecha indicada, hasta que lo desactives.',
+    en: 'This income is added automatically every month, on the date you set, until you turn it off.',
+  },
+  activeLabel: { es: 'Activo', en: 'Active' },
+  saveRecurringIncome: { es: 'Guardar ingreso recurrente', en: 'Save recurring income' },
+  deleteRecurringIncome: { es: 'Eliminar ingreso recurrente', en: 'Delete recurring income' },
+  currentCategory: { es: 'Categoría actual', en: 'Current category' },
+  loadingCategory: { es: 'Cargando categoría', en: 'Loading category' },
+  recurringDescriptionRequired: { es: 'Escribe una descripción.', en: 'Enter a description.' },
+  recurringMethodRequired: { es: 'Elige cómo te pagan.', en: 'Choose how you get paid.' },
+  recurringDayRequired: {
+    es: 'Escribe el día del mes en que llega.',
+    en: 'Enter the day of the month it arrives.',
+  },
+  recurringDayOutOfRange: {
+    es: 'El día debe estar entre 1 y 31.',
+    en: 'The day must be between 1 and 31.',
+  },
+  deleteRecurringQuestion: {
+    es: '¿Eliminar este ingreso recurrente?',
+    en: 'Delete this recurring income?',
+  },
+  deleteRecurringDetail: {
+    es: 'Se dejará de agregar cada mes. Los ingresos que ya se agregaron se quedan en Movimientos.',
+    en: 'It will no longer be added every month. The income already added stays in Transactions.',
+  },
+
+  // Seguridad social
+  socialSecurity: { es: 'Seguridad social', en: 'Social security' },
+  contributionsIntro: {
+    es: 'Configura tus descuentos de ley para ver tu ingreso neto.',
+    en: 'Set up your legal deductions to see your net income.',
+  },
+  loadingSettings: { es: 'Cargando tu configuración', en: 'Loading your settings' },
+  settingsLoadFailed: {
+    es: 'No pudimos cargar tu configuración. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load your settings. Please try again in a few minutes.",
+  },
+  deductAutomatically: { es: 'Descontar automáticamente', en: 'Deduct automatically' },
+  healthPercentage: { es: '% Salud', en: '% Health' },
+  pensionPercentage: { es: '% Pensión', en: '% Pension' },
+  arlPercentage: { es: '% ARL', en: '% Occupational risk (ARL)' },
+  arlExample: { es: 'Ej: 0,522', en: 'E.g. 0.522' },
+  contributionBase: { es: 'Base de cotización mensual', en: 'Monthly contribution base' },
+  howItApplies: { es: 'Cómo se aplica', en: 'How it applies' },
+  contributionsHow: {
+    es: 'Estos porcentajes se descuentan de tu ingreso propio de cada mes. Por ahora, tu ahorro y tus recomendaciones se siguen calculando con tu ingreso sin descuentos.',
+    en: 'These percentages are deducted from your own income each month. For now, your savings and recommendations are still calculated with your income before deductions.',
+  },
+  retroactiveNote: {
+    es: 'Al guardar, esto se aplica también a los meses que ya pasaron.',
+    en: 'When you save, this also applies to months that have already passed.',
+  },
+  saveSettings: { es: 'Guardar configuración', en: 'Save settings' },
+  invalidPercentage: {
+    es: 'Escribe un porcentaje válido, por ejemplo 0,522.',
+    en: 'Enter a valid percentage, for example 0.522.',
+  },
+  percentageOutOfRange: {
+    es: 'Cada porcentaje debe estar entre 0 y 100.',
+    en: 'Each percentage must be between 0 and 100.',
+  },
+  percentagesTooHigh: {
+    es: 'Salud, pensión y ARL no pueden sumar más de 100 %.',
+    en: 'Health, pension and ARL cannot add up to more than 100 %.',
+  },
+  noChangesToSave: { es: 'No hay cambios por guardar.', en: 'There are no changes to save.' },
+  settingsSaved: {
+    es: 'Configuración guardada. Se aplica también a los meses que ya pasaron.',
+    en: 'Settings saved. They also apply to months that have already passed.',
+  },
+  saveSettingsFailed: {
+    es: 'No pudimos guardar tu configuración. Revisa los datos e inténtalo de nuevo.',
+    en: "We couldn't save your settings. Check the details and try again.",
+  },
+  loadingSummary: { es: 'Cargando tu resumen', en: 'Loading your summary' },
+  summaryLoadFailed: {
+    es: 'No pudimos cargar tu resumen. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load your summary. Please try again in a few minutes.",
+  },
+  ownIncome: { es: 'Ingreso propio', en: 'Own income' },
+  health: { es: 'Salud', en: 'Health' },
+  pension: { es: 'Pensión', en: 'Pension' },
+  arl: { es: 'ARL', en: 'ARL' },
+  totalDeducted: { es: 'Total descontado', en: 'Total deducted' },
+  netIncome: { es: 'Ingreso neto', en: 'Net income' },
+  deductionsOff: { es: 'Los descuentos están desactivados.', en: 'Deductions are turned off.' },
+  incomeTooLow: {
+    es: 'Este mes tus ingresos no alcanzan para todos los aportes: solo se descuenta lo que ingresó.',
+    en: "This month your income isn't enough to cover every contribution: only what came in is deducted.",
   },
 };
 

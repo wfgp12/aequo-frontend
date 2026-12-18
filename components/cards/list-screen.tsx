@@ -15,6 +15,10 @@ type FrameProps = {
   header?: ReactNode;
   /** Hoja o diálogo que se abre sobre la pantalla. */
   sheet?: ReactNode;
+  /** Con true, "Volver" no hace nada (por ejemplo, mientras algo se guarda). */
+  backDisabled?: boolean;
+  /** Con true, el lector de pantalla ignora la pantalla y solo lee la hoja que la cubre. */
+  coveredBySheet?: boolean;
   children: ReactNode;
 };
 
@@ -55,7 +59,15 @@ export function ListState({ loadingLabel, loading, failure, onRetry, children }:
 }
 
 /** El marco de las pantallas de tarjetas: encabezado con "Volver" y el título, el contenido que se desplaza y la hoja. */
-export function ScreenFrame({ title, subtitle, header, sheet, children }: FrameProps) {
+export function ScreenFrame({
+  title,
+  subtitle,
+  header,
+  sheet,
+  backDisabled,
+  coveredBySheet,
+  children,
+}: FrameProps) {
   const router = useRouter();
 
   return (
@@ -64,12 +76,15 @@ export function ScreenFrame({ title, subtitle, header, sheet, children }: FrameP
         className="w-full max-w-[420px] flex-1 self-center"
         contentContainerClassName="gap-3 pb-8"
         keyboardShouldPersistTaps="handled"
+        accessibilityElementsHidden={coveredBySheet}
+        importantForAccessibility={coveredBySheet ? 'no-hide-descendants' : 'auto'}
       >
         <View className="mb-1 flex-row items-center gap-3">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('goBack')}
             onPress={() => router.back()}
+            disabled={backDisabled}
             hitSlop={12}
           >
             <Text className="text-2xl">‹</Text>
@@ -95,10 +110,19 @@ export function ListScreen({
   header,
   sheet,
   children,
+  coveredBySheet,
+  backDisabled,
   ...status
 }: FrameProps & StatusProps) {
   return (
-    <ScreenFrame title={title} subtitle={subtitle} header={header} sheet={sheet}>
+    <ScreenFrame
+      title={title}
+      subtitle={subtitle}
+      header={header}
+      sheet={sheet}
+      coveredBySheet={coveredBySheet}
+      backDisabled={backDisabled}
+    >
       <ListState {...status}>{children}</ListState>
     </ScreenFrame>
   );

@@ -1,5 +1,6 @@
 import '@/global.css';
 
+import { useRecurringGeneration } from '@/lib/hooks/use-recurring-generation';
 import { LANGUAGE } from '@/lib/utils/language';
 import { NAV_THEME } from '@/lib/utils/theme';
 import { SessionProvider, useSession } from '@/lib/session/session';
@@ -17,6 +18,8 @@ if (typeof document !== 'undefined') document.documentElement.lang = LANGUAGE;
 
 function Navigation() {
   const { status } = useSession();
+  // Los ingresos recurrentes los agrega la app: el servidor no tiene tareas programadas (RF-44)
+  useRecurringGeneration(status === 'active');
 
   // Mientras se lee la sesión guardada, un indicador de carga evita mostrar el login por un instante (RNF-02)
   if (status === 'loading') {
@@ -46,6 +49,8 @@ function Navigation() {
         <Stack.Screen name="new-loan" />
         <Stack.Screen name="budget" />
         <Stack.Screen name="budget-limits" />
+        <Stack.Screen name="recurring-incomes" />
+        <Stack.Screen name="contributions" />
       </Stack.Protected>
       {/* Solo desarrollo: revisión visual de las gráficas, sin sesión (paquete 3.2.1) */}
       <Stack.Protected guard={__DEV__}>

@@ -13,15 +13,25 @@ type Props = {
   className?: string;
   autoFocus?: boolean;
   editable?: boolean;
+  /** Lo que anuncia el lector de pantalla; por defecto, el monto en pesos. */
+  label?: string;
 };
 
-/** Campo de monto en pesos: muestra "$ 45.000" y guarda solo los dígitos (sin ceros a la izquierda, con tope). */
-export function AmountField({ value, onChange, className, autoFocus, editable = true }: Props) {
-  const amount = Number(value);
-
+/**
+ * Campo de monto en pesos: muestra "$ 45.000" y guarda solo los dígitos (sin ceros a la izquierda, con tope). Un
+ * valor que llega como "0" (un cero guardado) se muestra como "$ 0"; vacío muestra la ayuda.
+ */
+export function AmountField({
+  value,
+  onChange,
+  className,
+  autoFocus,
+  editable = true,
+  label = t('amountInPesos'),
+}: Props) {
   return (
     <TextInput
-      value={amount > 0 ? `$ ${formatPesos(amount)}` : ''}
+      value={value === '' ? '' : `$ ${formatPesos(Number(value))}`}
       onChangeText={(t) => onChange(digitsOnly(t).replace(/^0+/, '').slice(0, MAX_DIGITS))}
       placeholder="$ 0"
       placeholderTextColor="#757B81"
@@ -29,7 +39,7 @@ export function AmountField({ value, onChange, className, autoFocus, editable = 
       inputMode="numeric"
       autoFocus={autoFocus}
       editable={editable}
-      accessibilityLabel={t('amountInPesos')}
+      accessibilityLabel={label}
       className={cn('text-foreground outline-none', className)}
     />
   );

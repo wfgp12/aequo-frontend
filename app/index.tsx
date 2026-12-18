@@ -55,6 +55,16 @@ export default function Home() {
             <Text>{t('budget')}</Text>
           </Button>
         </Link>
+        <Link href="/recurring-incomes" asChild>
+          <Button variant="outline">
+            <Text>{t('recurringIncomes')}</Text>
+          </Button>
+        </Link>
+        <Link href="/contributions" asChild>
+          <Button variant="outline">
+            <Text>{t('socialSecurity')}</Text>
+          </Button>
+        </Link>
         <Link href="/categories" asChild>
           <Button variant="outline">
             <Text>{t('myCategories')}</Text>
