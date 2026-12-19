@@ -7,6 +7,10 @@ import { expoRouterMock, router } from './router-mock';
 // pantallas reales que se le pidan, para ver cómo reaccionan a lo que pasa en el layout. No son pruebas.
 //   jest.mock('expo-router', () => require('./helpers/recurring-layout').layoutWith('transactions'));
 
+// La barra inferior lee los márgenes seguros: estas pruebas los simulan igual que las del layout
+//   jest.mock('react-native-safe-area-context', () => require('./helpers/recurring-layout').safeAreaMock());
+export { safeAreaMock } from './layout-mocks';
+
 type Name = 'transactions' | 'recurring-incomes';
 
 export function layoutWith(...names: Name[]) {

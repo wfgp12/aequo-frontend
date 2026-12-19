@@ -3,6 +3,7 @@ import { cloneElement, isValidElement, type ReactElement, type ReactNode } from 
 // Lo que necesita el layout con la navegación (paquete 3.3.4) además de la pila, para las pruebas que simulan
 // `expo-router` y la sesión y solo miran qué pantallas están disponibles (criteria/03-navegacion.md). No son pruebas.
 //   jest.mock('expo-router', () => { ...; return { ErrorBoundary: () => null, Stack, ...require('./helpers/layout-mocks').routerForLayout() }; });
+//   jest.mock('react-native-safe-area-context', () => require('./helpers/layout-mocks').safeAreaMock());
 //   jest.mock('@/lib/session/session', () => ({ SessionProvider: ..., useSession: () => require('./helpers/layout-mocks').sessionOf(status) }));
 
 export const layoutUser = { id: 'u1', name: 'Ana', email: 'ana@correo.com', photoUrl: null };
@@ -57,3 +58,10 @@ export function routerForLayout() {
   routerCache ??= buildRouter();
   return routerCache;
 }
+
+/**
+ * `react-native-safe-area-context` para las pruebas: la barra inferior lee los márgenes seguros de la pantalla
+ * (`useSafeAreaInsets`) y, sin el `SafeAreaProvider` que en la app real aporta Expo Router, falla con «No safe area
+ * value available». Es el simulacro oficial del paquete: márgenes en cero.
+ */
+export const safeAreaMock = () => require('react-native-safe-area-context/jest/mock').default;

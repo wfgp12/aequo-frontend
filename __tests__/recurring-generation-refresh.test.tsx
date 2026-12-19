@@ -9,6 +9,9 @@ import { api, flip, listSwitch, resetApi, save, useClock, writeAmount } from './
 // Lo que genera una acción del usuario (la generación previa o la de después) también se ve en Movimientos, que está
 // abierto al mismo tiempo (criteria/07-income-contributions.md, CA-RF44-F05).
 jest.mock('@/global.css', () => ({}));
+jest.mock('react-native-safe-area-context', () =>
+  require('./helpers/recurring-layout').safeAreaMock(),
+);
 jest.mock('@/lib/session/session', () => ({
   SessionProvider: ({ children }: { children: React.ReactNode }) => children,
   useSession: () => require('./helpers/layout-mocks').sessionOf('active'),

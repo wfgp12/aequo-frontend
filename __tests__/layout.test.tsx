@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react-native';
 let mockStatus = 'loading';
 
 jest.mock('@/global.css', () => ({}));
+jest.mock('react-native-safe-area-context', () => require('./helpers/layout-mocks').safeAreaMock());
 jest.mock('@/lib/session/session', () => ({
   SessionProvider: ({ children }: { children: React.ReactNode }) => children,
   useSession: () => require('./helpers/layout-mocks').sessionOf(mockStatus),

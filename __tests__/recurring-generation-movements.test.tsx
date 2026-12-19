@@ -10,6 +10,9 @@ import { useClock } from './helpers/recurring';
 // Lo que se generó se ve en Movimientos (criteria/07-income-contributions.md, CA-RF44-F05): el layout pide la
 // generación y la pantalla real de Movimientos, que está abierta, se vuelve a pedir.
 jest.mock('@/global.css', () => ({}));
+jest.mock('react-native-safe-area-context', () =>
+  require('./helpers/recurring-layout').safeAreaMock(),
+);
 jest.mock('@/lib/session/session', () => ({
   SessionProvider: ({ children }: { children: React.ReactNode }) => children,
   useSession: () => require('./helpers/layout-mocks').sessionOf('active'),

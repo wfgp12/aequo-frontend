@@ -23,6 +23,9 @@ import {
 // (criteria/07-income-contributions.md, CA-RF44-F03, F04 y F28). El layout pide la generación y la pantalla real de
 // "Ingresos recurrentes" está abierta.
 jest.mock('@/global.css', () => ({}));
+jest.mock('react-native-safe-area-context', () =>
+  require('./helpers/recurring-layout').safeAreaMock(),
+);
 jest.mock('@/lib/session/session', () => ({
   SessionProvider: ({ children }: { children: React.ReactNode }) => children,
   useSession: () => require('./helpers/layout-mocks').sessionOf('active'),
