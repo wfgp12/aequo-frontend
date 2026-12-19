@@ -2,7 +2,7 @@
 
 Estado: Aprobado
 
-Cubre los tres componentes base de gráficas (`components/graficas/`) y la pantalla de revisión `/dev-graficas`. Los reportes reales (paquetes siguientes de 3.x) los usarán; aquí solo se define cómo se ve y se comporta cada gráfica con los datos que le llegan.
+Cubre los tres componentes base de gráficas (`components/graficas/`) (la pantalla de revisión `/dev-graficas` se eliminó el 2026-12-18; ver más abajo). Los reportes reales (paquetes siguientes de 3.x) los usarán; aquí solo se define cómo se ve y se comporta cada gráfica con los datos que le llegan.
 
 **Origen de los criterios:** este paquete ya tiene código y PR abierto (#35, Sonar exige 80 % de cobertura en el código nuevo). Los criterios se redactan desde la interfaz pública (props) y lo que ve la persona, no desde los detalles de la implementación. No hay Figma que contrastar: los estilos son provisionales y no se especifican aquí.
 
@@ -240,23 +240,25 @@ Cubre los tres componentes base de gráficas (`components/graficas/`) y la panta
 
 ---
 
-## Pantalla de revisión `/dev-graficas` (solo desarrollo)
+## Pantalla de revisión `/dev-graficas` (solo desarrollo) — RETIRADA
+
+> RETIRADO (2026-12-18): la pantalla `dev-charts` se eliminó por decisión del desarrollador; los CA-RF17-11, 12 y 13 de esta sección los sustituyen los CA-RF01-01 a 03 de `01-autenticacion-apertura.md`. Se conserva el texto como historia.
 
 Esta pantalla no es parte de la app para las personas usuarias: solo existe en desarrollo (`__DEV__`) para revisar las gráficas en web, Expo Go y Android, en modo claro y oscuro. Los textos son los de desarrollo, no se rigen por RNF-04.
 
-### CA-RF17-11 — La pantalla muestra las tres gráficas sin sesión
+### CA-RF17-11 — La pantalla muestra las tres gráficas sin sesión (RETIRADO)
 
 - **Dado** que no hay sesión y la app corre en modo desarrollo
 - **Cuando** se abre `/dev-graficas`
 - **Entonces** se ve el título "Gráficas de prueba" y, una debajo de otra, las secciones "Barras", "Dona" y "Línea", cada una con su gráfica.
 
-### CA-RF17-12 — La pantalla usa datos fijos y en pesos
+### CA-RF17-12 — La pantalla usa datos fijos y en pesos (RETIRADO)
 
 - **Dado** la pantalla `/dev-graficas`
 - **Cuando** se muestra
 - **Entonces** la dona muestra en su centro `$2.350.000` y en su leyenda las categorías Comida, Transporte, Arriendo y Otros con su valor en pesos, y las barras y la línea llevan la descripción "Egresos por mes, de enero a junio" (la dona, "Egresos por categoría del mes"). No hace ninguna llamada al backend.
 
-### CA-RF17-13 — La pantalla solo se registra en desarrollo
+### CA-RF17-13 — La pantalla solo se registra en desarrollo (RETIRADO)
 
 - **Dado** la app fuera del modo desarrollo (`__DEV__` falso, como en producción)
 - **Cuando** se intenta abrir `/dev-graficas`
@@ -268,5 +270,5 @@ Esta pantalla no es parte de la app para las personas usuarias: solo existe en d
 
 ## Resumen
 
-- Criterios: 31 (RF-17: 13, incluidos los colores compartidos y la pantalla de desarrollo; RF-18: 10; RF-19: 8).
-- Sin pendientes. Decisiones aprobadas: sin mensaje de estado vacío en este PR (3.2.2 a 3.2.4), valores negativos fuera de este PR (3.2.2), etiquetas repetidas en la dona no se soportan, y `/dev-graficas` en producción solo verifica que no aparecen las gráficas.
+- Criterios: 31, de los que 3 están retirados (CA-RF17-11 a 13) (RF-17: 13, incluidos los colores compartidos y la pantalla de desarrollo; RF-18: 10; RF-19: 8).
+- Sin pendientes. Decisiones aprobadas: sin mensaje de estado vacío en este PR (3.2.2 a 3.2.4), valores negativos fuera de este PR (3.2.2), etiquetas repetidas en la dona no se soportan, y `/dev-graficas` en producción solo verificaba que no aparecen las gráficas (retirado el 2026-12-18 con la pantalla).
