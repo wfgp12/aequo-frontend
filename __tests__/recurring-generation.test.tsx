@@ -12,9 +12,12 @@ import { indicators, useClock } from './helpers/recurring';
 let mockStatus = 'active';
 
 jest.mock('@/global.css', () => ({}));
+jest.mock('react-native-safe-area-context', () =>
+  require('./helpers/recurring-layout').safeAreaMock(),
+);
 jest.mock('@/lib/session/session', () => ({
   SessionProvider: ({ children }: { children: React.ReactNode }) => children,
-  useSession: () => ({ status: mockStatus }),
+  useSession: () => require('./helpers/layout-mocks').sessionOf(mockStatus),
 }));
 jest.mock('@/lib/api/recurring-incomes', () => ({
   generateRecurringIncomes: jest.fn(),

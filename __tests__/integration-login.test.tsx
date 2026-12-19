@@ -4,6 +4,7 @@ import Login from '@/app/login';
 import Profile from '@/app/profile';
 import { signInWithGoogle } from '@/lib/session/google-sign-in';
 import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { goToProfile, MOBILE, setWidth } from './helpers/navigation';
 import { fetchWithGeneration, withoutGeneration } from './helpers/generation-fetch';
 
 // Flujo completo de inicio de sesión (paquete 1.1.5). Se simulan solo los bordes del sistema:
@@ -38,6 +39,7 @@ function sessionSaved(expiresAt: number) {
 
 describe('Flujo de inicio de sesión (integración)', () => {
   beforeEach(() => {
+    setWidth(MOBILE);
     mockStore.clear();
     jest.clearAllMocks();
     globalThis.fetch = fetchMock as unknown as typeof fetch;
@@ -137,7 +139,7 @@ describe('Flujo de inicio de sesión (integración)', () => {
     fetchWithGeneration(fetchMock, response(200, user));
     await renderRouter(routes, { initialUrl: '/' });
 
-    await fireEvent.press(await screen.findByText('Mi perfil'));
+    await goToProfile();
     await fireEvent.press(await screen.findByText('Cerrar sesión'));
 
     expect(await screen.findByText('Continuar con Google')).toBeOnTheScreen();

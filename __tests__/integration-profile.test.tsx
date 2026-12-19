@@ -3,6 +3,7 @@ import Home from '@/app/index';
 import Login from '@/app/login';
 import Profile from '@/app/profile';
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { goToProfile, MOBILE, setWidth } from './helpers/navigation';
 import { fetchWithGeneration, withoutGeneration } from './helpers/generation-fetch';
 
 // Perfil y cierre de sesión (paquete 1.3.3) con el router, la sesión y el Adapter reales.
@@ -51,11 +52,12 @@ async function openProfile() {
     }),
   );
   await renderRouter(routes, { initialUrl: '/' });
-  await fireEvent.press(await screen.findByText('Mi perfil'));
+  await goToProfile();
 }
 
 describe('Perfil y cierre de sesión (integración)', () => {
   beforeEach(() => {
+    setWidth(MOBILE);
     mockStore.clear();
     fetchMock.mockReset();
     globalThis.fetch = fetchMock as unknown as typeof fetch;
@@ -102,7 +104,11 @@ describe('Perfil y cierre de sesión (integración)', () => {
   });
 
   it('si el backend falla (500) avisa y permite reintentar sin cerrar la sesión', async () => {
-    fetchWithGeneration(fetchMock, response(500, { message: 'error' }), response(200, userOfBackend));
+    fetchWithGeneration(
+      fetchMock,
+      response(500, { message: 'error' }),
+      response(200, userOfBackend),
+    );
     await openProfile();
 
     expect(await screen.findByText(/No pudimos cargar tu perfil/)).toBeOnTheScreen();

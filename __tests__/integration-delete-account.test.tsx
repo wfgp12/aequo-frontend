@@ -3,6 +3,7 @@ import Home from '@/app/index';
 import Login from '@/app/login';
 import Profile from '@/app/profile';
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { goToProfile, MOBILE, setWidth } from './helpers/navigation';
 
 // Eliminación de cuenta (paquete 1.3.4) con el router, la sesión y el Adapter reales.
 // Se simulan solo los bordes del sistema: Firebase/Google, el backend (fetch) y el almacenamiento.
@@ -52,7 +53,7 @@ async function openDialogOfDeletion() {
     JSON.stringify({ accessToken: 'jwt-guardado', user, expiresAt: Date.now() + 60_000 }),
   );
   await renderRouter(routes, { initialUrl: '/' });
-  await fireEvent.press(await screen.findByText('Mi perfil'));
+  await goToProfile();
   await fireEvent.press(await screen.findByText('Eliminar mi cuenta'));
 }
 
@@ -67,6 +68,7 @@ function callsDelete() {
 
 describe('Eliminar la cuenta (integración)', () => {
   beforeEach(() => {
+    setWidth(MOBILE);
     mockStore.clear();
     fetchMock.mockReset();
     globalThis.fetch = fetchMock as unknown as typeof fetch;

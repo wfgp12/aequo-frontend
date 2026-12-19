@@ -1,3 +1,4 @@
+import { BackArrow } from '@/components/common/back-arrow';
 import { t } from '@/lib/domain/texts';
 import { DateFilters } from '@/components/transactions/date-filters';
 import { PeriodComparisonPanel } from '@/components/reports/period-comparison-panel';
@@ -8,7 +9,6 @@ import { IndicatorsPanel } from '@/components/reports/indicators-panel';
 import { Text } from '@/components/ui/text';
 import { today, currentMonth, capitalizedMonth, subtractMonths } from '@/lib/utils/dates';
 import { cn } from '@/lib/utils/utils';
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
@@ -40,7 +40,6 @@ function Panels({ mode, month, period, endMonth }: PanelsProps) {
  * solo se ven en la pestaña "Mes": el backend los da por mes.
  */
 export default function Reports() {
-  const router = useRouter();
   const [mode, setMode] = useState<Mode>('month');
   const [month, setMonth] = useState(currentMonth());
   const [from, setFrom] = useState(`${currentMonth()}-01`);
@@ -66,14 +65,7 @@ export default function Reports() {
         contentContainerClassName="gap-4 pb-8"
       >
         <View className="flex-row items-center gap-3">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('goBack')}
-            onPress={() => router.back()}
-            hitSlop={12}
-          >
-            <Text className="text-2xl">‹</Text>
-          </Pressable>
+          <BackArrow section="/reports" />
           <Text className="text-xl font-bold">{t('reports')}</Text>
         </View>
 

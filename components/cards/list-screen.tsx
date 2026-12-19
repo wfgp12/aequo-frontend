@@ -1,9 +1,10 @@
+import { BackArrow } from '@/components/common/back-arrow';
+import type { SectionPath } from '@/lib/domain/navigation';
 import { t } from '@/lib/domain/texts';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { LoadFailure } from '@/lib/hooks/use-remote-list';
 import { cn } from '@/lib/utils/utils';
-import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 
@@ -15,6 +16,8 @@ type FrameProps = {
   header?: ReactNode;
   /** Hoja o diálogo que se abre sobre la pantalla. */
   sheet?: ReactNode;
+  /** La ruta de la pantalla si es una entrada de la barra de navegación: con la barra visible no lleva "Volver". */
+  section?: SectionPath;
   /** Con true, "Volver" no hace nada (por ejemplo, mientras algo se guarda). */
   backDisabled?: boolean;
   /** Con true, el lector de pantalla ignora la pantalla y solo lee la hoja que la cubre. */
@@ -66,10 +69,9 @@ export function ScreenFrame({
   sheet,
   backDisabled,
   coveredBySheet,
+  section,
   children,
 }: FrameProps) {
-  const router = useRouter();
-
   return (
     <View className="flex-1 bg-background px-5 pt-12">
       <ScrollView
@@ -80,15 +82,7 @@ export function ScreenFrame({
         importantForAccessibility={coveredBySheet ? 'no-hide-descendants' : 'auto'}
       >
         <View className="mb-1 flex-row items-center gap-3">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('goBack')}
-            onPress={() => router.back()}
-            disabled={backDisabled}
-            hitSlop={12}
-          >
-            <Text className="text-2xl">‹</Text>
-          </Pressable>
+          <BackArrow section={section} disabled={backDisabled} />
           <View>
             <Text className="text-xl font-bold">{title}</Text>
             {subtitle ? <Text variant="muted">{subtitle}</Text> : null}
@@ -112,6 +106,7 @@ export function ListScreen({
   children,
   coveredBySheet,
   backDisabled,
+  section,
   ...status
 }: FrameProps & StatusProps) {
   return (
@@ -122,6 +117,7 @@ export function ListScreen({
       sheet={sheet}
       coveredBySheet={coveredBySheet}
       backDisabled={backDisabled}
+      section={section}
     >
       <ListState {...status}>{children}</ListState>
     </ScreenFrame>

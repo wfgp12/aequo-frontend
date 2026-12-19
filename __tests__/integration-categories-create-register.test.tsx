@@ -4,6 +4,7 @@ import Login from '@/app/login';
 import Profile from '@/app/profile';
 import NewTransaction from '@/app/new-transaction';
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { MOBILE, setWidth, startRegister } from './helpers/navigation';
 
 // Crear una categoría desde el paso 2 del registro (criteria/02-categorias-crear.md) con el router, la sesión y los
 // Adapters reales. Se simulan solo los bordes del sistema: Firebase/Google, el backend (fetch) y el almacenamiento.
@@ -111,9 +112,7 @@ async function openHome() {
 /** Desde el inicio llega al paso 2 ("¿En qué categoría?") con el valor ya escrito. */
 async function goOnStepOfCategory(type: 'EXPENSE' | 'INCOME', amount = '45000') {
   await openHome();
-  await fireEvent.press(
-    await screen.findByText(`Registrar ${type === 'EXPENSE' ? 'egreso' : 'ingreso'}`),
-  );
+  await startRegister(type);
   await fireEvent.changeText(await screen.findByLabelText('Monto en pesos'), amount);
   await fireEvent.press(screen.getByText('Siguiente'));
   await screen.findByText('2 de 5');
@@ -128,6 +127,7 @@ async function createFromTheSelector(name: string) {
 
 describe('Crear categoría desde el registro (integración)', () => {
   beforeEach(() => {
+    setWidth(MOBILE);
     mockStore.clear();
     fetchMock.mockReset();
     globalThis.fetch = fetchMock as unknown as typeof fetch;

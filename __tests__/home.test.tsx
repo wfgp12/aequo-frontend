@@ -1,65 +1,79 @@
-import Home from '@/app/index';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, screen } from 'expo-router/testing-library';
+import { mockBackend, openApp, openMoreSheet, resetApp, route } from './helpers/navigation';
 
-const mockGo = jest.fn();
-
-// Como con `asChild`, el Link le da al botón el toque que lleva a su ruta
-jest.mock('expo-router', () => {
-  const { cloneElement } = require('react');
-  return {
-    Link: ({ children, href }: { children: React.ReactElement<any>; href: unknown }) =>
-      cloneElement(children, { onPress: () => mockGo(href) }),
-  };
-});
-jest.mock('@/lib/session/session', () => ({
-  useSession: () => ({ session: { user: { name: 'Ana' } } }),
+// El Inicio y sus accesos. Antes los accesos eran una lista provisional de botones en el Inicio; desde el paquete 3.3.4
+// (criteria/03-navegacion.md) se llega a cada pantalla con la barra inferior y la hoja «Más». Se prueba con la app real
+// en móvil (360 px): solo se simulan Firebase/Google, el almacenamiento y el backend.
+jest.mock('@/global.css', () => ({}));
+jest.mock('react-native-gifted-charts', () => ({
+  BarChart: () => null,
+  LineChart: () => null,
+  PieChart: () => null,
 }));
+jest.mock('@/lib/session/firebase', () => ({
+  auth: { signOut: jest.fn().mockResolvedValue(undefined) },
+}));
+jest.mock('@/lib/session/google-sign-in', () => ({ signInWithGoogle: jest.fn() }));
+jest.mock('@/lib/session/session-storage', () => require('./helpers/navigation').storageMock());
+
+const fetchMock = jest.fn();
 
 describe('Home', () => {
+  beforeEach(() => {
+    resetApp();
+    jest.clearAllMocks();
+    mockBackend(fetchMock);
+  });
+
   it('saluda al usuario con la sesión activa', async () => {
-    await render(<Home />);
-    expect(screen.getByText('Aequo')).toBeOnTheScreen();
-    expect(screen.getByText('Hola, Ana')).toBeOnTheScreen();
+    await openApp('/');
+
+    expect(await screen.findByText('Hola, Ana Prueba')).toBeOnTheScreen();
   });
 
   it('ofrece el acceso al perfil', async () => {
-    await render(<Home />);
-    expect(screen.getByText('Mi perfil')).toBeOnTheScreen();
+    await openApp('/');
+    await screen.findByText('Hola, Ana Prueba');
+
+    await openMoreSheet();
+    expect(screen.getByText('Ver perfil')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('link', { name: /Ver perfil/ }));
+
+    expect(route.path()).toBe('/profile');
   });
 
-  it('CA-RF20-01 ofrece el botón "Reportes", junto a "Movimientos" y "Mi perfil", que lleva a /reportes', async () => {
-    mockGo.mockClear();
-    await render(<Home />);
+  it('CA-RF20-01 ofrece "Reportes", junto a "Movimientos" y "Mi perfil", que lleva a /reports', async () => {
+    await openApp('/');
 
-    expect(screen.getByRole('button', { name: 'Movimientos' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Mi perfil' })).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'Reportes' }));
+    expect(await screen.findByRole('tab', { name: 'Movim.' })).toBeOnTheScreen();
+    expect(screen.getByRole('tab', { name: 'Más' })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Reportes' }));
 
-    expect(mockGo).toHaveBeenCalledWith('/reports');
+    expect(route.path()).toBe('/reports');
   });
 
-  it('CA-RF21-F01 ofrece el botón "Meta de ahorro", junto a "Movimientos", "Reportes" y "Mi perfil", que lleva a /meta-de-ahorro', async () => {
-    mockGo.mockClear();
-    await render(<Home />);
+  it('CA-RF21-F01 ofrece "Meta de ahorro", junto a "Movimientos", "Reportes" y "Mi perfil", que lleva a /savings-goal', async () => {
+    await openApp('/');
 
-    expect(screen.getByRole('button', { name: 'Movimientos' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Reportes' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Mi perfil' })).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'Meta de ahorro' }));
+    expect(await screen.findByRole('tab', { name: 'Movim.' })).toBeOnTheScreen();
+    expect(screen.getByRole('tab', { name: 'Reportes' })).toBeOnTheScreen();
+    await openMoreSheet();
+    expect(screen.getByRole('link', { name: /Ver perfil/ })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('link', { name: /^Meta de ahorro/ }));
 
-    expect(mockGo).toHaveBeenCalledWith('/savings-goal');
+    expect(route.path()).toBe('/savings-goal');
   });
 
-  it('CA-RF24-F01 ofrece el botón "Tarjetas", junto a "Movimientos", "Reportes", "Meta de ahorro" y "Mi perfil", que lleva a /tarjetas', async () => {
-    mockGo.mockClear();
-    await render(<Home />);
+  it('CA-RF24-F01 ofrece "Tarjetas", junto a "Movimientos", "Reportes", "Meta de ahorro" y "Mi perfil", que lleva a /cards', async () => {
+    await openApp('/');
 
-    expect(screen.getByRole('button', { name: 'Movimientos' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Reportes' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Meta de ahorro' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Mi perfil' })).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'Tarjetas' }));
+    expect(await screen.findByRole('tab', { name: 'Movim.' })).toBeOnTheScreen();
+    expect(screen.getByRole('tab', { name: 'Reportes' })).toBeOnTheScreen();
+    await openMoreSheet();
+    expect(screen.getByRole('link', { name: /^Meta de ahorro/ })).toBeOnTheScreen();
+    expect(screen.getByRole('link', { name: /Ver perfil/ })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('link', { name: /^Mis tarjetas/ }));
 
-    expect(mockGo).toHaveBeenCalledWith('/cards');
+    expect(route.path()).toBe('/cards');
   });
 });

@@ -22,6 +22,7 @@ export default function Cards() {
   return (
     <ListScreen
       title={t('myCards')}
+      section="/cards"
       loadingLabel={t('loadingCards')}
       loading={loading}
       failure={failure}

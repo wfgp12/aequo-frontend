@@ -1,19 +1,17 @@
 import RootLayout from '@/app/_layout';
-import Home from '@/app/index';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
 
-// Llegar a "Mis categorías": el botón del inicio y la ruta protegida
-// (criteria/02-categorias-gestion.md, CA-RF11-F01 y F02). Mismo armado que home.test.tsx y layout.test.tsx.
+// Llegar a "Mis categorías": la ruta protegida (criteria/02-categorias-gestion.md, CA-RF11-F02). Mismo armado que
+// layout.test.tsx. El acceso desde el Inicio (CA-RF11-F01) está ahora en categories-home.test.tsx, con la app real.
 let mockStatus = 'active';
-const mockGo = jest.fn();
 
 jest.mock('@/global.css', () => ({}));
+jest.mock('react-native-safe-area-context', () => require('./helpers/layout-mocks').safeAreaMock());
 jest.mock('@/lib/session/session', () => ({
   SessionProvider: ({ children }: { children: React.ReactNode }) => children,
-  useSession: () => ({ status: mockStatus, session: { user: { name: 'Ana' } } }),
+  useSession: () => require('./helpers/layout-mocks').sessionOf(mockStatus),
 }));
 jest.mock('expo-router', () => {
-  const { cloneElement } = require('react');
   const { Text } = require('react-native');
   function Stack({ children }: { children: React.ReactNode }) {
     return <>{children}</>;
@@ -27,26 +25,15 @@ jest.mock('expo-router', () => {
   return {
     ErrorBoundary: () => null,
     Stack,
-    // Como con `asChild`, el Link le da al botón el toque que lleva a su ruta
-    Link: ({ children, href }: { children: React.ReactElement<any>; href: unknown }) =>
-      cloneElement(children, { onPress: () => mockGo(href) }),
+    ...require('./helpers/layout-mocks').routerForLayout(),
   };
 });
 
 beforeEach(() => {
   mockStatus = 'active';
-  mockGo.mockClear();
 });
 
 describe('Llegar a "Mis categorías"', () => {
-  it('CA-RF11-F01 el inicio ofrece el botón "Mis categorías", que lleva a /categorias', async () => {
-    await render(<Home />);
-
-    await fireEvent.press(screen.getByRole('button', { name: 'Mis categorías' }));
-
-    expect(mockGo).toHaveBeenCalledWith('/categories');
-  });
-
   it('CA-RF11-F02 con sesión activa la pantalla de categorías está disponible', async () => {
     await render(<RootLayout />);
 

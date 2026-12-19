@@ -6,9 +6,10 @@ import { render, screen } from '@testing-library/react-native';
 let mockStatus = 'loading';
 
 jest.mock('@/global.css', () => ({}));
+jest.mock('react-native-safe-area-context', () => require('./helpers/layout-mocks').safeAreaMock());
 jest.mock('@/lib/session/session', () => ({
   SessionProvider: ({ children }: { children: React.ReactNode }) => children,
-  useSession: () => ({ status: mockStatus }),
+  useSession: () => require('./helpers/layout-mocks').sessionOf(mockStatus),
 }));
 // La generación de ingresos recurrentes es de otro criterio: aquí no debe hacer nada que se vea
 jest.mock('@/lib/api/recurring-incomes', () => ({
@@ -32,7 +33,11 @@ jest.mock('expo-router', () => {
   Stack.Screen = function Screen({ name }: { name: string }) {
     return <Text>pantalla {name}</Text>;
   };
-  return { ErrorBoundary: () => null, Stack };
+  return {
+    ErrorBoundary: () => null,
+    Stack,
+    ...require('./helpers/layout-mocks').routerForLayout(),
+  };
 });
 
 const ROUTES: [string, string, RegExp][] = [

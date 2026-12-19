@@ -1002,13 +1002,10 @@ describe('Reportes: la vista del reporte', () => {
     expect(screen.queryByText('Toca una categoría para ver sus movimientos')).toBeNull();
   });
 
-  it('CA-RF20-11 "Volver" regresa a la pantalla anterior', async () => {
-    await showLoaded();
-
-    await fireEvent.press(screen.getByRole('button', { name: 'Volver' }));
-
-    expect(mockBack).toHaveBeenCalledTimes(1);
-  });
+  // CA-RF20-11 ("Volver" regresa a la pantalla anterior) ya no aplica: Reportes no trae flecha de volver ni en móvil
+  // (barra inferior) ni en escritorio (barra lateral), criteria/03-navegacion.md CA-RNF05-40. Que «Volver» regresa se
+  // sigue probando en las pantallas que la conservan (por ejemplo CA-RF21-F03 en savings-goal-screen.test.tsx y
+  // CA-RNF05-44 con la app real).
 
   it('CA-RF15-26 al cambiar de mes la comparación pide de nuevo con el tipo elegido, con carga y luego los datos', async () => {
     withResponsesManual();

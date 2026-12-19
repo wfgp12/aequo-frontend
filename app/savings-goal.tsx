@@ -1,3 +1,4 @@
+import { BackArrow } from '@/components/common/back-arrow';
 import { t } from '@/lib/domain/texts';
 import { ActualSavings } from '@/components/savings/actual-savings';
 import { GoalForm } from '@/components/savings/goal-form';
@@ -10,8 +11,7 @@ import { useCumulativeSavings } from '@/lib/hooks/use-cumulative-savings';
 import { useMonthGoal } from '@/lib/hooks/use-month-goal';
 import { useSavingsProgress } from '@/lib/hooks/use-savings-progress';
 import { useRecommendations } from '@/lib/hooks/use-recommendations';
-import { useRouter } from 'expo-router';
-import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 
 /**
  * Meta de ahorro (wireframe "Meta de ahorro" de Figma): fija, cambia y quita la meta del mes actual, como monto
@@ -19,7 +19,6 @@ import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
  * ahorro que el usuario ha anotado mes a mes.
  */
 export default function SavingsGoalScreen() {
-  const router = useRouter();
   const month = currentMonth();
   const longMonth = t('monthAndYear')(monthName(Number(month.slice(5, 7)) - 1), month.slice(0, 4));
   const { loading, goal, error, reload } = useMonthGoal(month);
@@ -36,14 +35,7 @@ export default function SavingsGoalScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View className="flex-row items-center gap-3">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('goBack')}
-            onPress={() => router.back()}
-            hitSlop={12}
-          >
-            <Text className="text-2xl">‹</Text>
-          </Pressable>
+          <BackArrow section="/savings-goal" />
           <Text className="text-xl font-bold">{t('savingsGoal')}</Text>
         </View>
 

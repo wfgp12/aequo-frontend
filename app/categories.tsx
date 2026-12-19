@@ -26,6 +26,7 @@ export default function Categories() {
   return (
     <ListScreen
       title={t('myCategories')}
+      section="/categories"
       header={<PillSelector options={TYPES} value={type} onSelect={setType} />}
       loadingLabel={t('loadingMyCategories')}
       loading={loading}

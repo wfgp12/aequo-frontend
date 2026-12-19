@@ -40,18 +40,6 @@ jest.mock('@/lib/session/session', () => ({
   }),
 }));
 
-const HOME_BUTTONS = [
-  'Add income',
-  'Add expense',
-  'Transactions',
-  'Reports',
-  'Savings goal',
-  'Cards',
-  'Loans',
-  'My categories',
-  'My profile',
-];
-
 beforeEach(() => {
   mockName = 'Ana';
   mockGo.mockClear();
@@ -137,25 +125,14 @@ describe('Inicio de sesión en inglés', () => {
 });
 
 describe('Inicio en inglés', () => {
-  it('CA-RF47-26 saluda con el nombre y muestra todos los botones en inglés', async () => {
+  // Desde el paquete 3.3.4 el Inicio solo saluda: los botones que tenía (registrar, movimientos, reportes...) están ahora
+  // en la barra inferior y en la hoja «Más», y su versión en inglés se prueba en navigation-english.test.tsx (CA-RNF05-47
+  // y CA-RF47-26, con la app real).
+  it('CA-RF47-26 saluda con el nombre en inglés', async () => {
     await render(<Home />);
 
     expect(screen.getByText('Hi, Ana')).toBeOnTheScreen();
-    for (const name of HOME_BUTTONS) {
-      expect(screen.getByRole('button', { name })).toBeOnTheScreen();
-    }
     expect(textOfScreen()).not.toMatch(SPANISH_MARKS);
-  });
-
-  it.each([
-    ['Add income', 'INCOME'],
-    ['Add expense', 'EXPENSE'],
-  ])('CA-RF47-26 "%s" abre el registro con %s', async (name, type) => {
-    await render(<Home />);
-
-    await fireEvent.press(screen.getByRole('button', { name }));
-
-    expect(mockGo).toHaveBeenCalledWith({ pathname: '/new-transaction', params: { type } });
   });
 
   it('CA-RF47-09 el nombre del usuario se muestra como es, sin traducir', async () => {
@@ -186,6 +163,5 @@ describe('Inicio en inglés', () => {
     await view.rerender(<Home />);
 
     expect(screen.getByText('Hi, Ana')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Add expense' })).toBeOnTheScreen();
   });
 });

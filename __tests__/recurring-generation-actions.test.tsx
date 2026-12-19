@@ -23,9 +23,12 @@ import {
 // (criteria/07-income-contributions.md, CA-RF44-F03, F04 y F28). El layout pide la generación y la pantalla real de
 // "Ingresos recurrentes" está abierta.
 jest.mock('@/global.css', () => ({}));
+jest.mock('react-native-safe-area-context', () =>
+  require('./helpers/recurring-layout').safeAreaMock(),
+);
 jest.mock('@/lib/session/session', () => ({
   SessionProvider: ({ children }: { children: React.ReactNode }) => children,
-  useSession: () => ({ status: 'active' }),
+  useSession: () => require('./helpers/layout-mocks').sessionOf('active'),
 }));
 jest.mock('@/lib/api/recurring-incomes', () => ({
   generateRecurringIncomes: jest.fn(),
@@ -35,10 +38,13 @@ jest.mock('@/lib/api/recurring-incomes', () => ({
   deleteRecurringIncome: jest.fn(),
 }));
 jest.mock('@/lib/api/categories', () => ({ listCategories: jest.fn(), createCategory: jest.fn() }));
-jest.mock('expo-router', () => require('./helpers/recurring-layout').layoutWith('recurring-incomes'));
+jest.mock('expo-router', () =>
+  require('./helpers/recurring-layout').layoutWith('recurring-incomes'),
+);
 
 let testNumber = 0;
-const FAILED = 'No pudimos actualizar tus ingresos recurrentes. Inténtalo de nuevo en unos minutos.';
+const FAILED =
+  'No pudimos actualizar tus ingresos recurrentes. Inténtalo de nuevo en unos minutos.';
 
 beforeEach(() => {
   testNumber += 1;

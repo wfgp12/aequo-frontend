@@ -78,12 +78,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     await openSession(await devLogin());
   }, [openSession]);
 
-  const signOut = useCallback(async () => {
-    // Cerrar sesión siempre debe completarse, aunque el almacenamiento falle
-    await sessionStorage.remove().catch(() => undefined);
-    await auth.signOut().catch(() => undefined);
-    setSession(null);
-    setStatus('signed-out');
+  // Un cierre en curso se comparte: dos toques seguidos (o el vencimiento y un 401) cierran la sesión una sola vez
+  const signingOut = useRef<Promise<void> | null>(null);
+  const signOut = useCallback(() => {
+    signingOut.current ??= (async () => {
+      // Cerrar sesión siempre debe completarse, aunque el almacenamiento falle
+      await sessionStorage.remove().catch(() => undefined);
+      await auth.signOut().catch(() => undefined);
+      setSession(null);
+      setStatus('signed-out');
+    })().finally(() => {
+      signingOut.current = null;
+    });
+    return signingOut.current;
   }, []);
 
   // Las llamadas autenticadas del Adapter leen la sesión actual y cierran la sesión si el backend la rechaza (401)

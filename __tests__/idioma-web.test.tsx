@@ -4,9 +4,10 @@ jest.mock('expo-localization', () => ({
   getLocales: () => [{ languageCode: (globalThis as { testLanguage?: string }).testLanguage }],
 }));
 jest.mock('@/global.css', () => ({}));
+jest.mock('react-native-safe-area-context', () => require('./helpers/layout-mocks').safeAreaMock());
 jest.mock('@/lib/session/session', () => ({
   SessionProvider: ({ children }: { children: React.ReactNode }) => children,
-  useSession: () => ({ status: 'active' }),
+  useSession: () => require('./helpers/layout-mocks').sessionOf('active'),
 }));
 jest.mock('expo-router', () => {
   const { Text } = require('react-native');
@@ -24,7 +25,11 @@ jest.mock('expo-router', () => {
   Stack.Screen = function Screen() {
     return null;
   };
-  return { ErrorBoundary: () => null, Stack };
+  return {
+    ErrorBoundary: () => null,
+    Stack,
+    ...require('./helpers/layout-mocks').routerForLayout(),
+  };
 });
 
 const world = globalThis as { document?: unknown; testLanguage?: string };
