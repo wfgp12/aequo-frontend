@@ -1,6 +1,4 @@
-import { readdirSync } from 'fs';
 import { renderRouter, screen } from 'expo-router/testing-library';
-import { join } from 'path';
 import { fetchWithGeneration } from './helpers/generation-fetch';
 
 // Apertura de la app (issue #93): con el layout, el router y las rutas reales de `app/`, la pantalla que se abre no
@@ -27,19 +25,7 @@ jest.mock('@/lib/session/session-storage', () => ({
 
 const user = { id: 'u1', name: 'Ana Prueba', email: 'ana@correo.com', photoUrl: null };
 const fetchMock = jest.fn();
-
-// Todas las rutas que hoy existen en `app/`, tal cual: así la prueba no se amarra a una lista escrita a mano
-function appRoutes(dir = join(__dirname, '..', 'app'), prefix = ''): Record<string, unknown> {
-  const routes: Record<string, unknown> = {};
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.isDirectory()) {
-      Object.assign(routes, appRoutes(join(dir, entry.name), `${prefix}${entry.name}/`));
-    } else if (entry.name.endsWith('.tsx') && entry.name !== '+html.tsx') {
-      routes[`${prefix}${entry.name.replace(/\.tsx$/, '')}`] = require(join(dir, entry.name)).default;
-    }
-  }
-  return routes;
-}
+// renderRouter('app') lee las rutas reales de la carpeta `app/` (relativa a la raíz del proyecto), sin lista a mano
 const original = (globalThis as { __DEV__?: boolean }).__DEV__;
 
 describe.each([true, false])('Apertura de la app con __DEV__ = %s', (dev) => {
@@ -60,7 +46,7 @@ describe.each([true, false])('Apertura de la app con __DEV__ = %s', (dev) => {
   });
 
   it('CA-RF01-01 sin sesión, al abrir «/» se ve el login y no las gráficas de prueba', async () => {
-    await renderRouter(appRoutes(), { initialUrl: '/' });
+    await renderRouter('app', { initialUrl: '/' });
 
     expect(await screen.findByText('Continuar con Google')).toBeOnTheScreen();
     expect(screen.queryByText('Gráficas de prueba')).toBeNull();
@@ -71,7 +57,7 @@ describe.each([true, false])('Apertura de la app con __DEV__ = %s', (dev) => {
       'session',
       JSON.stringify({ accessToken: 'jwt-guardado', user, expiresAt: Date.now() + 60_000 }),
     );
-    await renderRouter(appRoutes(), { initialUrl: '/' });
+    await renderRouter('app', { initialUrl: '/' });
 
     expect(await screen.findByText('Hola, Ana Prueba')).toBeOnTheScreen();
     expect(screen.queryByText('Gráficas de prueba')).toBeNull();
@@ -79,7 +65,7 @@ describe.each([true, false])('Apertura de la app con __DEV__ = %s', (dev) => {
   });
 
   it('CA-RF01-03 la ruta /dev-charts ya no existe: cae en la pantalla de ruta inexistente', async () => {
-    await renderRouter(appRoutes(), { initialUrl: '/dev-charts' });
+    await renderRouter('app', { initialUrl: '/dev-charts' });
 
     expect(await screen.findByText('Esta pantalla no existe.')).toBeOnTheScreen();
     expect(screen.getByText('Volver al inicio')).toBeOnTheScreen();
