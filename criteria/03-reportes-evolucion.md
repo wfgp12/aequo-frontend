@@ -177,7 +177,7 @@ Cubre RF-19 (evolución del balance en el tiempo, gráfica de línea) en el fron
 - **Entonces** la gráfica recibe ese punto con el valor `-250000` (no se corta en cero, no se convierte en valor absoluto ni se esconde) y, si la gráfica pide la marca del eje -250000, se escribe `-$250.000`.
 - **Y** con un balance con decimales negativo (`-1234.6`) la marca se escribe `-$1.235`.
 
-> Decisión (aprobada por el desarrollador): la librería calcula sola el rango del eje con negativos; lo comprobable es lo que se le entrega (valores sin tocar) y el texto del eje. La línea cruzando el cero se revisa a ojo en `/dev-graficas` (web e iPhone); no hay prueba automática de eso.
+> Decisión (aprobada por el desarrollador): la librería calcula sola el rango del eje con negativos; lo comprobable es lo que se le entrega (valores sin tocar) y el texto del eje. La línea cruzando el cero se revisa a ojo en Reportes (web e iPhone), porque la pantalla `/dev-graficas` se eliminó el 2026-12-18; no hay prueba automática de eso.
 
 ### CA-RF19-29 — `pesos` escribe los negativos como `-$1.500.000`
 
@@ -198,7 +198,7 @@ Cubre RF-19 (evolución del balance en el tiempo, gráfica de línea) en el fron
 - **Dado** el sistema en modo oscuro
 - **Cuando** se muestra la tarjeta con datos
 - **Entonces** la línea y sus puntos son blancos (#FFFFFF), y el texto de los ejes y las líneas guía usan los grises del modo oscuro (#A6A9AE y #262B32).
-- **Y** una `GraficaLinea` sin color propio (como en 3.2.1 y `/dev-graficas`) sigue en amarillo (#FFD300), sin cambios (CA-RF19-05).
+- **Y** una `GraficaLinea` sin color propio (como en 3.2.1; la pantalla `/dev-graficas` se eliminó el 2026-12-18, hoy se ve en Reportes) sigue en amarillo (#FFD300), sin cambios (CA-RF19-05).
 
 > Decisión (aprobada por el desarrollador): el Figma solo define el modo claro (línea oscura). En oscuro el grafito se pierde contra el fondo (#090C11), así que pasa a blanco, igual que la barra de Ingresos (CA-RF17-29) y la barra de categorías (CA-RF18-27). Es el segundo color de la serie de `coloresDeGrafica` (#262B32 claro, #FFFFFF oscuro), no un color nuevo. `GraficaLinea` acepta un color de línea y de puntos (prop `color`); si el relleno bajo la línea se conserva o no, no se prueba.
 

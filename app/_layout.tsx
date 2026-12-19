@@ -52,10 +52,6 @@ function Navigation() {
         <Stack.Screen name="recurring-incomes" />
         <Stack.Screen name="contributions" />
       </Stack.Protected>
-      {/* Solo desarrollo: revisión visual de las gráficas, sin sesión (paquete 3.2.1) */}
-      <Stack.Protected guard={__DEV__}>
-        <Stack.Screen name="dev-charts" />
-      </Stack.Protected>
       <Stack.Protected guard={status === 'signed-out'}>
         <Stack.Screen name="login" />
       </Stack.Protected>
