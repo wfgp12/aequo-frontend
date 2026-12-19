@@ -4,7 +4,8 @@ import Login from '@/app/login';
 import Profile from '@/app/profile';
 import NewTransaction from '@/app/new-transaction';
 import { longDate, today } from '@/lib/utils/dates';
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { MOBILE, setWidth, startRegister } from './helpers/navigation';
 import { GENERATION, withoutGeneration } from './helpers/generation-fetch';
 
 // Registro paso a paso (paquete 2.2.4) con el router, la sesión y los Adapters reales.
@@ -104,7 +105,7 @@ async function writeAmount(amount: string) {
 /** Recorre los pasos 1 a 4 de un egreso hasta quedar en el resumen. */
 async function reachOnSummaryOfExpense() {
   await openHome();
-  await fireEvent.press(await screen.findByText('Registrar egreso'));
+  await startRegister('EXPENSE');
   await writeAmount('45000');
   await fireEvent.press(await screen.findByLabelText('Alimentación'));
   await fireEvent.press(await screen.findByLabelText('Tarjeta débito'));
@@ -114,6 +115,7 @@ async function reachOnSummaryOfExpense() {
 
 describe('Registro paso a paso (integración)', () => {
   beforeEach(() => {
+    setWidth(MOBILE);
     mockStore.clear();
     fetchMock.mockReset();
     globalThis.fetch = fetchMock as unknown as typeof fetch;
@@ -129,7 +131,7 @@ describe('Registro paso a paso (integración)', () => {
     );
     await openHome();
 
-    await fireEvent.press(await screen.findByText('Registrar egreso'));
+    await startRegister('EXPENSE');
     expect(await screen.findByText('Nuevo egreso')).toBeOnTheScreen();
     expect(screen.getByText('1 de 5')).toBeOnTheScreen();
     await writeAmount('45000');
@@ -170,14 +172,16 @@ describe('Registro paso a paso (integración)', () => {
     });
 
     await fireEvent.press(screen.getByText('Listo'));
-    expect(await screen.findByText('Registrar egreso')).toBeOnTheScreen();
+    await waitFor(() => expect(screen.queryByText('Nuevo egreso')).toBeNull());
+    expect(screen.getByText('Hola, Ana Prueba')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Registrar egreso' })).toBeNull();
   });
 
   it('ingreso: el título, las categorías y el tipo enviado son de ingreso, sin tarjeta de crédito ni nota vacía', async () => {
     backend();
     await openHome();
 
-    await fireEvent.press(await screen.findByText('Registrar ingreso'));
+    await startRegister('INCOME');
     expect(await screen.findByText('Nuevo ingreso')).toBeOnTheScreen();
     await writeAmount('2500000');
     await fireEvent.press(await screen.findByLabelText('Otros ingresos'));
@@ -201,7 +205,7 @@ describe('Registro paso a paso (integración)', () => {
   it('otra fecha: se elige en el calendario y se envía como YYYY-MM-DD', async () => {
     backend();
     await openHome();
-    await fireEvent.press(await screen.findByText('Registrar egreso'));
+    await startRegister('EXPENSE');
     await writeAmount('1000');
     await fireEvent.press(await screen.findByLabelText('Alimentación'));
     await fireEvent.press(await screen.findByLabelText('Efectivo'));
@@ -219,7 +223,7 @@ describe('Registro paso a paso (integración)', () => {
   it('el monto en cero no deja avanzar y no se llama al backend', async () => {
     backend();
     await openHome();
-    await fireEvent.press(await screen.findByText('Registrar egreso'));
+    await startRegister('EXPENSE');
 
     await fireEvent.press(await screen.findByText('Siguiente'));
 
@@ -233,7 +237,7 @@ describe('Registro paso a paso (integración)', () => {
   it('CA-RF26-F01 la tarjeta de crédito lleva a elegir la tarjeta, sin aviso y sin enviar ningún movimiento', async () => {
     backend();
     await openHome();
-    await fireEvent.press(await screen.findByText('Registrar egreso'));
+    await startRegister('EXPENSE');
     await writeAmount('5000');
     await fireEvent.press(await screen.findByLabelText('Alimentación'));
 
@@ -249,7 +253,7 @@ describe('Registro paso a paso (integración)', () => {
   it('Atrás conserva lo que ya se escribió', async () => {
     backend();
     await openHome();
-    await fireEvent.press(await screen.findByText('Registrar egreso'));
+    await startRegister('EXPENSE');
     await writeAmount('45000');
     await fireEvent.press(await screen.findByLabelText('Alimentación'));
     await screen.findByText('3 de 5');
@@ -265,12 +269,14 @@ describe('Registro paso a paso (integración)', () => {
   it('cerrar con la ✕ vuelve al inicio sin guardar nada', async () => {
     backend();
     await openHome();
-    await fireEvent.press(await screen.findByText('Registrar egreso'));
+    await startRegister('EXPENSE');
     await writeAmount('45000');
 
     await fireEvent.press(await screen.findByLabelText('Cerrar'));
 
-    expect(await screen.findByText('Registrar egreso')).toBeOnTheScreen();
+    await waitFor(() => expect(screen.queryByText('Nuevo egreso')).toBeNull());
+    expect(screen.getByText('Hola, Ana Prueba')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Registrar egreso' })).toBeNull();
     expect(creations()).toHaveLength(0);
   });
 
@@ -362,7 +368,9 @@ describe('Registro paso a paso (integración)', () => {
 
     await renderRouter(routes, { initialUrl: '/new-transaction?type=OTRO' });
 
-    expect(await screen.findByText('Registrar egreso')).toBeOnTheScreen();
+    await waitFor(() => expect(screen.queryByText('Nuevo egreso')).toBeNull());
+    expect(screen.getByText('Hola, Ana Prueba')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Registrar egreso' })).toBeNull();
     expect(screen.queryByText('Nuevo egreso')).toBeNull();
   });
 });

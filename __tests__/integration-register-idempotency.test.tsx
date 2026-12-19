@@ -4,6 +4,7 @@ import Login from '@/app/login';
 import Profile from '@/app/profile';
 import NewTransaction from '@/app/new-transaction';
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { MOBILE, setWidth, startRegister } from './helpers/navigation';
 import { CODES_AND_JARGON } from './helpers/errors';
 import { fetchWithGeneration } from './helpers/generation-fetch';
 
@@ -82,7 +83,7 @@ async function openHome() {
 
 /** Desde el inicio, recorre los pasos 1 a 4 de un egreso de $45.000 hasta quedar en el resumen. */
 async function goThroughExpense(amount = '45000') {
-  await fireEvent.press(await screen.findByText('Registrar egreso'));
+  await startRegister('EXPENSE');
   await fireEvent.changeText(await screen.findByLabelText('Monto en pesos'), amount);
   await fireEvent.press(screen.getByText('Siguiente'));
   await fireEvent.press(await screen.findByLabelText('Alimentación'));
@@ -98,6 +99,7 @@ async function reachOnSummary() {
 
 describe('Registro: clave de idempotencia (integración)', () => {
   beforeEach(() => {
+    setWidth(MOBILE);
     mockStore.clear();
     fetchMock.mockReset();
     globalThis.fetch = fetchMock as unknown as typeof fetch;

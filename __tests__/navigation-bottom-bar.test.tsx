@@ -1,5 +1,6 @@
 import { fireEvent, screen } from 'expo-router/testing-library';
 import {
+  barTabs,
   mockBackend,
   openApp,
   openPlusSheet,
@@ -26,7 +27,7 @@ const fetchMock = jest.fn();
 const TAB_NAMES = ['Inicio', 'Movim.', 'Reportes', 'Más'];
 
 /** Las pestañas que están seleccionadas, por su nombre. */
-const selectedTabs = () => screen.queryAllByRole('tab', { selected: true });
+const selectedTabs = () => barTabs({ selected: true });
 
 describe('Barra inferior (móvil)', () => {
   beforeEach(() => {
@@ -99,7 +100,7 @@ describe('Barra inferior (móvil)', () => {
     await openApp('/');
     await screen.findByRole('tab', { name: 'Inicio' });
 
-    expect(screen.getAllByRole('tab')).toHaveLength(4);
+    expect(barTabs()).toHaveLength(4);
     TAB_NAMES.forEach((name) => expect(screen.getByRole('tab', { name })).toBeOnTheScreen());
     expect(screen.getByRole('button', { name: 'Registrar movimiento' })).toBeOnTheScreen();
     expect(screen.queryByRole('tab', { name: 'Registrar movimiento' })).toBeNull();
@@ -180,7 +181,7 @@ describe('Barra inferior (móvil)', () => {
 
       // El formulario ya se ve (sin barra, el único camino de salida es su propio botón)
       expect(await screen.findByRole('button', { name: /^(Cerrar|Volver)$/ })).toBeOnTheScreen();
-      expect(screen.queryAllByRole('tab')).toHaveLength(0);
+      expect(barTabs()).toHaveLength(0);
       expect(screen.queryByRole('button', { name: 'Registrar movimiento' })).toBeNull();
     },
   );

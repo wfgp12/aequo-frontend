@@ -1,5 +1,5 @@
 import { fireEvent, screen } from 'expo-router/testing-library';
-import { DESKTOP, MOBILE, mockBackend, openApp, resetApp } from './helpers/navigation';
+import { DESKTOP, MOBILE, mockBackend, openApp, resetApp, route } from './helpers/navigation';
 
 // La navegación en inglés (criteria/03-navegacion.md, CA-RNF05-47): con el dispositivo en inglés, las barras y las
 // hojas salen del diccionario de textos en inglés y no quedan textos en español.
@@ -112,5 +112,29 @@ describe('Navegación en inglés', () => {
     // Ningún texto de la barra queda en español
     SPANISH.forEach((text) => expect(screen.queryByText(text)).toBeNull());
     SPANISH.forEach((name) => expect(screen.queryByRole('link', { name })).toBeNull());
+  });
+
+  // Venía de idioma-acceso.test.tsx: cuando el Inicio tenía los botones de registrar, «Add income» y «Add expense»
+  // abrían el registro con su tipo. Ahora están en la hoja del «+».
+  it.each([
+    ['Add income', 'INCOME'],
+    ['Add expense', 'EXPENSE'],
+  ])('CA-RF47-26 "%s" abre el registro con %s', async (name, type) => {
+    await openApp('/', { width: MOBILE });
+    await fireEvent.press(await screen.findByRole('button', { name: 'Register transaction' }));
+
+    await fireEvent.press(await screen.findByRole('button', { name }));
+
+    expect(route.path()).toBe('/new-transaction');
+    expect(route.params().type).toBe(type);
+  });
+
+  it('CA-RF47-04 la navegación no ofrece ninguna opción para cambiar el idioma', async () => {
+    await openApp('/', { width: MOBILE });
+    await fireEvent.press(await screen.findByRole('tab', { name: 'More' }));
+    await screen.findByText('Planning');
+
+    expect(screen.queryByText(/idioma|language|english|español|spanish/i)).toBeNull();
+    expect(screen.queryByLabelText(/idioma|language|english|español|spanish/i)).toBeNull();
   });
 });

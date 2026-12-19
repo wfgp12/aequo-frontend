@@ -1,5 +1,6 @@
 import { fireEvent, screen } from 'expo-router/testing-library';
 import {
+  barTabs,
   DESKTOP,
   MOBILE,
   mockBackend,
@@ -274,7 +275,7 @@ describe('Navegación: pantallas', () => {
 
       await waitForScreenTitle(title, MOBILE);
       expect(route.path()).toBe(url);
-      expect(screen.getAllByRole('tab')).toHaveLength(4);
+      expect(barTabs()).toHaveLength(4);
     },
   );
 

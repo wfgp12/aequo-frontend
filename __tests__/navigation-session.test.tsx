@@ -3,6 +3,7 @@ import { auth } from '@/lib/session/firebase';
 import { signInWithGoogle } from '@/lib/session/google-sign-in';
 import { act, fireEvent, screen } from 'expo-router/testing-library';
 import {
+  barTabs,
   control,
   DESKTOP,
   MOBILE,
@@ -31,7 +32,7 @@ const fetchMock = jest.fn();
 
 /** Todo lo que sería una barra de navegación: pestañas, el «+», enlaces de la barra lateral y «Cerrar sesión». */
 function expectNoNavigation() {
-  expect(screen.queryAllByRole('tab')).toHaveLength(0);
+  expect(barTabs()).toHaveLength(0);
   expect(screen.queryByRole('button', { name: 'Registrar movimiento' })).toBeNull();
   expect(screen.queryByRole('link', { name: 'Movimientos' })).toBeNull();
   expect(screen.queryByRole('link', { name: 'Inicio' })).toBeNull();
@@ -77,7 +78,7 @@ describe('Navegación: sesión', () => {
 
     expect(await screen.findByText('Hola, Ana Prueba')).toBeOnTheScreen();
     expect(screen.getByRole('link', { name: 'Inicio' })).toBeOnTheScreen();
-    expect(screen.queryAllByRole('tab')).toHaveLength(0);
+    expect(barTabs()).toHaveLength(0);
   });
 
   it('CA-RNF05-42 si la sesión vence con la hoja «Más» abierta, se ve el login sin barras ni hoja', async () => {

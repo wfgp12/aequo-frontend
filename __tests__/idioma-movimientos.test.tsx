@@ -72,13 +72,15 @@ afterEach(() => {
 });
 
 describe('Estados de la lista', () => {
-  it('CA-RF47-38 mientras carga, el título, "Back" y el indicador están en inglés', async () => {
+  // Movimientos ya no trae flecha de volver (criteria/03-navegacion.md, CA-RNF05-40: la barra de navegación la
+  // reemplaza), así que aquí solo se prueban el título y el indicador; «Back» en inglés se prueba en las pantallas que
+  // conservan la flecha (idioma-perfil, idioma-tarjetas, idioma-ahorro...).
+  it('CA-RF47-38 mientras carga, el título y el indicador están en inglés', async () => {
     listMock.mockReturnValue(pending<TransactionPage>().promise);
 
     await render(<Transactions />);
 
     expect(screen.getByText('Transactions')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Back' })).toBeOnTheScreen();
     expect(screen.getByLabelText('Loading your transactions')).toBeOnTheScreen();
   });
 

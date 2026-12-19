@@ -133,13 +133,10 @@ describe('Encabezado y periodo', () => {
     expect(button('Next month')).toBeOnTheScreen();
   });
 
-  it('CA-RF47-45 el botón de volver se anuncia "Back" y regresa', async () => {
-    await show();
-
-    await fireEvent.press(button('Back'));
-
-    expect(mockBack).toHaveBeenCalledTimes(1);
-  });
+  // CA-RF47-45 (el botón de volver se anuncia «Back» y regresa) ya no aplica a Reportes: la pantalla no trae flecha de
+  // volver ni en móvil (barra inferior) ni en escritorio (barra lateral), criteria/03-navegacion.md CA-RNF05-40. Que
+  // la flecha se anuncia «Back» y regresa se sigue probando en las pantallas que la conservan (idioma-perfil,
+  // idioma-tarjetas, idioma-ahorro...).
 
   it('CA-RF47-47 sin una de las fechas pide elegir las dos', async () => {
     await show();

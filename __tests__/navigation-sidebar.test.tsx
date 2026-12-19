@@ -1,6 +1,7 @@
 import { auth } from '@/lib/session/firebase';
 import { fireEvent, screen } from 'expo-router/testing-library';
 import {
+  barTabs,
   DESKTOP,
   holdSignOut,
   MOBILE,
@@ -80,7 +81,7 @@ describe('Barra lateral (escritorio)', () => {
 
       expect(screen.queryAllByRole('tab', { name: 'Inicio' })).toHaveLength(bottomBar ? 1 : 0);
       expect(screen.queryAllByRole('link', { name: 'Inicio' })).toHaveLength(bottomBar ? 0 : 1);
-      expect(screen.queryAllByRole('tab')).toHaveLength(bottomBar ? 4 : 0);
+      expect(barTabs()).toHaveLength(bottomBar ? 4 : 0);
       expect(screen.queryAllByRole('button', { name: 'Registrar movimiento' })).toHaveLength(
         bottomBar ? 1 : 0,
       );
@@ -101,7 +102,7 @@ describe('Barra lateral (escritorio)', () => {
 
     await resizeTo(DESKTOP);
     expect(await screen.findByRole('link', { name: 'Reportes', selected: true })).toBeOnTheScreen();
-    expect(screen.queryAllByRole('tab')).toHaveLength(0);
+    expect(barTabs()).toHaveLength(0);
     expect(route.path()).toBe('/reports');
   });
 
@@ -252,7 +253,7 @@ describe('Barra lateral (escritorio)', () => {
 
       expect(await screen.findByRole('link', { name: 'Inicio' })).toBeOnTheScreen();
       expect(screen.getByRole('link', { name: 'Movimientos' })).toBeOnTheScreen();
-      expect(screen.queryAllByRole('tab')).toHaveLength(0);
+      expect(barTabs()).toHaveLength(0);
     },
   );
 });

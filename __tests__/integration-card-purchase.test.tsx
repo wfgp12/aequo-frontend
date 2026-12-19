@@ -3,7 +3,8 @@ import Home from '@/app/index';
 import Login from '@/app/login';
 import Profile from '@/app/profile';
 import NewTransaction from '@/app/new-transaction';
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { MOBILE, setWidth, startRegister } from './helpers/navigation';
 import { wait, flat, useClock, empty } from './helpers/card-purchase';
 import { UUID } from './helpers/cards';
 
@@ -124,7 +125,7 @@ async function openHome() {
 
 async function toTheListOfCards() {
   await openHome();
-  await fireEvent.press(await screen.findByText('Registrar egreso'));
+  await startRegister('EXPENSE');
   await fireEvent.changeText(await screen.findByLabelText('Monto en pesos'), '1254700');
   await fireEvent.press(screen.getByText('Siguiente'));
   await fireEvent.press(await screen.findByLabelText('Alimentación'));
@@ -161,6 +162,7 @@ async function toTheSummary() {
 
 describe('Compra con tarjeta (integración)', () => {
   beforeEach(() => {
+    setWidth(MOBILE);
     useClock();
     mockStore.clear();
     fetchMock.mockReset();
@@ -197,7 +199,9 @@ describe('Compra con tarjeta (integración)', () => {
     expect(callsA('/transactions', 'POST')).toHaveLength(0);
 
     await fireEvent.press(screen.getByText('Listo'));
-    expect(await screen.findByText('Registrar egreso')).toBeOnTheScreen();
+    await waitFor(() => expect(screen.queryByText('Nuevo egreso')).toBeNull());
+    expect(screen.getByText('Hola, Ana Prueba')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Registrar egreso' })).toBeNull();
   });
 
   it('CA-RF27-F01 la vista previa pide GET /tarjetas/:id/cuota con el valor, las cuotas y el primer pago, con el JWT, sin cuerpo y sin clave', async () => {

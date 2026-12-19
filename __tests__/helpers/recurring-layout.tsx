@@ -30,6 +30,9 @@ export function layoutWith(...names: Name[]) {
   Stack.Screen = ({ name }: { name: string }) => <Text>pantalla {name}</Text>;
   return {
     ...expoRouterMock(),
+    // El layout con la navegación (paquete 3.3.4) lee la ruta actual
+    usePathname: () => '/',
+    useSegments: () => [],
     ErrorBoundary: () => null,
     Stack,
     Link: ({

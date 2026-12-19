@@ -12,7 +12,7 @@ import { useClock } from './helpers/recurring';
 jest.mock('@/global.css', () => ({}));
 jest.mock('@/lib/session/session', () => ({
   SessionProvider: ({ children }: { children: React.ReactNode }) => children,
-  useSession: () => ({ status: 'active' }),
+  useSession: () => require('./helpers/layout-mocks').sessionOf('active'),
 }));
 jest.mock('@/lib/api/recurring-incomes', () => ({
   generateRecurringIncomes: jest.fn(),

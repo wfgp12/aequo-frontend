@@ -14,7 +14,7 @@ let mockStatus = 'active';
 jest.mock('@/global.css', () => ({}));
 jest.mock('@/lib/session/session', () => ({
   SessionProvider: ({ children }: { children: React.ReactNode }) => children,
-  useSession: () => ({ status: mockStatus }),
+  useSession: () => require('./helpers/layout-mocks').sessionOf(mockStatus),
 }));
 jest.mock('@/lib/api/recurring-incomes', () => ({
   generateRecurringIncomes: jest.fn(),

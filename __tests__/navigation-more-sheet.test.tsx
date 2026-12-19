@@ -1,6 +1,8 @@
 import { auth } from '@/lib/session/firebase';
-import { fireEvent, screen, testRouter } from 'expo-router/testing-library';
+import { router } from 'expo-router';
+import { act, fireEvent, screen } from 'expo-router/testing-library';
 import {
+  barTabs,
   holdSignOut,
   mockBackend,
   openApp,
@@ -178,7 +180,7 @@ describe('Hoja «Más»', () => {
     expect(await screen.findByText('Continuar con Google')).toBeOnTheScreen();
     expect(store.has('session')).toBe(false);
     expect(auth.signOut).toHaveBeenCalledTimes(1);
-    expect(screen.queryAllByRole('tab')).toHaveLength(0);
+    expect(barTabs()).toHaveLength(0);
     expect(screen.queryByText('Planificación')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull();
   });
@@ -227,7 +229,8 @@ describe('Hoja «Más»', () => {
     await fireEvent.press(row('Mis tarjetas'));
     expect(route.path()).toBe('/cards');
 
-    testRouter.push('/cards/c1');
+    // Se llega al detalle con el router real (la lista de tarjetas está en error y no tiene filas que tocar)
+    await act(async () => router.push('/cards/c1'));
     expect(route.path()).toBe('/cards/c1');
 
     // Las pantallas de debajo de la pila siguen montadas: la flecha del detalle es la última que aparece

@@ -189,3 +189,39 @@ export async function waitForScreenTitle(title: string, width: number) {
     expect(screen.getAllByText(title).length).toBeGreaterThanOrEqual(inBar ? 2 : 1),
   );
 }
+
+/** Los nombres de las cuatro pestañas de la barra inferior (en español). */
+export const BAR_TAB_NAME = /^(Inicio|Movim\.|Reportes|Más)$/;
+
+/**
+ * Las pestañas de la barra inferior. Se buscan por su nombre: otras pantallas traen sus propias pestañas (Reportes
+ * tiene el selector «Mes» / «Rango»), que no son de la barra.
+ */
+export const barTabs = (options: { selected?: boolean } = {}) =>
+  screen.queryAllByRole('tab', { name: BAR_TAB_NAME, ...options });
+
+// --- La forma de llegar a cada pantalla desde el Inicio, en móvil, para las pruebas de integración de las pantallas ---
+// (antes se llegaba con los botones de la lista provisional del Inicio). Se pueden usar en cualquier prueba que
+// monte el layout real con la sesión activa; el ancho de la ventana debe ser el de móvil (`setWidth(MOBILE)`).
+
+/** Móvil: hoja «Más» y toque en una de sus filas por su título («Mis tarjetas», «Presupuesto», ...). */
+export async function goToMoreRow(title: string) {
+  await openMoreSheet();
+  await fireEvent.press(screen.getByRole('link', { name: new RegExp(`^${title}`) }));
+}
+
+/** Móvil: hoja «Más» y toque en el encabezado del usuario («Ver perfil»). */
+export async function goToProfile() {
+  await openMoreSheet();
+  await fireEvent.press(screen.getByRole('link', { name: /Ver perfil/ }));
+}
+
+/** Móvil: el «+» de la barra y, en su hoja, el botón de ingreso o de egreso (abre el registro de ese tipo). */
+export async function startRegister(type: 'INCOME' | 'EXPENSE') {
+  await openPlusSheet();
+  await fireEvent.press(
+    screen.getByRole('button', {
+      name: type === 'INCOME' ? 'Registrar ingreso' : 'Registrar egreso',
+    }),
+  );
+}
