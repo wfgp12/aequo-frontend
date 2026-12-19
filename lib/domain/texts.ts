@@ -133,6 +133,37 @@ const DICTIONARY = {
   myProfile: { es: 'Mi perfil', en: 'My profile' },
   budget: { es: 'Presupuesto', en: 'Budget' },
 
+  // Navegación: barra inferior, hoja "Más" y barra lateral
+  navHome: { es: 'Inicio', en: 'Home' },
+  navActivity: { es: 'Movim.', en: 'Activity' },
+  navMore: { es: 'Más', en: 'More' },
+  registerTransaction: { es: 'Registrar movimiento', en: 'Register transaction' },
+  viewProfile: { es: 'Ver perfil', en: 'View profile' },
+  accountsAndDebts: { es: 'Cuentas y deudas', en: 'Accounts and debts' },
+  planning: { es: 'Planificación', en: 'Planning' },
+  cardsSubtitle: {
+    es: 'Tus tarjetas y compras a cuotas',
+    en: 'Your cards and installment purchases',
+  },
+  loansSubtitle: { es: 'Lo que debes a otras personas', en: 'What you owe other people' },
+  budgetSubtitle: { es: 'Gastos fijos y límites', en: 'Fixed expenses and limits' },
+  savingsGoalSubtitle: {
+    es: 'Cuánto quieres ahorrar al mes',
+    en: 'How much you want to save each month',
+  },
+  categoriesSubtitle: { es: 'Crea y edita tus categorías', en: 'Create and edit your categories' },
+  recurringIncomesSubtitle: {
+    es: 'Salario y otros ingresos automáticos',
+    en: 'Salary and other automatic income',
+  },
+  socialSecuritySubtitle: {
+    es: 'Tus aportes a salud y pensión',
+    en: 'Your health and pension contributions',
+  },
+  sidebarCategories: { es: 'Categorías', en: 'Categories' },
+  sidebarIncome: { es: '+ Ingreso', en: '+ Income' },
+  sidebarExpense: { es: '− Egreso', en: '− Expense' },
+
   // Registro: encabezado, monto y categoría
   newExpense: { es: 'Nuevo egreso', en: 'New expense' },
   newIncome: { es: 'Nuevo ingreso', en: 'New income' },

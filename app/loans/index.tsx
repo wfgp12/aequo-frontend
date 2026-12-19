@@ -19,6 +19,7 @@ export default function MyLoans() {
   return (
     <ListScreen
       title={t('myLoans')}
+      section="/loans"
       loadingLabel={t('loadingLoans')}
       loading={loading}
       failure={failure}

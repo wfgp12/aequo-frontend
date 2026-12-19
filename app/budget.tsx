@@ -25,6 +25,7 @@ export default function Budget() {
   return (
     <ScreenFrame
       title={t('budget')}
+      section="/budget"
       header={<MonthSelector month={month} onChange={setMonth} />}
       sheet={
         sheet ? (

@@ -1,3 +1,4 @@
+import { BackArrow } from '@/components/common/back-arrow';
 import { t } from '@/lib/domain/texts';
 import { DateFilters } from '@/components/transactions/date-filters';
 import { TransactionRow } from '@/components/transactions/transaction-row';
@@ -8,9 +9,8 @@ import type { ListedTransaction } from '@/lib/api/transactions';
 import { dayHeading, today } from '@/lib/utils/dates';
 import { groupByDay, isEditable } from '@/lib/domain/transactions';
 import { useTransactions } from '@/lib/hooks/use-transactions';
-import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, SectionList, View } from 'react-native';
+import { ActivityIndicator, SectionList, View } from 'react-native';
 
 /**
  * Lista de movimientos (wireframe "Movimientos", de Figma): más recientes primero, agrupados por día, con
@@ -18,7 +18,6 @@ import { ActivityIndicator, Pressable, SectionList, View } from 'react-native';
  * Como en el diseño, "Hasta" empieza en hoy.
  */
 export default function Transactions() {
-  const router = useRouter();
   const [from, setFrom] = useState('');
   const [to, setTo] = useState(today());
   const [editing, setEditing] = useState<ListedTransaction | null>(null);
@@ -30,14 +29,7 @@ export default function Transactions() {
     <View className="flex-1 bg-background px-5 pt-12">
       <View className="w-full max-w-[420px] flex-1 self-center">
         <View className="flex-row items-center gap-3">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('goBack')}
-            onPress={() => router.back()}
-            hitSlop={12}
-          >
-            <Text className="text-2xl">‹</Text>
-          </Pressable>
+          <BackArrow section="/transactions" />
           <Text className="text-xl font-bold">{t('transactions')}</Text>
         </View>
 

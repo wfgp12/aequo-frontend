@@ -20,7 +20,7 @@ export default function Contributions() {
   const [saving, setSaving] = useState(false);
 
   return (
-    <ScreenFrame title={t('socialSecurity')} backDisabled={saving}>
+    <ScreenFrame title={t('socialSecurity')} section="/contributions" backDisabled={saving}>
       <Text variant="muted">{t('contributionsIntro')}</Text>
 
       <ListState

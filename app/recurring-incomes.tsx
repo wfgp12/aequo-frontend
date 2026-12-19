@@ -26,6 +26,7 @@ export default function RecurringIncomes() {
   return (
     <ListScreen
       title={t('recurringIncomes')}
+      section="/recurring-incomes"
       coveredBySheet={sheet !== null}
       loadingLabel={t('loadingRecurringIncomes')}
       loading={loading}
