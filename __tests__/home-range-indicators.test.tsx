@@ -234,8 +234,16 @@ describe('Inicio en Rango: cada tarjeta carga y falla por su cuenta', () => {
       const retryIncome = await screen.findByRole('button', { name: RETRY.income });
       expect(screen.getByRole('button', { name: RETRY.expenses })).toBeOnTheScreen();
       expect(screen.getAllByRole('alert')).toHaveLength(2);
-      expect(screen.getByText(messages.income)).toBeOnTheScreen();
-      expect(screen.getByText(messages.expenses)).toBeOnTheScreen();
+      // Cada aviso está en su propia tarjeta (aunque el mensaje sea el mismo) y el Balance no lo muestra
+      expect(textsBetween('Ingresos', 'Egresos')).toContain(messages.income);
+      expect(textsBetween('Egresos', 'Deuda pendiente')).toContain(messages.expenses);
+      expect(screen.getAllByText(messages.income)).toHaveLength(
+        messages.income === messages.expenses ? 2 : 1,
+      );
+      expect(screen.getAllByText(messages.expenses)).toHaveLength(
+        messages.income === messages.expenses ? 2 : 1,
+      );
+      expect(textsBetween('Balance del periodo', 'Ingresos')).not.toContain(messages.income);
       // Nunca se muestra lo que dice el servidor
       expect(
         screen.queryByText(/120 meses|Fallo interno|VALIDATION_ERROR|INTERNAL_ERROR/),

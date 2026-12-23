@@ -95,3 +95,14 @@ export const TITLE_RANGE = 'Indicadores del periodo';
 export const LEFT_RANGE = 'Te quedó en el periodo';
 export const OVERSPENT_RANGE = 'En este periodo gastaste más de lo que ganaste.';
 export const NO_BASE_RANGE = 'Sin ingreso en este periodo, no podemos calcular los porcentajes.';
+
+/**
+ * Los textos de un bloque de Reportes: desde su título hasta el título del bloque que sigue. Si falta alguno de los
+ * dos devuelve una lista vacía, así que una prueba que busca texto ahí falla en vez de pasar en vano. Sirve cuando
+ * otras tarjetas dicen lo mismo («No hay movimientos en este periodo.»).
+ */
+export function textsOfBlock(all: string[], title: string, next: string) {
+  const start = all.indexOf(title);
+  const end = start < 0 ? -1 : all.indexOf(next, start + 1);
+  return end < 0 ? [] : all.slice(start, end);
+}

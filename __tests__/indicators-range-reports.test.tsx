@@ -18,6 +18,7 @@ import {
   NO_BASE_RANGE,
   OVERSPENT_RANGE,
   rangeAt,
+  textsOfBlock,
   TITLE_RANGE,
   type RangeBody,
 } from './helpers/indicators-data';
@@ -471,7 +472,13 @@ describe('Indicadores del rango en Reportes: carga, errores y vacío', () => {
     await render(<Reports />);
     await fireEvent.press(tab('Rango'));
 
-    expect(await screen.findByText(NO_MOVEMENTS)).toBeOnTheScreen();
+    await screen.findByText(TITLE_RANGE);
+    await act(async () => {});
+    // El aviso está dentro del bloque de indicadores, entre su título y el de «Ingresos vs egresos»
+    // (las otras tarjetas, con periodo vacío, dicen lo mismo más abajo)
+    expect(textsOfBlock(textsInOrder(), TITLE_RANGE, 'Ingresos vs egresos')).toContain(
+      NO_MOVEMENTS,
+    );
     expect(screen.queryByLabelText(/^Ingreso propio,/)).toBeNull();
     expect(screen.queryByText(/0 %/)).toBeNull();
     expect(screen.getByText(TITLE_RANGE)).toBeOnTheScreen();

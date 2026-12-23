@@ -13,6 +13,7 @@ import { pending, textsInOrder } from './helpers/cards';
 import {
   emptyRange,
   rangeAt,
+  textsOfBlock,
   WITHOUT_CONTRIBUTIONS,
   type RangeBody,
 } from './helpers/indicators-data';
@@ -188,7 +189,9 @@ describe('Indicadores del rango en inglés', () => {
 
     range.mockResolvedValue(emptyRange(FROM, TO));
     await showRange();
-    expect(screen.getByText('No transactions in this period.')).toBeOnTheScreen();
+    expect(
+      textsOfBlock(textsInOrder(), "This period's indicators", 'Income vs expenses'),
+    ).toContain('No transactions in this period.');
     await screen.unmount();
 
     range.mockRejectedValue(new ApiError(500, 'Error interno del servidor', 'INTERNAL_ERROR'));
