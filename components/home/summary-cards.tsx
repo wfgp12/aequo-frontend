@@ -1,4 +1,6 @@
-import { Card, CardStatus } from '@/components/home/card';
+import { DebtFigures } from '@/components/common/debt-figures';
+import { CardStatus } from '@/components/common/card-status';
+import { Card } from '@/components/home/card';
 import { HomeLink } from '@/components/home/home-link';
 import { Progress } from '@/components/ui/progress';
 import { Text } from '@/components/ui/text';
@@ -6,6 +8,7 @@ import type { IndicatorFigures } from '@/lib/api/indicators';
 import type { SavingsProgress } from '@/lib/api/savings';
 import { percentText } from '@/lib/domain/indicators';
 import { t } from '@/lib/domain/texts';
+import { useDebtSummary } from '@/lib/hooks/use-debt-summary';
 import {
   useMonthIndicators,
   useMonthReport,
@@ -156,10 +159,15 @@ function SavingsCard({
   );
 }
 
-/** Deuda pendiente: sin montos (el backend no da un total y el front no suma, RNF-11), solo los accesos al detalle. */
-function DebtCard({ className }: { className?: string }) {
+/** Deuda pendiente a hoy: las cifras cargan y fallan solas; los accesos al detalle se ven siempre. */
+function DebtCard() {
+  const debt = useDebtSummary();
+
   return (
-    <Card title={t('homeDebtTitle')} className={className}>
+    <Card title={t('homeDebtTitle')}>
+      <CardStatus kind="debt" source={debt}>
+        {debt.data ? <DebtFigures data={debt.data} totalFirst /> : null}
+      </CardStatus>
       <HomeLink label={t('cards')} name={t('seeCards')} href="/cards" />
       <HomeLink label={t('loans')} name={t('seeLoans')} href="/loans" />
     </Card>

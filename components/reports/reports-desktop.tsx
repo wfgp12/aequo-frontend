@@ -1,6 +1,7 @@
 import { BackArrow } from '@/components/common/back-arrow';
 import { ModeTabs, type PeriodMode } from '@/components/common/mode-tabs';
 import { MonthStepper } from '@/components/common/month-stepper';
+import { DebtTotalPanel } from '@/components/reports/debt-total-panel';
 import { BalanceTrendPanel } from '@/components/reports/balance-trend-panel';
 import { ExpensesByCategoryPanel } from '@/components/reports/expenses-by-category-panel';
 import { IncomeExpensesPanel } from '@/components/reports/income-expenses-panel';
@@ -29,7 +30,7 @@ export type ReportsViewProps = {
 };
 
 /** Una celda de la cuadrícula: media fila, o la fila entera para lo que pide todo el ancho. */
-function Cell({ children, full }: { children: ReactNode; full?: boolean }) {
+function Cell({ children, full }: { children?: ReactNode; full?: boolean }) {
   return (
     <View className={cn('min-w-[320px] flex-1 basis-[45%]', full && 'basis-full')}>{children}</View>
   );
@@ -54,6 +55,15 @@ function Cards({ period, endMonth }: ReportsViewProps) {
       <Cell>
         <PeriodComparisonPanel month={endMonth} />
       </Cell>
+      {'month' in period ? (
+        <>
+          <Cell>
+            <DebtTotalPanel />
+          </Cell>
+          {/* Hueco de «Presupuesto» del Figma: deja la deuda a media fila */}
+          <Cell />
+        </>
+      ) : null}
     </View>
   );
 }

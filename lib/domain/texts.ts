@@ -193,6 +193,11 @@ const DICTIONARY = {
         failed: 'No pudimos cargar tus últimos movimientos. Inténtalo de nuevo en unos minutos.',
         retry: 'Reintentar movimientos',
       },
+      debt: {
+        loading: 'Cargando tu deuda',
+        failed: 'No pudimos cargar tu deuda. Inténtalo de nuevo en unos minutos.',
+        retry: 'Reintentar deuda',
+      },
     },
     en: {
       balance: {
@@ -219,6 +224,11 @@ const DICTIONARY = {
         loading: 'Loading your latest transactions',
         failed: "We couldn't load your latest transactions. Try again in a few minutes.",
         retry: 'Retry transactions',
+      },
+      debt: {
+        loading: 'Loading your debt',
+        failed: "We couldn't load your debt. Try again in a few minutes.",
+        retry: 'Retry debt',
       },
     },
   },
@@ -394,6 +404,15 @@ const DICTIONARY = {
     en: (amount: string) => `Debt ${amount}`,
   },
   totalDebt: { es: 'Deuda total', en: 'Total debt' },
+  total: { es: 'Total', en: 'Total' },
+  debtInterestNote: {
+    es: 'Incluye los intereses de las cuotas futuras.',
+    en: 'Includes interest on future installments.',
+  },
+  debtAsOfToday: {
+    es: 'A hoy, sin importar el mes elegido.',
+    en: 'As of today, whatever month you pick.',
+  },
   availableCredit: { es: 'Cupo disponible (estimado)', en: 'Available credit (estimated)' },
   nextPayment: { es: 'Próximo pago estimado', en: 'Estimated next payment' },
 

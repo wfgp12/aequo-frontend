@@ -5,6 +5,7 @@ import { t } from '@/lib/domain/texts';
 import { DateFilters } from '@/components/transactions/date-filters';
 import { PeriodComparisonPanel } from '@/components/reports/period-comparison-panel';
 import { ExpensesByCategoryPanel } from '@/components/reports/expenses-by-category-panel';
+import { DebtTotalPanel } from '@/components/reports/debt-total-panel';
 import { BalanceTrendPanel } from '@/components/reports/balance-trend-panel';
 import { IncomeExpensesPanel } from '@/components/reports/income-expenses-panel';
 import { PeriodIndicators } from '@/components/reports/indicators-panel';
@@ -32,6 +33,7 @@ function Panels({ period, endMonth }: PanelsProps) {
       <ExpensesByCategoryPanel {...period} />
       <BalanceTrendPanel month={endMonth} />
       <PeriodComparisonPanel month={endMonth} />
+      {'month' in period ? <DebtTotalPanel /> : null}
     </>
   );
 }
