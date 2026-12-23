@@ -194,7 +194,7 @@ Cubre RF-19 (evolución del balance en el tiempo, gráfica de línea) en el fron
 
 - **Dado** el sistema en modo claro
 - **Cuando** se muestra la tarjeta con datos
-- **Entonces** la línea y sus puntos son grafito (#262B32), y el texto de los ejes y las líneas guía usan los grises de siempre (#757B81 y #E3E4E6).
+- **Entonces** la línea y sus puntos son grafito (#262B32), y el texto de los ejes y las líneas guía usan los grises de siempre (#686E73 para el texto, el gris de la paleta #757B81 oscurecido para el contraste AA, y #E3E4E6 para las líneas).
 - **Dado** el sistema en modo oscuro
 - **Cuando** se muestra la tarjeta con datos
 - **Entonces** la línea y sus puntos son blancos (#FFFFFF), y el texto de los ejes y las líneas guía usan los grises del modo oscuro (#A6A9AE y #262B32).
