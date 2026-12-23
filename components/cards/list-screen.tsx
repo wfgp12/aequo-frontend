@@ -31,6 +31,8 @@ type FrameProps = {
   panel?: ReactNode;
   /** Escritorio (con `wide`): un segundo panel gris junto a la lista (por ejemplo, "Gastos variables"). */
   aside?: ReactNode;
+  /** Escritorio (con `wide`): lo que va debajo de las dos columnas, a todo el ancho. */
+  below?: ReactNode;
   children: ReactNode;
 };
 
@@ -78,6 +80,7 @@ function DesktopFrame({
   action,
   panel,
   aside,
+  below,
   section,
   children,
 }: FrameProps) {
@@ -112,6 +115,8 @@ function DesktopFrame({
             </View>
           ) : null}
         </View>
+
+        {below}
       </ScrollView>
     </View>
   );

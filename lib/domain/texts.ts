@@ -1459,6 +1459,7 @@ const DICTIONARY = {
 
   // Ingresos recurrentes
   recurringIncomes: { es: 'Ingresos recurrentes', en: 'Recurring income' },
+  yourMonthGoal: { es: 'Tu meta este mes', en: 'Your goal this month' },
   recurringIncome: { es: 'Ingreso recurrente', en: 'Recurring income' },
   whatTheyAre: { es: 'Qué son', en: 'What they are' },
   recurringIntro: {
