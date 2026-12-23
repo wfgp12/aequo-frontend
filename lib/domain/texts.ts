@@ -264,6 +264,9 @@ const DICTIONARY = {
   sidebarIncome: { es: '+ Ingreso', en: '+ Income' },
   sidebarExpense: { es: '− Egreso', en: '− Expense' },
 
+  // Registro en escritorio: el formulario combinado
+  selectedDate: { es: 'Fecha seleccionada', en: 'Selected date' },
+
   // Registro: encabezado, monto y categoría
   newExpense: { es: 'Nuevo egreso', en: 'New expense' },
   newIncome: { es: 'Nuevo ingreso', en: 'New income' },
@@ -452,6 +455,15 @@ const DICTIONARY = {
   categoryGone: {
     es: 'Esta categoría ya no existe. Vuelve atrás y elige otra.',
     en: 'This category no longer exists. Go back and choose another one.',
+  },
+  // En el formulario de escritorio lo eliminado se borra de la selección: no hay "atrás" al que volver
+  categoryGoneOnForm: {
+    es: 'Esa categoría ya no existe. Elige otra.',
+    en: 'That category no longer exists. Pick another one.',
+  },
+  cardGoneOnForm: {
+    es: 'Esa tarjeta ya no existe. Elige otra.',
+    en: 'That card no longer exists. Pick another one.',
   },
   cardOrCategoryGone: {
     es: 'La tarjeta o la categoría que elegiste ya no existe. Vuelve atrás y elige otra.',

@@ -1,5 +1,6 @@
 import { t } from '@/lib/domain/texts';
 import { Button } from '@/components/ui/button';
+import { SummaryBox, type SummaryRow } from '@/components/register/summary-box';
 import { Text } from '@/components/ui/text';
 import { formatPesos } from '@/lib/utils/money';
 import { shortDate } from '@/lib/utils/dates';
@@ -13,8 +14,6 @@ export type FlowSummary = {
   method?: string;
   date: string;
 };
-
-export type SummaryRow = { label: string; value: string };
 
 type Props = {
   description: string;
@@ -31,17 +30,6 @@ type Props = {
   onBack: () => void;
   onSave: () => void;
 };
-
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <View className="flex-row items-center justify-between py-1">
-      <Text variant="muted" className="text-xs">
-        {label}
-      </Text>
-      <Text className="text-xs font-semibold">{value}</Text>
-    </View>
-  );
-}
 
 /** Paso 5: nota opcional y resumen para revisar todo antes de guardar. */
 export function DescriptionStep({
@@ -74,17 +62,20 @@ export function DescriptionStep({
           className="mt-2 h-11 rounded-lg border border-input bg-background px-3 text-foreground"
         />
 
-        <View className="mt-4 rounded-xl bg-muted p-3">
-          <Text className="text-xs font-semibold">{t('summary')}</Text>
-          <Row label={t('amount')} value={`$ ${formatPesos(summary.amount)}`} />
-          {summary.category === undefined ? null : (
-            <Row label={t('category')} value={summary.category} />
-          )}
-          {summary.method === undefined ? null : <Row label={t('method')} value={summary.method} />}
-          {details.map(({ label, value }) => (
-            <Row key={label} label={label} value={value} />
-          ))}
-          <Row label={t('date')} value={shortDate(summary.date)} />
+        <View className="mt-4">
+          <SummaryBox
+            rows={[
+              { label: t('amount'), value: `$ ${formatPesos(summary.amount)}` },
+              ...(summary.category === undefined
+                ? []
+                : [{ label: t('category'), value: summary.category }]),
+              ...(summary.method === undefined
+                ? []
+                : [{ label: t('method'), value: summary.method }]),
+              ...details,
+              { label: t('date'), value: shortDate(summary.date) },
+            ]}
+          />
         </View>
         {notices.map((notice) => (
           <Text key={notice} variant="muted" className="mt-2 text-xs">

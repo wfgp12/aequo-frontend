@@ -1,14 +1,19 @@
 import { TransactionFlow } from '@/components/register/transaction-flow';
+import { isDesktop } from '@/lib/domain/navigation';
+import { cn } from '@/lib/utils/utils';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
 /**
- * Registro guiado en cinco pasos (wireframe "Registrar egreso", de Figma): valor, categoría, método de pago,
- * fecha y nota con resumen. El tipo lo fija el botón con el que se entra (/new-transaction?type=INCOME|EXPENSE).
+ * Registro de un movimiento. El tipo lo fija el botón con el que se entra (/new-transaction?type=INCOME|EXPENSE).
+ * En móvil es guiado en cinco pasos (wireframe "Registrar egreso", de Figma): valor, categoría, método de pago, fecha y
+ * nota con resumen. En escritorio (≥ 768 px) es un solo formulario con todo a la vista (wireframe "Registrar
+ * movimiento — Escritorio"). Al cruzar los 768 px lo escrito se conserva; cada vista vuelve a pedir sus listas.
  */
 export default function NewTransaction() {
   const router = useRouter();
   const { type } = useLocalSearchParams<{ type?: string }>();
+  const desktop = isDesktop(useWindowDimensions().width);
 
   // Sin un tipo válido no se sabe si es ingreso o egreso: se vuelve al inicio en lugar de adivinar
   if (type !== 'INCOME' && type !== 'EXPENSE') return <Redirect href="/" />;
@@ -20,8 +25,11 @@ export default function NewTransaction() {
 
   return (
     <View className="flex-1 bg-background px-5 pb-6 pt-12">
-      <View className="w-full max-w-[420px] flex-1 self-center">
-        <TransactionFlow type={type} onClose={close} />
+      <View
+        className={cn('w-full flex-1 self-center', desktop ? 'max-w-[1040px]' : 'max-w-[420px]')}
+      >
+        {/* Con `key` al cambiar de tipo (replace a la misma ruta) el formulario empieza de cero */}
+        <TransactionFlow key={type} type={type} desktop={desktop} onClose={close} />
       </View>
     </View>
   );
