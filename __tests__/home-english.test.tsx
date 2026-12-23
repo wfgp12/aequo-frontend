@@ -36,7 +36,13 @@ const spanishLeft = () => {
   return SPANISH_MARKS.test(text) || SPANISH_WORDS.test(text);
 };
 
-const food = { id: 'c1', name: 'Food', type: 'EXPENSE' as const, isDefault: false, systemKey: null };
+const food = {
+  id: 'c1',
+  name: 'Food',
+  type: 'EXPENSE' as const,
+  isDefault: false,
+  systemKey: null,
+};
 
 describe('Inicio en inglés', () => {
   beforeEach(() => {

@@ -9,14 +9,7 @@ import {
   route,
   textsInOrder,
 } from './helpers/navigation';
-import {
-  allPaths,
-  homeBackend,
-  openHome,
-  paths,
-  textsBetween,
-  useSeptember,
-} from './helpers/home';
+import { allPaths, homeBackend, openHome, paths, textsBetween, useSeptember } from './helpers/home';
 
 // El Inicio en móvil y en escritorio (criteria/03-inicio.md, CA-RF20-12, 20, 21, 29 a 32, 55 a 57): los accesos de
 // «Deuda pendiente», los botones de registro (solo en móvil), «Ver reportes detallados →», el contenido de escritorio y
@@ -110,8 +103,7 @@ describe('Inicio: móvil y escritorio', () => {
       expect(route.path()).toBe('/reports');
       if (width === MOBILE)
         expect(screen.getByRole('tab', { name: 'Reportes', selected: true })).toBeOnTheScreen();
-      else
-        expect(screen.getByRole('link', { name: 'Reportes', selected: true })).toBeOnTheScreen();
+      else expect(screen.getByRole('link', { name: 'Reportes', selected: true })).toBeOnTheScreen();
     });
   });
 

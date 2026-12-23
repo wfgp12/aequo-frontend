@@ -163,7 +163,9 @@ describe('Inicio: modo Rango', () => {
     expect(screen.queryByText('Balance del periodo')).toBeNull();
     // Agosto se pidió al elegirlo y otra vez al volver a «Mes»
     expect(paths(fetchMock, 'period').filter((p) => p.endsWith('month=2026-08'))).toHaveLength(2);
-    expect(paths(fetchMock, 'indicators').filter((p) => p.endsWith('month=2026-08'))).toHaveLength(2);
+    expect(paths(fetchMock, 'indicators').filter((p) => p.endsWith('month=2026-08'))).toHaveLength(
+      2,
+    );
   });
 
   it('CA-RF20-44 las pestañas y las opciones se anuncian con su rol y su estado', async () => {
@@ -236,9 +238,11 @@ describe('Inicio: fallos en modo Rango', () => {
       const retryBalance = await screen.findByRole('button', { name: RETRY.balance });
       expect(screen.getByRole('button', { name: RETRY.income })).toBeOnTheScreen();
       expect(screen.getByRole('button', { name: RETRY.expenses })).toBeOnTheScreen();
-      expect(screen.getByText(messages.balance)).toBeOnTheScreen();
-      expect(screen.getByText(messages.income)).toBeOnTheScreen();
-      expect(screen.getByText(messages.expenses)).toBeOnTheScreen();
+      // Tres avisos, uno por tarjeta (sin conexión es el mismo texto en las tres)
+      expect(screen.getAllByRole('alert')).toHaveLength(3);
+      const all = [messages.balance, messages.income, messages.expenses];
+      for (const message of new Set(all))
+        expect(screen.getAllByText(message)).toHaveLength(all.filter((m) => m === message).length);
       expect(screen.queryByText(/Fallo interno|ownIncome|INTERNAL_ERROR/)).toBeNull();
       // Lo demás no se afecta
       expect(await screen.findByText('Mercado')).toBeOnTheScreen();

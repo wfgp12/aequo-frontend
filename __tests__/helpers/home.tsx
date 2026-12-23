@@ -61,13 +61,7 @@ export function gate<T>(value: T) {
 }
 
 export type Kind =
-  | 'period'
-  | 'indicators'
-  | 'savings'
-  | 'comparison'
-  | 'transactions'
-  | 'categories'
-  | 'trend';
+  'period' | 'indicators' | 'savings' | 'comparison' | 'transactions' | 'categories' | 'trend';
 
 const ROUTES: Record<Kind, RegExp> = {
   period: /^\/reports\/period(\?|$)/,
@@ -346,7 +340,9 @@ export const openHome = (width: number, as?: TestUser) =>
 
 /** La posición de un texto (exacto) entre todos los de la pantalla, de arriba abajo; -1 si no está. */
 export const position = (text: string | RegExp, from = 0) =>
-  textsInOrder().findIndex((t, i) => i >= from && (typeof text === 'string' ? t === text : text.test(t)));
+  textsInOrder().findIndex(
+    (t, i) => i >= from && (typeof text === 'string' ? t === text : text.test(t)),
+  );
 
 /** Los textos que hay entre dos textos (sin incluirlos). */
 export function textsBetween(start: string, end: string) {

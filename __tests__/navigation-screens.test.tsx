@@ -9,12 +9,12 @@ import {
   openPlusSheet,
   resetApp,
   route,
-  SIDEBAR_NAME,
   waitForScreenTitle,
 } from './helpers/navigation';
 
-// Las pantallas dentro de la navegación (criteria/03-navegacion.md, CA-RNF05-34 a 41): el Inicio mínimo, el acceso a
-// todas las rutas, que las pantallas sigan funcionando y la flecha de volver (D2).
+// Las pantallas dentro de la navegación (criteria/03-navegacion.md, CA-RNF05-34 a 41): el acceso a todas las rutas, que
+// las pantallas sigan funcionando y la flecha de volver (D2). El Inicio mínimo (CA-RNF05-35 y la parte del Inicio de
+// CA-RNF05-36) lo reemplazó el resumen de 3.3.5: ahora lo cubren CA-RF20-12, 13, 31, 55 y 57 en home-*.test.tsx.
 jest.mock('@/global.css', () => ({}));
 jest.mock('react-native-gifted-charts', () => ({
   BarChart: () => null,
@@ -74,70 +74,6 @@ describe('Navegación: pantallas', () => {
     expect(route.path()).toBe('/cards');
     expect(screen.getByRole('link', { name: 'Tarjetas', selected: true })).toBeOnTheScreen();
     expect(screen.getByRole('link', { name: 'Presupuesto' })).toBeOnTheScreen();
-  });
-
-  it('CA-RNF05-35 en móvil el Inicio solo saluda: sin cifras, sin selector de mes y sin el título «Aequo»', async () => {
-    await openApp('/', { width: MOBILE });
-
-    expect(await screen.findByText('Hola, Ana Prueba')).toBeOnTheScreen();
-    expect(screen.queryByText(/\d/)).toBeNull();
-    expect(screen.queryByText('Mes')).toBeNull();
-    expect(screen.queryByText('Rango')).toBeNull();
-    // En móvil no hay logo: el título «Aequo» del Inicio provisional desaparece
-    expect(screen.queryByText('Aequo')).toBeNull();
-  });
-
-  it('CA-RNF05-35 en escritorio el Inicio solo saluda; «Aequo» es solo el logo de la barra lateral', async () => {
-    await openApp('/', { width: DESKTOP });
-
-    expect(await screen.findByText('Hola, Ana Prueba')).toBeOnTheScreen();
-    expect(screen.queryByText(/\d/)).toBeNull();
-    expect(screen.queryByText('Mes')).toBeNull();
-    expect(screen.queryByText('Rango')).toBeNull();
-    // Una sola aparición: la del logo de la barra lateral, no un título más en el Inicio
-    expect(screen.getAllByText('Aequo')).toHaveLength(1);
-  });
-
-  it('CA-RNF05-36 en móvil, con la hoja cerrada, el Inicio no tiene la lista provisional de botones', async () => {
-    await openApp('/', { width: MOBILE });
-    await screen.findByText('Hola, Ana Prueba');
-    await screen.findByRole('tab', { name: 'Inicio' });
-
-    [
-      'Registrar ingreso',
-      'Registrar egreso',
-      'Movimientos',
-      'Meta de ahorro',
-      'Mis tarjetas',
-      'Mis préstamos',
-      'Presupuesto',
-      'Ingresos recurrentes',
-      'Seguridad social',
-      'Mis categorías',
-      'Mi perfil',
-    ].forEach((text) => expect(screen.queryByText(text)).toBeNull());
-    // «Reportes» es también una pestaña: en el contenido no hay ningún enlace ni botón con ese nombre
-    expect(screen.queryAllByRole('link')).toHaveLength(0);
-    // El único botón de la pantalla es el «+» de la barra
-    expect(screen.queryAllByRole('button')).toHaveLength(1);
-    expect(screen.getByRole('button', { name: 'Registrar movimiento' })).toBeOnTheScreen();
-  });
-
-  it('CA-RNF05-36 en escritorio, el Inicio no tiene la lista provisional: los accesos son solo los de la barra lateral', async () => {
-    await openApp('/', { width: DESKTOP });
-    await screen.findByText('Hola, Ana Prueba');
-    await screen.findByRole('link', { name: 'Inicio' });
-
-    ['Registrar ingreso', 'Registrar egreso', 'Mis tarjetas', 'Mis préstamos', 'Mi perfil'].forEach(
-      (text) => expect(screen.queryByText(text)).toBeNull(),
-    );
-    // Cada sección aparece una sola vez como enlace (la de la barra): ningún botón del contenido la repite
-    expect(screen.getAllByRole('link', { name: SIDEBAR_NAME })).toHaveLength(10);
-    expect(screen.queryAllByRole('link', { name: /^(Registrar|Mi |Mis )/ })).toHaveLength(0);
-    // Los únicos botones son «Ingreso», «Egreso» y «Cerrar sesión» de la barra
-    expect(
-      screen.queryAllByRole('button', { name: /^(?!.*(Ingreso|Egreso|Cerrar sesión))/ }),
-    ).toHaveLength(0);
   });
 
   it('CA-RNF05-37 en móvil la barra inferior lleva a Movimientos y a Reportes', async () => {

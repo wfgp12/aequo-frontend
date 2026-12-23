@@ -135,7 +135,10 @@ describe('Inicio: modo Mes', () => {
   it.each([
     ['responde un error', serverError()],
     ['no tiene conexión', OFFLINE],
-    ['responde sin movimientos de agosto', { type: 'balance', from: '2026-08', to: '2026-08', periods: [] }],
+    [
+      'responde sin movimientos de agosto',
+      { type: 'balance', from: '2026-08', to: '2026-08', periods: [] },
+    ],
   ])(
     'CA-RF20-16 si la comparación del mes anterior %s, la línea no se muestra y no hay error visible',
     async (_case, comparison) => {
@@ -185,12 +188,12 @@ describe('Inicio: modo Mes', () => {
     await openHome(MOBILE);
 
     expect(await screen.findByText('$ 1.245.000')).toBeOnTheScreen();
-    expect(amountBetween('Ahorro del mes', '$ 1.245.000', 'Ver reportes detallados →')).toBe(
-      true,
-    );
+    expect(amountBetween('Ahorro del mes', '$ 1.245.000', 'Ver reportes detallados →')).toBe(true);
     expect(await screen.findByText('37 % de ingresos')).toBeOnTheScreen();
     expect(screen.getByText('83 % de la meta de $ 1.500.000')).toBeOnTheScreen();
-    expect(screen.getByRole('progressbar', { name: 'Avance de tu meta de ahorro' })).toHaveAccessibilityValue({
+    expect(
+      screen.getByRole('progressbar', { name: 'Avance de tu meta de ahorro' }),
+    ).toHaveAccessibilityValue({
       now: 83,
     });
   });

@@ -6,7 +6,7 @@ import NewTransaction from '@/app/new-transaction';
 import { longDate, today } from '@/lib/utils/dates';
 import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { MOBILE, setWidth, startRegister } from './helpers/navigation';
-import { GENERATION, withoutGeneration } from './helpers/generation-fetch';
+import { GENERATION, homeQueryReply, withoutGeneration } from './helpers/generation-fetch';
 
 // Registro paso a paso (paquete 2.2.4) con el router, la sesión y los Adapters reales.
 // Se simulan solo los bordes del sistema: Firebase/Google, el backend (fetch) y el almacenamiento.
@@ -71,6 +71,8 @@ type Init = { method: string; body?: string; headers: Record<string, string> };
 function backend(onCreate: (body: Record<string, unknown>) => unknown = () => response(201, {})) {
   fetchMock.mockImplementation(async (url: string, init: Init) => {
     if (GENERATION.test(url)) return response(201, { items: [] });
+    const home = homeQueryReply(url, init);
+    if (home) return home;
     if (url.includes('/categories?type=EXPENSE')) return response(200, { items: [food] });
     if (url.includes('/categories?type=INCOME')) return response(200, { items: [otherIncome] });
     if (url.endsWith('/cards') && init.method === 'GET') {
@@ -228,8 +230,8 @@ describe('Registro paso a paso (integración)', () => {
     await fireEvent.press(await screen.findByText('Siguiente'));
 
     expect(screen.getByText('1 de 5')).toBeOnTheScreen();
-    // Al abrir con sesión la app pide la generación de ingresos recurrentes (CA-RF44-F01): no es una llamada del
-    // registro. Lo que no puede haber es ninguna otra.
+    // Al abrir con sesión la app pide la generación de ingresos recurrentes (CA-RF44-F01) y el Inicio sus consultas
+    // de lectura: no son llamadas del registro. Lo que no puede haber es ninguna otra.
     expect(withoutGeneration(fetchMock)).toHaveLength(0);
     expect(creations()).toHaveLength(0);
   });
@@ -304,6 +306,8 @@ describe('Registro paso a paso (integración)', () => {
   it('si no hay conexión al guardar avisa con un mensaje de red', async () => {
     fetchMock.mockImplementation(async (url: string, init: Init) => {
       if (GENERATION.test(url)) return response(201, { items: [] });
+      const home = homeQueryReply(url, init);
+      if (home) return home;
       if (init.method === 'POST') throw new TypeError('Network request failed');
       return response(200, { items: [food] });
     });

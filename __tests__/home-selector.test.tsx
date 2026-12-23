@@ -1,13 +1,6 @@
 import { signInWithGoogle } from '@/lib/session/google-sign-in';
 import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
-import {
-  MOBILE,
-  openApp,
-  openMoreSheet,
-  resetApp,
-  route,
-  user,
-} from './helpers/navigation';
+import { MOBILE, openApp, openMoreSheet, resetApp, route, user } from './helpers/navigation';
 import {
   counts,
   gate,
@@ -180,7 +173,9 @@ describe('Inicio: selector de mes', () => {
     await fireEvent.press(previous());
 
     expect(await screen.findByText('Diciembre 2025')).toBeOnTheScreen();
-    await waitFor(() => expect(paths(fetchMock, 'period').at(-1)).toBe('/reports/period?month=2025-12'));
+    await waitFor(() =>
+      expect(paths(fetchMock, 'period').at(-1)).toBe('/reports/period?month=2025-12'),
+    );
     expect(paths(fetchMock, 'indicators').at(-1)).toBe('/indicators?month=2025-12');
     expect(paths(fetchMock, 'comparison').at(-1)).toBe(
       '/reports/comparison?type=balance&from=2025-11&to=2025-11',
@@ -256,7 +251,9 @@ describe('Inicio: el mes que comparten el Inicio y Reportes (D8)', () => {
     await fireEvent.press(screen.getByRole('tab', { name: 'Rango' }));
     await fireEvent.press(await screen.findByRole('radio', { name: '6 meses' }));
     await waitFor(() =>
-      expect(paths(fetchMock, 'period').at(-1)).toBe('/reports/period?from=2026-04-01&to=2026-09-17'),
+      expect(paths(fetchMock, 'period').at(-1)).toBe(
+        '/reports/period?from=2026-04-01&to=2026-09-17',
+      ),
     );
 
     await fireEvent.press(screen.getByRole('tab', { name: 'Reportes' }));

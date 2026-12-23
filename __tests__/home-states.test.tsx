@@ -108,7 +108,9 @@ describe('Inicio: estados', () => {
     expect(screen.getByRole('button', { name: 'Ingreso' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Egreso' })).toBeOnTheScreen();
     expect(await screen.findByLabelText(LOADING.balance)).toBeOnTheScreen();
-    Object.values(LOADING).forEach((label) => expect(screen.getByLabelText(label)).toBeOnTheScreen());
+    Object.values(LOADING).forEach((label) =>
+      expect(screen.getByLabelText(label)).toBeOnTheScreen(),
+    );
     ['Balance del mes', 'Ingresos', 'Egresos', 'Ahorro del mes', 'Últimos movimientos'].forEach(
       (title) => expect(screen.getByText(title)).toBeOnTheScreen(),
     );
@@ -134,9 +136,7 @@ describe('Inicio: estados', () => {
 
         for (const message of messages) expect(await screen.findByText(message)).toBeOnTheScreen();
         expect(screen.getAllByRole('alert')).toHaveLength(messages.length);
-        retries.forEach((name) =>
-          expect(screen.getByRole('button', { name })).toBeOnTheScreen(),
-        );
+        retries.forEach((name) => expect(screen.getByRole('button', { name })).toBeOnTheScreen());
         for (const text of shown) expect(await screen.findByText(text)).toBeOnTheScreen();
         gone.forEach((text) => expect(screen.queryByText(text)).toBeNull());
         // El aviso es de la app, nunca el mensaje del servidor
@@ -352,7 +352,9 @@ describe('Inicio: estados', () => {
       const asSentence = screen.queryByLabelText(new RegExp(`^${title}, `));
       expect(asHeader ?? asSentence).not.toBeNull();
     });
-    expect(screen.getByRole('progressbar', { name: 'Avance de tu meta de ahorro' })).toHaveAccessibilityValue({
+    expect(
+      screen.getByRole('progressbar', { name: 'Avance de tu meta de ahorro' }),
+    ).toHaveAccessibilityValue({
       min: 0,
       max: 100,
       now: 83,
@@ -400,7 +402,8 @@ describe('Inicio: lo que pide', () => {
     await screen.findByText('Mercado');
     await screen.findByText('$ 1.250.000');
 
-    const known = /^\/(reports\/period|indicators|savings\/progress|reports\/comparison|transactions)(\?|$)/;
+    const known =
+      /^\/(reports\/period|indicators|savings\/progress|reports\/comparison|transactions)(\?|$)/;
     expect(allPaths(fetchMock).filter((path) => !known.test(path))).toEqual([]);
     expect(paths(fetchMock, 'transactions')).toEqual(['/transactions']);
   });
