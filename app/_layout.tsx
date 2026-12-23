@@ -1,6 +1,7 @@
 import '@/global.css';
 
 import { useRecurringGeneration } from '@/lib/hooks/use-recurring-generation';
+import { SharedMonthProvider } from '@/lib/hooks/use-shared-month';
 import { AppShell } from '@/components/navigation/app-shell';
 import { LANGUAGE } from '@/lib/utils/language';
 import { NAV_THEME } from '@/lib/utils/theme';
@@ -32,33 +33,35 @@ function Navigation() {
   }
 
   return (
-    <AppShell active={status === 'active'}>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Protected guard={status === 'active'}>
-          <Stack.Screen name="index" />
-          <Stack.Screen name="profile" />
-          <Stack.Screen name="categories" />
-          <Stack.Screen name="new-transaction" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="transactions" />
-          <Stack.Screen name="reports" />
-          <Stack.Screen name="savings-goal" />
-          <Stack.Screen name="cards/index" />
-          <Stack.Screen name="cards/[id]/index" />
-          <Stack.Screen name="cards/[id]/charges" />
-          <Stack.Screen name="cash-advance" />
-          <Stack.Screen name="loans/index" />
-          <Stack.Screen name="loans/[id]" />
-          <Stack.Screen name="new-loan" />
-          <Stack.Screen name="budget" />
-          <Stack.Screen name="budget-limits" />
-          <Stack.Screen name="recurring-incomes" />
-          <Stack.Screen name="contributions" />
-        </Stack.Protected>
-        <Stack.Protected guard={status === 'signed-out'}>
-          <Stack.Screen name="login" />
-        </Stack.Protected>
-      </Stack>
-    </AppShell>
+    <SharedMonthProvider active={status === 'active'}>
+      <AppShell active={status === 'active'}>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Protected guard={status === 'active'}>
+            <Stack.Screen name="index" />
+            <Stack.Screen name="profile" />
+            <Stack.Screen name="categories" />
+            <Stack.Screen name="new-transaction" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="transactions" />
+            <Stack.Screen name="reports" />
+            <Stack.Screen name="savings-goal" />
+            <Stack.Screen name="cards/index" />
+            <Stack.Screen name="cards/[id]/index" />
+            <Stack.Screen name="cards/[id]/charges" />
+            <Stack.Screen name="cash-advance" />
+            <Stack.Screen name="loans/index" />
+            <Stack.Screen name="loans/[id]" />
+            <Stack.Screen name="new-loan" />
+            <Stack.Screen name="budget" />
+            <Stack.Screen name="budget-limits" />
+            <Stack.Screen name="recurring-incomes" />
+            <Stack.Screen name="contributions" />
+          </Stack.Protected>
+          <Stack.Protected guard={status === 'signed-out'}>
+            <Stack.Screen name="login" />
+          </Stack.Protected>
+        </Stack>
+      </AppShell>
+    </SharedMonthProvider>
   );
 }
 

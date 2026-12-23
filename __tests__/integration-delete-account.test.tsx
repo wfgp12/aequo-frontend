@@ -4,6 +4,7 @@ import Login from '@/app/login';
 import Profile from '@/app/profile';
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { goToProfile, MOBILE, setWidth } from './helpers/navigation';
+import { homeQueryReply } from './helpers/generation-fetch';
 
 // Eliminación de cuenta (paquete 1.3.4) con el router, la sesión y el Adapter reales.
 // Se simulan solo los bordes del sistema: Firebase/Google, el backend (fetch) y el almacenamiento.
@@ -42,8 +43,10 @@ const withoutBody = {
 
 /** Responde según el método: el perfil por GET y lo demás según cada prueba. */
 function backend(onDelete: () => unknown) {
-  fetchMock.mockImplementation(async (_url: string, init: { method: string }) =>
-    init.method === 'DELETE' ? onDelete() : response(200, user),
+  // Las consultas de lectura del Inicio (se abre en «/») no son de lo que se prueba: respuesta vacía válida
+  fetchMock.mockImplementation(
+    async (url: string, init: { method: string }) =>
+      homeQueryReply(url, init) ?? (init.method === 'DELETE' ? onDelete() : response(200, user)),
   );
 }
 

@@ -122,6 +122,105 @@ const DICTIONARY = {
     es: (name?: string) => `Hola, ${name ?? ''}`,
     en: (name?: string) => `Hi, ${name ?? ''}`,
   },
+  greetingNoName: { es: 'Hola', en: 'Hi' },
+  homeBalanceMonth: { es: 'Balance del mes', en: "This month's balance" },
+  homeBalancePeriod: { es: 'Balance del periodo', en: 'Balance for the period' },
+  homePreviousBalance: {
+    es: (month: string, amount: string) => `${month}: ${amount}`,
+    en: (month: string, amount: string) => `${month}: ${amount}`,
+  },
+  homeReceived: {
+    es: (amount: string) => `+ ${amount} de dinero recibido`,
+    en: (amount: string) => `+ ${amount} received (loans and advances)`,
+  },
+  homeDebtTitle: { es: 'Deuda pendiente', en: 'Debt you owe' },
+  seeCards: { es: 'Ver tarjetas', en: 'See cards' },
+  seeLoans: { es: 'Ver préstamos', en: 'See loans' },
+  homeSavingsTitle: { es: 'Ahorro del mes', en: "This month's savings" },
+  homeSavingsProgress: { es: 'Avance de tu meta de ahorro', en: 'Your savings goal progress' },
+  homeSavedOfIncome: {
+    es: (percent: string) => `${percent} de ingresos`,
+    en: (percent: string) => `${percent} of income`,
+  },
+  homeNoIncomeBase: {
+    es: 'Sin ingresos para calcular el porcentaje',
+    en: 'No income to work out the percentage',
+  },
+  homeGoalProgress: {
+    es: (percent: string, goal: string) => `${percent} de la meta de ${goal}`,
+    en: (percent: string, goal: string) => `${percent} of your ${goal} goal`,
+  },
+  setSavingsGoal: { es: 'Definir mi meta de ahorro', en: 'Set my savings goal' },
+  seeSavingsGoal: { es: 'Ver mi meta de ahorro', en: 'See my savings goal' },
+  homeSeeReports: { es: 'Ver reportes detallados →', en: 'See detailed reports →' },
+  homeLatest: { es: 'Últimos movimientos', en: 'Latest transactions' },
+  seeAll: { es: 'Ver todos', en: 'See all' },
+  homeMonthsOption: {
+    es: (count: number) => `${count} meses`,
+    en: (count: number) => `${count} months`,
+  },
+  homeEmptyTitle: { es: 'Aún no tienes movimientos', en: 'You have no transactions yet' },
+  homeEmptyHelp: {
+    es: 'Registra tu primer ingreso o egreso y aquí verás tu balance, tu ahorro y cómo va tu mes.',
+    en: "Add your first income or expense and you'll see your balance, your savings and how your month is going here.",
+  },
+  // Lo que dice cada tarjeta del Inicio mientras carga o si falla; el nombre del botón dice a cuál tarjeta reintenta
+  homeCardTexts: {
+    es: {
+      balance: {
+        loading: 'Cargando tu balance',
+        failed: 'No pudimos cargar tu balance. Inténtalo de nuevo en unos minutos.',
+        retry: 'Reintentar balance',
+      },
+      income: {
+        loading: 'Cargando tus ingresos',
+        failed: 'No pudimos cargar tus ingresos. Inténtalo de nuevo en unos minutos.',
+        retry: 'Reintentar ingresos',
+      },
+      expenses: {
+        loading: 'Cargando tus egresos',
+        failed: 'No pudimos cargar tus egresos. Inténtalo de nuevo en unos minutos.',
+        retry: 'Reintentar egresos',
+      },
+      savings: {
+        loading: 'Cargando tu ahorro',
+        failed: 'No pudimos cargar tu ahorro. Inténtalo de nuevo en unos minutos.',
+        retry: 'Reintentar ahorro',
+      },
+      transactions: {
+        loading: 'Cargando tus últimos movimientos',
+        failed: 'No pudimos cargar tus últimos movimientos. Inténtalo de nuevo en unos minutos.',
+        retry: 'Reintentar movimientos',
+      },
+    },
+    en: {
+      balance: {
+        loading: 'Loading your balance',
+        failed: "We couldn't load your balance. Try again in a few minutes.",
+        retry: 'Retry balance',
+      },
+      income: {
+        loading: 'Loading your income',
+        failed: "We couldn't load your income. Try again in a few minutes.",
+        retry: 'Retry income',
+      },
+      expenses: {
+        loading: 'Loading your expenses',
+        failed: "We couldn't load your expenses. Try again in a few minutes.",
+        retry: 'Retry expenses',
+      },
+      savings: {
+        loading: 'Loading your savings',
+        failed: "We couldn't load your savings. Try again in a few minutes.",
+        retry: 'Retry savings',
+      },
+      transactions: {
+        loading: 'Loading your latest transactions',
+        failed: "We couldn't load your latest transactions. Try again in a few minutes.",
+        retry: 'Retry transactions',
+      },
+    },
+  },
   addIncome: { es: 'Registrar ingreso', en: 'Add income' },
   addExpense: { es: 'Registrar egreso', en: 'Add expense' },
   transactions: { es: 'Movimientos', en: 'Transactions' },

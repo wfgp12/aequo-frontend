@@ -6,16 +6,19 @@ type Props = {
   value: number;
   /** Clases del relleno, para cambiar su color. */
   indicatorClassName?: string;
+  /** Lo que mide la barra, para el lector de pantalla. */
+  label?: string;
 };
 
 /** Barra de avance: se anuncia como barra de progreso con su valor. */
-export function Progress({ value, indicatorClassName }: Props) {
+export function Progress({ value, indicatorClassName, label }: Props) {
   const now = Math.min(100, Math.max(0, value));
 
   return (
     <View
       accessible
       accessibilityRole="progressbar"
+      accessibilityLabel={label}
       accessibilityValue={{ min: 0, max: 100, now }}
       className="h-2 w-full overflow-hidden rounded-full bg-muted dark:bg-background"
     >

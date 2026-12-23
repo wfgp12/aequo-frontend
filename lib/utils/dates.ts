@@ -104,6 +104,12 @@ export function capitalizedMonth(period: string) {
   return `${text[0].toUpperCase()}${text.slice(1)}`;
 }
 
+/** "2026-08" → "Agosto": solo el nombre del mes, con mayúscula inicial. */
+export function capitalizedMonthName(period: string) {
+  const name = MONTHS[Number(period.slice(5, 7)) - 1];
+  return `${name[0].toUpperCase()}${name.slice(1)}`;
+}
+
 /** Retrocede `count` meses un mes YYYY-MM, cruzando el año si hace falta (negativo: avanza). */
 export function subtractMonths(period: string, count: number) {
   const [year, month] = period.split('-').map(Number);

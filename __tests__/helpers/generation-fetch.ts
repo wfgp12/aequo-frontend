@@ -7,6 +7,66 @@
 
 export const GENERATION = /\/recurring-incomes\/generation$/;
 
+// Con una sesión activa el Inicio (criteria/03-inicio.md) pide también sus cinco consultas de lectura. Tampoco son de
+// lo que cada prueba verifica: se responden aparte, vacías pero válidas (el Inicio queda en su estado vacío), y no
+// cuentan como llamadas de la prueba. Solo son lecturas (GET): crear un movimiento (POST /transactions) sí cuenta.
+const HOME_QUERIES =
+  /\/(reports\/period|reports\/comparison|indicators|savings\/progress|transactions)(\?|$)/;
+
+const EMPTY_ANSWERS: [RegExp, unknown][] = [
+  [
+    /\/reports\/period/,
+    {
+      from: '',
+      to: '',
+      income: 0,
+      expenses: 0,
+      cardPayments: 0,
+      debtPayments: 0,
+      borrowedMoney: 0,
+      balance: 0,
+    },
+  ],
+  [/\/reports\/comparison/, { type: 'balance', from: '', to: '', periods: [] }],
+  [
+    /\/indicators/,
+    {
+      period: '',
+      ownIncome: 0,
+      deductedContributions: 0,
+      netOwnIncome: 0,
+      borrowedMoney: 0,
+      expenses: 0,
+      savings: 0,
+      committedPercentage: null,
+      savedPercentage: null,
+    },
+  ],
+  [
+    /\/savings\/progress/,
+    {
+      period: '',
+      ownIncome: 0,
+      expenses: 0,
+      monthSavings: 0,
+      goal: null,
+      available: 0,
+      progressPercentage: null,
+    },
+  ],
+  [/\/transactions/, { items: [], nextCursor: null }],
+];
+
+const isHomeQuery = (url: unknown, init?: { method?: string }) =>
+  HOME_QUERIES.test(String(url)) && (init?.method ?? 'GET') === 'GET';
+
+/** La respuesta vacía de una consulta del Inicio, o `null` si la llamada no es una de ellas. */
+export function homeQueryReply(url: unknown, init?: { method?: string }) {
+  if (!isHomeQuery(url, init)) return null;
+  const [, body] = EMPTY_ANSWERS.find(([route]) => route.test(String(url)))!;
+  return { ok: true, status: 200, statusText: 'x', json: async () => body };
+}
+
 const generationResponse = () => ({
   ok: true,
   status: 201,
@@ -20,14 +80,18 @@ const generationResponse = () => ({
  */
 export function fetchWithGeneration(fetchMock: jest.Mock, ...replies: unknown[]) {
   let next = 0;
-  fetchMock.mockImplementation(async (url: string) => {
+  fetchMock.mockImplementation(async (url: string, init?: { method?: string }) => {
     if (GENERATION.test(String(url))) return generationResponse();
+    const home = homeQueryReply(url, init);
+    if (home) return home;
     const reply = replies[Math.min(next++, replies.length - 1)];
     if (reply instanceof Error) throw reply;
     return reply;
   });
 }
 
-/** Las llamadas de `fetchMock` sin la generación de ingresos recurrentes. */
+/** Las llamadas de `fetchMock` sin la generación de ingresos recurrentes ni las consultas del Inicio. */
 export const withoutGeneration = (fetchMock: jest.Mock) =>
-  fetchMock.mock.calls.filter(([url]) => !GENERATION.test(String(url)));
+  fetchMock.mock.calls.filter(
+    ([url, init]) => !GENERATION.test(String(url)) && !isHomeQuery(url, init),
+  );

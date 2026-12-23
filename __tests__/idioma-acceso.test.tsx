@@ -1,10 +1,12 @@
 import Home from '@/app/index';
 import Login from '@/app/login';
 import NotFound from '@/app/+not-found';
+import { registerSessionHandler } from '@/lib/api/authenticated';
 import { ApiError, NetworkError } from '@/lib/api/client';
 import { devSessionAvailable } from '@/lib/session/dev-session';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { NETWORK_EN, SPANISH_MARKS } from './helpers/english';
+import { homeQueryReply } from './helpers/generation-fetch';
 import { textOfScreen } from './helpers/cards';
 
 // Pantalla no encontrada, inicio de sesión e inicio en inglés (criteria/08-idiomas.md). El idioma es inglés salvo
@@ -26,6 +28,9 @@ jest.mock('expo-router', () => {
   return {
     Link: ({ children, href }: { children: React.ReactElement<any>; href: unknown }) =>
       cloneElement(children, { onPress: () => mockGo(href) }),
+    useRouter: () => ({ push: mockGo }),
+    usePathname: () => '/',
+    useFocusEffect: (effect: () => void) => require('react').useEffect(effect, [effect]),
     Stack: {
       Screen: ({ options }: { options: { title: string } }) => <Text>título: {options.title}</Text>,
     },
@@ -46,9 +51,18 @@ beforeEach(() => {
   mockSignIn.mockReset();
   mockDevSignIn.mockReset();
   jest.mocked(devSessionAvailable).mockReturnValue(false);
+  // El Inicio pide sus consultas al abrir (con una sesión vigente): sin movimientos muestra su estado vacío
+  registerSessionHandler({
+    getSession: () => ({ accessToken: 'jwt', expiresAt: Date.now() + 60_000 }),
+    onSessionRejected: jest.fn(),
+  });
+  globalThis.fetch = jest.fn(async (url, init) =>
+    homeQueryReply(url, init),
+  ) as unknown as typeof fetch;
 });
 
 afterEach(() => {
+  registerSessionHandler(null);
   delete (globalThis as { testLanguage?: string }).testLanguage;
 });
 
@@ -125,13 +139,15 @@ describe('Inicio de sesión en inglés', () => {
 });
 
 describe('Inicio en inglés', () => {
-  // Desde el paquete 3.3.4 el Inicio solo saluda: los botones que tenía (registrar, movimientos, reportes...) están ahora
-  // en la barra inferior y en la hoja «Más», y su versión en inglés se prueba en navigation-english.test.tsx (CA-RNF05-47
-  // y CA-RF47-26, con la app real).
+  // Desde el paquete 3.3.4 los botones de navegación (registrar, movimientos, reportes...) están en la barra inferior y
+  // en la hoja «Más» (navigation-english.test.tsx, CA-RNF05-47 y CA-RF47-26, con la app real); el resumen del Inicio en
+  // inglés se prueba en home-english.test.tsx (3.3.5). Aquí, con el Inicio sin movimientos (su estado vacío), se
+  // comprueba el saludo y que no quede ningún texto en español.
   it('CA-RF47-26 saluda con el nombre en inglés', async () => {
     await render(<Home />);
 
     expect(screen.getByText('Hi, Ana')).toBeOnTheScreen();
+    expect(await screen.findByText('You have no transactions yet')).toBeOnTheScreen();
     expect(textOfScreen()).not.toMatch(SPANISH_MARKS);
   });
 
