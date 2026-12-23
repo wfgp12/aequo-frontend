@@ -144,4 +144,4 @@ El workflow de `.github/workflows/ci.yml` corre `npm ci`, lint, pruebas con cobe
 
 GitFlow: ramas `feature/`, `fix/` y `release/` desde `develop`, nunca directo sobre `main`. Commits en español con Conventional Commits. El detalle está en [CONTRIBUTING.md](./CONTRIBUTING.md).
 
-[CLAUDE.md](./CLAUDE.md) tiene el contexto completo de desarrollo: decisiones de UX, requisitos no funcionales y el flujo de trabajo con Claude Code. La documentación del proyecto (Charter, requisitos, ADR, EDT y diseño técnico) está en `../docs`, fuera de este repositorio.
+[CLAUDE.md](./CLAUDE.md) tiene el contexto de desarrollo (decisiones de UX, requisitos no funcionales y reglas) y [WORKFLOW.md](./WORKFLOW.md) el detalle del flujo de trabajo con Claude Code. La documentación del proyecto (Charter, requisitos, ADR, EDT y diseño técnico) está en `../docs`, fuera de este repositorio.
