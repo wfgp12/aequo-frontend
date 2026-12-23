@@ -5,9 +5,9 @@ export type User = {
   name: string;
   email: string;
   photoUrl: string | null;
-  /** Fecha de alta (ISO). Solo GET /users/me la trae, y solo cuando el backend la entregue (su issue #108). */
-  createdAt?: string;
-  /** Cuántos movimientos tiene registrados. Igual que `createdAt`: opcional hasta que el backend la entregue. */
+  /** Fecha de alta (ISO UTC). La traen GET /users/me y el `user` del login. */
+  memberSince?: string;
+  /** Movimientos registrados (sin compras de tarjeta). Solo GET /users/me la trae. */
   transactionCount?: number;
 };
 

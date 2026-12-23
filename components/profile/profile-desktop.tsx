@@ -21,8 +21,8 @@ function Tile({ label, value }: { label: string; value: string }) {
 }
 
 /** "Septiembre 2026" a partir de la fecha de alta; el mes se toma en la zona del dispositivo. */
-function memberSince(createdAt: string) {
-  const date = new Date(createdAt);
+function sinceLabel(memberSince: string) {
+  const date = new Date(memberSince);
   if (Number.isNaN(date.getTime())) return null;
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -31,7 +31,7 @@ function memberSince(createdAt: string) {
 
 /** Las fichas de la cuenta. Las dos últimas solo salen si el backend entrega la fecha de alta y la cantidad de movimientos. */
 function Tiles({ user }: { user: User }) {
-  const since = user.createdAt ? memberSince(user.createdAt) : null;
+  const since = user.memberSince ? sinceLabel(user.memberSince) : null;
   const count = user.transactionCount;
   const stats = since !== null && count !== undefined;
 
