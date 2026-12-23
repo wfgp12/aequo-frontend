@@ -368,6 +368,45 @@ Convenciones de estos criterios:
 - **Cuando** el usuario ve la barra inferior, abre la hoja de «+» y la hoja «Más» (móvil), o ve la barra lateral (escritorio)
 - **Entonces** todos los textos de la navegación salen en inglés (ver D11) y no queda ninguno de los textos en español de estos criterios.
 
+## Flecha de volver (#99)
+
+Estado: Aprobado (2026-12-23, decisiones D1 a D4 del arquitecto por delegación del desarrollador). Issue #99, modo ligero.
+
+Hoy el botón «Volver» (el glifo ‹, componente `BackArrow`) solo mide lo que mide el glifo más un margen de toque de 12; su objetivo táctil queda por debajo de los 44 px que pide CLAUDE.md 5.2.
+
+- **D1 — Decidido.** El botón mide al menos 44 × 44 px por sí mismo (clases `min-h-11` y `min-w-11`, 2,75 rem = 44 px) con el glifo centrado, sin depender del margen de toque (`hitSlop`).
+- **D2 — Decidido.** No cambian el nombre accesible («Volver»), el rol (botón), la posición ni el comportamiento (vuelve a la pantalla anterior; se desactiva cuando la pantalla lo pide; solo aparece donde corresponde según CA-RNF05-40 y 41).
+- **D3 — Decidido.** El alcance es solo esta flecha. Otros controles con margen de toque (selector de mes, calendario) son otro paquete.
+- **D4 — Decidido.** Testing Library no mide píxeles: se prueba el contrato de las clases del botón (`min-h-11`, `min-w-11`, `items-center` y `justify-center`), que son las que fijan los 44 px y el centrado. Las pruebas leen las clases que la aplicación le da al botón «Volver» (se observa lo que se le pasa al botón al dibujarlo, no su estructura interna).
+
+Numeración: la sección de íconos (#97) usa CA-RNF05-48 a 54; estos criterios empiezan en el 55 para no chocar cuando se junten las dos ramas.
+
+### CA-RNF05-55 — El botón «Volver» tiene un objetivo táctil de al menos 44 × 44
+
+- **Dado** una sesión activa, en móvil, en una pantalla con flecha de volver (Mis tarjetas, Mis préstamos, Presupuesto, Mis categorías, Meta de ahorro, Ingresos recurrentes, Seguridad social)
+- **Cuando** el usuario ve la cabecera
+- **Entonces** el botón «Volver» lleva las clases `min-h-11` y `min-w-11` (44 × 44 px como mínimo) y centra su glifo (`items-center` y `justify-center`), y ya no depende de un margen de toque agregado (`hitSlop`) para llegar a 44 px.
+
+### CA-RNF05-56 — Lo mismo en las pantallas de detalle y de formulario, en móvil y escritorio
+
+- **Dado** una sesión activa en una pantalla de detalle con flecha (Perfil, detalle de tarjeta), en móvil y en escritorio
+- **Cuando** el usuario ve la cabecera
+- **Entonces** el botón «Volver» cumple CA-RNF05-55.
+
+### CA-RNF05-57 — Conserva su nombre, su rol y su glifo, y sigue llevando atrás
+
+- **Dado** el usuario en «Mis tarjetas», a la que llegó desde el Inicio por la hoja «Más», en móvil
+- **Cuando** toca el botón «Volver»
+- **Entonces** el botón se encuentra por rol «botón» y nombre «Volver», muestra el glifo ‹, y al tocarlo se ve de nuevo el Inicio (la ruta `/`).
+
+### CA-RNF05-58 — No aparece donde no debe
+
+- **Dado** una sesión activa
+- **Cuando** el usuario está en Reportes o Movimientos en móvil, o en cualquier sección enlazada por la barra lateral en escritorio (por ejemplo «Mis tarjetas»)
+- **Entonces** no hay botón «Volver» (CA-RNF05-40): el cambio de tamaño no lo agrega donde la barra visible ya enlaza la sección.
+
+> Fuera de alcance de estas pruebas (los revisa la puerta B): que el glifo se vea centrado con precisión, su tamaño y que el área de toque real mida 44 px en un dispositivo.
+
 ## Íconos de las barras (#97)
 
 Estado: Aprobado (2026-12-22, decisiones del arquitecto D1 a D5 por delegación del desarrollador). Issue #97, modo ligero.

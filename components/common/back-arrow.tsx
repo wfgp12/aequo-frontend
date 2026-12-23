@@ -5,7 +5,7 @@ import { useShowBack } from '@/lib/hooks/use-show-back';
 import { useRouter } from 'expo-router';
 import { Pressable } from 'react-native';
 
-/** La flecha «Volver» de la cabecera; `section` es la ruta de la pantalla si la barra de navegación ya la enlaza. */
+/** La flecha «Volver» de la cabecera, con un objetivo táctil de al menos 44 × 44 px; `section` es la ruta de la pantalla si la barra de navegación ya la enlaza. */
 export function BackArrow({ section, disabled }: { section?: SectionPath; disabled?: boolean }) {
   const router = useRouter();
   const show = useShowBack(section);
@@ -17,7 +17,7 @@ export function BackArrow({ section, disabled }: { section?: SectionPath; disabl
       accessibilityLabel={t('goBack')}
       onPress={() => router.back()}
       disabled={disabled}
-      hitSlop={12}
+      className="min-h-11 min-w-11 items-center justify-center"
     >
       <Text className="text-2xl">‹</Text>
     </Pressable>

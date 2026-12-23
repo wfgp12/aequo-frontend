@@ -50,12 +50,12 @@ export function SheetFrame({ title, onClose, children }: FrameProps) {
               accessibilityRole="button"
               accessibilityLabel={t('goBack')}
               onPress={onClose}
-              hitSlop={12}
+              className="min-h-11 min-w-11 items-center justify-center"
             >
               <Text className="text-2xl">‹</Text>
             </Pressable>
             <Text className="text-lg font-semibold">{title}</Text>
-            <View className="w-5" />
+            <View className="w-11" />
           </View>
 
           <ScrollView keyboardShouldPersistTaps="handled">{children}</ScrollView>
