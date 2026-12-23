@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { sectionOf, SECTIONS } from '@/lib/domain/navigation';
 import { t } from '@/lib/domain/texts';
@@ -28,7 +29,7 @@ export function Sidebar() {
       <Text className="mb-4 px-3 text-xl font-extrabold">Aequo</Text>
 
       <ScrollView className="flex-1">
-        {SECTIONS.map(({ path, label }) => {
+        {SECTIONS.map(({ path, label, icon }) => {
           const selected = current === path;
           return (
             <Link key={path} href={path} replace asChild>
@@ -36,8 +37,12 @@ export function Sidebar() {
                 accessibilityRole="link"
                 accessibilityLabel={label}
                 accessibilityState={{ selected }}
-                className={cn('min-h-11 justify-center rounded-lg px-3', selected && 'bg-muted')}
+                className={cn(
+                  'min-h-11 flex-row items-center gap-3 rounded-lg px-3',
+                  selected && 'bg-muted',
+                )}
               >
+                <Icon name={icon} size={20} tone={selected ? 'foreground' : 'muted'} />
                 <Text className={selected ? 'font-semibold' : 'text-muted-foreground'}>
                   {label}
                 </Text>

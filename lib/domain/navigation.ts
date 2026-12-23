@@ -10,16 +10,26 @@ export const isDesktop = (width: number) => width >= DESKTOP_BREAKPOINT;
  * subrutas): los detalles y formularios mantienen marcada la sección de su lista.
  */
 export const SECTIONS = [
-  { path: '/', label: t('navHome'), owns: ['/'] },
-  { path: '/transactions', label: t('transactions'), owns: ['/transactions'] },
-  { path: '/reports', label: t('reports'), owns: ['/reports'] },
-  { path: '/categories', label: t('sidebarCategories'), owns: ['/categories'] },
-  { path: '/savings-goal', label: t('savingsGoal'), owns: ['/savings-goal'] },
-  { path: '/cards', label: t('cards'), owns: ['/cards', '/cash-advance'] },
-  { path: '/loans', label: t('loans'), owns: ['/loans', '/new-loan'] },
-  { path: '/budget', label: t('budget'), owns: ['/budget', '/budget-limits'] },
-  { path: '/recurring-incomes', label: t('recurringIncomes'), owns: ['/recurring-incomes'] },
-  { path: '/contributions', label: t('socialSecurity'), owns: ['/contributions'] },
+  { path: '/', label: t('navHome'), icon: 'home', owns: ['/'] },
+  { path: '/transactions', label: t('transactions'), icon: 'activity', owns: ['/transactions'] },
+  { path: '/reports', label: t('reports'), icon: 'reports', owns: ['/reports'] },
+  { path: '/categories', label: t('sidebarCategories'), icon: 'categories', owns: ['/categories'] },
+  { path: '/savings-goal', label: t('savingsGoal'), icon: 'savings', owns: ['/savings-goal'] },
+  { path: '/cards', label: t('cards'), icon: 'cards', owns: ['/cards', '/cash-advance'] },
+  { path: '/loans', label: t('loans'), icon: 'loans', owns: ['/loans', '/new-loan'] },
+  { path: '/budget', label: t('budget'), icon: 'budget', owns: ['/budget', '/budget-limits'] },
+  {
+    path: '/recurring-incomes',
+    label: t('recurringIncomes'),
+    icon: 'recurring',
+    owns: ['/recurring-incomes'],
+  },
+  {
+    path: '/contributions',
+    label: t('socialSecurity'),
+    icon: 'contributions',
+    owns: ['/contributions'],
+  },
 ] as const;
 
 /** La ruta de una entrada de la barra lateral. */
@@ -27,9 +37,9 @@ export type SectionPath = (typeof SECTIONS)[number]['path'];
 
 /** Las tres secciones que lleva la barra inferior; todo lo demás cuelga de «Más». */
 export const TABS = [
-  { path: '/', label: t('navHome') },
-  { path: '/transactions', label: t('navActivity') },
-  { path: '/reports', label: t('reports') },
+  { path: '/', label: t('navHome'), icon: 'home' },
+  { path: '/transactions', label: t('navActivity'), icon: 'activity' },
+  { path: '/reports', label: t('reports'), icon: 'reports' },
 ] as const;
 
 /** Formularios: en móvil se abren sin barra inferior (D7). */
