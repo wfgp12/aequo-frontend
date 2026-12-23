@@ -368,6 +368,66 @@ Convenciones de estos criterios:
 - **Cuando** el usuario ve la barra inferior, abre la hoja de «+» y la hoja «Más» (móvil), o ve la barra lateral (escritorio)
 - **Entonces** todos los textos de la navegación salen en inglés (ver D11) y no queda ninguno de los textos en español de estos criterios.
 
+## Íconos de las barras (#97)
+
+Estado: Aprobado (2026-12-22, decisiones del arquitecto D1 a D5 por delegación del desarrollador). Issue #97, modo ligero.
+
+Hasta ahora las barras y la hoja «Más» solo llevaban etiquetas; el Figma pone un ícono donde hoy hay un marcador gris.
+
+- **D1 — Decidido.** Sin dependencias nuevas: un único juego propio de íconos de línea en `components/ui/icon.tsx` (`<Icon name={...} />`). Nombres: `home`, `activity`, `plus`, `reports`, `more`, `categories`, `savings`, `cards`, `loans`, `budget`, `recurring`, `contributions`.
+- **D2 — Decidido.** Dónde va cada uno:
+  - Barra inferior: `home`, `activity`, `reports` y `more` en sus pestañas, y `plus` dentro del botón redondo central (reemplaza el «+» de texto).
+  - Barra lateral: un ícono por cada una de las diez secciones (Inicio = `home`, Movimientos = `activity`, Reportes = `reports`, Categorías = `categories`, Meta de ahorro = `savings`, Tarjetas = `cards`, Préstamos = `loans`, Presupuesto = `budget`, Ingresos recurrentes = `recurring`, Seguridad social = `contributions`).
+  - Hoja «Más»: un ícono en las siete filas de pantallas (Mis tarjetas = `cards`, Mis préstamos = `loans`, Presupuesto = `budget`, Meta de ahorro = `savings`, Mis categorías = `categories`, Ingresos recurrentes = `recurring`, Seguridad social = `contributions`). La fila del perfil **no** lleva ícono.
+  - No cambian: «+ Ingreso», «− Egreso», «Cerrar sesión» y el usuario de la barra lateral, ni la flecha › de la hoja.
+- **D3 — Decidido.** Los íconos son decorativos: el nombre accesible de cada pestaña, enlace y botón **no cambia** y el ícono no se anuncia (oculto a accesibilidad). Cada ícono lleva `testID` `icon-<nombre>` (por ejemplo `icon-home`); las pruebas lo buscan dentro de su elemento, incluyendo los ocultos a accesibilidad.
+- **D4 — Decidido.** El color del ícono sigue al estado (seleccionado = color de texto principal, no seleccionado = gris del tema). No se prueba.
+- **D5 — Decidido.** No cambian el tamaño táctil, el orden ni las rutas; con el ícono, la etiqueta de texto de cada pestaña sigue visible.
+
+### CA-RNF05-48 — Móvil: cada pestaña de la barra inferior lleva su ícono
+
+- **Dado** una sesión activa, en móvil, en el Inicio
+- **Cuando** el usuario ve la barra inferior
+- **Entonces** la pestaña «Inicio» contiene el ícono `home`, «Movim.» el ícono `activity`, «Reportes» el ícono `reports` y «Más» el ícono `more`; cada pestaña tiene exactamente un ícono y su etiqueta de texto sigue visible.
+
+### CA-RNF05-49 — Móvil: el botón central lleva el ícono «+», no un símbolo de texto
+
+- **Dado** el mismo caso
+- **Cuando** el usuario ve el botón redondo central «Registrar movimiento»
+- **Entonces** contiene el ícono `plus` (uno solo) y ya no hay ningún texto «+» suelto en la barra.
+
+### CA-RNF05-50 — Móvil: los nombres, el orden y la selección de la barra no cambian
+
+- **Dado** el mismo caso
+- **Cuando** el usuario mira y toca la barra
+- **Entonces** las cuatro pestañas se siguen llamando «Inicio», «Movim.», «Reportes» y «Más», en ese orden, con el botón «Registrar movimiento» entre «Movim.» y «Reportes»; «Inicio» está seleccionada; al tocar «Movim.» pasa a ser la seleccionada y se abre `/transactions`; y cada pestaña conserva su mismo ícono, esté o no seleccionada.
+
+### CA-RNF05-51 — Escritorio: cada una de las diez secciones lleva su ícono dentro de su enlace
+
+- **Dado** una sesión activa, en escritorio
+- **Cuando** el usuario ve la barra lateral
+- **Entonces** el enlace «Inicio» contiene `home`, «Movimientos» `activity`, «Reportes» `reports`, «Categorías» `categories`, «Meta de ahorro» `savings`, «Tarjetas» `cards`, «Préstamos» `loans`, «Presupuesto» `budget`, «Ingresos recurrentes» `recurring` y «Seguridad social» `contributions`; cada enlace tiene exactamente un ícono y siguen en el mismo orden de siempre.
+
+### CA-RNF05-52 — Escritorio: lo que no lleva ícono
+
+- **Dado** el mismo caso
+- **Cuando** el usuario ve el resto de la barra lateral
+- **Entonces** los botones «Ingreso» y «Egreso», el enlace del usuario («Ver perfil») y «Cerrar sesión» no llevan ícono, y no hay ningún ícono de la barra inferior (`plus` ni `more`): en escritorio no existe esa barra.
+
+### CA-RNF05-53 — Hoja «Más»: las siete filas de pantallas llevan su ícono y el perfil no
+
+- **Dado** una sesión activa, en móvil, con la hoja «Más» abierta
+- **Cuando** el usuario ve la hoja
+- **Entonces** «Mis tarjetas» contiene `cards`, «Mis préstamos» `loans`, «Presupuesto» `budget`, «Meta de ahorro» `savings`, «Mis categorías» `categories`, «Ingresos recurrentes» `recurring` y «Seguridad social» `contributions` (uno por fila); la fila del usuario («Ver perfil»), «Cerrar sesión» y «Cerrar» no llevan ícono; cada fila conserva su título y su subtítulo y sigue llevando a su pantalla.
+
+### CA-RNF05-54 — Los íconos son decorativos: no se anuncian ni cambian los nombres accesibles
+
+- **Dado** el Inicio con la barra inferior (móvil), la hoja «Más» abierta (móvil) y la barra lateral (escritorio)
+- **Cuando** se consultan por el lector de pantalla (rol y nombre)
+- **Entonces** ningún ícono es visible para la accesibilidad (ocultos), y los nombres accesibles son exactamente los de siempre: pestañas «Inicio», «Movim.», «Reportes» y «Más»; botón «Registrar movimiento»; enlaces de la barra lateral con el nombre de la sección; filas de la hoja «Más» cuyo nombre empieza por su título.
+
+> Fuera de alcance de estas pruebas (los revisa la puerta B): el color de cada ícono según su estado (D4), su trazo, tamaño y aspecto, el tamaño táctil y el contraste. Los íconos no tienen texto, así que no cambian los criterios de idioma (CA-RNF05-47).
+
 ## Decisión pendiente
 
 - **D11 — Textos en inglés (propuesta, a aprobar).** Los que ya existen en el diccionario: «Reports», «Add income», «Add expense», «Close», «Sign out», «My cards», «My loans», «Budget», «Savings goal», «My categories», «Recurring income», «Social security», «Transactions», «Cards», «Loans». Textos nuevos propuestos:
