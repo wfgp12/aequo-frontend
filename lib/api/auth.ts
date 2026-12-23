@@ -1,6 +1,15 @@
 import { request } from './client';
 
-export type User = { id: string; name: string; email: string; photoUrl: string | null };
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  photoUrl: string | null;
+  /** Fecha de alta (ISO). Solo GET /users/me la trae, y solo cuando el backend la entregue (su issue #108). */
+  createdAt?: string;
+  /** Cuántos movimientos tiene registrados. Igual que `createdAt`: opcional hasta que el backend la entregue. */
+  transactionCount?: number;
+};
 
 export type LoginResponse = {
   accessToken: string;
