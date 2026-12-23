@@ -36,3 +36,17 @@ export function rangeOf(months: RangeMonths, now = new Date()) {
   const start = subtractMonths(end, months - 1);
   return { from: `${start}-01`, to: today(now), label: rangeLabel(start, end) };
 }
+
+/**
+ * Qué se dibuja según la lista de movimientos: hasta su primera respuesta, un esqueleto (no se sabe si hay vacío o
+ * vista completa); sin ningún movimiento, el vacío; en cualquier otro caso (con datos o con un fallo), la vista
+ * completa. Reintentar tras un fallo no vuelve al esqueleto.
+ */
+export function homeView(latest: {
+  loading: boolean;
+  retrying: boolean;
+  data: { items: unknown[] } | null;
+}): 'skeleton' | 'empty' | 'full' {
+  if (latest.loading && !latest.retrying) return 'skeleton';
+  return latest.data?.items.length === 0 ? 'empty' : 'full';
+}
