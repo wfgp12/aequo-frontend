@@ -67,8 +67,6 @@ describe('Inicio en inglés', () => {
       'Income',
       'Expenses',
       'Debt you owe',
-      'Cards',
-      'Loans',
       "This month's savings",
       'See detailed reports →',
       'Latest transactions',
@@ -77,6 +75,8 @@ describe('Inicio en inglés', () => {
       'Month',
       'Range',
     ].forEach((text) => expect(screen.getByText(text)).toBeOnTheScreen());
+    // CAMBIA con #134: «Cards» y «Loans» salen dos veces, la fila de la cifra de la deuda y el acceso (antes, una)
+    ['Cards', 'Loans'].forEach((text) => expect(screen.getAllByText(text)).toHaveLength(2));
     expect(screen.getByText(/^\+ ?Income$/)).toBeOnTheScreen();
     expect(screen.getByText(/^[−-] ?Expense$/)).toBeOnTheScreen();
     expect(screen.getByText('August: $ 1.116.071')).toBeOnTheScreen();

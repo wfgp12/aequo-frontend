@@ -17,7 +17,15 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 // Hoy es el 17 de septiembre de 2026 (reloj simulado): el mes actual es el "Septiembre 2026" del diseño.
 const mockBack = jest.fn();
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ back: mockBack }) }));
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ back: mockBack }),
+  useFocusEffect: require('./helpers/router-mock').useFocusEffectMock,
+}));
+// CAMBIA con #134 (criteria/11-deuda-inicio-reportes.md): Reportes trae la tarjeta «Deuda total» (usa `useFocusEffect`
+// y `GET /debt-summary`); aquí solo se simula para que la pantalla no falle. Su comportamiento está en reports-debt.test.tsx.
+jest.mock('@/lib/api/debt-summary', () => ({
+  getDebtSummary: jest.fn().mockResolvedValue(require('./helpers/debt-summary').DEBT),
+}));
 jest.mock('react-native-gifted-charts', () => {
   const { Text, View } = require('react-native');
   return {
@@ -759,7 +767,7 @@ describe('Reportes: la vista del reporte', () => {
 
     expect(screen.queryByText(/método de pago/i)).toBeNull();
     expect(screen.queryByText(/Presupuesto del mes/i)).toBeNull();
-    expect(screen.queryByText(/Deuda total/i)).toBeNull();
+    // CAMBIA con #134: ya no se exige que falte «Deuda total»; la tarjeta existe (CA-RF48-G15, reports-debt.test.tsx)
     expect(screen.queryByText(/próximamente|pronto/i)).toBeNull();
   });
 

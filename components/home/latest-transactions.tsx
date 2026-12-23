@@ -1,4 +1,5 @@
-import { Card, CardStatus, type Source } from '@/components/home/card';
+import { CardStatus, type Source } from '@/components/common/card-status';
+import { Card } from '@/components/home/card';
 import { HomeLink } from '@/components/home/home-link';
 import { Text } from '@/components/ui/text';
 import type { TransactionPage } from '@/lib/api/transactions';

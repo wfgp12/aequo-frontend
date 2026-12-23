@@ -17,7 +17,15 @@ import { inOrder } from './helpers/recurring';
 // adaptadores y la librería de gráficas en el suyo, como en reports-screen.test.tsx; el ancho de la ventana se
 // cambia con `Dimensions` (aquí NO se simula `useWindowDimensions`). Hoy es el 17 de septiembre de 2026. No se
 // prueban medidas ni colores: solo el orden en que aparecen las cosas.
-jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn(), push: jest.fn() }) }));
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ back: jest.fn(), push: jest.fn() }),
+  useFocusEffect: require('./helpers/router-mock').useFocusEffectMock,
+}));
+// CAMBIA con #134 (criteria/11-deuda-inicio-reportes.md): Reportes trae la tarjeta «Deuda total» (usa `useFocusEffect`
+// y `GET /debt-summary`); aquí solo se simula para que la pantalla no falle. Su comportamiento está en reports-debt.test.tsx.
+jest.mock('@/lib/api/debt-summary', () => ({
+  getDebtSummary: jest.fn().mockResolvedValue(require('./helpers/debt-summary').DEBT),
+}));
 jest.mock('react-native-gifted-charts', () => {
   const { Text, View } = require('react-native');
   return {

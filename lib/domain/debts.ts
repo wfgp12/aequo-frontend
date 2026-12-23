@@ -137,6 +137,12 @@ export const deleteLoanErrorMessage = (e: unknown) =>
 export const debtDetailLoadFailure = (e: unknown): LoadFailure =>
   isResourceGone(e) ? { message: LOAN_GONE_MESSAGE, retry: false } : loansLoadFailure(e);
 
+/** La tarjeta de la deuda total del Inicio y de Reportes. */
+export const debtSummaryLoadFailure = (e: unknown): LoadFailure => ({
+  message: failureMessage(e, t('homeCardTexts').debt.failed),
+  retry: true,
+});
+
 // --- Abonos ---
 
 /** Lo escrito en la hoja "Pago de deuda": el monto en pesos enteros; la nota solo viaja si trae algo. */

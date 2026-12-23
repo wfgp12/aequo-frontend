@@ -21,7 +21,15 @@ import {
 // Los indicadores del rango en inglés (criteria/07-indicators-rango.md, CA-RF43-F44, paquete #123). El dispositivo
 // está en inglés y el backend se simula en el borde de los adaptadores. Hoy es el 18 de diciembre de 2026.
 jest.mock('expo-localization', () => require('./helpers/english').ENGLISH);
-jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn() }) }));
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ back: jest.fn() }),
+  useFocusEffect: require('./helpers/router-mock').useFocusEffectMock,
+}));
+// CAMBIA con #134 (criteria/11-deuda-inicio-reportes.md): Reportes trae la tarjeta «Deuda total» (usa `useFocusEffect`
+// y `GET /debt-summary`); aquí solo se simula para que la pantalla no falle. Su comportamiento está en reports-debt.test.tsx.
+jest.mock('@/lib/api/debt-summary', () => ({
+  getDebtSummary: jest.fn().mockResolvedValue(require('./helpers/debt-summary').DEBT),
+}));
 jest.mock('react-native-gifted-charts', () => {
   const { Text, View } = require('react-native');
   const chart = (props: any) => (

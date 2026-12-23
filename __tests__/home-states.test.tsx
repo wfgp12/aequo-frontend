@@ -403,13 +403,14 @@ describe('Inicio: lo que pide', () => {
     homeBackend(fetchMock);
   });
 
-  it('CA-RF20-12 el Inicio no pide nada que no sea de sus cinco consultas', async () => {
+  // CAMBIA con el paquete #134 (D1): la deuda pendiente suma una sexta consulta conocida, `GET /debt-summary`.
+  it('CA-RF20-12 el Inicio no pide nada que no sea de sus seis consultas', async () => {
     await openHome(MOBILE);
     await screen.findByText('Mercado');
     await screen.findByText('$ 1.250.000');
 
     const known =
-      /^\/(reports\/period|indicators|savings\/progress|reports\/comparison|transactions)(\?|$)/;
+      /^\/(reports\/period|indicators|savings\/progress|reports\/comparison|transactions|debt-summary)(\?|$)/;
     expect(allPaths(fetchMock).filter((path) => !known.test(path))).toEqual([]);
     expect(paths(fetchMock, 'transactions')).toEqual(['/transactions']);
   });

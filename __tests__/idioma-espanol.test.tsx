@@ -13,12 +13,16 @@ jest.mock('expo-router', () => {
   const { Text } = require('react-native');
   return {
     useRouter: () => ({ back: jest.fn() }),
+    useFocusEffect: require('./helpers/router-mock').useFocusEffectMock,
     Link: ({ children }: { children: React.ReactNode }) => children,
     Stack: {
       Screen: ({ options }: { options: { title: string } }) => <Text>título: {options.title}</Text>,
     },
   };
 });
+// CAMBIA con #134 (criteria/11-deuda-inicio-reportes.md): Reportes trae la tarjeta «Deuda total» (usa `useFocusEffect`
+// y `GET /debt-summary`); aquí solo se simula para que la pantalla no falle. Su comportamiento está en reports-debt.test.tsx.
+jest.mock('@/lib/api/debt-summary', () => ({ getDebtSummary: () => new Promise(() => {}) }));
 jest.mock('@/lib/api/transactions', () => ({
   ...jest.requireActual('@/lib/api/transactions'),
   listTransactions: jest.fn(),

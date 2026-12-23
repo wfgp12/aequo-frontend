@@ -7,11 +7,12 @@
 
 export const GENERATION = /\/recurring-incomes\/generation$/;
 
-// Con una sesión activa el Inicio (criteria/03-inicio.md) pide también sus cinco consultas de lectura. Tampoco son de
+// Con una sesión activa el Inicio (criteria/03-inicio.md) pide también sus cinco consultas de lectura (y, con tarjetas a
+// la vista, la deuda total: criteria/11-deuda-inicio-reportes.md). Tampoco son de
 // lo que cada prueba verifica: se responden aparte, vacías pero válidas (el Inicio queda en su estado vacío), y no
 // cuentan como llamadas de la prueba. Solo son lecturas (GET): crear un movimiento (POST /transactions) sí cuenta.
 const HOME_QUERIES =
-  /\/(reports\/period|reports\/comparison|indicators|savings\/progress|transactions)(\?|$)/;
+  /\/(reports\/period|reports\/comparison|indicators|savings\/progress|transactions|debt-summary)(\?|$)/;
 
 const EMPTY_ANSWERS: [RegExp, unknown][] = [
   [
@@ -55,6 +56,7 @@ const EMPTY_ANSWERS: [RegExp, unknown][] = [
     },
   ],
   [/\/transactions/, { items: [], nextCursor: null }],
+  [/\/debt-summary/, { cards: 0, loans: 0, total: 0 }],
 ];
 
 const isHomeQuery = (url: unknown, init?: { method?: string }) =>

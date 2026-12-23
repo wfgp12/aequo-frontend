@@ -22,7 +22,13 @@ import { button, pending, textsInOrder } from './helpers/cards';
 // 2026; el backend se simula en el borde de los adaptadores.
 jest.mock('expo-localization', () => require('./helpers/english').ENGLISH);
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn() }) }));
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ back: jest.fn() }),
+  useFocusEffect: require('./helpers/router-mock').useFocusEffectMock,
+}));
+// CAMBIA con #134 (criteria/11-deuda-inicio-reportes.md): Reportes trae la tarjeta «Deuda total» (usa `useFocusEffect`
+// y `GET /debt-summary`); aquí solo se simula para que la pantalla no falle. Su comportamiento está en reports-debt.test.tsx.
+jest.mock('@/lib/api/debt-summary', () => ({ getDebtSummary: () => new Promise(() => {}) }));
 jest.mock('@/lib/api/transactions', () => ({ listTransactions: jest.fn() }));
 // De Reportes solo se miran los filtros: sus tarjetas se quedan cargando
 jest.mock('@/lib/api/reports', () => {
