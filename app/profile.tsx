@@ -97,7 +97,7 @@ export default function Profile() {
           accessibilityRole="button"
           accessibilityLabel={t('goBack')}
           onPress={() => router.back()}
-          hitSlop={12}
+          className="min-h-11 min-w-11 items-center justify-center"
         >
           <Text className="text-2xl">‹</Text>
         </Pressable>
