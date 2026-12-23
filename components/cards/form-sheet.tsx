@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils/utils';
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Modal,
@@ -36,8 +36,29 @@ type Props = Omit<FrameProps, 'children'> & {
   actions?: ReactNode;
 };
 
+/** En escritorio, el marco lo pone dentro del panel lateral: las hojas de formulario se pintan como panel, no como modal. */
+export const PanelContext = createContext(false);
+
 /** La hoja que se abre sobre una pantalla: el título, "Volver" y el contenido que se desplaza. */
 export function SheetFrame({ title, onClose, children }: FrameProps) {
+  if (useContext(PanelContext)) {
+    return (
+      <View className="rounded-xl border border-border bg-card px-5 pb-6 pt-4">
+        <View className="flex-row items-center justify-between">
+          <Text className="text-lg font-semibold">{title}</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('close')}
+            onPress={onClose}
+            className="min-h-11 min-w-11 items-center justify-center"
+          >
+            <Text className="text-xl">✕</Text>
+          </Pressable>
+        </View>
+        {children}
+      </View>
+    );
+  }
   return (
     <Modal transparent animationType="slide" onRequestClose={onClose}>
       <View className="flex-1 justify-end bg-black/50">

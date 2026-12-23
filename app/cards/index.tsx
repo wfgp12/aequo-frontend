@@ -5,8 +5,10 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { rateText } from '@/lib/domain/cards';
 import { useCards } from '@/lib/hooks/use-cards';
+import { isDesktop } from '@/lib/domain/navigation';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { useWindowDimensions } from 'react-native';
 
 /**
  * "Mis tarjetas" (wireframe de Figma, sin los datos que la API no tiene todavía: cupo, corte, pago y deuda):
@@ -15,9 +17,14 @@ import { useState } from 'react';
  */
 export default function Cards() {
   const router = useRouter();
+  const desktop = isDesktop(useWindowDimensions().width);
   // Al volver de un detalle (donde pudo cambiar o eliminarse una tarjeta) la lista se pide de nuevo
   const { loading, items, failure, reload } = useCards(true);
   const [creating, setCreating] = useState(false);
+
+  const form = creating ? (
+    <CardSheet card={null} onClose={() => setCreating(false)} onChanged={reload} />
+  ) : null;
 
   return (
     <ListScreen
@@ -27,11 +34,16 @@ export default function Cards() {
       loading={loading}
       failure={failure}
       onRetry={reload}
-      sheet={
-        creating ? (
-          <CardSheet card={null} onClose={() => setCreating(false)} onChanged={reload} />
-        ) : null
+      wide
+      action={
+        desktop ? (
+          <Button accessibilityLabel={t('addCard')} onPress={() => setCreating(true)}>
+            <Text className="font-semibold">{`+ ${t('addCard')}`}</Text>
+          </Button>
+        ) : undefined
       }
+      panel={desktop ? form : undefined}
+      sheet={desktop ? undefined : form}
     >
       {items.length === 0 ? (
         <Text variant="muted" className="py-4 text-center">
@@ -52,7 +64,7 @@ export default function Cards() {
           />
         ))
       )}
-      <AddButton text={t('addCard')} onPress={() => setCreating(true)} />
+      {desktop ? null : <AddButton text={t('addCard')} onPress={() => setCreating(true)} />}
       {items.length > 0 ? (
         <Button variant="outline" className="min-h-14" onPress={() => router.push('/cash-advance')}>
           <Text className="font-semibold">{t('cashAdvance')}</Text>
