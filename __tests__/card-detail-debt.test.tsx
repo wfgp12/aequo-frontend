@@ -19,6 +19,8 @@ import { AMEX, VISA, withDebtData } from './helpers/cards-data';
 import { button, pending, textsInOrder } from './helpers/cards';
 import {
   deletePaymentMock,
+  fieldValue,
+  showSheetEmpty,
   paymentRegisteredOf,
   registerPaymentMock,
   saveAndConfirm,
@@ -423,5 +425,14 @@ describe('Detalle de la tarjeta: al volver a la pantalla y respuestas atrasadas 
 
     expect(valueOf(DEBT)).toBe('$ 934.568');
     expect(screen.queryByText(OLD_DEBT)).toBeNull();
+  });
+});
+
+describe('Otros campos de monto no cambian (D10)', () => {
+  it('CA-RF48-F09 el valor del pago vacío sigue mostrando la ayuda «$ 0»', async () => {
+    await showSheetEmpty();
+
+    expect(fieldValue()).toHaveDisplayValue('');
+    expect(fieldValue().props.placeholder).toBe('$ 0');
   });
 });

@@ -109,6 +109,14 @@ describe('«Nueva tarjeta» con cupo y días opcionales', () => {
     expect(screen.queryByText(/Cupo total/)).toBeNull();
   });
 
+  it('CA-RF48-F06 el campo del cupo vacío no muestra la ayuda «$ 0» (parecería un cero)', async () => {
+    await openNew();
+
+    expect(field(LIMIT)).toHaveDisplayValue('');
+    expect(field(LIMIT).props.placeholder).toBe('');
+    expect(screen.queryByPlaceholderText('$ 0')).toBeNull();
+  });
+
   it('CA-RF48-F07 al crear envía el cupo y los días que se llenaron', async () => {
     await newFilled();
     await write(LIMIT, '2500000');
@@ -324,6 +332,17 @@ describe('«Editar tarjeta» con cupo y días', () => {
 
     await waitFor(() => expect(updateMock).toHaveBeenCalledTimes(1));
     expect(updateMock).toHaveBeenCalledWith(VISA_ID, { creditLimit: null });
+  });
+
+  it('CA-RF48-F10 con el cupo guardado en 0, teclear otro 0 sigue mostrando «$ 0» y no se envía null', async () => {
+    await openEdit(withDebtData(VISA, { creditLimit: 0 }));
+
+    await write(LIMIT, '$ 00');
+
+    expect(field(LIMIT)).toHaveDisplayValue('$ 0');
+    await fireEvent.press(save());
+    await waitFor(() => expect(screen.queryByText('Guardar tarjeta')).toBeNull());
+    expect(updateMock).not.toHaveBeenCalled();
   });
 
   it('CA-RF48-F10 con el cupo guardado en 0, sin tocar nada se cierra sin llamar al backend', async () => {
