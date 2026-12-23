@@ -236,7 +236,7 @@ describe('Inicio en Rango: cada tarjeta carga y falla por su cuenta', () => {
       expect(screen.getAllByRole('alert')).toHaveLength(2);
       // Cada aviso está en su propia tarjeta (aunque el mensaje sea el mismo) y el Balance no lo muestra
       expect(textsBetween('Ingresos', 'Egresos')).toContain(messages.income);
-      expect(textsBetween('Egresos', 'Deuda pendiente')).toContain(messages.expenses);
+      expect(textsBetween('Egresos', 'Últimos movimientos')).toContain(messages.expenses);
       expect(screen.getAllByText(messages.income)).toHaveLength(
         messages.income === messages.expenses ? 2 : 1,
       );
