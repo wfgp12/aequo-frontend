@@ -73,8 +73,8 @@ describe('GraficaLinea', () => {
     await show();
     expect(props().color).toBe('#FFD300');
     expect(props().dataPointsColor).toBe('#FFD300');
-    expect(props().xAxisLabelTextStyle.color).toBe('#757B81');
-    expect(props().yAxisTextStyle.color).toBe('#757B81');
+    expect(props().xAxisLabelTextStyle.color).toBe('#686E73');
+    expect(props().yAxisTextStyle.color).toBe('#686E73');
     expect(props().rulesColor).toBe('#E3E4E6');
 
     mockMode = 'dark';

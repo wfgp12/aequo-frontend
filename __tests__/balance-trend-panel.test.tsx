@@ -306,8 +306,8 @@ describe('TarjetaEvolucionBalance: qué muestra', () => {
     await screen.findByRole('image');
     expect(props().color).toBe('#262B32');
     expect(props().dataPointsColor).toBe('#262B32');
-    expect(props().xAxisLabelTextStyle.color).toBe('#757B81');
-    expect(props().yAxisTextStyle.color).toBe('#757B81');
+    expect(props().xAxisLabelTextStyle.color).toBe('#686E73');
+    expect(props().yAxisTextStyle.color).toBe('#686E73');
     expect(props().rulesColor).toBe('#E3E4E6');
   });
 
