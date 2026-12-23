@@ -1,19 +1,21 @@
 import { t } from '@/lib/domain/texts';
+import { CardDebtTotal } from '@/components/cards/card-debt';
 import { CardSheet } from '@/components/cards/card-sheet';
 import { AddButton, ListRow, ListScreen } from '@/components/cards/list-screen';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { rateText } from '@/lib/domain/cards';
+import { cardDaysText, rateText } from '@/lib/domain/cards';
 import { useCards } from '@/lib/hooks/use-cards';
 import { isDesktop } from '@/lib/domain/navigation';
+import { signedPesos } from '@/lib/utils/money';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useWindowDimensions } from 'react-native';
 
 /**
- * "Mis tarjetas" (wireframe de Figma, sin los datos que la API no tiene todavía: cupo, corte, pago y deuda):
- * crea tarjetas y lleva al detalle de cada una (donde se edita, se elimina y se ven sus pagos) y al avance en
- * efectivo. Solo presenta lo que responde el backend, en el orden que él manda.
+ * "Mis tarjetas" (wireframe de Figma): la deuda total y la de cada tarjeta, con sus días de corte y pago; crea
+ * tarjetas y lleva al detalle de cada una (donde se edita, se elimina y se ven sus pagos) y al avance en efectivo.
+ * Solo presenta lo que responde el backend, en el orden que él manda.
  */
 export default function Cards() {
   const router = useRouter();
@@ -35,10 +37,11 @@ export default function Cards() {
       failure={failure}
       onRetry={reload}
       wide
+      header={items.length > 0 ? <CardDebtTotal cards={items} /> : null}
       action={
         desktop ? (
           <Button accessibilityLabel={t('addCard')} onPress={() => setCreating(true)}>
-            <Text className="font-semibold">{`+ ${t('addCard')}`}</Text>
+            <Text className="font-semibold">{t('addCard')}</Text>
           </Button>
         ) : undefined
       }
@@ -55,6 +58,9 @@ export default function Cards() {
             key={card.id}
             title={card.name}
             detail={rateText(card.effectiveAnnualRate)}
+            note={cardDaysText(card)}
+            right={signedPesos(card.totalDebt)}
+            rightLabel={t('debtAmount')(signedPesos(card.totalDebt))}
             onPress={() =>
               router.push({
                 pathname: '/cards/[id]',

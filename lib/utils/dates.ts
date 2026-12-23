@@ -59,12 +59,20 @@ export function yesterday(now = new Date()) {
   return toIsoDate(d);
 }
 
+/** "14 de septiembre" o "September 14" */
+function dayAndMonthName(d: Date) {
+  const month = MONTHS[d.getMonth()];
+  return IN_ENGLISH ? `${month} ${d.getDate()}` : `${d.getDate()} de ${month}`;
+}
+
 /** "14 de septiembre de 2026" o "September 14, 2026" */
 function dayMonthYear(d: Date) {
-  const month = MONTHS[d.getMonth()];
-  return IN_ENGLISH
-    ? `${month} ${d.getDate()}, ${d.getFullYear()}`
-    : `${d.getDate()} de ${month} de ${d.getFullYear()}`;
+  return `${dayAndMonthName(d)}${IN_ENGLISH ? ',' : ' de'} ${d.getFullYear()}`;
+}
+
+/** "28 de octubre" u "October 28": una fecha cercana, sin el año. */
+export function dayAndMonth(iso: string) {
+  return dayAndMonthName(fromIsoDate(iso));
 }
 
 /** "jueves, 17 de septiembre de 2026" o "Thursday, September 17, 2026" */

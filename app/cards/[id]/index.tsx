@@ -1,5 +1,6 @@
 import { t } from '@/lib/domain/texts';
 import { MonthSelector } from '@/components/common/month-selector';
+import { CardDebt } from '@/components/cards/card-debt';
 import { MonthDetail } from '@/components/cards/month-detail';
 import { CardPaymentSheet } from '@/components/cards/card-payment-sheet';
 import { CardSheet } from '@/components/cards/card-sheet';
@@ -49,7 +50,7 @@ function CardActions({
 }
 
 /**
- * Detalle de una tarjeta (wireframe "Detalle de tarjeta" de Figma, solo con lo que da la API): lo que paga este mes
+ * Detalle de una tarjeta (wireframe "Detalle de tarjeta" de Figma, solo con lo que da la API): su deuda, lo que paga este mes
  * con su desglose, lo que ya pagó (con la lista de sus pagos), lo que le queda por pagar y los meses siguientes, con
  * selector de mes. Desde aquí se registra un pago, se edita la tarjeta y se va a sus cargos fijos. El nombre llega
  * como parámetro de la ruta para verse al instante.
@@ -67,7 +68,7 @@ export default function CardDetail() {
     loading,
     retry,
     reloadCard,
-    reloadMonth,
+    reloadAfterPayment,
   } = useCardDetail(id);
   // Las hojas guardan la tarjeta con que se abrieron: siguen en pantalla aunque el detalle vuelva a pedirla
   const [editing, setEditing] = useState<Card | null>(null);
@@ -75,6 +76,7 @@ export default function CardDetail() {
   const [paying, setPaying] = useState<{ card: Card; initialValue: string } | null>(null);
   // Reintentar no ayuda si la tarjeta ya no existe: no hay nada más que ver ni hacer
   const isResourceGone = failure !== null && !failure.retry;
+  const shownCard = isResourceGone ? null : card;
 
   return (
     <ScreenFrame
@@ -95,12 +97,13 @@ export default function CardDetail() {
               card={paying.card}
               initialValue={paying.initialValue}
               onClose={() => setPaying(null)}
-              onChanged={reloadMonth}
+              onChanged={reloadAfterPayment}
             />
           ) : null}
         </>
       }
     >
+      {shownCard ? <CardDebt card={shownCard} /> : null}
       {isResourceGone ? null : <MonthSelector month={month} onChange={changeMonth} />}
 
       <ListState
@@ -117,16 +120,16 @@ export default function CardDetail() {
                 cardId={id}
                 month={month}
                 payments={payments}
-                onChanged={reloadMonth}
+                onChanged={reloadAfterPayment}
               />
             }
           />
         ) : null}
       </ListState>
 
-      {card && !isResourceGone ? (
+      {shownCard ? (
         <CardActions
-          card={card}
+          card={shownCard}
           onPay={(t) => setPaying({ card: t, initialValue: suggestedPaymentValue(projection) })}
           onEdit={setEditing}
         />

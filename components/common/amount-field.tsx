@@ -15,6 +15,8 @@ type Props = {
   editable?: boolean;
   /** Lo que anuncia el lector de pantalla; por defecto, el monto en pesos. */
   label?: string;
+  /** La ayuda cuando está vacío; en un monto opcional va en blanco para no parecer un cero. */
+  placeholder?: string;
 };
 
 /**
@@ -28,12 +30,20 @@ export function AmountField({
   autoFocus,
   editable = true,
   label = t('amountInPesos'),
+  placeholder = '$ 0',
 }: Props) {
+  const type = (text: string) => {
+    const digits = digitsOnly(text);
+    // Teclear otro cero sobre un cero guardado no lo borra
+    const keepsZero = value === '0' && /^0+$/.test(digits);
+    onChange(keepsZero ? '0' : digits.replace(/^0+/, '').slice(0, MAX_DIGITS));
+  };
+
   return (
     <TextInput
       value={value === '' ? '' : `$ ${formatPesos(Number(value))}`}
-      onChangeText={(t) => onChange(digitsOnly(t).replace(/^0+/, '').slice(0, MAX_DIGITS))}
-      placeholder="$ 0"
+      onChangeText={type}
+      placeholder={placeholder}
       placeholderTextColor="#757B81"
       keyboardType="number-pad"
       inputMode="numeric"

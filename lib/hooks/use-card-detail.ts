@@ -5,17 +5,17 @@ import { useRemoteResource } from '@/lib/hooks/use-remote-resource';
 import { useCallback, useState } from 'react';
 
 /**
- * Lo que necesita el detalle de una tarjeta: la tarjeta (una vez) y, del mes elegido, lo que paga y los pagos que ya
- * registró. El mes empieza en el de hoy y se vuelve a pedir al cambiar de mes y al volver a la pantalla (los cargos
- * fijos y los pagos pueden haber cambiado). `failure` junta los de las tres consultas; `retry` repite solo la que
- * falló y `reloadMonth` vuelve a pedir las cifras y los pagos (tras registrar o eliminar un pago).
+ * Lo que necesita el detalle de una tarjeta: la tarjeta y, del mes elegido, lo que paga y los pagos que ya registró.
+ * El mes empieza en el de hoy. Todo se vuelve a pedir al volver a la pantalla (los cargos fijos y los pagos pueden
+ * haber cambiado, y con ellos la deuda). `failure` junta los de las tres consultas; `retry` repite solo la que falló
+ * y `reloadAfterPayment` vuelve a pedir todo tras registrar o eliminar un pago.
  */
 export function useCardDetail(id: string) {
   const [month, setMonth] = useState(() => currentMonth());
   const loadCard = useCallback(() => getCard(id), [id]);
   const loadProjection = useCallback(() => getProjection(id, month), [id, month]);
   const loadPayments = useCallback(() => listCardPayments(id, month), [id, month]);
-  const card = useRemoteResource(id, loadCard, cardDetailLoadFailure);
+  const card = useRemoteResource(id, loadCard, cardDetailLoadFailure, true);
   const projection = useRemoteResource(
     `${id}/${month}`,
     loadProjection,
@@ -40,7 +40,8 @@ export function useCardDetail(id: string) {
       if (payments.failure) payments.reload();
     },
     reloadCard: card.reload,
-    reloadMonth: () => {
+    reloadAfterPayment: () => {
+      card.reload();
       projection.reload();
       payments.reload();
     },

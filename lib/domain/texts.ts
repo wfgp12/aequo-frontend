@@ -366,6 +366,37 @@ const DICTIONARY = {
     en: "We couldn't save your card. Check the details and try again.",
   },
 
+  creditLimitField: { es: 'Cupo (opcional)', en: 'Credit limit (optional)' },
+  cutoffDayField: { es: 'Día de corte (opcional)', en: 'Statement day (optional)' },
+  paymentDayField: { es: 'Día de pago (opcional)', en: 'Payment day (optional)' },
+  dayOutOfRange: {
+    es: 'El día debe estar entre 1 y 31.',
+    en: 'The day must be between 1 and 31.',
+  },
+  cutoffOn: {
+    es: (day: number) => `Corte ${day}`,
+    en: (day: number) => `Statement ${day}`,
+  },
+  paymentOn: {
+    es: (day: number) => `Pago ${day}`,
+    en: (day: number) => `Payment ${day}`,
+  },
+
+  // Deuda de las tarjetas
+  totalCardDebt: { es: 'Deuda total en tarjetas', en: 'Total card debt' },
+  loadingCardDebt: { es: 'Cargando la deuda de tus tarjetas', en: 'Loading your card debt' },
+  cardDebtLoadFailed: {
+    es: 'No pudimos cargar tu deuda en tarjetas.',
+    en: "We couldn't load your card debt.",
+  },
+  debtAmount: {
+    es: (amount: string) => `Deuda ${amount}`,
+    en: (amount: string) => `Debt ${amount}`,
+  },
+  totalDebt: { es: 'Deuda total', en: 'Total debt' },
+  availableCredit: { es: 'Cupo disponible (estimado)', en: 'Available credit (estimated)' },
+  nextPayment: { es: 'Próximo pago estimado', en: 'Estimated next payment' },
+
   // Cuotas
   howManyInstallments: { es: '¿Cuántas cuotas?', en: 'How many installments?' },
   installments: {

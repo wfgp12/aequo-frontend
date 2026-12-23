@@ -44,12 +44,26 @@ export const cardHeader = (card: Card | null, routeName?: string) => ({
 /** "$ 45.000 al mes" */
 export const perMonthText = (value: number) => t('perMonth')(signedPesos(value));
 
+/** "Corte 15 · Pago 28", solo uno de los dos o vacío si la tarjeta no tiene días. */
+export const cardDaysText = ({ cutoffDay, paymentDay }: Pick<Card, 'cutoffDay' | 'paymentDay'>) =>
+  [cutoffDay && t('cutoffOn')(cutoffDay), paymentDay && t('paymentOn')(paymentDay)]
+    .filter(Boolean)
+    .join(' · ');
+
+const wholeText = (value: number | null | undefined) =>
+  value == null ? '' : String(Math.round(value));
+
 /** Lo que el formulario de la tarjeta muestra al abrirse: vacío para una nueva, lo guardado para una existente. */
 export const cardFields = (card: Card | null) => ({
   alias: card?.name ?? '',
   rate: card ? fractionToPercentage(card.effectiveAnnualRate) : '',
   singleInstallment: card?.interestFreeSingleInstallment ?? false,
+  creditLimit: wholeText(card?.creditLimit),
+  cutoffDay: wholeText(card?.cutoffDay),
+  paymentDay: wholeText(card?.paymentDay),
 });
+
+export type CardFields = ReturnType<typeof cardFields>;
 
 /** Lo que el formulario del cargo muestra al abrirse: el valor en pesos enteros, solo dígitos; un cargo nuevo empieza activo. */
 export const fixedChargeFields = (charge: FixedCharge | null) => ({
@@ -58,19 +72,35 @@ export const fixedChargeFields = (charge: FixedCharge | null) => ({
   active: charge?.active ?? true,
 });
 
-/** Lo escrito en el formulario de la tarjeta (la tasa como porcentaje) convertido a lo que recibe la API. */
-export function parseCard(
-  alias: string,
-  rate: string,
-  singleInstallment: boolean,
-): ParseResult<CardData> {
+const isDay = (text: string) => text === '' || (Number(text) >= 1 && Number(text) <= 31);
+
+/**
+ * Lo escrito en el formulario de la tarjeta (la tasa como porcentaje) convertido a lo que recibe la API. El cupo y
+ * los días solo viajan si difieren de como se abrió la hoja (`initial`): así un cupo guardado con decimales no se
+ * reenvía redondeado; vaciar uno que tenía dato envía `null`.
+ */
+export function parseCard(written: CardFields, initial: CardFields): ParseResult<CardData> {
+  const { alias, rate, singleInstallment } = written;
   const name = alias.trim();
   if (name === '') return { error: t('aliasRequired') };
   if (name.length > MAX_ALIAS) return { error: t('aliasTooLong') };
   const effectiveAnnualRate = percentageToFraction(rate);
   if (effectiveAnnualRate === null) return { error: t('rateRequired') };
   if (effectiveAnnualRate > 1) return { error: t('rateTooHigh') };
-  return { data: { name, effectiveAnnualRate, interestFreeSingleInstallment: singleInstallment } };
+  if (!isDay(written.cutoffDay) || !isDay(written.paymentDay)) return { error: t('dayOutOfRange') };
+  const optional = Object.fromEntries(
+    (['creditLimit', 'cutoffDay', 'paymentDay'] as const)
+      .filter((field) => written[field] !== initial[field])
+      .map((field) => [field, written[field] === '' ? null : Number(written[field])]),
+  );
+  return {
+    data: {
+      name,
+      effectiveAnnualRate,
+      interestFreeSingleInstallment: singleInstallment,
+      ...optional,
+    },
+  };
 }
 
 /** Lo escrito en el formulario del cargo fijo (el valor, en pesos enteros) convertido a lo que recibe la API. */
@@ -120,6 +150,12 @@ export const deleteFixedChargeErrorMessage = (e: unknown) =>
 
 export const cardsLoadFailure = (e: unknown): LoadFailure => ({
   message: failureMessage(e, t('cardsLoadFailed')),
+  retry: true,
+});
+
+/** El mismo aviso corto para cualquier fallo (también sin conexión): la lista de tarjetas sigue a la vista. */
+export const cardDebtLoadFailure = (): LoadFailure => ({
+  message: t('cardDebtLoadFailed'),
   retry: true,
 });
 
