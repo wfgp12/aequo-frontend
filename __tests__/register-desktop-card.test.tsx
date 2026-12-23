@@ -29,6 +29,8 @@ import {
   hasChip,
   flat,
   inOrder,
+  activate,
+  inSection,
   inSummary,
   modals,
   noteField,
@@ -270,15 +272,16 @@ describe('Registro en escritorio con tarjeta: cuotas y primer pago', () => {
 
   it('CA-RNF05-150 el mes del primer pago parte del mes actual y «Mes siguiente» y «Mes anterior» lo cambian', async () => {
     await onCard();
-    expect(screen.getByText('noviembre 2026')).toBeOnTheScreen();
+    expect(inSection('noviembre 2026')).toBe(1);
 
     await fireEvent.press(chip('Mes siguiente'));
     await fireEvent.press(chip('Mes siguiente'));
-    expect(screen.getByText('enero 2027')).toBeOnTheScreen();
+    expect(inSection('enero 2027')).toBe(1);
     await fireEvent.press(chip('Mes anterior'));
     await wait(400);
 
-    expect(screen.getByText('diciembre 2026')).toBeOnTheScreen();
+    expect(inSection('diciembre 2026')).toBe(1);
+    expect(inSummary(['Primer pago', 'diciembre 2026'])).toEqual(['Primer pago', 'diciembre 2026']);
     expect(requests().at(-1)).toEqual({ value: 1254700, installments: 1, firstPayment: '2026-12' });
   });
 
@@ -465,8 +468,11 @@ describe('Registro en escritorio con tarjeta: la cuota estimada', () => {
     await act(async () => response.resolvePromise(installmentOf(119802.1331718775, '2027-11')));
 
     expect(screen.queryByLabelText(TEXT.calculating)).toBeNull();
-    expect(screen.getByText('Cuota estimada')).toBeOnTheScreen();
-    expect(screen.getByText(INSTALLMENT_NOTE)).toBeOnTheScreen();
+    // La sección de la tarjeta y el resumen (CA-154) muestran la cuota y la nota: dos veces cada una.
+    expect(screen.getAllByText('Cuota estimada')).toHaveLength(2);
+    expect(inSection('Cuota estimada')).toBe(1);
+    expect(screen.getAllByText(INSTALLMENT_NOTE)).toHaveLength(2);
+    expect(inSection(INSTALLMENT_NOTE)).toBe(1);
   });
 
   it('CA-RNF05-152 con 12 cuotas la cuota estimada sale en pesos enteros, tal como la calcula el backend', async () => {
@@ -491,7 +497,8 @@ describe('Registro en escritorio con tarjeta: la cuota estimada', () => {
     await empty();
 
     expect(preview).toHaveBeenCalledTimes(2);
-    expect(await screen.findByText('Cuota estimada')).toBeOnTheScreen();
+    expect(await screen.findAllByText('Cuota estimada')).toHaveLength(2);
+    expect(inSection('Cuota estimada')).toBe(1);
     expect(screen.queryByText(TEXT.errorInstallment)).toBeNull();
   });
 
@@ -508,8 +515,17 @@ describe('Registro en escritorio con tarjeta: la cuota estimada', () => {
     await fireEvent.press(await screen.findByRole('button', { name: /^Amex/ }));
     await wait(400);
 
-    expect(screen.getByText(TEXT.paymentSingle)).toBeOnTheScreen();
-    expect(screen.queryByText('Cuota estimada')).toBeNull();
+    // En la sección de la tarjeta: el aviso de pago único y ninguna «Cuota estimada».
+    expect(inOrder(['Método de pago', TEXT.paymentSingle, 'Fecha', 'Resumen'])).toEqual([
+      'Método de pago',
+      TEXT.paymentSingle,
+      'Fecha',
+      'Resumen',
+    ]);
+    expect(inSection('Cuota estimada')).toBe(0);
+    // El resumen sí trae su fila «Cuota estimada», igual que el móvil (CA-RF27-F18): una sola vez, la suya.
+    expect(screen.getAllByText('Cuota estimada')).toHaveLength(1);
+    expect(inSummary(['Cuota estimada', '$ 1.254.700'])).toEqual(['Cuota estimada', '$ 1.254.700']);
   });
 });
 
@@ -519,10 +535,15 @@ describe('Registro en escritorio con tarjeta: guardar la compra', () => {
     await fillIn(MILLION, 'Alimentación', 'Tarjeta crédito');
     expect(save()).toBeDisabled();
 
+    // La primera estimación sale de inmediato: mientras no llega, «Guardar» sigue deshabilitado.
+    const first = pending<ReturnType<typeof installmentOf>>();
+    preview.mockReset().mockReturnValueOnce(first.promise);
+    preview.mockResolvedValue(installmentOf(119802.1331718775, '2027-11'));
     await fireEvent.press(await screen.findByRole('button', { name: /^Visa Bancolombia/ }));
     await empty();
+    expect(preview).toHaveBeenCalledTimes(1);
     expect(save()).toBeDisabled();
-    await wait(400);
+    await act(async () => first.resolvePromise(installmentOf(119802.1331718775, '2027-11')));
     expect(save()).toBeEnabled();
 
     await fireEvent.press(chip('6 cuotas'));
@@ -573,7 +594,10 @@ describe('Registro en escritorio con tarjeta: guardar la compra', () => {
     await fireEvent.press(chip('Tarjeta crédito'));
     await fireEvent.press(await screen.findByRole('button', { name: /^Amex/ }));
     await wait(400);
-    expect(screen.getByText(TEXT.paymentSingle)).toBeOnTheScreen();
+    expect(inOrder(['Método de pago', TEXT.paymentSingle])).toEqual([
+      'Método de pago',
+      TEXT.paymentSingle,
+    ]);
     expect(save()).toBeEnabled();
 
     await fireEvent.press(save());
@@ -825,7 +849,7 @@ describe('Registro en escritorio con tarjeta: guardar la compra', () => {
 
     expect(chip('12 cuotas', true)).toBeOnTheScreen();
     expect(chip(/^Visa Bancolombia/, true)).toBeOnTheScreen();
-    expect(screen.getByText('diciembre 2026')).toBeOnTheScreen();
+    expect(inSection('diciembre 2026')).toBe(1);
     expect(chip('Alimentación', true)).toBeOnTheScreen();
     expect(amountField()).toHaveDisplayValue('$ 1.254.700');
     expect(save()).toBeDisabled();
@@ -846,6 +870,94 @@ describe('Registro en escritorio con tarjeta: guardar la compra', () => {
         /Registramos tu compra de \$ 1\.254\.700 en Alimentación con Visa Bancolombia, a 12 cuotas/,
       ),
     ).toBeOnTheScreen();
+  });
+});
+
+describe('Registro en escritorio con tarjeta: guardar es a prueba de cambios', () => {
+  it('CA-RNF05-172 mientras guarda la compra, activar un control por su propia acción no cambia nada y no navega', async () => {
+    const response = pending<ReturnType<typeof purchaseOf>>();
+    buy.mockReturnValueOnce(response.promise);
+    await onCard12();
+    const estimates = preview.mock.calls.length;
+    await fireEvent.press(save());
+
+    for (const name of [
+      '6 cuotas',
+      'Otra',
+      'Mes anterior',
+      'Mes siguiente',
+      'Mascotas',
+      'Efectivo',
+      'Ayer',
+      'Otra fecha',
+      '+ Ingreso',
+    ])
+      await activate(chip(name), 'onPress');
+    await activate(chip(/^Amex/), 'onPress');
+    await activate(noteField(), 'onChangeText', 'otra cosa');
+    await activate(amountField(), 'onChangeText', '2000000');
+    await wait(400);
+
+    expect(chip('12 cuotas', true)).toBeOnTheScreen();
+    expect(chip(/^Visa Bancolombia/, true)).toBeOnTheScreen();
+    expect(chip('Tarjeta crédito', true)).toBeOnTheScreen();
+    expect(chip('Alimentación', true)).toBeOnTheScreen();
+    expect(chip('Hoy', true)).toBeOnTheScreen();
+    expect(inSection('diciembre 2026')).toBe(1);
+    expect(amountField()).toHaveDisplayValue('$ 1.254.700');
+    expect(noteField()).toHaveDisplayValue('');
+    expect(preview).toHaveBeenCalledTimes(estimates);
+    expect(mockRouter.replace).not.toHaveBeenCalled();
+    expect(buy).toHaveBeenCalledTimes(1);
+    await act(async () => response.resolvePromise(purchaseOf()));
+    expect(await screen.findByText('¡Listo!')).toBeOnTheScreen();
+  });
+
+  it('CA-RNF05-174 la confirmación de la compra dice lo que se envió aunque se intente cambiar la tarjeta, las cuotas, el valor y la categoría', async () => {
+    const response = pending<ReturnType<typeof purchaseOf>>();
+    buy.mockReturnValueOnce(response.promise);
+    await onCard12();
+    await fireEvent.press(save());
+
+    await activate(chip(/^Amex/), 'onPress');
+    await activate(chip('6 cuotas'), 'onPress');
+    await activate(amountField(), 'onChangeText', '2000000');
+    await activate(chip('Mascotas'), 'onPress');
+    await wait(400);
+    await act(async () => response.resolvePromise(purchaseOf()));
+
+    expect(await screen.findByText('¡Listo!')).toBeOnTheScreen();
+    expect(buy).toHaveBeenCalledTimes(1);
+    expect(buy.mock.calls[0][0]).toBe(VISA_ID);
+    expect(buy.mock.calls[0][1]).toEqual({
+      description: 'Alimentación',
+      categoryId: 'cat-1',
+      value: 1254700,
+      installments: 12,
+      firstPayment: '2026-12',
+      date: '2026-11-19',
+    });
+    expect(
+      screen.getByText(
+        'Registramos tu compra de $ 1.254.700 en Alimentación con Visa Bancolombia, a 12 cuotas de $ 119.802.',
+      ),
+    ).toBeOnTheScreen();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('CA-RNF05-176 «Guardar» de la compra se anuncia ocupado mientras guarda y deja de estarlo cuando termina', async () => {
+    const response = pending<ReturnType<typeof purchaseOf>>();
+    buy.mockReturnValueOnce(response.promise);
+    await onCard12();
+    expect(save()).not.toBeBusy();
+
+    await fireEvent.press(save());
+    expect(save()).toBeBusy();
+
+    await act(async () => response.rejectPromise(new ApiError(500, 'x')));
+    expect(await screen.findByRole('alert')).toBeOnTheScreen();
+    expect(save()).not.toBeBusy();
+    expect(save()).toBeEnabled();
   });
 });
 

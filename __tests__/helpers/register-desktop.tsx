@@ -108,6 +108,42 @@ export function inSummary(expected: Matcher[]) {
       });
 }
 
+/**
+ * Cuántas veces sale un texto ANTES del título «Resumen», es decir, en las secciones del formulario. Sirve para el
+ * texto que el resumen repite (el mes del primer pago, «Cuota estimada», la nota): en la pantalla sale dos veces y aquí
+ * se cuenta solo la de la sección.
+ */
+export function inSection(text: Matcher) {
+  const all = textsInOrder();
+  const end = found(all, 'Resumen');
+  return all
+    .slice(0, end < 0 ? all.length : end)
+    .filter((t) => (typeof text === 'string' ? t === text : text.test(t))).length;
+}
+
+type Instance = { props: Record<string, unknown>; parent: Instance | null };
+
+/**
+ * Activa un control por su propia acción (`onPress` o `onChangeText`), como lo harían el teclado o un lector de
+ * pantalla: busca la acción hacia arriba desde el elemento y la llama directo. A diferencia de `fireEvent.press`, no
+ * respeta `disabled` ni `pointerEvents`, así que prueba que la pantalla se defiende sola.
+ */
+export function activate(
+  target: Instance,
+  handler: 'onPress' | 'onChangeText',
+  ...args: unknown[]
+) {
+  let node: Instance | null = target;
+  while (node && typeof node.props[handler] !== 'function') node = node.parent;
+  if (!node) throw new Error(`El elemento no tiene ${handler}`);
+  const found = node;
+  return act(async () => {
+    (found.props[handler] as (...a: unknown[]) => void)(
+      ...(args.length ? args : [{ nativeEvent: {} }]),
+    );
+  });
+}
+
 /** Dos toques sobre el mismo botón sin que la pantalla se repinte entre uno y otro (los dos ven lo mismo). */
 export const tapTwice = (target: Parameters<typeof fireEvent.press>[0]) =>
   act(async () => {

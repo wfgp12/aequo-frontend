@@ -9,6 +9,7 @@ import { leaveClock, useClock, FOOD } from './helpers/card-purchase';
 import { button, NETWORK, pending, theSheet, UUID } from './helpers/cards';
 import { withCode } from './helpers/errors';
 import {
+  activate,
   amountField,
   chip,
   DESKTOP,
@@ -310,7 +311,6 @@ describe('Registro en escritorio: los campos', () => {
     await fillIn('45000', 'Alimentación', 'Tarjeta débito');
 
     const rows = [
-      'Resumen',
       'Valor',
       '$ 45.000',
       'Categoría',
@@ -328,7 +328,6 @@ describe('Registro en escritorio: los campos', () => {
     await fireEvent.press(chip('Ayer'));
 
     const changed = [
-      'Resumen',
       'Valor',
       '$ 50.000',
       'Categoría',
@@ -636,6 +635,75 @@ describe('Registro en escritorio: bloqueo mientras guarda, categorías, resumen 
       categoryId: 'cat-1',
       paymentMethod: 'DEBIT',
     });
+  });
+
+  it('CA-RNF05-171 mientras guarda, activar un control por su propia acción no cambia nada y no navega', async () => {
+    const response = pending<never>();
+    create.mockReturnValueOnce(response.promise);
+    await showForm();
+    await fillIn('45000', 'Alimentación', 'Tarjeta débito');
+    await fireEvent.press(save());
+
+    for (const name of ['Mascotas', 'Efectivo', 'Ayer', 'Otra fecha', '+ Ingreso'])
+      await activate(chip(name), 'onPress');
+    await activate(noteField(), 'onChangeText', 'otra cosa');
+    await activate(amountField(), 'onChangeText', '50000');
+
+    expect(amountField()).toHaveDisplayValue('$ 45.000');
+    expect(noteField()).toHaveDisplayValue('');
+    expect(chip('Alimentación', true)).toBeOnTheScreen();
+    expect(chip('Tarjeta débito', true)).toBeOnTheScreen();
+    expect(chip('Hoy', true)).toBeOnTheScreen();
+    expect(chip('− Egreso', true)).toBeOnTheScreen();
+    expect(screen.queryByLabelText(longDate('2026-11-05'))).toBeNull();
+    const rows = ['Valor', '$ 45.000', 'Categoría', 'Alimentación', 'Método', 'Tarjeta débito'];
+    expect(inSummary(rows)).toEqual(rows);
+    expect(mockRouter.replace).not.toHaveBeenCalled();
+    expect(create).toHaveBeenCalledTimes(1);
+    await act(async () => response.resolvePromise({} as never));
+    expect(await screen.findByText('¡Listo!')).toBeOnTheScreen();
+  });
+
+  it('CA-RNF05-173 la confirmación dice lo que se envió aunque se intente cambiar el valor y la categoría mientras guarda', async () => {
+    const response = pending<never>();
+    create.mockReturnValueOnce(response.promise);
+    await showForm();
+    await fillIn('45000', 'Alimentación', 'Tarjeta débito');
+    await fireEvent.press(save());
+
+    await activate(amountField(), 'onChangeText', '50000');
+    await activate(chip('Mascotas'), 'onPress');
+    await act(async () => response.resolvePromise({} as never));
+
+    expect(await screen.findByText('¡Listo!')).toBeOnTheScreen();
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(create.mock.calls[0][0]).toEqual({
+      type: 'EXPENSE',
+      amount: 45000,
+      date: TODAY,
+      categoryId: 'cat-1',
+      paymentMethod: 'DEBIT',
+    });
+    expect(
+      screen.getByText('Registramos tu egreso de $ 45.000 en Alimentación.'),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(/50\.000|Mascotas/)).toBeNull();
+  });
+
+  it('CA-RNF05-175 «Guardar» se anuncia ocupado mientras guarda y deja de estarlo cuando termina', async () => {
+    const response = pending<never>();
+    create.mockReturnValueOnce(response.promise);
+    await showForm();
+    await fillIn();
+    expect(save()).not.toBeBusy();
+
+    await fireEvent.press(save());
+    expect(save()).toBeBusy();
+
+    await act(async () => response.rejectPromise(new ApiError(500, 'x')));
+    expect(await screen.findByRole('alert')).toBeOnTheScreen();
+    expect(save()).not.toBeBusy();
+    expect(save()).toBeEnabled();
   });
 
   it('CA-RNF05-164 si fallan las categorías «Guardar» queda deshabilitado aunque lo demás esté lleno', async () => {

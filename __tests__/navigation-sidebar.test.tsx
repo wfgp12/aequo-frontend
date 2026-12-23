@@ -166,9 +166,10 @@ describe('Barra lateral (escritorio)', () => {
 
     await pressTwice(income);
     expect(route.path()).toBe('/new-transaction');
-    // Una sola entrada del registro: si el doble toque abrió dos, habría dos «Cerrar»
-    expect(screen.getAllByRole('button', { name: 'Cerrar' })).toHaveLength(1);
-    await fireEvent.press(screen.getByRole('button', { name: 'Cerrar' }));
+    // CAMBIA con el paquete #125: en escritorio el formulario combinado se sale con «Cancelar» (CA-RNF05-147),
+    // ya no con el «Cerrar» del flujo móvil. Una sola entrada: si el doble toque abrió dos, habría dos «Cancelar».
+    expect(screen.getAllByRole('button', { name: 'Cancelar' })).toHaveLength(1);
+    await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
 
     expect(route.path()).toBe('/');
   });

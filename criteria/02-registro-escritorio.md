@@ -258,6 +258,46 @@ Decisiones agregadas tras la revisión de la puerta A (2026-12-23, también «Ap
 - **Cuando** la ventana mide 767 px o 768 px
 - **Entonces** con 767 se ve el flujo móvil por pasos («1 de 5») y con 768 el formulario combinado («Registrar movimiento»). Al cruzar los 768 px con datos escritos se pierde lo escrito: se documenta, no se prueba.
 
+### CA-RNF05-171 — Mientras guarda, ninguna acción cambia el formulario (movimiento)
+
+> Agregado tras la puerta B del revisor (D16, aprobado por delegación). Refuerza CA-RNF05-162.
+
+- **Dado** una solicitud de guardado en curso de un movimiento
+- **Cuando** se activa un control por su propia acción (teclado o lector de pantalla, no solo el toque con el dedo): una categoría, un método, la fecha («Ayer», «Otra fecha»), la nota, el valor o la ficha del otro tipo
+- **Entonces** nada cambia, no se abre ningún calendario y no se navega (`router.replace` no se llama); solo se envió una solicitud.
+
+### CA-RNF05-172 — Lo mismo con una compra con tarjeta
+
+- **Dado** una solicitud de guardado en curso de una compra con tarjeta
+- **Cuando** se activa por su propia acción la tarjeta, las cuotas («6 cuotas», «Otra»), el mes del primer pago, la categoría, el método, la fecha, la nota, el valor o la ficha del otro tipo
+- **Entonces** nada cambia, no se pide una estimación nueva y no se navega.
+
+### CA-RNF05-173 — La confirmación del movimiento dice lo que se envió
+
+- **Dado** un guardado en curso, y que se intenta cambiar el valor y la categoría (se ignora, CA-RNF05-171)
+- **Cuando** el backend responde
+- **Entonces** el cuerpo enviado y «Registramos tu egreso de $ 45.000 en Alimentación.» son los del valor y la categoría originales.
+
+### CA-RNF05-174 — La confirmación de la compra dice lo que se envió
+
+- **Dado** una compra en curso, y que se intenta cambiar la tarjeta, las cuotas, el valor y la categoría
+- **Cuando** el backend responde
+- **Entonces** el cuerpo enviado y la confirmación («…con Visa Bancolombia, a 12 cuotas de $ 119.802.») son los de la tarjeta, las cuotas y la cuota estimada enviadas.
+
+### CA-RNF05-175 — «Guardar» anuncia que está ocupado (movimiento)
+
+- **Dado** un movimiento completo
+- **Cuando** toca «Guardar» y mientras la solicitud está en curso
+- **Entonces** «Guardar» se anuncia como ocupado (`accessibilityState.busy`); antes no lo estaba y, si el guardado falla, deja de estarlo y vuelve a estar habilitado.
+
+### CA-RNF05-176 — «Guardar» anuncia que está ocupado (compra con tarjeta)
+
+- **Dado** una compra con tarjeta completa
+- **Cuando** toca «Guardar» y mientras la solicitud está en curso
+- **Entonces** igual que CA-RNF05-175.
+
+> Sin criterio nuevo para D18 (`saveRecord` no envía con valor 0): solo se puede ejercer llamando la acción de un botón deshabilitado, que en la pantalla real no se puede tocar; ya lo cubren CA-RNF05-143, 153 y 163 con «Guardar» deshabilitado.
+
 ## Móvil (no cambia)
 
 ### CA-RNF05-158 — En móvil, con tarjeta, sigue el paso de la tarjeta
