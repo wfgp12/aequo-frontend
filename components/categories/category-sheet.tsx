@@ -17,6 +17,8 @@ type Props = {
   onClose: () => void;
   /** Botones que van después de "Guardar" (solo al editar). */
   children?: ReactNode;
+  /** `sheet` es la hoja modal del móvil; `panel` es el panel lateral de escritorio. */
+  variant?: 'sheet' | 'panel';
 };
 
 /** La hoja de una categoría (nueva o existente): ✕, tipo fijo, nombre, aviso y "Guardar". */
@@ -30,7 +32,60 @@ export function CategorySheet({
   onSave,
   onClose,
   children,
+  variant = 'sheet',
 }: Props) {
+  const content = (
+    <>
+      <View className="flex-row items-center justify-between">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('close')}
+          onPress={onClose}
+          hitSlop={12}
+        >
+          <Text className="text-xl">✕</Text>
+        </Pressable>
+        <Text className="text-lg font-semibold">{title}</Text>
+        <View className="w-5" />
+      </View>
+
+      <Text variant="muted" className="mb-1 mt-4 text-xs font-semibold">
+        {t('type')}
+      </Text>
+      <Text className="h-12 rounded-lg bg-muted px-3 py-3">
+        {type === 'INCOME' ? t('income') : t('expense')}
+      </Text>
+
+      <Text variant="muted" className="mb-1 mt-4 text-xs font-semibold">
+        {t('name')}
+      </Text>
+      <TextInput
+        value={name}
+        onChangeText={onChangeName}
+        placeholder={t('categoryExample')}
+        placeholderTextColor="#757B81"
+        accessibilityLabel={t('name')}
+        className="h-12 rounded-lg border border-border bg-card px-3 text-foreground"
+      />
+
+      {notice ? (
+        <Text variant="muted" role="alert" className="mt-4 text-center text-xs text-destructive">
+          {notice}
+        </Text>
+      ) : null}
+
+      <Button className="mt-4 h-[50px] w-full" disabled={saving} onPress={onSave}>
+        {saving ? <ActivityIndicator /> : <Text className="font-semibold">{t('save')}</Text>}
+      </Button>
+      {children}
+    </>
+  );
+
+  if (variant === 'panel') {
+    return (
+      <View className="rounded-xl border border-border bg-card px-5 pb-6 pt-4">{content}</View>
+    );
+  }
   return (
     <Modal transparent animationType="slide" onRequestClose={onClose}>
       <View className="flex-1 justify-end bg-black/50">
@@ -38,52 +93,7 @@ export function CategorySheet({
           accessibilityViewIsModal
           className="w-full max-w-[420px] self-center rounded-t-3xl bg-background px-5 pb-6 pt-4"
         >
-          <View className="flex-row items-center justify-between">
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('close')}
-              onPress={onClose}
-              hitSlop={12}
-            >
-              <Text className="text-xl">✕</Text>
-            </Pressable>
-            <Text className="text-lg font-semibold">{title}</Text>
-            <View className="w-5" />
-          </View>
-
-          <Text variant="muted" className="mb-1 mt-4 text-xs font-semibold">
-            {t('type')}
-          </Text>
-          <Text className="h-12 rounded-lg bg-muted px-3 py-3">
-            {type === 'INCOME' ? t('income') : t('expense')}
-          </Text>
-
-          <Text variant="muted" className="mb-1 mt-4 text-xs font-semibold">
-            {t('name')}
-          </Text>
-          <TextInput
-            value={name}
-            onChangeText={onChangeName}
-            placeholder={t('categoryExample')}
-            placeholderTextColor="#757B81"
-            accessibilityLabel={t('name')}
-            className="h-12 rounded-lg border border-border bg-card px-3 text-foreground"
-          />
-
-          {notice ? (
-            <Text
-              variant="muted"
-              role="alert"
-              className="mt-4 text-center text-xs text-destructive"
-            >
-              {notice}
-            </Text>
-          ) : null}
-
-          <Button className="mt-4 h-[50px] w-full" disabled={saving} onPress={onSave}>
-            {saving ? <ActivityIndicator /> : <Text className="font-semibold">{t('save')}</Text>}
-          </Button>
-          {children}
+          {content}
         </View>
       </View>
     </Modal>
