@@ -1,12 +1,12 @@
 import { BackArrow } from '@/components/common/back-arrow';
-import type { SectionPath } from '@/lib/domain/navigation';
+import { isDesktop, type SectionPath } from '@/lib/domain/navigation';
 import { t } from '@/lib/domain/texts';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { LoadFailure } from '@/lib/hooks/use-remote-list';
 import { cn } from '@/lib/utils/utils';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
 type FrameProps = {
   title: string;
@@ -22,6 +22,12 @@ type FrameProps = {
   backDisabled?: boolean;
   /** Con true, el lector de pantalla ignora la pantalla y solo lee la hoja que la cubre. */
   coveredBySheet?: boolean;
+  /** Escritorio: la pantalla usa el ancho de contenido, con la lista a la izquierda y el panel a la derecha. */
+  wide?: boolean;
+  /** Escritorio (con `wide`): el botón de la cabecera, a la derecha del título ("+ Nueva categoría"). */
+  action?: ReactNode;
+  /** Escritorio (con `wide`): el panel lateral abierto, a la derecha de la lista. */
+  panel?: ReactNode;
   children: ReactNode;
 };
 
@@ -61,8 +67,42 @@ export function ListState({ loadingLabel, loading, failure, onRetry, children }:
   return <>{children}</>;
 }
 
+/** El marco de escritorio (≥ 768 px): cabecera en una fila, la lista en un panel gris y el panel lateral a la derecha. */
+function DesktopFrame({ title, subtitle, header, action, panel, section, children }: FrameProps) {
+  return (
+    <View className="flex-1 bg-background px-5 pt-12">
+      <ScrollView
+        className="w-full max-w-[1040px] flex-1 self-center"
+        contentContainerClassName="gap-6 pb-8"
+        keyboardShouldPersistTaps="handled"
+      >
+        <View className="flex-row items-center gap-4">
+          <BackArrow section={section} />
+          <View>
+            <Text className="text-3xl font-bold">{title}</Text>
+            {subtitle ? <Text variant="muted">{subtitle}</Text> : null}
+          </View>
+          {header}
+          <View className="flex-1" />
+          {action}
+        </View>
+
+        <View className="flex-row items-start gap-6">
+          <View className="max-w-[576px] flex-1 gap-3 rounded-xl bg-muted p-5">{children}</View>
+          {panel ? <View className="w-[360px]">{panel}</View> : null}
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
 /** El marco de las pantallas de tarjetas: encabezado con "Volver" y el título, el contenido que se desplaza y la hoja. */
-export function ScreenFrame({
+export function ScreenFrame(props: FrameProps) {
+  const desktop = isDesktop(useWindowDimensions().width);
+  return props.wide && desktop ? <DesktopFrame {...props} /> : <MobileFrame {...props} />;
+}
+
+function MobileFrame({
   title,
   subtitle,
   header,
@@ -107,6 +147,9 @@ export function ListScreen({
   coveredBySheet,
   backDisabled,
   section,
+  wide,
+  action,
+  panel,
   ...status
 }: FrameProps & StatusProps) {
   return (
@@ -118,6 +161,9 @@ export function ListScreen({
       coveredBySheet={coveredBySheet}
       backDisabled={backDisabled}
       section={section}
+      wide={wide}
+      action={action}
+      panel={panel}
     >
       <ListState {...status}>{children}</ListState>
     </ScreenFrame>

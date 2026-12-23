@@ -11,6 +11,8 @@ type Props = {
   /** Solo las propias se pueden tocar. */
   onEdit: (category: Category) => void;
   onNew: () => void;
+  /** En escritorio el botón de la cabecera reemplaza al botón punteado del final de la lista. */
+  showAdd?: boolean;
 };
 
 const Title = ({ children }: { children: string }) => (
@@ -20,7 +22,7 @@ const Title = ({ children }: { children: string }) => (
 );
 
 /** "TUS CATEGORÍAS" (tocables) y "GENERALES" (de Aequo, solo lectura), en el orden que manda el backend. */
-export function CategorySections({ type, categories, onEdit, onNew }: Props) {
+export function CategorySections({ type, categories, onEdit, onNew, showAdd = true }: Props) {
   const own = categories.filter((c) => !c.isDefault);
 
   return (
@@ -41,10 +43,12 @@ export function CategorySections({ type, categories, onEdit, onNew }: Props) {
           />
         ))
       )}
-      <AddButton
-        text={t(type === 'INCOME' ? 'newIncomeCategory' : 'newExpenseCategory')}
-        onPress={onNew}
-      />
+      {showAdd ? (
+        <AddButton
+          text={t(type === 'INCOME' ? 'newIncomeCategory' : 'newExpenseCategory')}
+          onPress={onNew}
+        />
+      ) : null}
 
       <Title>{t('generalSection')}</Title>
       {categories

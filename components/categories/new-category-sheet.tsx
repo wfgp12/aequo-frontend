@@ -9,12 +9,13 @@ import { useRef, useState } from 'react';
 type Props = {
   type: TransactionType;
   onClose: () => void;
+  variant?: 'sheet' | 'panel';
   /** La categoría que devolvió el backend (puede venir normalizada). */
   onCreated: (category: Category) => void;
 };
 
 /** Hoja "Nueva categoría": el tipo lo fija el selector desde el que se abre, solo se pide el nombre. */
-export function NewCategorySheet({ type, onClose, onCreated }: Props) {
+export function NewCategorySheet({ type, onClose, onCreated, variant }: Props) {
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -46,6 +47,7 @@ export function NewCategorySheet({ type, onClose, onCreated }: Props) {
 
   return (
     <CategorySheet
+      variant={variant}
       title={t('newCategory')}
       type={type}
       name={name}
