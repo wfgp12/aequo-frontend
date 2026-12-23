@@ -73,8 +73,8 @@ describe('GraficaBarras', () => {
   it('CA-RF17-05 usa los colores del modo claro y del oscuro', async () => {
     await show();
     expect(props().data.every((d: any) => d.frontColor === '#FFD300')).toBe(true);
-    expect(props().xAxisLabelTextStyle.color).toBe('#757B81');
-    expect(props().yAxisTextStyle.color).toBe('#757B81');
+    expect(props().xAxisLabelTextStyle.color).toBe('#686E73');
+    expect(props().yAxisTextStyle.color).toBe('#686E73');
     expect(props().rulesColor).toBe('#E3E4E6');
 
     mockMode = 'dark';

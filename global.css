@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* Paleta Aequo: #FFFFFF, #FFD300, #757B81, #262B32, #090C11 (ADR-010).
-   Los tonos de superficie (muted, accent, border) y el muted-foreground oscuro son derivados de la paleta. */
+   Los tonos de superficie (muted, accent, border) y el muted-foreground (más oscuro que #757B81 para llegar a AA, 4,5:1) son derivados de la paleta. */
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -17,7 +17,7 @@
     --secondary: 215 13.6% 17.3%;
     --secondary-foreground: 0 0% 100%;
     --muted: 210 8.3% 95.3%;
-    --muted-foreground: 210 4.9% 48.2%;
+    --muted-foreground: 210 4.9% 43%;
     --accent: 210 8.3% 95.3%;
     --accent-foreground: 217.5 30.8% 5.1%;
     --destructive: 0 84.2% 60.2%;

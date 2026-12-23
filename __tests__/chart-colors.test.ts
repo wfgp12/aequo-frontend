@@ -4,7 +4,7 @@ describe('coloresDeGrafica', () => {
   it('CA-RF17-09 devuelve los colores del modo claro y del oscuro', () => {
     expect(chartColors('light')).toEqual({
       accent: '#FFD300',
-      secondaryText: '#757B81',
+      secondaryText: '#686E73',
       lines: '#E3E4E6',
       background: '#FFFFFF',
       series: ['#FFD300', '#262B32', '#757B81'],

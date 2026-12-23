@@ -52,7 +52,7 @@ Cubre los tres componentes base de gráficas (`components/graficas/`) (la pantal
 
 - **Dado** el sistema en modo claro
 - **Cuando** se muestra la gráfica
-- **Entonces** las barras usan el amarillo de la paleta (#FFD300), el texto de los ejes el gris #757B81 y las líneas guía el gris claro #E3E4E6.
+- **Entonces** las barras usan el amarillo de la paleta (#FFD300), el texto de los ejes el gris #686E73 (el gris de la paleta oscurecido para llegar al contraste AA, CA-RNF06-05) y las líneas guía el gris claro #E3E4E6.
 - **Dado** el sistema en modo oscuro
 - **Cuando** se muestra la gráfica
 - **Entonces** las barras siguen en amarillo, el texto de los ejes pasa a #A6A9AE y las líneas guía al gris oscuro #262B32.
@@ -225,7 +225,7 @@ Cubre los tres componentes base de gráficas (`components/graficas/`) (la pantal
 
 - **Dado** el modo `light`
 - **Cuando** se piden los colores de gráfica
-- **Entonces** se obtiene: acento #FFD300, texto secundario #757B81, líneas #E3E4E6, fondo #FFFFFF y serie [#FFD300, #262B32, #757B81].
+- **Entonces** se obtiene: acento #FFD300, texto secundario #686E73 (derivado del gris #757B81 de la paleta para el contraste AA), líneas #E3E4E6, fondo #FFFFFF y serie [#FFD300, #262B32, #757B81].
 - **Dado** el modo `dark`
 - **Cuando** se piden los colores de gráfica
 - **Entonces** se obtiene: acento #FFD300, texto secundario #A6A9AE, líneas #262B32, fondo #090C11 y serie [#FFD300, #FFFFFF, #757B81].
