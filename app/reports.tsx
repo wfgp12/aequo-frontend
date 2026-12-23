@@ -1,4 +1,6 @@
 import { BackArrow } from '@/components/common/back-arrow';
+import { ModeTabs, type PeriodMode } from '@/components/common/mode-tabs';
+import { MonthStepper } from '@/components/common/month-stepper';
 import { t } from '@/lib/domain/texts';
 import { DateFilters } from '@/components/transactions/date-filters';
 import { PeriodComparisonPanel } from '@/components/reports/period-comparison-panel';
@@ -7,12 +9,12 @@ import { BalanceTrendPanel } from '@/components/reports/balance-trend-panel';
 import { IncomeExpensesPanel } from '@/components/reports/income-expenses-panel';
 import { IndicatorsPanel } from '@/components/reports/indicators-panel';
 import { Text } from '@/components/ui/text';
-import { today, currentMonth, capitalizedMonth, subtractMonths } from '@/lib/utils/dates';
-import { cn } from '@/lib/utils/utils';
+import { useSharedMonth } from '@/lib/hooks/use-shared-month';
+import { today, currentMonth } from '@/lib/utils/dates';
 import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
-type Mode = 'month' | 'range';
+type Mode = PeriodMode;
 
 type PanelsProps = {
   mode: Mode;
@@ -36,16 +38,17 @@ function Panels({ mode, month, period, endMonth }: PanelsProps) {
 
 /**
  * Reportes (wireframe "Reportes" de Figma): las tarjetas del periodo elegido, por mes o por rango de fechas. Cada
- * pestaña recuerda lo elegido mientras la pantalla esté abierta; al salir se pierde. Los indicadores del mes (RF-43)
+ * pestaña recuerda lo elegido mientras la pantalla esté abierta; al salir se pierde, salvo el mes, que comparte con el
+ * Inicio. Los indicadores del mes (RF-43)
  * solo se ven en la pestaña "Mes": el backend los da por mes.
  */
 export default function Reports() {
   const [mode, setMode] = useState<Mode>('month');
-  const [month, setMonth] = useState(currentMonth());
+  // El mes se comparte con el Inicio; el modo y el rango de fechas son solo de esta pantalla
+  const [month, setMonth] = useSharedMonth();
   const [from, setFrom] = useState(`${currentMonth()}-01`);
   const [to, setTo] = useState(today());
 
-  const isCurrentMonth = month >= currentMonth();
   const notice =
     mode !== 'range'
       ? null
@@ -69,53 +72,10 @@ export default function Reports() {
           <Text className="text-xl font-bold">{t('reports')}</Text>
         </View>
 
-        <View accessibilityRole="tablist" className="flex-row gap-2">
-          {(['month', 'range'] as const).map((value) => (
-            <Pressable
-              key={value}
-              accessibilityRole="tab"
-              accessibilityLabel={value === 'month' ? t('month') : t('range')}
-              accessibilityState={{ selected: mode === value }}
-              onPress={() => setMode(value)}
-              className={cn(
-                'min-h-11 flex-1 items-center justify-center rounded-lg border border-input',
-                mode === value && 'border-primary bg-primary',
-              )}
-            >
-              <Text className={cn('font-semibold', mode === value && 'text-primary-foreground')}>
-                {value === 'month' ? t('month') : t('range')}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
+        <ModeTabs mode={mode} onChange={setMode} />
 
         {mode === 'month' ? (
-          <View className="flex-row items-center justify-between">
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('previousMonth')}
-              onPress={() => setMonth(subtractMonths(month, 1))}
-              hitSlop={12}
-              className="min-h-11 min-w-11 items-center justify-center"
-            >
-              <Text className="text-2xl">‹</Text>
-            </Pressable>
-            <Text className="text-lg font-semibold">{capitalizedMonth(month)}</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('nextMonth')}
-              accessibilityState={{ disabled: isCurrentMonth }}
-              disabled={isCurrentMonth}
-              onPress={() => setMonth(subtractMonths(month, -1))}
-              hitSlop={12}
-              className={cn(
-                'min-h-11 min-w-11 items-center justify-center',
-                isCurrentMonth && 'opacity-30',
-              )}
-            >
-              <Text className="text-2xl">›</Text>
-            </Pressable>
-          </View>
+          <MonthStepper month={month} onChange={setMonth} />
         ) : (
           <DateFilters
             from={from}
