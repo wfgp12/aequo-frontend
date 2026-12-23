@@ -148,7 +148,9 @@ Cubre RF-13 (al entrar se ve el mes actual), RF-14 (elegir otro periodo) y RF-20
 - **Cuando** vuelve a tocar "Mes" y luego otra vez "Rango"
 - **Entonces** al volver a "Mes" ve "Julio 2026" y las tarjetas piden `mes=2026-07` (no un rango), y al volver a "Rango" ve el "Desde" que había elegido (05/09/2026).
 
-> Decisión: cada pestaña recuerda lo que el usuario eligió en ella mientras la pantalla esté abierta. Al salir y volver a entrar, vuelve al mes actual (CA-RF14-01).
+> Decisión: cada pestaña recuerda lo que el usuario eligió en ella mientras la pantalla esté abierta.
+>
+> Reformulado el 2026-12-22 (paquete 3.3.5, aprobado por el desarrollador): ya no se vuelve al mes actual al salir y volver a entrar. El **mes** de la pestaña «Mes» es el mismo que usa el Inicio (estado en memoria compartido, no se guarda al cerrar la app ni al cerrar sesión; ver `03-inicio.md`, D8, CA-RF20-37 a 39 y 62): al salir y volver a entrar, Reportes muestra el último mes elegido (en Reportes o en el Inicio) y solo vuelve al mes actual con una sesión nueva (CA-RF14-01). El **Desde / Hasta** de la pestaña «Rango» no se comparte: al salir y volver a entrar, «Rango» vuelve a 01/09/2026 – 17/09/2026 y Reportes abre siempre en la pestaña «Mes».
 
 ### CA-RF14-15 — Cada pestaña se anuncia como pestaña
 

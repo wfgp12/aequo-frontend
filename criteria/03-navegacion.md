@@ -271,6 +271,8 @@ Convenciones de estos criterios:
 
 ### CA-RNF05-35 — El Inicio solo saluda mientras llega el dashboard
 
+> Reemplazado el 2026-12-22 (paquete 3.3.5, aprobado por el desarrollador): este criterio y la parte del Inicio de CA-RNF05-36 los reemplazan CA-RF20-12, 13, 31, 55 y 57 de `03-inicio.md`. El resto de este archivo no cambia.
+
 - **Dado** una sesión activa de «Ana Prueba»
 - **Cuando** el usuario está en el Inicio, en móvil y en escritorio
 - **Entonces** ve el saludo «Hola, Ana Prueba» (CA-RF01-02) y la navegación, y nada más del dashboard: ninguna cifra ni texto con números, ni selector «Mes» / «Rango» (son el paquete 3.3.5).
