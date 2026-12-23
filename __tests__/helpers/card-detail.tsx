@@ -143,8 +143,10 @@ export const TECHNICAL_OF_DETAIL =
   /outstandingBalance|saldo pendiente|proyecci[oó]n|fixedCharges|cardId|mes de referencia|\bnull\b|undefined|NaN|Infinity|\b(400|404|500)\b/i;
 
 /** Lo que la API no da y la pantalla no debe mostrar (CA-RF30-F33). */
+// CAMBIA con el paquete #131: «Deuda total» ya sale en el detalle (CA-RF48-F22); «Cupo disponible» y «Próximo pago
+// estimado» solo salen con datos, y las tarjetas de estas pruebas no los traen.
 export const WITHOUT_DATA_OF_THE_API =
-  /cupo disponible|deuda total|próximo pago estimado|vence|cuotas pendientes|marcar como pagada|\b\d{1,2} de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/i;
+  /cupo disponible|próximo pago estimado|vence|cuotas pendientes|marcar como pagada|\b\d{1,2} de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/i;
 
 // --- El servidor simulado ---
 
@@ -231,6 +233,10 @@ export const hasLoading = () => screen.queryByLabelText(TEXT.loading) !== null;
 export const hasText = (text: string | RegExp) => screen.queryByText(text) !== null;
 /** Todo el texto de la pantalla en una línea. */
 export const flat = () => textsInOrder().join(' | ');
+/** La deuda total de la tarjeta de estas pruebas (VISA), como se ve en el detalle desde el paquete #131. */
+export const DEBT_OF_VISA = '$ 1.234.568';
+/** Lo mismo que `flat`, sin la deuda de la tarjeta: para mirar que no haya otros montos en pantalla. */
+export const flatWithoutDebt = () => flat().replace(DEBT_OF_VISA, '');
 /** Las filas de "Próximos meses", como las anuncia un lector de pantalla ("diciembre 2026, total $ 264.543"). */
 export const rowsOfMonths = () =>
   screen

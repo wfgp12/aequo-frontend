@@ -6,7 +6,7 @@ import {
   type Card,
 } from '@/lib/api/cards';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { AMEX_ID, VISA_ID } from './cards-data';
+import { AMEX_ID, NO_DEBT_DATA, VISA_ID } from './cards-data';
 import { button, textsInOrder } from './cards';
 
 // Ayudas compartidas por las pruebas de la compra con tarjeta y del avance en efectivo
@@ -23,6 +23,8 @@ export const AMEX_T: Card = {
   name: 'Amex',
   effectiveAnnualRate: 0.2421,
   interestFreeSingleInstallment: true,
+  ...NO_DEBT_DATA,
+  totalDebt: 0,
   ...DATES,
 };
 export const VISA_T: Card = {
@@ -30,6 +32,8 @@ export const VISA_T: Card = {
   name: 'Visa Bancolombia',
   effectiveAnnualRate: 0.2921,
   interestFreeSingleInstallment: false,
+  ...NO_DEBT_DATA,
+  totalDebt: 0,
   ...DATES,
 };
 

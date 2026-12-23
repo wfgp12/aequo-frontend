@@ -22,6 +22,7 @@ import {
   monthsRequested,
   showDetail,
   flat,
+  flatWithoutDebt,
   projectionRequested,
   serveDetail,
   next,
@@ -65,7 +66,8 @@ afterEach(() => leaveToday());
 
 const hasAlert = () => screen.queryByRole('alert') !== null;
 const withoutFigures = () => {
-  expect(flat()).not.toContain('$');
+  // CAMBIA con el paquete #131: con la tarjeta cargada el detalle muestra su deuda total (CA-RF48-F22)
+  expect(flatWithoutDebt()).not.toContain('$');
   expect(hasText(TEXT.thisMonth)).toBe(false);
   expect(hasText(TEXT.next)).toBe(false);
   expect(hasText(TEXT.empty)).toBe(false);
@@ -117,7 +119,8 @@ describe('Detalle de la tarjeta: casos con ceros', () => {
     expect(screen.getByText('noviembre 2026')).toBeOnTheScreen();
     expect(screen.queryByText(TEXT.thisMonth)).toBeNull();
     expect(screen.queryByText('$ 0')).toBeNull();
-    expect(flat()).not.toContain('$');
+    // CAMBIA con el paquete #131: con la tarjeta cargada el detalle muestra su deuda total (CA-RF48-F22)
+    expect(flatWithoutDebt()).not.toContain('$');
     expect(screen.queryByText(/^Cuotas/)).toBeNull();
     expect(screen.queryByText(/^Cargos fijos/)).toBeNull();
     expect(screen.queryByText(/Te queda por pagar/)).toBeNull();

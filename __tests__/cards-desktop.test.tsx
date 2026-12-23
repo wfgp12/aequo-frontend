@@ -117,7 +117,8 @@ describe('Tarjetas en escritorio: lista', () => {
   it('CA-RNF05-85 tocar una tarjeta abre su detalle y «Avance en efectivo» navega a su pantalla', async () => {
     await show();
 
-    await fireEvent.press(button('Visa Bancolombia, Tasa 29,21 % E.A.'));
+    // CAMBIA con el paquete #131 (D11): el nombre de la fila suma la deuda de la tarjeta.
+    await fireEvent.press(button('Visa Bancolombia, Tasa 29,21 % E.A., Deuda $ 1.234.568'));
 
     expect(mockPush).toHaveBeenCalledTimes(1);
     expect(mockPush).toHaveBeenCalledWith({

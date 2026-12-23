@@ -95,9 +95,14 @@ describe('Mis tarjetas: avance en efectivo', () => {
     await render(<Cards />);
     await screen.findByRole('button', { name: '+ Agregar tarjeta' });
 
-    expect(screen.getByRole('button', { name: 'Amex, Tasa 24,21 % E.A.' })).toBeOnTheScreen();
+    // CAMBIA con el paquete #131 (D11): el nombre de la fila suma la deuda de la tarjeta (las tarjetas de estas pruebas, AMEX_T y VISA_T, no deben nada).
     expect(
-      screen.getByRole('button', { name: 'Visa Bancolombia, Tasa 29,21 % E.A.' }),
+      screen.getByRole('button', { name: 'Amex, Tasa 24,21 % E.A., Deuda $ 0' }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', {
+        name: 'Visa Bancolombia, Tasa 29,21 % E.A., Deuda $ 0',
+      }),
     ).toBeOnTheScreen();
     expect(destinations()).toEqual([]);
   });

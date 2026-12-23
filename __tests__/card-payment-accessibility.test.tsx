@@ -161,7 +161,8 @@ const NEVER_TECHNICAL =
   /flowType|comparacion|comparison|diferencia|difference|paymentMethod|idempoten|payload|\b(409|422|404)\b|NaN|undefined|\bnull\b/i;
 const NEVER_OF_BACKEND = /Pago no encontrado|Tarjeta no encontrada|mensaje del backend/;
 // Lo que la API no da y el detalle no debe mostrar (CA-RF30-F33 sigue vigente)
-const NEVER_WITHOUT_DATA = /marcar como pagada|próximo pago|vence|cupo disponible|deuda total/i;
+// CAMBIA con el paquete #131: «Deuda total» ya sale en el detalle (criteria/05-card-debt.md, CA-RF48-F22)
+const NEVER_WITHOUT_DATA = /marcar como pagada|próximo pago|vence|cupo disponible/i;
 
 describe('Pago de tarjeta: los textos son cotidianos y sin datos crudos', () => {
   const states: [string, () => Promise<void>][] = [

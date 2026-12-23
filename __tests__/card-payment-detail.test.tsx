@@ -29,6 +29,7 @@ import {
   paymentOf,
   paymentsRequested,
   flat,
+  flatWithoutDebt,
   projectionOf,
   projectionRequested,
   serveDetail,
@@ -211,7 +212,8 @@ describe('Lo pagado frente a lo estimado', () => {
     expect(screen.queryByText(/Te falta pagar/)).toBeNull();
     expect(screen.queryByText(/Tus pagos de/)).toBeNull();
     expect(hasButton(DELETE_PAYMENT_3)).toBe(false);
-    expect(flat()).not.toContain('$');
+    // CAMBIA con el paquete #131: con la tarjeta cargada el detalle ya muestra su «Deuda total» (CA-RF48-F22).
+    expect(flatWithoutDebt()).not.toContain('$');
 
     await act(async () => {
       projection.resolvePromise({ ...PAYMENT_OF_MORE, month: '2026-12' });
@@ -418,7 +420,8 @@ describe('Los pagos del mes: si la lista no carga', () => {
       expect(await screen.findByText(notice)).toBeOnTheScreen();
       expect(screen.getByRole('alert')).toHaveTextContent(notice);
       expect(button('Reintentar')).toBeOnTheScreen();
-      expect(flat()).not.toContain('$');
+      // CAMBIA con el paquete #131: con la tarjeta cargada el detalle ya muestra su «Deuda total» (CA-RF48-F22).
+      expect(flatWithoutDebt()).not.toContain('$');
       expect(screen.queryByText(/Tus pagos de/)).toBeNull();
       expect(hasLoading()).toBe(false);
     },
@@ -431,7 +434,8 @@ describe('Los pagos del mes: si la lista no carga', () => {
 
     expect(await screen.findByText(TEXT.isResourceGone)).toBeOnTheScreen();
     expect(hasButton('Reintentar')).toBe(false);
-    expect(flat()).not.toContain('$');
+    // CAMBIA con el paquete #131: con la tarjeta cargada el detalle ya muestra su «Deuda total» (CA-RF48-F22).
+    expect(flatWithoutDebt()).not.toContain('$');
     expect(screen.queryByText('Tarjeta no encontrada')).toBeNull();
   });
 

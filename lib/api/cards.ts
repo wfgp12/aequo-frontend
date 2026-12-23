@@ -7,6 +7,17 @@ export type Card = {
   /** Fracción de 0 a 1 (29,21 % es 0.2921). La conversión al porcentaje que ve el usuario está en `lib/domain/rate`. */
   effectiveAnnualRate: number;
   interestFreeSingleInstallment: boolean;
+  /** Cupo en pesos; `null` si no se ha registrado. */
+  creditLimit: number | null;
+  /** Días de 1 a 31, solo informativos. */
+  cutoffDay: number | null;
+  paymentDay: number | null;
+  /** Deuda pendiente en pesos, sin redondear. */
+  totalDebt: number;
+  /** Cupo menos deuda (puede ser negativo); `null` sin cupo. Es un estimado. */
+  availableCredit: number | null;
+  /** `null` sin día de pago; `date` es YYYY-MM-DD. */
+  nextPayment: { amount: number; date: string } | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -123,7 +134,12 @@ export type CardPaymentData = Pick<CardPayment, 'value'> &
 
 export type InstallmentQuery = Pick<CreditPurchase, 'value' | 'installments' | 'firstPayment'>;
 
-export type CardData = Pick<Card, 'name' | 'effectiveAnnualRate' | 'interestFreeSingleInstallment'>;
+/** El cupo y los días son opcionales: al crear se omiten y al editar `null` borra el dato. */
+export type CardData = Pick<
+  Card,
+  'name' | 'effectiveAnnualRate' | 'interestFreeSingleInstallment'
+> &
+  Partial<Pick<Card, 'creditLimit' | 'cutoffDay' | 'paymentDay'>>;
 export type FixedChargeData = Pick<FixedCharge, 'description' | 'value' | 'active'>;
 /** Cuerpo de POST …/purchases: la descripción es obligatoria (1 a 200 caracteres). */
 export type PurchaseData = InstallmentQuery &

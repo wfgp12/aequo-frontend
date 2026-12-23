@@ -202,6 +202,7 @@ export function ListRow({
   detail,
   right,
   rightLabel,
+  note,
   withArrow,
   selected,
   onPress,
@@ -214,6 +215,8 @@ export function ListRow({
   /** Un valor a la derecha (un saldo) y cómo lo dice el lector de pantalla: "Saldo $ 550.000". */
   right?: string;
   rightLabel?: string;
+  /** Otra línea pequeña bajo el detalle; el lector de pantalla la dice al final, después del valor. */
+  note?: string;
   /** "›" a la derecha, para las listas que la llevan en el diseño. */
   withArrow?: boolean;
   onPress: () => void;
@@ -221,8 +224,8 @@ export function ListRow({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[title, detail, right ? (rightLabel ?? right) : undefined]
-        .filter((part) => part !== undefined)
+      accessibilityLabel={[title, detail, right ? (rightLabel ?? right) : undefined, note]
+        .filter(Boolean)
         .join(', ')}
       accessibilityState={selected === undefined ? undefined : { selected }}
       onPress={onPress}
@@ -234,6 +237,7 @@ export function ListRow({
       <View className="flex-1">
         <Text className="font-semibold">{title}</Text>
         {detail === undefined ? null : <Text variant="muted">{detail}</Text>}
+        {note ? <Text variant="muted">{note}</Text> : null}
       </View>
       {right ? <Text className="font-semibold">{right}</Text> : null}
       {selected ? (

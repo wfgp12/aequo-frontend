@@ -1,7 +1,14 @@
 import { t } from '@/lib/domain/texts';
 import { normalizePercentage } from '@/components/savings/percentage-field';
+import { AmountField } from '@/components/common/amount-field';
 import { DeleteDialog } from '@/components/cards/delete-dialog';
-import { SwitchField, TextField, FormSheet } from '@/components/cards/form-sheet';
+import {
+  Field,
+  FIELD_STYLE,
+  SwitchField,
+  TextField,
+  FormSheet,
+} from '@/components/cards/form-sheet';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { updateCard, createCard, deleteCard, type CardData, type Card } from '@/lib/api/cards';
@@ -11,10 +18,12 @@ import {
   deleteCardErrorMessage,
   saveCardErrorMessage,
   onlyChanged,
+  type CardFields,
 } from '@/lib/domain/cards';
 import { useSaveSheet } from '@/lib/hooks/use-save-sheet';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { digitsOnly } from '@/lib/utils/money';
 
 type Props = {
   /** La tarjeta que se edita, o null para una nueva. */
@@ -27,19 +36,18 @@ type Props = {
 };
 
 /**
- * Hoja "Nueva tarjeta" / "Editar tarjeta": alias, tasa de interés y si las compras a 1 cuota van sin intereses.
+ * Hoja "Nueva tarjeta" / "Editar tarjeta": alias, tasa de interés, si las compras a 1 cuota van sin intereses y,
+ * opcionales, el cupo y los días de corte y de pago.
  * Al editar envía solo lo que cambió (así se cambia la tasa) y suma "Cargos fijos" y "Eliminar tarjeta".
  */
 export function CardSheet({ card, onClose, onChanged, onDeleted }: Props) {
   const router = useRouter();
   const initial = cardFields(card);
-  const [alias, setAlias] = useState(initial.alias);
-  const [rate, setRate] = useState(initial.rate);
-  const [singleInstallment, setSingleInstallment] = useState(initial.singleInstallment);
+  const [fields, setFields] = useState(initial);
   const [confirming, setConfirming] = useState(false);
 
   const { notice, saving, clearNotice, save } = useSaveSheet<CardData>({
-    parse: () => parseCard(alias, rate, singleInstallment),
+    parse: () => parseCard(fields, initial),
     edit: card && {
       changes: (data) => onlyChanged<CardData>(card, data),
       submit: (changes) => updateCard(card.id, changes),
@@ -52,11 +60,13 @@ export function CardSheet({ card, onClose, onChanged, onDeleted }: Props) {
 
   // Cualquier cambio en el formulario deja de mostrar el aviso anterior
   const change =
-    <T,>(setter: (value: T) => void) =>
-    (value: T) => {
-      setter(value);
+    <K extends keyof CardFields>(field: K) =>
+    (value: CardFields[K]) => {
+      setFields((current) => ({ ...current, [field]: value }));
       clearNotice();
     };
+  const changeDay = (field: 'cutoffDay' | 'paymentDay') => (text: string) =>
+    change(field)(digitsOnly(text).slice(0, 2));
 
   function goToCharges(t: Card) {
     onClose();
@@ -99,14 +109,14 @@ export function CardSheet({ card, onClose, onChanged, onDeleted }: Props) {
       >
         <TextField
           label={t('alias')}
-          value={alias}
-          onChange={change(setAlias)}
+          value={fields.alias}
+          onChange={change('alias')}
           placeholder={t('aliasExample')}
         />
         <TextField
           label={t('interestRate')}
-          value={rate}
-          onChange={(text) => change(setRate)(normalizePercentage(text))}
+          value={fields.rate}
+          onChange={(text) => change('rate')(normalizePercentage(text))}
           placeholder={t('rateExample')}
           keyboardType="decimal-pad"
         />
@@ -117,8 +127,29 @@ export function CardSheet({ card, onClose, onChanged, onDeleted }: Props) {
         ) : null}
         <SwitchField
           label={t('interestFreeSingle')}
-          value={singleInstallment}
-          onChange={change(setSingleInstallment)}
+          value={fields.singleInstallment}
+          onChange={change('singleInstallment')}
+        />
+        <Field label={t('creditLimitField')}>
+          <AmountField
+            value={fields.creditLimit}
+            onChange={change('creditLimit')}
+            label={t('creditLimitField')}
+            placeholder=""
+            className={FIELD_STYLE}
+          />
+        </Field>
+        <TextField
+          label={t('cutoffDayField')}
+          value={fields.cutoffDay}
+          onChange={changeDay('cutoffDay')}
+          keyboardType="number-pad"
+        />
+        <TextField
+          label={t('paymentDayField')}
+          value={fields.paymentDay}
+          onChange={changeDay('paymentDay')}
+          keyboardType="number-pad"
         />
       </FormSheet>
 
