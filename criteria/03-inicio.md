@@ -403,6 +403,36 @@ La cifra de ahorro (1245000) es distinta a propósito del balance (1250000), par
 
 ---
 
+## Reglas de presentación del Inicio (agregado en refuerzo, issue #102)
+
+> Agregado en refuerzo: reglas que ya cumple el Inicio y que las pruebas de pantalla no fijan una por una; las prueba directamente `__tests__/home-domain.test.ts`. No cambian lo que ve el usuario.
+
+### CA-RF20-69 — El periodo del Rango y su texto
+
+- **Dado** que hoy es una fecha cualquiera y el usuario elige 3, 6 o 12 meses
+- **Cuando** el Inicio arma el periodo
+- **Entonces** empieza el día 1 del mes que está (N − 1) meses antes del actual y termina hoy (D12); el texto lleva el nombre de cada extremo con el año una sola vez si ambos son del mismo año («Julio – Septiembre 2026») y el año en cada extremo si cruza de año («Septiembre 2025 – Febrero 2026»). Las opciones son 3, 6 y 12 meses y «Últimos movimientos» muestra 5.
+
+### CA-RF20-70 — Qué se guarda de un fallo de consulta
+
+- **Dado** que una consulta del Inicio falla
+- **Cuando** se guarda el fallo
+- **Entonces** si fue falta de conexión se guarda el aviso de conexión; si fue otro error (por ejemplo un 500) no se guarda ningún texto (cada tarjeta pone el suyo, D14, y nunca el `message` del servidor). En ambos casos se puede reintentar.
+
+### CA-RF20-71 — El aviso de cada tarjeta
+
+- **Dado** el fallo guardado de una consulta y el aviso propio de la tarjeta
+- **Cuando** la tarjeta muestra el error
+- **Entonces** muestra el aviso de conexión si lo hay y, si no, el suyo.
+
+### CA-RF20-72 — Qué se dibuja según los movimientos (D18)
+
+- **Dado** el estado de la consulta de movimientos
+- **Cuando** el Inicio decide qué dibujar
+- **Entonces** mientras carga por primera vez, el esqueleto; ya respondida sin movimientos, el estado vacío; con movimientos o con un fallo, la vista completa. Al reintentar no vuelve al esqueleto.
+
+---
+
 ## Móvil y escritorio
 
 ### CA-RF20-55 — Escritorio: mismo contenido, sin botones de registro, con la barra lateral
