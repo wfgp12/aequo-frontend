@@ -20,6 +20,7 @@ import {
   monthsRequested,
   showDetail,
   flat,
+  flatWithoutDebt,
   projectionOf,
   projectionRequested,
   serveDetail,
@@ -171,7 +172,8 @@ describe('Detalle de la tarjeta: cambiar de mes', () => {
     expect(screen.queryByText('$ 1.766.529')).toBeNull();
     expect(screen.queryByText('$ 264.543')).toBeNull();
     expect(screen.queryByText('febrero 2027')).toBeNull();
-    expect(flat()).not.toContain('$');
+    // CAMBIA con el paquete #131: con la tarjeta cargada el detalle muestra su deuda total (CA-RF48-F22)
+    expect(flatWithoutDebt()).not.toContain('$');
     expect(screen.queryByText(TEXT.thisMonth)).toBeNull();
     expect(screen.queryByText(TEXT.next)).toBeNull();
 

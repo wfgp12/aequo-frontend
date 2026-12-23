@@ -84,7 +84,8 @@ describe('Mis tarjetas', () => {
     await show();
 
     expect(screen.getByText('My cards')).toBeOnTheScreen();
-    expect(button('Visa Bancolombia, Yearly rate 29,21 %')).toBeOnTheScreen();
+    // CAMBIA con el paquete #131 (D11): el nombre de la fila suma la deuda de la tarjeta.
+    expect(button('Visa Bancolombia, Yearly rate 29,21 %, Debt $ 1.234.568')).toBeOnTheScreen();
     expect(screen.getByText('Yearly rate 29,21 %')).toBeOnTheScreen();
     expect(button('+ Add card')).toBeOnTheScreen();
     expect(button('Cash advance')).toBeOnTheScreen();

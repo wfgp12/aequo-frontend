@@ -78,6 +78,9 @@ function backend({ advance }: { advance?: () => unknown } = {}) {
     if (pathname.endsWith('/cards') && init.method === 'GET') {
       return response(200, { items: [visa] });
     }
+    if (pathname.endsWith('/debt-summary')) {
+      return response(200, { cards: 1234567.89, loans: 0, total: 1234567.89 });
+    }
     if (pathname.endsWith('/installment-preview')) {
       return response(200, {
         installment: Number(searchParams.get('installments')) === 6 ? 89741.0851 : 500000,

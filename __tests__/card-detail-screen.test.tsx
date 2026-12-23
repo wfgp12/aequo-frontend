@@ -23,6 +23,7 @@ import {
   hasLoading,
   showDetail,
   flat,
+  flatWithoutDebt,
   ScreenOfDetail,
   projectionRequested,
   serveDetail,
@@ -200,7 +201,8 @@ describe('Detalle de la tarjeta: carga', () => {
     expect(button('Volver')).toBeOnTheScreen();
     expect(screen.getByText('noviembre 2026')).toBeOnTheScreen();
     expect(screen.getByLabelText(TEXT.loading)).toBeOnTheScreen();
-    expect(flat()).not.toContain('$');
+    // CAMBIA con el paquete #131: con la tarjeta cargada el detalle muestra su deuda total (CA-RF48-F22)
+    expect(flatWithoutDebt()).not.toContain('$');
     expect(screen.queryByText(TEXT.thisMonth)).toBeNull();
     expect(screen.queryByText(TEXT.next)).toBeNull();
     expect(screen.queryByText(TEXT.empty)).toBeNull();

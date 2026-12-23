@@ -106,6 +106,15 @@ export const VISA: Card = {
   name: 'Visa',
   effectiveAnnualRate: 0.2921,
   interestFreeSingleInstallment: false,
+  // Cupo, días y deuda de la tarjeta (paquete #131): sin datos
+  ...{
+    creditLimit: null,
+    cutoffDay: null,
+    paymentDay: null,
+    availableCredit: null,
+    nextPayment: null,
+  },
+  totalDebt: 0,
   createdAt: AT,
   updatedAt: AT,
 };

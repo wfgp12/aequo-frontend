@@ -10,7 +10,7 @@ import {
   type Card,
 } from '@/lib/api/cards';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { AMEX, createServerOfCards, VISA, VISA_ID } from './helpers/cards-data';
+import { AMEX, createServerOfCards, shownDebt, VISA, VISA_ID } from './helpers/cards-data';
 import { showDetail } from './helpers/card-detail';
 import { returnOnFocus } from './helpers/router-mock';
 import {
@@ -66,7 +66,9 @@ const add = () => button('+ Agregar tarjeta');
 const hasAdd = () => screen.queryByRole('button', { name: '+ Agregar tarjeta' }) !== null;
 const fieldAlias = () => screen.getByLabelText('Alias');
 const fieldRate = () => screen.getByLabelText('Tasa de interés E.A.');
-const rowOf = (t: Card, rate: string) => button(`${t.name}, Tasa ${rate} % E.A.`);
+// CAMBIA con el paquete #131 (D11): el nombre de la fila suma la deuda de la tarjeta.
+const rowOf = (t: Card, rate: string) =>
+  button(`${t.name}, Tasa ${rate} % E.A., Deuda ${shownDebt(t)}`);
 
 async function show(cards: Card[] = [VISA, AMEX]) {
   const server = createServerOfCards(cards);
@@ -221,10 +223,12 @@ describe('Mis tarjetas: lo que se ve según haya o no tarjetas', () => {
     expect(text.indexOf('Visa Bancolombia')).toBeLessThan(text.indexOf('Amex'));
   });
 
-  it('CA-RF24-F10 no muestra deuda, corte ni pago (la API no tiene esos datos)', async () => {
+  // CAMBIA con el paquete #131 (criteria/05-card-debt.md): antes la lista no mostraba deuda; ahora cada fila muestra su
+  // deuda (CA-RF48-F14). Sin días ni cupo en los datos, sigue sin «Corte», «Pago» ni «Cupo».
+  it('CA-RF24-F10 sin días ni cupo en los datos, las filas no muestran corte, pago ni cupo', async () => {
     await show();
 
-    expect(textOfScreen()).not.toMatch(/deuda|corte|pago|cupo|\$/i);
+    expect(textOfScreen()).not.toMatch(/corte|pago|cupo/i);
   });
 
   it('CA-RF24-F11 la tasa de cada fila se muestra con coma decimal y sin ceros ni decimales de más', async () => {
@@ -453,12 +457,19 @@ describe('Mis tarjetas: accesibilidad y lenguaje (RNF-04, RNF-06, RNF-11)', () =
     expect(screen.getByText(TEXT.note)).toBeOnTheScreen();
     expect(screen.getByText('Cargos fijos')).toBeOnTheScreen();
     expect(screen.getByText('Eliminar tarjeta')).toBeOnTheScreen();
-    expect(screen.queryByText(/Cupo|Día de corte|Día de pago/)).toBeNull();
+    // CAMBIA con el paquete #131: los tres campos opcionales de cupo y días ya existen (CA-RF48-F06)
+    expect(screen.getByLabelText('Cupo (opcional)')).toBeOnTheScreen();
   });
 
-  it('CA-RF24-F51 la lista y los formularios no calculan ni muestran ningún monto en pesos', async () => {
+  // CAMBIA con el paquete #131: la lista muestra la deuda de cada tarjeta (CA-RF48-F14); los formularios siguen sin montos
+  it('CA-RF24-F51 la lista no muestra más montos que la deuda de cada tarjeta y los formularios, ninguno', async () => {
     await show();
-    expect(textsInOrder().join(' ')).not.toContain('$');
+    // Solo la deuda de cada fila: cualquier otro monto en la lista (cupo, total, cuotas...) hace fallar la prueba
+    const withoutDebts = [VISA, AMEX].reduce(
+      (text, card) => text.replace(shownDebt(card), ''),
+      textsInOrder().join(' '),
+    );
+    expect(withoutDebts).not.toContain('$');
     await screen.unmount();
 
     // El formulario de editar se abre desde el detalle, que sí muestra montos del backend: se mira solo la hoja

@@ -104,7 +104,9 @@ describe('Formulario de tarjeta: qué contiene', () => {
     expect(screen.queryByRole('button', { name: 'Cargos fijos' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Eliminar tarjeta' })).toBeNull();
     expect(screen.queryByText(TEXT.note)).toBeNull();
-    expect(screen.queryByText(/Cupo total|Día de corte|Día de pago/)).toBeNull();
+    // CAMBIA con el paquete #131: los campos de cupo y días ahora existen, como opcionales (CA-RF48-F06)
+    expect(screen.queryByText(/Cupo total/)).toBeNull();
+    expect(screen.getByLabelText('Cupo (opcional)')).toBeOnTheScreen();
   });
 
   it('CA-RF24-F14 "Editar tarjeta" suma "Cargos fijos", "Eliminar tarjeta" y la nota sobre la tasa', async () => {
@@ -120,7 +122,9 @@ describe('Formulario de tarjeta: qué contiene', () => {
     expect(button('Cargos fijos')).toBeOnTheScreen();
     expect(button('Eliminar tarjeta')).toBeOnTheScreen();
     expect(screen.getByText(TEXT.note)).toBeOnTheScreen();
-    expect(screen.queryByText(/Cupo total|Día de corte|Día de pago/)).toBeNull();
+    // CAMBIA con el paquete #131: los campos de cupo y días ahora existen, como opcionales (CA-RF48-F06)
+    expect(screen.queryByText(/Cupo total/)).toBeNull();
+    expect(screen.getByLabelText('Día de corte (opcional)')).toBeOnTheScreen();
   });
 
   it.each([

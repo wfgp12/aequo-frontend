@@ -10,11 +10,23 @@ const DATES = { createdAt: '2026-09-17T15:00:00.000Z', updatedAt: '2026-09-17T15
 export const VISA_ID = '66a0b3c4d5e6f70012ab34cd';
 export const AMEX_ID = '66a0b3c4d5e6f70012ab34ce';
 
+/** Lo que el backend entrega de cupo, días y deuda (criteria/05-card-debt.md): por defecto, sin cupo ni días ni próximo pago. */
+export const NO_DEBT_DATA = {
+  creditLimit: null,
+  cutoffDay: null,
+  paymentDay: null,
+  availableCredit: null,
+  nextPayment: null,
+};
+
 export const VISA: Card = {
   id: VISA_ID,
   name: 'Visa Bancolombia',
   effectiveAnnualRate: 0.2921,
   interestFreeSingleInstallment: true,
+  ...NO_DEBT_DATA,
+  // Con decimales a propósito: se muestra «$ 1.234.568» (redondeado al peso solo al mostrar)
+  totalDebt: 1234567.89,
   ...DATES,
 };
 export const AMEX: Card = {
@@ -22,8 +34,20 @@ export const AMEX: Card = {
   name: 'Amex',
   effectiveAnnualRate: 0.2421,
   interestFreeSingleInstallment: false,
+  ...NO_DEBT_DATA,
+  totalDebt: 650000.4,
   ...DATES,
 };
+
+/** Una tarjeta con los datos de cupo, días y deuda que se den (los campos nuevos de `Card`, paquete #131). */
+/** La deuda de una tarjeta como se ve en pantalla: redondeada al peso, con puntos de mil («$ 1.234.568»). */
+export const shownDebt = (card: Card) =>
+  `$ ${Math.round(card.totalDebt)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`;
+
+export const withDebtData = (card: Card, extra: Record<string, unknown>) =>
+  ({ ...card, ...extra }) as Card;
 
 export const NETFLIX: FixedCharge = {
   id: 'cargo-1',
@@ -71,7 +95,13 @@ export function createServerOfCards(initial: Card[]) {
     createMock: async (
       data: Pick<Card, 'name' | 'effectiveAnnualRate' | 'interestFreeSingleInstallment'>,
     ): Promise<Card> => {
-      const newItem: Card = { id: `nueva-${server.items.length + 1}`, ...data, ...DATES };
+      const newItem: Card = {
+        id: `nueva-${server.items.length + 1}`,
+        ...NO_DEBT_DATA,
+        totalDebt: 0,
+        ...data,
+        ...DATES,
+      };
       server.items.push(newItem);
       return { ...newItem };
     },
