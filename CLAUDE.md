@@ -69,7 +69,7 @@ A screen is considered done when it looks right on the web, on the iPhone and on
 
 ### 5.1 Design and mockups in Figma
 
-The mockups of all the frontend views are in the file **"Aequo — Design System"**, page "Wireframes": [open in Figma](https://www.figma.com/design/jYGJ2MI4HyI2cex6VC0Cih/Aequo-%E2%80%94-Design-System?node-id=3-2). The design is **mobile first**: the screens are designed for mobile first (360×760) and some also have a desktop web version (1280 px).
+The mockups of all the frontend views are in the file **"Aequo — Design System"**, page "Wireframes": [open in Figma](https://www.figma.com/design/jYGJ2MI4HyI2cex6VC0Cih/Aequo-%E2%80%94-Design-System?node-id=3-2). The design is **mobile first**: the screens are designed for mobile first (360×760) and most also have a desktop web version (1280 px).
 
 | Section (as named in Figma) | Screens |
 |---|---|
@@ -89,7 +89,7 @@ The mockups of all the frontend views are in the file **"Aequo — Design System
 Details the mockups already define:
 
 - **Bottom navigation bar:** Inicio, Movim., **+** (register), Reportes and Más.
-- **Desktop:** 1280 px versions exist only for Authentication, Dashboard, Registration and Reports; the rest is mobile.
+- **Desktop:** 1280 px versions exist for Authentication, Dashboard, Registration (a combined 2-column form) and Reports (v2, with debts and budget), and also, as "(real)" frames, for Transactions (table + side detail panel), Categories (table + panel), Cards (table + panel + pending installments), Loans (table + panel), Budget (2 columns), Savings (2 columns) and Profile (2 columns). Mobile still comes first; the desktop of each screen is its own package (the full inventory is in `../docs/ui/navigation-and-home.md`, section 4).
 - **Sheets and dialogs:** registration and editing are shown as a 720 px tall sheet; deletions use a confirmation dialog.
 
 Rules of use:
