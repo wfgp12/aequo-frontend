@@ -20,7 +20,7 @@ export function PillSelector<T extends string>({ options, value, onSelect }: Pro
           accessibilityState={{ selected: value === option.value }}
           onPress={() => onSelect(option.value)}
           className={cn(
-            'h-10 flex-1 items-center justify-center rounded-full border border-border',
+            'min-h-11 flex-1 items-center justify-center rounded-full border border-border',
             value === option.value && 'border-foreground bg-foreground',
           )}
         >

@@ -229,6 +229,8 @@ Convenciones de estos criterios:
 - **Cuando** el usuario toca el botón «Ingreso» de la barra (o, en otra prueba, el botón «Egreso»), cuyo nombre accesible contiene «Ingreso» (o «Egreso»)
 - **Entonces** queda abierta la ruta «/new-transaction» con el tipo INCOME (o EXPENSE), sin ninguna hoja intermedia (no aparecen «Registrar ingreso» ni «Registrar egreso»). Con un doble toque se abre una sola entrada del registro: al tocar una vez «Cerrar» en el registro, vuelve a «/».
 
+> Cambia en el paquete #125: en escritorio el registro es un formulario combinado y se sale con «Cancelar» (CA-RNF05-147), no con «Cerrar». La prueba busca «Cancelar»; el resto del criterio sigue igual.
+
 ### CA-RNF05-30 — El usuario y «Ver perfil» al pie de la barra lateral
 
 - **Dado** una sesión activa de «Ana Prueba», en escritorio
@@ -293,6 +295,8 @@ Convenciones de estos criterios:
 - **Dado** una sesión activa
 - **Cuando** el usuario recorre solo la navegación (en móvil: barra inferior, hoja «Más» y hoja de «+»; en escritorio: la barra lateral)
 - **Entonces** llega a Movimientos, Reportes, Tarjetas, Préstamos, Presupuesto, Meta de ahorro, Mis categorías, Ingresos recurrentes, Seguridad social, Perfil y al registro de ingreso y de egreso. Nuevo préstamo, Avance de efectivo y los límites del presupuesto se siguen alcanzando desde los botones de Préstamos, Tarjetas y Presupuesto, que ya cubren las pruebas de esas pantallas.
+
+> Cambia en el paquete #125: en escritorio, tras abrir el registro de ingreso o de egreso, se vuelve con «Cancelar» (CA-RNF05-147), no con «Cerrar». El caso móvil (hoja de «+») conserva «Cerrar».
 
 ### CA-RNF05-38 — Seguridad social se alcanza desde la hoja «Más» y desde la barra lateral
 

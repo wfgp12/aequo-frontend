@@ -7,6 +7,7 @@ import { InstallmentsStep } from '@/components/register/installments-step';
 import { DescriptionStep } from '@/components/register/description-step';
 import { CardStep } from '@/components/register/card-step';
 import { DateStep } from '@/components/register/date-step';
+import { TransactionForm } from '@/components/register/transaction-form';
 import { PaymentMethodStep } from '@/components/register/payment-method-step';
 import { AmountStep } from '@/components/register/amount-step';
 import type { Category, TransactionType } from '@/lib/api/categories';
@@ -48,7 +49,7 @@ const STEP_NUMBER: Record<Step, number> = {
   note: 5,
 };
 
-type Data = {
+export type TransactionData = {
   value: string;
   category: Category | null;
   method: PaymentMethodOption['value'] | null;
@@ -57,12 +58,20 @@ type Data = {
   choice: CardChoice;
 };
 
-type Props = { type: TransactionType; onClose: () => void };
+type Props = {
+  type: TransactionType;
+  /** Escritorio (≥ 768 px): un formulario combinado en lugar de los pasos. El estado y el guardado son los mismos. */
+  desktop: boolean;
+  onClose: () => void;
+};
 
-/** Estado y pasos del registro guiado. El tipo (ingreso o egreso) lo fija el botón con el que se entró. */
-export function TransactionFlow({ type, onClose }: Props) {
+/**
+ * Estado y pasos del registro guiado. El tipo (ingreso o egreso) lo fija el botón con el que se entró. En escritorio
+ * los mismos datos se piden en un solo formulario.
+ */
+export function TransactionFlow({ type, desktop, onClose }: Props) {
   const [step, setStep] = useState<Step>('amount');
-  const [data, setData] = useState<Data>({
+  const [data, setData] = useState<TransactionData>({
     value: '',
     category: null,
     method: null,
@@ -70,24 +79,49 @@ export function TransactionFlow({ type, onClose }: Props) {
     description: '',
     choice: initialCardChoice(),
   });
-  // `purchase` es la respuesta del guardado de una compra con tarjeta; null si se guardó un movimiento
+  // `purchase` es la respuesta del guardado de una compra con tarjeta; null si se guardó un movimiento. `sent` es lo
+  // que se envió (no lo que haya en pantalla al terminar): es lo que dice la confirmación.
   const { saving, error, saved, save } = useSaveRecord<{
     purchase: CreditPurchase | null;
+    sent: SentSummary;
   }>();
 
-  const change = (partial: Partial<Data>) => setData((d) => ({ ...d, ...partial }));
+  const change = (partial: Partial<TransactionData>) => setData((d) => ({ ...d, ...partial }));
   const changeChoice = (partial: Partial<CardChoice>) =>
     setData((d) => ({ ...d, choice: { ...d.choice, ...partial } }));
-  const select = (partial: Partial<Data>, next: Step) => {
+  const select = (partial: Partial<TransactionData>, next: Step) => {
     change(partial);
     setStep(next);
   };
   const withCard = data.method === 'CREDIT_CARD';
 
+  // En el formulario de escritorio lo que ya no existe se borra de la selección en lugar de pedir volver atrás
+  function withFormRecovery(describeFailure: (e: unknown) => string) {
+    if (!desktop) return describeFailure;
+    return (e: unknown) => {
+      if (hasCode(e, 'CATEGORY_NOT_FOUND')) {
+        change({ category: null });
+        return t('categoryGoneOnForm');
+      }
+      if (hasCode(e, 'CARD_NOT_FOUND')) {
+        changeChoice({ card: null, preview: null });
+        return t('cardGoneOnForm');
+      }
+      return describeFailure(e);
+    };
+  }
+
   async function saveRecord() {
     const { category, method, value, date, description, choice } = data;
+    // Defensa en una ruta de dinero: sin un valor mayor que cero no se envía nada
+    if (!(Number(value) > 0)) return;
     if (!category || !method) return;
     const note = description.trim();
+    const sent: SentSummary = {
+      amount: formatPesos(Number(value)),
+      category: categoryName(category),
+      card: choice.card?.name ?? '',
+    };
     if (method === 'CREDIT_CARD') {
       if (!choice.card) return;
       const cardId = choice.card.id;
@@ -102,8 +136,8 @@ export function TransactionFlow({ type, onClose }: Props) {
       };
       await save(
         [cardId, purchase],
-        async (key) => ({ purchase: await createPurchase(cardId, purchase, key) }),
-        (e) => savePurchaseErrorMessage(e, 'compra'),
+        async (key) => ({ purchase: await createPurchase(cardId, purchase, key), sent }),
+        withFormRecovery((e) => savePurchaseErrorMessage(e, 'compra')),
       );
       return;
     }
@@ -113,36 +147,42 @@ export function TransactionFlow({ type, onClose }: Props) {
       date,
       categoryId: category.id,
       paymentMethod: method,
-      description: note || undefined,
+      // Sin nota no viaja la propiedad `description`
+      ...(note ? { description: note } : {}),
     };
     await save(
       created,
       async (key) => {
         await createTransaction(created, key);
-        return { purchase: null };
+        return { purchase: null, sent };
       },
-      errorMessage,
+      withFormRecovery(errorMessage),
     );
   }
 
   if (saved) {
-    const { value, category, choice } = data;
-    const { purchase } = saved;
-    const amount = formatPesos(Number(value));
-    const categoryLabel = category ? categoryName(category) : '';
     return (
-      <Confirmation
-        message={
-          purchase
-            ? t('purchaseSaved')({
-                amount,
-                category: categoryLabel,
-                card: choice.card?.name ?? '',
-                count: purchase.installments,
-                installment: formatPesos(purchase.installment),
-              })
-            : t(type === 'EXPENSE' ? 'expenseSaved' : 'incomeSaved')(amount, categoryLabel)
-        }
+      <SavedConfirmation
+        type={type}
+        sent={saved.sent}
+        purchase={saved.purchase}
+        onClose={onClose}
+      />
+    );
+  }
+
+  if (desktop) {
+    return (
+      <TransactionForm
+        type={type}
+        data={data}
+        saving={saving}
+        error={error}
+        change={change}
+        changeChoice={changeChoice}
+        onSave={() => {
+          void saveRecord();
+        }}
         onClose={onClose}
       />
     );
@@ -179,15 +219,49 @@ export function TransactionFlow({ type, onClose }: Props) {
   );
 }
 
+/** Lo que se envió, ya en palabras: la confirmación lo dice tal cual, aunque la pantalla haya cambiado mientras tanto. */
+type SentSummary = { amount: string; category: string; card: string };
+
+/** "¡Listo!" con lo que se registró: el movimiento o, si fue con tarjeta, la compra con sus cuotas. */
+function SavedConfirmation({
+  type,
+  sent,
+  purchase,
+  onClose,
+}: {
+  type: TransactionType;
+  sent: SentSummary;
+  purchase: CreditPurchase | null;
+  onClose: () => void;
+}) {
+  const { amount, category, card } = sent;
+  return (
+    <Confirmation
+      message={
+        purchase
+          ? t('purchaseSaved')({
+              amount,
+              category,
+              card,
+              count: purchase.installments,
+              installment: formatPesos(purchase.installment),
+            })
+          : t(type === 'EXPENSE' ? 'expenseSaved' : 'incomeSaved')(amount, category)
+      }
+      onClose={onClose}
+    />
+  );
+}
+
 type StepProps = {
   type: TransactionType;
-  data: Data;
+  data: TransactionData;
   withCard: boolean;
   saving: boolean;
   error: string | null;
-  change: (partial: Partial<Data>) => void;
+  change: (partial: Partial<TransactionData>) => void;
   changeChoice: (partial: Partial<CardChoice>) => void;
-  select: (partial: Partial<Data>, next: Step) => void;
+  select: (partial: Partial<TransactionData>, next: Step) => void;
   goTo: (step: Step) => void;
   save: () => void;
 };

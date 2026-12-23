@@ -159,7 +159,8 @@ describe('Navegación: pantallas', () => {
     for (const word of ['Ingreso', 'Egreso']) {
       await fireEvent.press(screen.getByRole('button', { name: new RegExp(word) }));
       reached.push(route.path());
-      await fireEvent.press(screen.getByRole('button', { name: 'Cerrar' }));
+      // CAMBIA con el paquete #125: en escritorio el registro se cierra con «Cancelar» (CA-RNF05-147), no con «Cerrar».
+      await fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
     }
 
     expect(reached).toEqual([

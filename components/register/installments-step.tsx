@@ -111,14 +111,85 @@ function EstimatedInstallment({
   );
 }
 
+/** Las cuotas elegidas como número; null mientras lo escrito en "Otra" no es un número de 1 a 60. */
+export const installmentCount = ({ custom, installments }: InstallmentsChoice) =>
+  custom ? parseInstallments(installments) : Number(installments);
+
+type FieldsProps = {
+  choice: InstallmentsChoice;
+  onChange: (changes: Partial<CardChoice>) => void;
+  /** La cuota estimada para lo elegido, ya pedida al backend por quien dibuja esto. */
+  view: PreviewState;
+  onRetry: () => void;
+};
+
+/**
+ * Lo que se elige de las cuotas: cuántas (1, 3, 6, 12 u otra de 1 a 60), el mes del primer pago y la cuota estimada
+ * por el backend. Lo comparten el paso de móvil y el formulario de escritorio.
+ */
+export function InstallmentsFields({ choice, onChange, view, onRetry }: FieldsProps) {
+  const { installments, custom, firstPayment } = choice;
+  const count = installmentCount(choice);
+
+  return (
+    <View>
+      <Text className="text-lg font-semibold">{t('howManyInstallments')}</Text>
+      <View className="mt-3 flex-row flex-wrap gap-2">
+        {PRESET.map((n) => (
+          <InstallmentOption
+            key={n}
+            label={String(n)}
+            name={installmentsText(n)}
+            selectedDate={!custom && Number(installments) === n}
+            onPress={() => onChange({ installments: String(n), custom: false })}
+          />
+        ))}
+        <InstallmentOption
+          label={t('other')}
+          name={t('other')}
+          selectedDate={custom}
+          onPress={() => onChange({ custom: true, installments: custom ? installments : '' })}
+        />
+      </View>
+      {custom ? (
+        <>
+          <TextInput
+            value={installments}
+            onChangeText={(text) => onChange({ installments: digitsOnly(text).slice(0, 2) })}
+            keyboardType="number-pad"
+            maxLength={2}
+            accessibilityLabel={t('installmentCount')}
+            placeholder={t('installmentCount')}
+            placeholderTextColor="#757B81"
+            className="mt-3 h-11 rounded-lg border border-input bg-background px-3 text-foreground"
+          />
+          {installments !== '' && count === null ? (
+            <Text variant="muted" role="alert" className="mt-2 text-xs text-destructive">
+              {t('installmentsRange')(MAX_INSTALLMENTS)}
+            </Text>
+          ) : null}
+        </>
+      ) : null}
+
+      <Text className="mt-6 text-lg font-semibold">{t('firstPaymentQuestion')}</Text>
+      <MonthSelector month={firstPayment} onChange={(month) => onChange({ firstPayment: month })} />
+
+      <EstimatedInstallment view={view} installments={count} onRetry={onRetry} />
+    </View>
+  );
+}
+
 /**
  * Paso "¿Cuántas cuotas?" de la compra con tarjeta y del avance: cuotas (1, 3, 6, 12 u otra de 1 a 60), mes del primer
  * pago y la cuota estimada por el backend. Sin una estimación vigente no se puede avanzar.
  */
 export function InstallmentsStep({ card, value, choice, onChange, onNext, onBack }: Props) {
-  const { installments, custom, firstPayment } = choice;
-  const installmentCount = custom ? parseInstallments(installments) : Number(installments);
-  const { view, retry } = useInstallmentPreview(card.id, value, installmentCount, firstPayment);
+  const { view, retry } = useInstallmentPreview(
+    card.id,
+    value,
+    installmentCount(choice),
+    choice.firstPayment,
+  );
 
   return (
     <View className="flex-1">
@@ -126,51 +197,9 @@ export function InstallmentsStep({ card, value, choice, onChange, onNext, onBack
         <Text variant="muted" className="mt-6 text-xs">
           {`${card.name} · ${rateText(card.effectiveAnnualRate)}`}
         </Text>
-        <Text className="mt-4 text-lg font-semibold">{t('howManyInstallments')}</Text>
-        <View className="mt-3 flex-row flex-wrap gap-2">
-          {PRESET.map((n) => (
-            <InstallmentOption
-              key={n}
-              label={String(n)}
-              name={installmentsText(n)}
-              selectedDate={!custom && Number(installments) === n}
-              onPress={() => onChange({ installments: String(n), custom: false })}
-            />
-          ))}
-          <InstallmentOption
-            label={t('other')}
-            name={t('other')}
-            selectedDate={custom}
-            onPress={() => onChange({ custom: true, installments: custom ? installments : '' })}
-          />
+        <View className="mt-4">
+          <InstallmentsFields choice={choice} onChange={onChange} view={view} onRetry={retry} />
         </View>
-        {custom ? (
-          <>
-            <TextInput
-              value={installments}
-              onChangeText={(text) => onChange({ installments: digitsOnly(text).slice(0, 2) })}
-              keyboardType="number-pad"
-              maxLength={2}
-              accessibilityLabel={t('installmentCount')}
-              placeholder={t('installmentCount')}
-              placeholderTextColor="#757B81"
-              className="mt-3 h-11 rounded-lg border border-input bg-background px-3 text-foreground"
-            />
-            {installments !== '' && installmentCount === null ? (
-              <Text variant="muted" role="alert" className="mt-2 text-xs text-destructive">
-                {t('installmentsRange')(MAX_INSTALLMENTS)}
-              </Text>
-            ) : null}
-          </>
-        ) : null}
-
-        <Text className="mt-6 text-lg font-semibold">{t('firstPaymentQuestion')}</Text>
-        <MonthSelector
-          month={firstPayment}
-          onChange={(month) => onChange({ firstPayment: month })}
-        />
-
-        <EstimatedInstallment view={view} installments={installmentCount} onRetry={retry} />
       </ScrollView>
 
       <View className="mt-3 flex-row gap-3">
