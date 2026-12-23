@@ -412,7 +412,7 @@ Hasta ahora las barras y la hoja «Más» solo llevaban etiquetas; el Figma pone
 
 - **Dado** el mismo caso
 - **Cuando** el usuario ve el resto de la barra lateral
-- **Entonces** los botones «Ingreso» y «Egreso», el enlace del usuario («Ver perfil») y «Cerrar sesión» no llevan ícono, y no hay ningún ícono de la barra inferior (`plus` ni `more`): en escritorio no existe esa barra.
+- **Entonces** los botones de la barra lateral (su nombre contiene «Ingreso» y «Egreso»), el enlace del usuario («Ver perfil») y «Cerrar sesión» no llevan ícono, y no hay ningún ícono de la barra inferior (`plus` ni `more`): en escritorio no existe esa barra.
 
 ### CA-RNF05-53 — Hoja «Más»: las siete filas de pantallas llevan su ícono y el perfil no
 

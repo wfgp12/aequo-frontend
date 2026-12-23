@@ -158,8 +158,8 @@ describe('Íconos de las barras', () => {
     await screen.findByRole('link', { name: 'Inicio' });
 
     [
-      screen.getByRole('button', { name: 'Ingreso' }),
-      screen.getByRole('button', { name: 'Egreso' }),
+      screen.getByRole('button', { name: /Ingreso/ }),
+      screen.getByRole('button', { name: /Egreso/ }),
       screen.getByRole('link', { name: /Ver perfil/ }),
       screen.getByRole('button', { name: 'Cerrar sesión' }),
     ].forEach((element) => expect(iconsIn(element)).toEqual([]));
