@@ -24,6 +24,8 @@ Hoy «Reportes» es una columna de móvil: el título, las pestañas «Mes» | �
 - **Cuando** el usuario abre «Reportes»
 - **Entonces** ve, en este orden, el título «Reportes» (una sola vez), las pestañas «Mes» (elegida) y «Rango», el mes «Septiembre 2026» con «Mes anterior» y «Mes siguiente», y las tarjetas «Indicadores del mes», «Ingresos vs egresos», «Evolución del balance», «Egresos por categoría» y «Comparar meses».
 
+> Cambian en el paquete #123 (`07-indicators-rango.md`): CA-RNF05-128 y CA-RNF05-134 ya no dicen «Rango sin indicadores»: en «Rango» el bloque «Indicadores del periodo» va primero, encima de «Ingresos vs egresos» (en escritorio, a todo el ancho).
+
 ### CA-RNF05-128 — En «Rango» los filtros van bajo la cabecera, sin indicadores
 
 - **Dado** «Reportes» en escritorio

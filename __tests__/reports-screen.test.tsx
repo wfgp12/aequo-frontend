@@ -6,8 +6,8 @@ import {
   getTrendReport,
   getPeriodReport,
 } from '@/lib/api/reports';
-import { getIndicators } from '@/lib/api/indicators';
-import { WITHOUT_CONTRIBUTIONS as INDICATORS } from './helpers/indicators-data';
+import { getIndicators, getIndicatorsRange } from '@/lib/api/indicators';
+import { WITHOUT_CONTRIBUTIONS as INDICATORS, rangeAt } from './helpers/indicators-data';
 import { longDate, monthName, subtractMonths } from '@/lib/utils/dates';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
@@ -54,7 +54,10 @@ jest.mock('@/lib/api/reports', () => ({
 }));
 // El bloque "Indicadores del mes" (criteria/07-indicators.md) tiene su adaptador: aquí responde un mes cualquiera (el ejemplo B), sin
 // cambiar nada de lo que esperan estas pruebas.
-jest.mock('@/lib/api/indicators', () => ({ getIndicators: jest.fn() }));
+jest.mock('@/lib/api/indicators', () => ({
+  getIndicators: jest.fn(),
+  getIndicatorsRange: jest.fn(),
+}));
 
 const period = getPeriodReport as jest.Mock;
 const categories = getCategoryReport as jest.Mock;
@@ -275,6 +278,10 @@ beforeEach(() => {
   waits = [];
   mockBack.mockClear();
   jest.mocked(getIndicators).mockReset().mockResolvedValue(INDICATORS);
+  jest
+    .mocked(getIndicatorsRange)
+    .mockReset()
+    .mockImplementation(async (from, to) => rangeAt(from, to));
   period.mockReset().mockImplementation(async (a: Arg) => periodOf(a));
   categories.mockReset().mockImplementation(async (a: Arg) => categoriesOf(a));
   trend.mockReset().mockImplementation(async (a: Arg) => trendOf(a));

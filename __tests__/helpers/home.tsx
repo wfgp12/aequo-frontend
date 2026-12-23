@@ -257,6 +257,39 @@ export const RANGE_12 = periodBody('2026-09', {
   balance: 12720000,
 });
 
+/**
+ * Lo que responde `GET /indicators?from&to` en los rangos de 3, 6 y 12 meses: cifras distintas de las del reporte del
+ * periodo (que son de `RANGE_3`, `RANGE_6` y `RANGE_12`) para ver de dónde sale cada tarjeta.
+ */
+export const indicatorsRange = (
+  from: string,
+  to: string,
+  changes: Record<string, unknown> = {},
+) => ({
+  from,
+  to,
+  ownIncome: 10500000,
+  deductedContributions: 0,
+  netOwnIncome: 10500000,
+  borrowedMoney: 0,
+  expenses: 7300000,
+  savings: 3200000,
+  committedPercentage: 69.5238,
+  savedPercentage: 30.4762,
+  ...changes,
+});
+
+const rangeIndicatorsDefault = (path: string) => {
+  const params = paramsOf(path);
+  const from = params.get('from') ?? '';
+  const to = params.get('to') ?? '';
+  if (from === '2026-04-01')
+    return indicatorsRange(from, to, { ownIncome: 21000000, expenses: 14600000 });
+  if (from === '2025-10-01')
+    return indicatorsRange(from, to, { ownIncome: 42000000, expenses: 29200000 });
+  return indicatorsRange(from, to);
+};
+
 const DEFAULTS: Record<Kind, (path: string) => unknown> = {
   period: (path) => {
     const params = paramsOf(path);
@@ -266,7 +299,10 @@ const DEFAULTS: Record<Kind, (path: string) => unknown> = {
     if (from === '2025-10-01') return RANGE_12;
     return periodBody(params.get('month') ?? '2026-09');
   },
-  indicators: (path) => indicatorsBody(paramsOf(path).get('month') ?? '2026-09'),
+  indicators: (path) =>
+    paramsOf(path).has('from')
+      ? rangeIndicatorsDefault(path)
+      : indicatorsBody(paramsOf(path).get('month') ?? '2026-09'),
   savings: (path) => savingsBody(paramsOf(path).get('month') ?? '2026-09'),
   comparison: (path) => {
     const params = paramsOf(path);

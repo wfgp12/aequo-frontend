@@ -117,7 +117,7 @@ La cifra de ahorro (1245000) es distinta a propósito del balance (1250000), par
 - **Cuando** termina de cargar
 - **Entonces** la tarjeta «Egresos» muestra «$ 2.150.000».
 
-> Decidido (D10): en Rango la fuente es `expenses` de `/reports/period`; limitación conocida en CA-RF20-41.
+> Decidido (D10): en Rango la fuente era `expenses` de `/reports/period`. Reemplazado en el paquete #123 (`07-indicators-rango.md`): ahora es `expenses` de `GET /indicators?from&to`, igual que en Mes.
 
 ### CA-RF20-20 — «Deuda pendiente»: solo los accesos, sin montos (D1)
 
@@ -258,16 +258,18 @@ La cifra de ahorro (1245000) es distinta a propósito del balance (1250000), par
 - **Dado** el Inicio en modo Mes, cargado, en móvil
 - **Cuando** el usuario toca la pestaña «Rango»
 - **Entonces** «Rango» queda seleccionada, el selector de mes con sus flechas desaparece, ve las opciones «3 meses», «6 meses» y «12 meses» con «3 meses» elegida, y el texto «Julio – Septiembre 2026».
-- **Y** se consulta `reports/period?from=2026-07-01&to=2026-09-17` una vez; no se consultan `indicators`, `savings/progress` ni la comparación, y la lista de «Últimos movimientos» no se vuelve a pedir.
+- **Y** se consulta `reports/period?from=2026-07-01&to=2026-09-17` una vez y `indicators?from=2026-07-01&to=2026-09-17` una vez; no se consultan `savings/progress` ni la comparación, y la lista de «Últimos movimientos» no se vuelve a pedir.
+
+> Cambia en el paquete #123 (`07-indicators-rango.md`): antes no se consultaban `indicators` en Rango.
 
 > Decidido (D12 y D16): el periodo de 3 / 6 / 12 meses termina hoy y «Rango» existe también en escritorio (barra superior del contenido, junto al selector).
 
 ### CA-RF20-41 — En Rango se ven Balance, Ingresos y Egresos del periodo, y nada más del mes
 
-- **Dado** el modo Rango con `reports/period` respondiendo `balance` 3180000, `income` 10200000, `expenses` 7020000
+- **Dado** el modo Rango con `reports/period` respondiendo `balance` 3180000 y `indicators?from&to` respondiendo `ownIncome` 10500000 y `expenses` 7300000
 - **Cuando** termina de cargar
-- **Entonces** ve «Balance del periodo» con «$ 3.180.000», «Ingresos» con «$ 10.200.000» y «Egresos» con «$ 7.020.000», los botones, «Ver reportes detallados →» y «Últimos movimientos».
-- **Limitación conocida (D10):** con pagos de tarjeta o abonos a deudas, «Egresos» no los incluye y Ingresos − Egresos no da el «Balance del periodo»; el frontend no lo suma. Pendiente del backend (`GET /indicators` con `from` y `to`).
+- **Entonces** ve «Balance del periodo» con «$ 3.180.000», «Ingresos» con «$ 10.500.000» y «Egresos» con «$ 7.300.000», los botones, «Ver reportes detallados →» y «Últimos movimientos».
+- **Cambia en el paquete #123 (`07-indicators-rango.md`):** «Ingresos» y «Egresos» ya no son `income` y `expenses` de `reports/period` sino `ownIncome` y `expenses` de los indicadores del rango (que incluyen pagos de tarjeta y abonos a deudas); la limitación conocida de D10 desaparece.
 - **Y** no ve «Balance del mes», «Deuda pendiente», «Ahorro del mes», «Ahorro del periodo», «Promedio mensual», la línea del mes anterior ni la línea de dinero recibido.
 
 ### CA-RF20-42 — 6 y 12 meses cambian el periodo y su texto
@@ -399,7 +401,9 @@ La cifra de ahorro (1245000) es distinta a propósito del balance (1250000), par
 
 - **Dado** el modo Rango
 - **Cuando** `reports/period` falla (500 o sin conexión)
-- **Entonces** «Balance del periodo», «Ingresos» y «Egresos» (que salen de esa única consulta) muestran cada una su aviso con su «Reintentar» (en español, «Reintentar balance», «Reintentar ingresos», «Reintentar egresos»); tocar cualquiera hace una sola consulta nueva. «Últimos movimientos», los botones y el selector no se afectan. Mientras carga, las tres muestran su indicador de carga.
+- **Entonces** solo «Balance del periodo» muestra su aviso con «Reintentar balance»; tocarlo hace una sola consulta nueva de `reports/period`. «Ingresos» y «Egresos» se ven (salen de `indicators?from&to`), y «Últimos movimientos», los botones y el selector no se afectan. Mientras cargan el reporte y los indicadores, las tres tarjetas muestran su indicador de carga.
+
+> Cambia en el paquete #123 (`07-indicators-rango.md`, CA-RF43-F36): antes las tres tarjetas salían de una sola consulta y fallaban juntas; si fallan los indicadores del rango, «Ingresos» y «Egresos» muestran su aviso con «Reintentar ingresos» / «Reintentar egresos» y el balance se ve.
 
 ---
 

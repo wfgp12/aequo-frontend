@@ -1,6 +1,6 @@
 import Reports from '@/app/reports';
 import { ApiError, NetworkError } from '@/lib/api/client';
-import { getIndicators, type Indicators } from '@/lib/api/indicators';
+import { getIndicators, getIndicatorsRange, type Indicators } from '@/lib/api/indicators';
 import {
   getCategoryReport,
   getComparisonReport,
@@ -8,7 +8,6 @@ import {
   getTrendReport,
 } from '@/lib/api/reports';
 import { getSavingsProgress } from '@/lib/api/savings';
-import { longDate } from '@/lib/utils/dates';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { NETWORK, pending, textsInOrder } from './helpers/cards';
 import {
@@ -17,6 +16,7 @@ import {
   TITLE,
   WITH_CONTRIBUTIONS,
   indicatorsAt,
+  rangeAt,
 } from './helpers/indicators-data';
 
 // El bloque "Indicadores del mes" dentro de la pantalla Reportes (criteria/07-indicators.md, CA-RF43-F01 a F05, F08
@@ -49,10 +49,14 @@ jest.mock('@/lib/api/reports', () => ({
   getTrendReport: jest.fn(),
   getComparisonReport: jest.fn(),
 }));
-jest.mock('@/lib/api/indicators', () => ({ getIndicators: jest.fn() }));
+jest.mock('@/lib/api/indicators', () => ({
+  getIndicators: jest.fn(),
+  getIndicatorsRange: jest.fn(),
+}));
 jest.mock('@/lib/api/savings', () => ({ getSavingsProgress: jest.fn() }));
 
 const indicators = jest.mocked(getIndicators);
+const rangeIndicators = jest.mocked(getIndicatorsRange);
 const period = getPeriodReport as jest.Mock;
 const categories = getCategoryReport as jest.Mock;
 const trend = getTrendReport as jest.Mock;
@@ -93,6 +97,7 @@ beforeEach(() => {
   jest.useFakeTimers({ now: new Date(2026, 11, 18, 12), doNotFake: [...NO_FAKE] });
   mockBack.mockClear();
   indicators.mockReset().mockImplementation(async (month) => indicatorsAt(month ?? '2026-12'));
+  rangeIndicators.mockReset().mockImplementation(async (from, to) => rangeAt(from, to));
   period.mockReset().mockResolvedValue(EMPTY_PERIOD);
   categories.mockReset().mockResolvedValue({ from: '', to: '', total: 0, categories: [] });
   trend.mockReset().mockResolvedValue({ from: null, to: null, points: [] });
@@ -136,19 +141,18 @@ describe('Indicadores del mes en Reportes: dónde y qué mes pide', () => {
     expect(comparison).toHaveBeenCalledTimes(1);
   });
 
-  it('CA-RF43-F02 al pasar a "Rango" el bloque desaparece y no se pide nada de indicadores, ni al cambiar las fechas', async () => {
+  // CAMBIA con el paquete #123 (criteria/07-indicators-rango.md): antes el bloque desaparecía en «Rango» y no se pedía
+  // nada; ahora en «Rango» el bloque es el del periodo y no se piden indicadores del mes.
+  it('CA-RF43-F02 al pasar a "Rango" no se vuelven a pedir los indicadores del mes: se piden los del rango', async () => {
     await show();
     indicators.mockClear();
 
     await fireEvent.press(tab('Rango'));
-    await fireEvent.press(screen.getByLabelText('Desde: 01/12/2026'));
-    await fireEvent.press(screen.getByLabelText(longDate('2026-12-10')));
-    await act(async () => {});
+    await rowOf('Ingreso propio', '$ 3.000.000');
 
-    expect(screen.queryByText(TITLE)).toBeNull();
-    expect(screen.queryByLabelText(/^Ingreso propio,/)).toBeNull();
-    expect(screen.queryByLabelText('Cargando tus indicadores')).toBeNull();
     expect(indicators).not.toHaveBeenCalled();
+    expect(rangeIndicators).toHaveBeenCalledTimes(1);
+    expect(rangeIndicators).toHaveBeenCalledWith('2026-12-01', '2026-12-18');
   });
 
   it('CA-RF43-F02 al volver a "Mes" ve el mes que había elegido y el bloque se vuelve a pedir con su carga', async () => {
@@ -232,9 +236,7 @@ describe('Indicadores del mes en Reportes: dónde y qué mes pide', () => {
   it('CA-RF43-F04 una respuesta vieja no pisa un error vigente', async () => {
     await show();
     const slow = pending<Indicators>();
-    indicators
-      .mockReturnValueOnce(slow.promise)
-      .mockRejectedValueOnce(new ApiError(500, 'x'));
+    indicators.mockReturnValueOnce(slow.promise).mockRejectedValueOnce(new ApiError(500, 'x'));
 
     await fireEvent.press(previous());
     await fireEvent.press(previous());
@@ -330,7 +332,9 @@ describe('Indicadores del mes en Reportes: independiente de las otras tarjetas',
     period.mockResolvedValue({ ...EMPTY_PERIOD, income: 100, expenses: 50 });
     await render(<Reports />);
 
-    expect(await screen.findByRole('image', { name: 'Ingresos de $100 y egresos de $50' })).toBeOnTheScreen();
+    expect(
+      await screen.findByRole('image', { name: 'Ingresos de $100 y egresos de $50' }),
+    ).toBeOnTheScreen();
     // El único aviso de "No hay movimientos en este periodo." es el del bloque
     expect(await screen.findByText(NO_MOVEMENTS)).toBeOnTheScreen();
     expect(screen.queryByLabelText(/^Ingreso propio,/)).toBeNull();
