@@ -1,7 +1,7 @@
 import Reports from '@/app/reports';
 import { NetworkError } from '@/lib/api/client';
-import { getIndicators } from '@/lib/api/indicators';
-import { WITHOUT_CONTRIBUTIONS as INDICATORS } from './helpers/indicators-data';
+import { getIndicators, getIndicatorsRange } from '@/lib/api/indicators';
+import { WITHOUT_CONTRIBUTIONS as INDICATORS, rangeAt } from './helpers/indicators-data';
 import {
   getCategoryReport,
   getComparisonReport,
@@ -42,7 +42,10 @@ jest.mock('@/lib/api/reports', () => ({
 }));
 // El bloque "Indicadores del mes" (criteria/07-indicators.md) tiene su adaptador: aquí responde un mes cualquiera (el ejemplo B), sin
 // cambiar nada de lo que esperan estas pruebas.
-jest.mock('@/lib/api/indicators', () => ({ getIndicators: jest.fn() }));
+jest.mock('@/lib/api/indicators', () => ({
+  getIndicators: jest.fn(),
+  getIndicatorsRange: jest.fn(),
+}));
 
 const period = getPeriodReport as jest.Mock;
 const byCategory = getCategoryReport as jest.Mock;
@@ -100,6 +103,10 @@ beforeEach(() => {
   useSeptemberClock();
   mockBack.mockClear();
   jest.mocked(getIndicators).mockReset().mockResolvedValue(INDICATORS);
+  jest
+    .mocked(getIndicatorsRange)
+    .mockReset()
+    .mockImplementation(async (from, to) => rangeAt(from, to));
   period.mockReset().mockResolvedValue(PERIOD);
   byCategory.mockReset().mockResolvedValue(BY_CATEGORY);
   trend.mockReset().mockResolvedValue(TREND);
