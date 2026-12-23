@@ -29,7 +29,15 @@ import {
 // 01/12/2026 al 18/12/2026.
 const mockBack = jest.fn();
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ back: mockBack }) }));
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ back: mockBack }),
+  useFocusEffect: require('./helpers/router-mock').useFocusEffectMock,
+}));
+// CAMBIA con #134 (criteria/11-deuda-inicio-reportes.md): Reportes trae la tarjeta «Deuda total» (usa `useFocusEffect`
+// y `GET /debt-summary`); aquí solo se simula para que la pantalla no falle. Su comportamiento está en reports-debt.test.tsx.
+jest.mock('@/lib/api/debt-summary', () => ({
+  getDebtSummary: jest.fn().mockResolvedValue(require('./helpers/debt-summary').DEBT),
+}));
 jest.mock('react-native-gifted-charts', () => {
   const { Text, View } = require('react-native');
   const chart = (props: any) => (

@@ -2,13 +2,15 @@ import type { Indicators } from '@/lib/api/indicators';
 import type { PeriodReport } from '@/lib/api/reports';
 import type { SavingsProgress } from '@/lib/api/savings';
 import type { ListedTransaction } from '@/lib/api/transactions';
+import { DEBT } from './debt-summary';
 import { GENERATION } from './generation-fetch';
 import { openApp, reply, textsInOrder, type TestUser } from './navigation';
 
 // Ayuda de las pruebas del Inicio (criteria/03-inicio.md). No es una prueba: Jest solo corre los archivos *.test.ts(x).
 // Se prueba con la app real (`renderRouter('app')`) y se simula solo `fetch`, ruta por ruta: el Inicio hace cinco
 // consultas (reports/period, indicators, savings/progress, reports/comparison y transactions) y cada prueba decide
-// qué responde cada una. Hoy es el 17 de septiembre de 2026 (reloj simulado).
+// qué responde cada una. Desde el paquete #134 la tarjeta «Deuda pendiente» pide además `GET /debt-summary` (clase
+// `debt`; no entra en `counts`, que sigue siendo de las cinco consultas de siempre). Hoy es el 17 de septiembre de 2026 (reloj simulado).
 //
 // Cada prueba abre una app nueva: el mes compartido con Reportes (D8) vive en esa app y no puede filtrarse a la
 // prueba siguiente.
@@ -61,7 +63,14 @@ export function gate<T>(value: T) {
 }
 
 export type Kind =
-  'period' | 'indicators' | 'savings' | 'comparison' | 'transactions' | 'categories' | 'trend';
+  | 'period'
+  | 'indicators'
+  | 'savings'
+  | 'comparison'
+  | 'transactions'
+  | 'categories'
+  | 'trend'
+  | 'debt';
 
 const ROUTES: Record<Kind, RegExp> = {
   period: /^\/reports\/period(\?|$)/,
@@ -71,6 +80,7 @@ const ROUTES: Record<Kind, RegExp> = {
   transactions: /^\/transactions(\?|$)/,
   categories: /^\/reports\/categories(\?|$)/,
   trend: /^\/reports\/trend(\?|$)/,
+  debt: /^\/debt-summary(\?|$)/,
 };
 
 const pathOf = (url: string) => url.replace(/^https?:\/\/[^/]+/, '');
@@ -315,6 +325,7 @@ const DEFAULTS: Record<Kind, (path: string) => unknown> = {
   transactions: () => transactionsBody(),
   categories: () => ({ from: '2026-09-01', to: '2026-09-30', total: 0, categories: [] }),
   trend: () => ({ from: null, to: null, points: [] }),
+  debt: () => DEBT,
 };
 
 type Routes = Partial<Record<Kind, Handler>>;

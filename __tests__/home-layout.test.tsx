@@ -60,17 +60,24 @@ describe('Inicio: móvil y escritorio', () => {
     expect(allPaths(fetchMock).filter((path) => /^\/(cards|debts)/.test(path))).toEqual([]);
   });
 
-  it('CA-RF20-20 «Deuda pendiente» muestra solo los accesos «Tarjetas» y «Préstamos», sin montos ni consultas', async () => {
+  // CAMBIA con el paquete #134 (criteria/11-deuda-inicio-reportes.md, D1): antes «Deuda pendiente» no traía montos ni
+  // consultas; ahora trae el total, «Tarjetas» y «Préstamos» de `GET /debt-summary` (una sola consulta). Los accesos
+  // «Ver tarjetas» y «Ver préstamos» siguen. El detalle de las cifras está en home-debt.test.tsx.
+  it('CA-RF20-20 «Deuda pendiente» trae los accesos «Tarjetas» y «Préstamos» y las cifras de una sola consulta', async () => {
     await openHome(MOBILE);
 
     expect(await screen.findByText('Deuda pendiente')).toBeOnTheScreen();
     await screen.findByText('Mercado');
     const inside = textsBetween('Deuda pendiente', 'Ahorro del mes');
     expect(inside).toEqual(expect.arrayContaining(['Tarjetas', 'Préstamos']));
-    expect(inside?.some((text) => /\d|\$/.test(text))).toBe(false);
+    // El texto visible sale dos veces: la fila de la cifra y el acceso
+    expect(screen.getAllByText('Tarjetas')).toHaveLength(2);
+    expect(screen.getAllByText('Préstamos')).toHaveLength(2);
+    expect(await screen.findByText('$ 7.850.000')).toBeOnTheScreen();
     expect(screen.getByRole('link', { name: 'Ver tarjetas' })).toBeOnTheScreen();
     expect(screen.getByRole('link', { name: 'Ver préstamos' })).toBeOnTheScreen();
-    // El Inicio no consulta tarjetas ni deudas: no hay un total que sumar (RNF-11)
+    // La deuda sale de una sola consulta: el Inicio no pide tarjetas ni préstamos para sumarlos (RNF-11)
+    expect(paths(fetchMock, 'debt')).toEqual(['/debt-summary']);
     expect(allPaths(fetchMock).filter((path) => /^\/(cards|debts)/.test(path))).toEqual([]);
   });
 
