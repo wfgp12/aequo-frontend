@@ -1,4 +1,4 @@
-import { getIndicators } from '@/lib/api/indicators';
+import { getIndicators, getIndicatorsRange } from '@/lib/api/indicators';
 import { getComparisonReport, getPeriodReport } from '@/lib/api/reports';
 import { getSavingsProgress } from '@/lib/api/savings';
 import { listTransactions } from '@/lib/api/transactions';
@@ -26,6 +26,12 @@ export function useRangeReport(from: string, to: string) {
 export function useMonthIndicators(month: string) {
   const load = useCallback(() => getIndicators(month), [month]);
   return useRemoteResource(month, load, sourceFailure, true);
+}
+
+/** Ingreso propio, dinero recibido y egresos de un rango de fechas (los egresos incluyen pagos de tarjeta y abonos a deudas). */
+export function useRangeIndicators(from: string, to: string) {
+  const load = useCallback(() => getIndicatorsRange(from, to), [from, to]);
+  return useRemoteResource(`range:${from}:${to}`, load, sourceFailure, true);
 }
 
 /** El ahorro del mes y el avance de su meta. */

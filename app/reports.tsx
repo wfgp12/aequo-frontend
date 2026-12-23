@@ -7,7 +7,7 @@ import { PeriodComparisonPanel } from '@/components/reports/period-comparison-pa
 import { ExpensesByCategoryPanel } from '@/components/reports/expenses-by-category-panel';
 import { BalanceTrendPanel } from '@/components/reports/balance-trend-panel';
 import { IncomeExpensesPanel } from '@/components/reports/income-expenses-panel';
-import { IndicatorsPanel } from '@/components/reports/indicators-panel';
+import { PeriodIndicators } from '@/components/reports/indicators-panel';
 import { ReportsDesktop } from '@/components/reports/reports-desktop';
 import { Text } from '@/components/ui/text';
 import { isDesktop } from '@/lib/domain/navigation';
@@ -19,17 +19,15 @@ import { ScrollView, useWindowDimensions, View } from 'react-native';
 type Mode = PeriodMode;
 
 type PanelsProps = {
-  mode: Mode;
-  month: string;
   period: { month: string } | { from: string; to: string };
   endMonth: string;
 };
 
-/** Las tarjetas del periodo elegido; los indicadores solo salen por mes, porque el backend no los da por rango. */
-function Panels({ mode, month, period, endMonth }: PanelsProps) {
+/** Las tarjetas del periodo elegido, con sus indicadores (del mes o del rango). */
+function Panels({ period, endMonth }: PanelsProps) {
   return (
     <>
-      {mode === 'month' ? <IndicatorsPanel month={month} /> : null}
+      <PeriodIndicators period={period} />
       <IncomeExpensesPanel {...period} />
       <ExpensesByCategoryPanel {...period} />
       <BalanceTrendPanel month={endMonth} />
@@ -42,8 +40,7 @@ function Panels({ mode, month, period, endMonth }: PanelsProps) {
  * Reportes (wireframe "Reportes" de Figma): las tarjetas del periodo elegido, por mes o por rango de fechas. En
  * escritorio (`ReportsDesktop`) la cabecera va en una fila y las tarjetas en dos columnas. Cada
  * pestaña recuerda lo elegido mientras la pantalla esté abierta; al salir se pierde, salvo el mes, que comparte con el
- * Inicio. Los indicadores del mes (RF-43)
- * solo se ven en la pestaña "Mes": el backend los da por mes.
+ * Inicio. Los indicadores (RF-43) se ven en las dos pestañas: los del mes o los del rango de fechas.
  */
 export default function Reports() {
   const desktop = isDesktop(useWindowDimensions().width);
@@ -108,7 +105,7 @@ export default function Reports() {
             {notice}
           </Text>
         ) : (
-          <Panels mode={mode} month={month} period={period} endMonth={endMonth} />
+          <Panels period={period} endMonth={endMonth} />
         )}
       </ScrollView>
     </View>

@@ -1,9 +1,9 @@
 import { t } from '@/lib/domain/texts';
 import { ListState } from '@/components/cards/list-screen';
 import { Text } from '@/components/ui/text';
-import type { Indicators } from '@/lib/api/indicators';
+import type { IndicatorFigures } from '@/lib/api/indicators';
 import { hasContributions, isEmptyMonth, isOverspent, percentText } from '@/lib/domain/indicators';
-import { useIndicators } from '@/lib/hooks/use-indicators';
+import { useIndicators, useRangeIndicators } from '@/lib/hooks/use-indicators';
 import { signedPesos } from '@/lib/utils/money';
 import { View } from 'react-native';
 
@@ -24,7 +24,25 @@ function Row({ label, value, help }: { label: string; value: string; help?: stri
   );
 }
 
-function Figures({ data }: { data: Indicators }) {
+/** Los textos que dicen «mes» en un mes y «periodo» en un rango de fechas. */
+const wording = (range: boolean) =>
+  range
+    ? {
+        title: t('periodIndicatorsTitle'),
+        left: t('leftThisPeriod'),
+        overspent: t('overspentPeriod'),
+        noBase: t('noBasePeriod'),
+      }
+    : {
+        title: t('indicatorsTitle'),
+        left: t('leftThisMonth'),
+        overspent: t('overspentMonth'),
+        noBase: t('noBaseForPercentages'),
+      };
+
+type Words = ReturnType<typeof wording>;
+
+function Figures({ data, words }: { data: IndicatorFigures; words: Words }) {
   const { committedPercentage, savedPercentage } = data;
   const contributions = hasContributions(data);
 
@@ -39,7 +57,7 @@ function Figures({ data }: { data: Indicators }) {
         </>
       ) : null}
       <Row label={t('moneyOut')} value={signedPesos(data.expenses)} help={t('moneyOutHelp')} />
-      <Row label={t('leftThisMonth')} value={signedPesos(data.savings)} />
+      <Row label={words.left} value={signedPesos(data.savings)} />
       {contributions ? <Text variant="muted">{t('indicatorsSavingsNote')}</Text> : null}
       {committedPercentage !== null ? (
         <Row label={t('spentOfIncome')} value={percentText(committedPercentage)} />
@@ -48,9 +66,9 @@ function Figures({ data }: { data: Indicators }) {
         <Row label={t('savedOfIncome')} value={percentText(savedPercentage)} />
       ) : null}
       {committedPercentage === null && savedPercentage === null ? (
-        <Text variant="muted">{t('noBaseForPercentages')}</Text>
+        <Text variant="muted">{words.noBase}</Text>
       ) : null}
-      {isOverspent(data) ? <Text variant="muted">{t('overspentMonth')}</Text> : null}
+      {isOverspent(data) ? <Text variant="muted">{words.overspent}</Text> : null}
       {data.borrowedMoney > 0 ? (
         <Row
           label={t('moneyReceived')}
@@ -62,24 +80,23 @@ function Figures({ data }: { data: Indicators }) {
   );
 }
 
-/**
- * Tarjeta "Indicadores del mes" (RF-43) de Reportes: lo que ingresó por su cuenta, lo que salió, lo que le quedó y los
- * dos porcentajes. Las cifras son las del backend; el dinero recibido va siempre aparte y nunca se llama ingreso (ADR-014).
- */
-export function IndicatorsPanel({ month }: { month: string }) {
-  const indicators = useIndicators(month);
-  const { data } = indicators;
+type Source = ReturnType<typeof useIndicators> | ReturnType<typeof useRangeIndicators>;
+
+/** La tarjeta con sus estados (cargando, error, vacío, cifras); es la misma para un mes y para un rango. */
+function IndicatorsCard({ source, range }: { source: Source; range: boolean }) {
+  const { data } = source;
+  const words = wording(range);
 
   return (
     <View className="gap-3 rounded-xl border border-border bg-card p-4">
       <Text variant="large" accessibilityRole="header">
-        {t('indicatorsTitle')}
+        {words.title}
       </Text>
       <ListState
         loadingLabel={t('loadingIndicators')}
-        loading={indicators.loading}
-        failure={indicators.failure}
-        onRetry={indicators.reload}
+        loading={source.loading}
+        failure={source.failure}
+        onRetry={source.reload}
       >
         {data ? (
           isEmptyMonth(data) ? (
@@ -87,10 +104,36 @@ export function IndicatorsPanel({ month }: { month: string }) {
               {t('noTransactions')}
             </Text>
           ) : (
-            <Figures data={data} />
+            <Figures data={data} words={words} />
           )
         ) : null}
       </ListState>
     </View>
+  );
+}
+
+/**
+ * Tarjeta "Indicadores del mes" (RF-43) de Reportes: lo que ingresó por su cuenta, lo que salió, lo que le quedó y los
+ * dos porcentajes. Las cifras son las del backend; el dinero recibido va siempre aparte y nunca se llama ingreso (ADR-014).
+ */
+export function IndicatorsPanel({ month }: { month: string }) {
+  return <IndicatorsCard source={useIndicators(month)} range={false} />;
+}
+
+/** La misma tarjeta para un rango de fechas («Indicadores del periodo»), con las cifras de ese rango. */
+export function RangeIndicatorsPanel({ from, to }: { from: string; to: string }) {
+  return <IndicatorsCard source={useRangeIndicators(from, to)} range />;
+}
+
+/** Los indicadores del periodo elegido en Reportes: del mes o del rango de fechas, según `period`. */
+export function PeriodIndicators({
+  period,
+}: {
+  period: { month: string } | { from: string; to: string };
+}) {
+  return 'month' in period ? (
+    <IndicatorsPanel month={period.month} />
+  ) : (
+    <RangeIndicatorsPanel from={period.from} to={period.to} />
   );
 }
