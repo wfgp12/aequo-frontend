@@ -10,11 +10,14 @@ const PALETTE = {
 };
 
 /** Colores reales (no clases) para las gráficas SVG, que no leen las variables de global.css. */
+// El gris de la paleta (#757B81) da 4,28:1 sobre blanco; este derivado más oscuro llega a AA (igual que --muted-foreground)
+const MUTED_TEXT_LIGHT = '#686E73';
+
 export function chartColors(scheme: 'light' | 'dark' | null | undefined) {
   const dark = scheme === 'dark';
   return {
     accent: PALETTE.yellow,
-    secondaryText: dark ? '#A6A9AE' : PALETTE.gray,
+    secondaryText: dark ? '#A6A9AE' : MUTED_TEXT_LIGHT,
     lines: dark ? PALETTE.graphite : '#E3E4E6',
     background: dark ? PALETTE.black : PALETTE.white,
     // Los segmentos de la dona se turnan entre estos tonos de la paleta
