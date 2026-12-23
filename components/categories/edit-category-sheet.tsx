@@ -17,12 +17,13 @@ import { useState } from 'react';
 type Props = {
   category: Category;
   onClose: () => void;
+  variant?: 'sheet' | 'panel';
   /** Algo cambió en el servidor (se guardó, se eliminó o ya no existe): la lista debe volver a cargarse. */
   onChanged: () => void;
 };
 
 /** Hoja "Editar categoría" de una categoría propia: cambia el nombre o la elimina, con confirmación. */
-export function EditCategorySheet({ category, onClose, onChanged }: Props) {
+export function EditCategorySheet({ category, onClose, onChanged, variant }: Props) {
   const [name, setName] = useState(category.name);
   const [confirming, setConfirming] = useState(false);
 
@@ -45,6 +46,7 @@ export function EditCategorySheet({ category, onClose, onChanged }: Props) {
   return (
     <>
       <CategorySheet
+        variant={variant}
         title={t('editCategory')}
         type={category.type}
         name={name}
