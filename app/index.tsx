@@ -1,11 +1,12 @@
 import { type PeriodMode } from '@/components/common/mode-tabs';
 import { HomeLink } from '@/components/home/home-link';
+import { HomeSkeleton } from '@/components/home/home-skeleton';
 import { LatestTransactions } from '@/components/home/latest-transactions';
 import { PeriodBar } from '@/components/home/period-bar';
 import { RegisterButtons } from '@/components/home/register-buttons';
 import { MonthCards, RangeCards } from '@/components/home/summary-cards';
 import { Text } from '@/components/ui/text';
-import { rangeOf, type RangeMonths } from '@/lib/domain/home';
+import { homeView, rangeOf, type RangeMonths } from '@/lib/domain/home';
 import { isDesktop } from '@/lib/domain/navigation';
 import { t } from '@/lib/domain/texts';
 import { useLatestTransactions } from '@/lib/hooks/use-home-data';
@@ -34,7 +35,7 @@ function EmptyHome({ desktop }: { desktop: boolean }) {
 /**
  * Inicio: el resumen del mes (o de los últimos 3, 6 o 12 meses) y los últimos movimientos. Todas las cifras las
  * entrega el backend; aquí solo se eligen el periodo y la forma de presentarlas (RNF-11). Cada tarjeta carga y falla por
- * su cuenta. Sin movimientos registrados se ve el estado vacío, sin selector de periodo.
+ * su cuenta. Mientras llega la primera lista de movimientos se ve un esqueleto; sin movimientos registrados, el estado vacío, sin selector de periodo.
  */
 export default function Home() {
   const { session } = useSession();
@@ -47,7 +48,7 @@ export default function Home() {
 
   const name = session?.user.name;
   const range = rangeOf(months);
-  const hasNoTransactions = latest.data?.items.length === 0;
+  const view = homeView(latest);
 
   return (
     <View className="flex-1 bg-background px-5 pt-12">
@@ -57,7 +58,9 @@ export default function Home() {
       >
         <Text variant="h3">{name ? t('greeting')(name) : t('greetingNoName')}</Text>
 
-        {hasNoTransactions ? (
+        {view === 'skeleton' ? (
+          <HomeSkeleton desktop={desktop} />
+        ) : view === 'empty' ? (
           <EmptyHome desktop={desktop} />
         ) : (
           <>

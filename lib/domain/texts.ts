@@ -159,6 +159,7 @@ const DICTIONARY = {
     es: (count: number) => `${count} meses`,
     en: (count: number) => `${count} months`,
   },
+  homeSummaryLoading: { es: 'Cargando tu resumen', en: 'Loading your summary' },
   homeEmptyTitle: { es: 'Aún no tienes movimientos', en: 'You have no transactions yet' },
   homeEmptyHelp: {
     es: 'Registra tu primer ingreso o egreso y aquí verás tu balance, tu ahorro y cómo va tu mes.',
