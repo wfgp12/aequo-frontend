@@ -44,6 +44,8 @@ Cubre RF-43 (indicadores del mes: ingreso propio y dinero recibido por separado,
 - **Y** las otras tarjetas de Reportes no cambian ni cambian sus consultas: siguen pidiendo lo que piden hoy.
 - **Y** la solicitud lleva siempre el mes de forma explícita (nunca sin `month`), igual que las otras tarjetas.
 
+> Cambia en el paquete #123 (`07-indicators-rango.md`): en «Rango» el bloque ya no desaparece; es «Indicadores del periodo» con los indicadores del rango (no se piden los del mes).
+
 ### CA-RF43-F02 — En modo "Rango" no se pide ni se muestra
 
 - **Dado** la pantalla en "Mes" con el bloque cargado

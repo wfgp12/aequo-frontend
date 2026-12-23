@@ -6,6 +6,8 @@ import {
   gate,
   homeBackend,
   Http,
+  indicatorsBody,
+  indicatorsRange,
   LOADING,
   NETWORK_FAILURE,
   OFFLINE,
@@ -21,7 +23,8 @@ import {
 } from './helpers/home';
 
 // El Inicio en modo Rango (criteria/03-inicio.md, CA-RF20-40 a 44 y 54): 3, 6 y 12 meses que terminan hoy, con
-// Balance, Ingresos y Egresos del periodo. Con la app real; solo se simula `fetch`, ruta por ruta.
+// Balance, Ingresos y Egresos del periodo (CA-RF20-40, 41 y 54 cambian con el paquete #123: Ingresos y Egresos salen ahora
+// de `GET /indicators?from&to`, ver criteria/07-indicators-rango.md). Con la app real; solo se simula `fetch`, ruta por ruta.
 jest.mock('@/global.css', () => ({}));
 jest.mock('react-native-gifted-charts', () => ({
   BarChart: () => null,
@@ -49,11 +52,12 @@ describe('Inicio: modo Rango', () => {
     homeBackend(fetchMock);
   });
 
-  it('CA-RF20-40 la pestaña «Rango» muestra 3 / 6 / 12 meses, el texto del periodo y pide solo el reporte del periodo', async () => {
+  it('CA-RF20-40 la pestaña «Rango» muestra 3 / 6 / 12 meses, el texto del periodo y pide el reporte y los indicadores del periodo', async () => {
     await openHome(MOBILE);
     await goToRange();
     await screen.findByText('Julio – Septiembre 2026');
     await screen.findByText('$ 3.180.000');
+    await screen.findByText('$ 10.500.000');
     // Con el mes ya cargado, esto es lo que se había pedido antes de tocar «Rango»
     const afterRange = counts(fetchMock);
 
@@ -69,10 +73,14 @@ describe('Inicio: modo Rango', () => {
       '/reports/period?month=2026-09',
       '/reports/period?from=2026-07-01&to=2026-09-17',
     ]);
-    // Indicadores, ahorro, comparación y lista no se vuelven a pedir
+    expect(paths(fetchMock, 'indicators')).toEqual([
+      '/indicators?month=2026-09',
+      '/indicators?from=2026-07-01&to=2026-09-17',
+    ]);
+    // Ahorro, comparación y lista no se vuelven a pedir
     expect(afterRange).toEqual({
       period: 2,
-      indicators: 1,
+      indicators: 2,
       savings: 1,
       comparison: 1,
       transactions: 1,
@@ -88,12 +96,16 @@ describe('Inicio: modo Rango', () => {
     });
     await openHome(MOBILE);
     await goToRange();
+    await screen.findByText('$ 10.500.000');
 
     expect(await screen.findByText('Balance del periodo')).toBeOnTheScreen();
     expect(amountBetween('Balance del periodo', '$ 3.180.000', 'Ingresos')).toBe(true);
-    expect(amountBetween('Ingresos', '$ 10.200.000', 'Egresos')).toBe(true);
-    // El egreso es el de ordinarios del reporte: no suma pagos de tarjeta (limitación conocida, D10)
-    expect(screen.getByText('$ 7.020.000')).toBeOnTheScreen();
+    // Ingresos y Egresos son los de los indicadores del rango (el egreso incluye pagos de tarjeta y abonos a deudas),
+    // no los del reporte del periodo
+    expect(amountBetween('Ingresos', '$ 10.500.000', 'Egresos')).toBe(true);
+    expect(screen.getByText('$ 7.300.000')).toBeOnTheScreen();
+    expect(screen.queryByText('$ 10.200.000')).toBeNull();
+    expect(screen.queryByText('$ 7.020.000')).toBeNull();
     // Siguen los botones, el enlace a Reportes y los últimos movimientos
     expect(screen.getByRole('button', { name: 'Ingreso' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Egreso' })).toBeOnTheScreen();
@@ -222,27 +234,22 @@ describe('Inicio: fallos en modo Rango', () => {
   };
 
   it.each([
-    ['responde un error', serverError(), SERVER_FAILURE],
-    [
-      'no tiene conexión',
-      OFFLINE,
-      { balance: NETWORK_FAILURE, income: NETWORK_FAILURE, expenses: NETWORK_FAILURE },
-    ],
+    ['responde un error', serverError(), SERVER_FAILURE.balance],
+    ['no tiene conexión', OFFLINE, NETWORK_FAILURE],
   ])(
-    'CA-RF20-54 si el reporte del periodo %s, las tres tarjetas muestran su aviso y una sola consulta nueva las recupera',
-    async (_case, failure, messages) => {
+    'CA-RF20-54 si el reporte del periodo %s, solo «Balance del periodo» muestra su aviso y una sola consulta nueva lo recupera',
+    async (_case, failure, message) => {
       const recover = rangeFails(failure);
       await openHome(MOBILE);
       await goToRange();
 
       const retryBalance = await screen.findByRole('button', { name: RETRY.balance });
-      expect(screen.getByRole('button', { name: RETRY.income })).toBeOnTheScreen();
-      expect(screen.getByRole('button', { name: RETRY.expenses })).toBeOnTheScreen();
-      // Tres avisos, uno por tarjeta (sin conexión es el mismo texto en las tres)
-      expect(screen.getAllByRole('alert')).toHaveLength(3);
-      const all = [messages.balance, messages.income, messages.expenses];
-      for (const message of new Set(all))
-        expect(screen.getAllByText(message)).toHaveLength(all.filter((m) => m === message).length);
+      // Un solo aviso: Ingresos y Egresos salen de los indicadores del rango y siguen a la vista
+      expect(screen.getAllByRole('alert')).toHaveLength(1);
+      expect(screen.getByText(message)).toBeOnTheScreen();
+      expect(await screen.findByText('$ 10.500.000')).toBeOnTheScreen();
+      expect(screen.getByText('$ 7.300.000')).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: RETRY.income })).toBeNull();
       expect(screen.queryByText(/Fallo interno|ownIncome|INTERNAL_ERROR/)).toBeNull();
       // Lo demás no se afecta
       expect(await screen.findByText('Mercado')).toBeOnTheScreen();
@@ -250,20 +257,22 @@ describe('Inicio: fallos en modo Rango', () => {
       expect(screen.getByRole('radio', { name: '3 meses' })).toBeOnTheScreen();
 
       recover();
-      const before = paths(fetchMock, 'period').length;
+      const before = counts(fetchMock);
       await fireEvent.press(retryBalance);
 
       expect(await screen.findByText('$ 3.180.000')).toBeOnTheScreen();
-      expect(screen.getByText('$ 10.200.000')).toBeOnTheScreen();
-      expect(screen.getByText('$ 7.020.000')).toBeOnTheScreen();
-      expect(paths(fetchMock, 'period')).toHaveLength(before + 1);
+      expect(paths(fetchMock, 'period')).toHaveLength(before.period + 1);
+      expect(paths(fetchMock, 'indicators')).toHaveLength(before.indicators);
     },
   );
 
-  it('CA-RF20-54 mientras llega el reporte del periodo, las tres tarjetas muestran su indicador', async () => {
+  it('CA-RF20-54 mientras llegan el reporte y los indicadores del periodo, las tres tarjetas muestran su indicador', async () => {
     const wait = gate(RANGE_3);
+    const waitIndicators = gate(indicatorsRange('2026-07-01', '2026-09-17'));
     homeBackend(fetchMock, {
       period: (path) => (path.includes('from=') ? wait.promise : periodBody('2026-09')),
+      indicators: (path) =>
+        path.includes('from=') ? waitIndicators.promise : indicatorsBody('2026-09'),
     });
     await openHome(MOBILE);
     await goToRange();
@@ -272,7 +281,11 @@ describe('Inicio: fallos en modo Rango', () => {
       expect(screen.getByLabelText(label)).toBeOnTheScreen(),
     );
     await waitFor(() => expect(paths(fetchMock, 'period')).toHaveLength(2));
-    await act(async () => wait.release());
+    await act(async () => {
+      wait.release();
+      waitIndicators.release();
+    });
     expect(await screen.findByText('$ 3.180.000')).toBeOnTheScreen();
+    expect(await screen.findByText('$ 10.500.000')).toBeOnTheScreen();
   });
 });

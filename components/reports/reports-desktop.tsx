@@ -4,7 +4,7 @@ import { MonthStepper } from '@/components/common/month-stepper';
 import { BalanceTrendPanel } from '@/components/reports/balance-trend-panel';
 import { ExpensesByCategoryPanel } from '@/components/reports/expenses-by-category-panel';
 import { IncomeExpensesPanel } from '@/components/reports/income-expenses-panel';
-import { IndicatorsPanel } from '@/components/reports/indicators-panel';
+import { PeriodIndicators } from '@/components/reports/indicators-panel';
 import { PeriodComparisonPanel } from '@/components/reports/period-comparison-panel';
 import { DateFilters } from '@/components/transactions/date-filters';
 import { Text } from '@/components/ui/text';
@@ -35,15 +35,13 @@ function Cell({ children, full }: { children: ReactNode; full?: boolean }) {
   );
 }
 
-/** Las tarjetas del periodo elegido en dos columnas; los indicadores, a todo el ancho y solo en la pestaña Mes. */
-function Cards({ mode, month, period, endMonth }: ReportsViewProps) {
+/** Las tarjetas del periodo elegido en dos columnas; los indicadores (del mes o del rango), a todo el ancho. */
+function Cards({ period, endMonth }: ReportsViewProps) {
   return (
     <View className="flex-row flex-wrap gap-4">
-      {mode === 'month' ? (
-        <Cell full>
-          <IndicatorsPanel month={month} />
-        </Cell>
-      ) : null}
+      <Cell full>
+        <PeriodIndicators period={period} />
+      </Cell>
       <Cell>
         <IncomeExpensesPanel {...period} />
       </Cell>

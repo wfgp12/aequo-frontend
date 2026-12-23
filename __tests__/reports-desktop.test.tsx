@@ -1,5 +1,5 @@
 import Reports from '@/app/reports';
-import { getIndicators } from '@/lib/api/indicators';
+import { getIndicators, getIndicatorsRange } from '@/lib/api/indicators';
 import { ApiError } from '@/lib/api/client';
 import {
   getCategoryReport,
@@ -9,7 +9,7 @@ import {
 } from '@/lib/api/reports';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Dimensions } from 'react-native';
-import { WITHOUT_CONTRIBUTIONS as INDICATORS } from './helpers/indicators-data';
+import { WITHOUT_CONTRIBUTIONS as INDICATORS, rangeAt } from './helpers/indicators-data';
 import { inOrder } from './helpers/recurring';
 
 // Escritorio de «Reportes»: cabecera con título, pestañas y mes, y las tarjetas en su orden de escritorio
@@ -48,7 +48,10 @@ jest.mock('@/lib/api/reports', () => ({
   getTrendReport: jest.fn(),
   getComparisonReport: jest.fn(),
 }));
-jest.mock('@/lib/api/indicators', () => ({ getIndicators: jest.fn() }));
+jest.mock('@/lib/api/indicators', () => ({
+  getIndicators: jest.fn(),
+  getIndicatorsRange: jest.fn(),
+}));
 
 const MOBILE = 360;
 const DESKTOP = 1280;
@@ -138,6 +141,10 @@ beforeEach(() => {
   setWidth(DESKTOP);
   jest.useFakeTimers({ now: new Date(2026, 8, 17, 12), doNotFake: [...NO_FAKE] });
   jest.mocked(getIndicators).mockReset().mockResolvedValue(INDICATORS);
+  jest
+    .mocked(getIndicatorsRange)
+    .mockReset()
+    .mockImplementation(async (from, to) => rangeAt(from, to));
   period.mockReset().mockResolvedValue(PERIOD);
   categories.mockReset().mockResolvedValue(CATEGORIES);
   trend.mockReset().mockResolvedValue(TREND);
@@ -158,7 +165,9 @@ describe('Reportes en escritorio: la pantalla', () => {
     expect(screen.getByRole('button', { name: 'Mes siguiente' })).toBeOnTheScreen();
   });
 
-  it('CA-RNF05-128 en «Rango» la cabecera trae el título y las pestañas, los filtros de fechas van debajo y no hay indicadores', async () => {
+  // CAMBIA con el paquete #123 (criteria/07-indicators-rango.md): antes «Rango» no traía indicadores; ahora trae
+  // «Indicadores del periodo», primero, con los indicadores del rango elegido.
+  it('CA-RNF05-128 en «Rango» la cabecera trae el título y las pestañas, los filtros de fechas van debajo y los indicadores del periodo van primero', async () => {
     await show();
 
     await fireEvent.press(screen.getByRole('tab', { name: 'Rango' }));
@@ -169,8 +178,14 @@ describe('Reportes en escritorio: la pantalla', () => {
     expect(screen.getByLabelText('Desde: 01/09/2026')).toBeOnTheScreen();
     expect(screen.getByLabelText('Hasta: 17/09/2026')).toBeOnTheScreen();
     expect(screen.queryByText('Indicadores del mes')).toBeNull();
+    expect(await screen.findByText('Indicadores del periodo')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Mes siguiente' })).toBeNull();
-    const panels = ['Ingresos vs egresos', 'Evolución del balance', 'Egresos por categoría'];
+    const panels = [
+      'Indicadores del periodo',
+      'Ingresos vs egresos',
+      'Evolución del balance',
+      'Egresos por categoría',
+    ];
     expect(inOrder([...header, ...panels, 'Comparar meses'])).toEqual([
       ...header,
       ...panels,
@@ -257,14 +272,23 @@ describe('Reportes en móvil: no cambia', () => {
     expect(inOrder(expected)).toEqual(expected);
   });
 
-  it('CA-RNF05-134 en móvil «Rango» sigue sin indicadores y con los filtros bajo las pestañas', async () => {
+  // CAMBIA con el paquete #123 (criteria/07-indicators-rango.md): en «Rango» ya hay indicadores, antes de «Ingresos vs egresos».
+  it('CA-RNF05-134 en móvil «Rango» trae los indicadores del periodo y los filtros bajo las pestañas', async () => {
     setWidth(MOBILE);
     await show();
 
     await fireEvent.press(screen.getByRole('tab', { name: 'Rango' }));
     await screen.findByLabelText('Hasta: 17/09/2026');
 
-    const expected = ['Reportes', 'Mes', 'Rango', 'Desde', 'Hasta', 'Ingresos vs egresos'];
+    const expected = [
+      'Reportes',
+      'Mes',
+      'Rango',
+      'Desde',
+      'Hasta',
+      'Indicadores del periodo',
+      'Ingresos vs egresos',
+    ];
     expect(inOrder(expected)).toEqual(expected);
     expect(screen.queryByText('Indicadores del mes')).toBeNull();
   });

@@ -1629,6 +1629,7 @@ const DICTIONARY = {
     en: "This month your income isn't enough to cover every contribution: only what came in is deducted.",
   },
   indicatorsTitle: { es: 'Indicadores del mes', en: "This month's indicators" },
+  periodIndicatorsTitle: { es: 'Indicadores del periodo', en: "This period's indicators" },
   loadingIndicators: { es: 'Cargando tus indicadores', en: 'Loading your indicators' },
   indicatorsLoadFailed: {
     es: 'No pudimos cargar tus indicadores. Inténtalo de nuevo en unos minutos.',
@@ -1645,6 +1646,7 @@ const DICTIONARY = {
     en: 'Includes what you paid on cards and toward your debts.',
   },
   leftThisMonth: { es: 'Te quedó este mes', en: 'Left this month' },
+  leftThisPeriod: { es: 'Te quedó en el periodo', en: 'Left this period' },
   indicatorsSavingsNote: {
     es: 'Aquí tu ahorro se calcula con tu ingreso neto. En «Meta de ahorro» se calcula con tu ingreso sin aportes.',
     en: 'Here your savings are calculated with your net income. In "Savings goal" they are calculated with your income before contributions.',
@@ -1658,6 +1660,14 @@ const DICTIONARY = {
   noBaseForPercentages: {
     es: 'Sin ingreso este mes, no podemos calcular los porcentajes.',
     en: "With no income this month, we can't calculate the percentages.",
+  },
+  overspentPeriod: {
+    es: 'En este periodo gastaste más de lo que ganaste.',
+    en: 'This period you spent more than you earned.',
+  },
+  noBasePeriod: {
+    es: 'Sin ingreso en este periodo, no podemos calcular los porcentajes.',
+    en: "With no income this period, we can't calculate the percentages.",
   },
   receivedNote: {
     es: 'Préstamos y avances. No cuenta como ingreso propio.',
