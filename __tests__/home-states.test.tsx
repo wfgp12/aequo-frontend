@@ -20,6 +20,7 @@ import {
   savingsBody,
   SERVER_FAILURE,
   serverError,
+  SUMMARY_LOADING,
   transactionsBody,
   unauthorized,
   useSeptember,
@@ -97,20 +98,25 @@ describe('Inicio: estados', () => {
     homeBackend(fetchMock);
   });
 
-  it('CA-RF20-45 mientras carga, cada tarjeta muestra su indicador y lo demás ya funciona', async () => {
-    homeBackend(fetchMock, everything(PENDING));
+  it('CA-RF20-45 con los movimientos ya recibidos, cada tarjeta muestra su indicador y lo demás ya funciona', async () => {
+    // Los movimientos responden (D18); las demás consultas siguen sin respuesta
+    homeBackend(fetchMock, { ...everything(PENDING), transactions: transactionsBody() });
     await openHome(MOBILE);
 
     expect(await screen.findByText('Hola, Ana Prueba')).toBeOnTheScreen();
+    expect(await screen.findByLabelText(LOADING.balance)).toBeOnTheScreen();
     expect(screen.getByRole('tab', { name: 'Mes', selected: true })).toBeOnTheScreen();
     expect(screen.getByRole('tab', { name: 'Rango' })).toBeOnTheScreen();
     expect(screen.getByText('Septiembre 2026')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Ingreso' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Egreso' })).toBeOnTheScreen();
-    expect(await screen.findByLabelText(LOADING.balance)).toBeOnTheScreen();
-    Object.values(LOADING).forEach((label) =>
+    [LOADING.balance, LOADING.income, LOADING.expenses, LOADING.savings].forEach((label) =>
       expect(screen.getByLabelText(label)).toBeOnTheScreen(),
     );
+    // «Últimos movimientos» ya tiene sus datos: sin indicador propio, y el esqueleto ya no está
+    expect(screen.queryByLabelText(LOADING.transactions)).toBeNull();
+    expect(screen.queryByLabelText(SUMMARY_LOADING)).toBeNull();
+    expect(screen.getByText('Mercado')).toBeOnTheScreen();
     ['Balance del mes', 'Ingresos', 'Egresos', 'Ahorro del mes', 'Últimos movimientos'].forEach(
       (title) => expect(screen.getByText(title)).toBeOnTheScreen(),
     );

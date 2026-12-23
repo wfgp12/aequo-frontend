@@ -1,6 +1,6 @@
 # Criterios de aceptación — 3.3.5 Inicio (dashboard) en móvil y escritorio
 
-Estado: Aprobado (2026-12-22). Paquete 3.3.5, issue #95. Modo ligero (aprobado por el desarrollador el 2026-12-22). El desarrollador aprobó el 2026-12-22 los criterios y las respuestas a las dudas; las decisiones D1 a D17 están **decididas** (D9 a D14 tal como las propuso el tester; D8, D10 y D11 con los ajustes de las respuestas).
+Estado: Aprobado (2026-12-22). Paquete 3.3.5, issue #95. Modo ligero (aprobado por el desarrollador el 2026-12-22). El desarrollador aprobó el 2026-12-22 los criterios y las respuestas a las dudas; las decisiones D1 a D17 están **decididas**; D18 (issue #102) la pidió el desarrollador el 2026-12-22 (D9 a D14 tal como las propuso el tester; D8, D10 y D11 con los ajustes de las respuestas).
 
 Cumple RNF-05 (web responsive y la misma interfaz en Android e iOS), RNF-04 (lenguaje cotidiano), RNF-02 (carga al arrancar en frío) y RNF-11 (el frontend no calcula: presenta y redondea al peso). Diseño: Figma «Aequo — Design System», marcos 37:517 (móvil, Mes), 4:57 (móvil, Rango), 4:120 (móvil, vacío) y 99:264 (escritorio); capturas en `docs/ui/figma/` y resumen en `docs/ui/navigation-and-home.md`, secciones 3, 4, 7 y 8.
 
@@ -54,13 +54,14 @@ La cifra de ahorro (1245000) es distinta a propósito del balance (1250000), par
 - **D8 — Decidido (2026-12-22).** Solo se comparte el mes del modo «Mes» entre el Inicio y Reportes (estado en memoria, no se guarda al cerrar la app; al cerrar sesión vuelve al mes actual, CA-RF20-39). El Rango del Inicio (3 / 6 / 12 meses) no se comparte con Reportes y el Inicio siempre abre en «Mes». En Reportes, el mes elegido se conserva al salir y volver a entrar mientras la app siga abierta (reformula CA-RF14-14 de `03-reportes-dashboard.md`).
 - **D9 — Decidido. Textos nuevos en inglés.** Español (Figma) → inglés: «Balance del mes» → «This month's balance»; «Balance del periodo» → «Balance for the period»; «Ingresos» → «Income»; «Egresos» → «Expenses»; «Deuda pendiente» → «Debt you owe»; «Tarjetas» → «Cards»; «Préstamos» → «Loans»; «Ver detalle ›» → «See details ›»; «Ahorro del mes» → «This month's savings»; «Ver reportes detallados →» → «See detailed reports →»; «Últimos movimientos» → «Latest transactions»; «Ver todos» → «See all»; «+ Ingreso» → «+ Income»; «− Egreso» → «− Expense»; «Mes» y «Rango» ya existen («Month», «Range»); «3 meses», «6 meses», «12 meses» → «3 months», «6 months», «12 months»; «Aún no tienes movimientos» → «You have no transactions yet»; «Registra tu primer ingreso o egreso y aquí verás tu balance, tu ahorro y cómo va tu mes.» → «Add your first income or expense and you'll see your balance, your savings and how your month is going here.»; «+ $ … de dinero recibido» → «+ $ … received (loans and advances)»; «37 % de ingresos» → «37% of income»; «83 % de la meta de $ …» → «83% of your $ … goal»; «Definir mi meta de ahorro» → «Set my savings goal»; «Sin ingresos para calcular el porcentaje» → «No income to work out the percentage»; «Agosto: $ …» → «August: $ …»; periodo «Julio – Septiembre 2026» → «July – September 2026». Los textos de carga, error y «Reintentar …» de D13 y D14 se traducen en la misma línea (el implementador propone la redacción en inglés al agregarlos al diccionario; la prueba de inglés comprueba que no queda ningún texto en español).
 - **D10 — Decidido. Fuente de «Egresos».** En modo Mes, «Egresos» muestra `expenses` de `GET /indicators` (egresos, pagos de tarjeta y abonos a deudas: el contrato dice que es el mismo `expenses` de `/savings/progress`), de modo que Ingresos − Egresos coincide con el balance del periodo. En modo Rango, `expenses` de `GET /reports/period` (solo egresos ordinarios). **Limitación conocida:** en Rango, con pagos de tarjeta o abonos a deudas, el «Balance del periodo» ya los restó y «Egresos» no, así que Ingresos − Egresos no da el balance. Queda pendiente del backend (que `GET /indicators` acepte `from` y `to`); el frontend no lo suma (RNF-11).
-- **D11 — Decidido. Cuándo es «vacío total».** Solo cuando `GET /transactions` (sin filtro de periodo) responde sin movimientos: el usuario no ha registrado nada. Así el texto «Aún no tienes movimientos» siempre es verdad. En ese estado **no** se ven el selector de mes ni las pestañas «Mes» | «Rango» (como el Figma 4:120). Un mes o rango sin movimientos de un usuario que sí tiene historia **no** es vacío total: se ven las tarjetas con $ 0 y el selector.
+- **D11 — Decidido. Cuándo es «vacío total».** Solo cuando `GET /transactions` (sin filtro de periodo) responde sin movimientos: el usuario no ha registrado nada. Así el texto «Aún no tienes movimientos» siempre es verdad. En ese estado **no** se ven el selector de mes ni las pestañas «Mes» | «Rango» (como el Figma 4:120). Un mes o rango sin movimientos de un usuario que sí tiene historia **no** es vacío total: se ven las tarjetas con $ 0 y el selector. Mientras `GET /transactions` no responde no se sabe cuál de los dos es: se ve el esqueleto de D18, no la vista completa.
 - **D12 — Decidido. Qué periodo es «3 / 6 / 12 meses».** Termina en el mes actual hasta hoy: `from` = día 1 del mes que está N − 1 meses antes del actual y `to` = hoy. Con hoy = 17/09/2026: 3 meses = `2026-07-01` a `2026-09-17` («Julio – Septiembre 2026», como el Figma), 6 meses = `2026-04-01` a `2026-09-17`, 12 meses = `2025-10-01` a `2026-09-17`. Al pasar a «Rango» queda seleccionado «3 meses». El texto del periodo: «Julio – Septiembre 2026» si ambos meses son del mismo año; «Octubre 2025 – Septiembre 2026» si no. Es solo elegir fechas, no calcula dinero.
 - **D13 — Decidido. Nombres accesibles.** Para no repetir nombres que ya usa la navegación (CA-RNF05-10 y 27): los botones del Inicio se llaman «Ingreso» y «Egreso» (el texto visible lleva el signo: «+ Ingreso», «− Egreso»; el nombre accesible **no** es «Registrar ingreso» ni «Registrar egreso»); los accesos de «Deuda pendiente» son enlaces (`link`) con nombre «Ver tarjetas» y «Ver préstamos» (el texto visible sigue siendo «Tarjetas» y «Préstamos»); «Ver reportes detallados →» y «Ver todos» son enlaces; «Mes» y «Rango» son pestañas (`tab`, como en Reportes); «3 meses», «6 meses» y «12 meses» son opciones (`radio`) de un grupo, con la elegida marcada; las flechas son botones «Mes anterior» y «Mes siguiente» (como Reportes). Cada «Reintentar» tiene nombre propio que empieza por «Reintentar»: «Reintentar balance», «Reintentar ingresos», «Reintentar egresos», «Reintentar ahorro» y «Reintentar movimientos».
 - **D14 — Decidido. Cargas, errores y textos nuevos.** Cada tarjeta o bloque carga y falla por su cuenta, con un indicador por bloque (RNF-02 y estado parcial). Indicador de carga con nombre accesible: «Cargando tu balance», «Cargando tus ingresos», «Cargando tus egresos», «Cargando tu ahorro» y «Cargando tus últimos movimientos». Aviso de error, sin el `message` del servidor: «No pudimos cargar tu balance. Inténtalo de nuevo en unos minutos.» (igual con «tus ingresos», «tus egresos», «tu ahorro» y «tus últimos movimientos»); sin conexión, el texto ya existente «No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.».
 - **D15 — Decidido (2026-12-22). «Ver detalle ›» no se muestra.** Los accesos «Tarjetas» y «Préstamos» de «Deuda pendiente» ya llevan al detalle de cada una; el «Ver detalle ›» del Figma queda **fuera de este paquete** (no se muestra) hasta que haya un total de deuda.
 - **D16 — Decidido (2026-12-22). Escritorio también tiene «Mes» | «Rango».** Por paridad entre plataformas (RNF-12; desviación aprobada del Figma de escritorio). Van en la barra superior del contenido, junto al selector de mes: el selector de mes (o, en Rango, las opciones 3 / 6 / 12 meses) arriba al centro y las pestañas junto a él. «Últimos movimientos» se ven en «Mes» y en «Rango».
 - **D17 — Decidido (2026-12-22). Saludo sin nombre:** «Hola», a secas, sin coma ni correo (CA-RF20-61).
+- **D18 — Decidido (2026-12-22, pedida por el desarrollador, issue #102). Primera carga sin destello.** Mientras llega la **primera** respuesta de `GET /transactions` (cargando y sin dato), el Inicio muestra el saludo y, debajo, un **esqueleto** con la forma de la vista completa: bloques grises estáticos (sin animación en bucle, regla 5.2) donde irán la barra de periodo y las tarjetas. El esqueleto es un solo contenedor con nombre accesible «Cargando tu resumen» (inglés «Loading your summary»), sin controles ni textos reales. Hasta que responda `GET /transactions` no se hace ninguna consulta de las tarjetas. Al responder: vacío → estado vacío (D11) y nunca se llegó a ver la vista completa; con movimientos → vista completa, cada tarjeta con su indicador propio (D14); si falla → vista completa con el aviso solo en «Últimos movimientos». Reintentar los movimientos no vuelve al esqueleto. Motivo: sin esto, un usuario sin movimientos veía un instante la vista completa y luego «Aún no tienes movimientos». El aspecto del esqueleto (bloques estáticos, tokens del tema, forma en móvil y escritorio) no se prueba con Testing Library: lo revisa la puerta B.
 
 ---
 
@@ -71,7 +72,7 @@ La cifra de ahorro (1245000) es distinta a propósito del balance (1250000), par
 - **Dado** una sesión activa de «Ana Prueba», que hoy es el 17 de septiembre de 2026 y que el backend responde con los datos de ejemplo
 - **Cuando** el usuario abre la app en el Inicio («/»), en móvil o en escritorio
 - **Entonces** ve «Hola, Ana Prueba», las pestañas «Mes» y «Rango» con «Mes» seleccionada y el selector «Septiembre 2026» entre «Mes anterior» y «Mes siguiente».
-- **Y** se hace una consulta a cada una de: `reports/period?month=2026-09`, `indicators?month=2026-09`, `savings/progress?month=2026-09`, `reports/comparison?type=balance&from=2026-08&to=2026-08` y `transactions` sin `from` ni `to`; ninguna consulta sin periodo y ninguna de tarjetas ni de deudas.
+- **Y** (D18: las cuatro de las tarjetas se piden cuando ya respondieron los movimientos) se hace una consulta a cada una de: `reports/period?month=2026-09`, `indicators?month=2026-09`, `savings/progress?month=2026-09`, `reports/comparison?type=balance&from=2026-08&to=2026-08` y `transactions` sin `from` ni `to`; ninguna consulta sin periodo y ninguna de tarjetas ni de deudas.
 
 ### CA-RF20-13 — Los bloques del modo Mes, en el orden del diseño (móvil)
 
@@ -291,13 +292,55 @@ La cifra de ahorro (1245000) es distinta a propósito del balance (1250000), par
 
 ## Estados: cargando, error, vacío, parcial
 
-### CA-RF20-45 — Mientras carga, cada tarjeta muestra su indicador y lo demás ya funciona (RNF-02)
+### CA-RF20-45 — Con los movimientos ya recibidos, cada tarjeta muestra su indicador y lo demás ya funciona (RNF-02)
 
-- **Dado** que el backend aún no responde a ninguna consulta (por ejemplo, el arranque en frío de Render)
+- **Dado** que `GET /transactions` ya respondió con movimientos y que el backend aún no responde a las demás consultas (por ejemplo, el arranque en frío de Render)
 - **Cuando** el usuario ve el Inicio
-- **Entonces** ve el saludo, las pestañas, el selector de mes y los botones «+ Ingreso» y «− Egreso» (móvil), y cada tarjeta con su título y su indicador de carga con nombre accesible («Cargando tu balance», «Cargando tus ingresos», «Cargando tus egresos», «Cargando tu ahorro», «Cargando tus últimos movimientos»); no ve montos de $ 0, «Sin ingresos…», avisos de error ni el estado vacío. «Mes anterior» se puede tocar sin esperar.
+- **Entonces** ve el saludo, las pestañas, el selector de mes y los botones «+ Ingreso» y «− Egreso» (móvil), y cada tarjeta con su título y su indicador de carga con nombre accesible («Cargando tu balance», «Cargando tus ingresos», «Cargando tus egresos» y «Cargando tu ahorro»); «Últimos movimientos» ya muestra su lista (sus datos llegaron). No ve montos de $ 0, «Sin ingresos…», avisos de error, el estado vacío ni el esqueleto «Cargando tu resumen». «Mes anterior» se puede tocar sin esperar.
 
-> Decidido (D14): un indicador por tarjeta o bloque.
+> Decidido (D14): un indicador por tarjeta o bloque. Reformulado por D18: antes de que respondan los movimientos no se ve esto, sino el esqueleto (CA-RF20-63).
+
+### CA-RF20-63 — Mientras llegan los movimientos solo se ve el saludo y el esqueleto (D18, issue #102)
+
+- **Dado** una sesión activa de «Ana Prueba» y que `GET /transactions` aún no responde (por ejemplo, el arranque en frío de Render)
+- **Cuando** el usuario abre el Inicio, en móvil y en escritorio
+- **Entonces** ve «Hola, Ana Prueba» y, debajo, un solo contenedor con nombre accesible «Cargando tu resumen» (el esqueleto).
+- **Y** no ve las pestañas «Mes» y «Rango», ni el selector de mes, ni los títulos o indicadores de las tarjetas («Balance del mes», «Ingresos», «Egresos», «Deuda pendiente», «Ahorro del mes», «Cargando tu balance»…), ni «Últimos movimientos», ni montos, ni los botones «+ Ingreso» y «− Egreso», ni «Ver reportes detallados →», ni «Reintentar …», ni avisos de error, ni «Aún no tienes movimientos».
+- **Y** en el esqueleto no hay ningún texto ni control: no se puede tocar nada de él.
+
+### CA-RF20-64 — Hasta que responden los movimientos no se consulta nada de las tarjetas
+
+- **Dado** que `GET /transactions` aún no responde
+- **Cuando** pasa el tiempo en el esqueleto
+- **Entonces** solo se ha hecho la consulta de `transactions` (una vez); no se pidió `reports/period`, `indicators`, `savings/progress` ni `reports/comparison`.
+- **Y** cuando los movimientos responden con datos, el esqueleto desaparece, se ve la vista completa de CA-RF20-12 y cada una de esas cuatro consultas se hace una vez (del mes actual).
+
+### CA-RF20-65 — Sin movimientos: del esqueleto directo al estado vacío, sin destello
+
+- **Dado** que `GET /transactions` responde sin movimientos
+- **Cuando** llega la respuesta
+- **Entonces** el esqueleto es lo último que se ve antes de «Aún no tienes movimientos» (CA-RF20-50 y 51): en ningún momento aparecieron las pestañas, el selector, las tarjetas ni los botones de la vista completa.
+- **Y** no se hizo ninguna consulta de `reports/period`, `indicators`, `savings/progress` ni `reports/comparison`.
+
+### CA-RF20-66 — Si fallan los movimientos, se ve la vista completa con el aviso, no el esqueleto ni el vacío
+
+- **Dado** que `GET /transactions` falla (500 o sin conexión)
+- **Cuando** llega el fallo
+- **Entonces** el esqueleto desaparece y se ve la vista completa (pestañas, selector, tarjetas con sus datos o su indicador, botones) y «Últimos movimientos» con su aviso («No pudimos cargar tus últimos movimientos. …» o el de sin conexión) y «Reintentar movimientos» (CA-RF20-46). Nunca se queda en «Cargando tu resumen» ni se ve «Aún no tienes movimientos». Las cuatro consultas de las tarjetas se hacen entonces, una vez cada una.
+
+### CA-RF20-67 — Si la sesión vence (401) en la primera consulta, se ve el login sin aviso propio
+
+- **Dado** que `GET /transactions` responde 401
+- **Cuando** llega la respuesta
+- **Entonces** la sesión se cierra y se ve el login («Continuar con Google»), sin el esqueleto, sin avisos de error y sin la barra de navegación (como CA-RF20-49).
+
+### CA-RF20-68 — Reintentar los movimientos no devuelve al esqueleto
+
+- **Dado** el Inicio con la vista completa porque los movimientos fallaron la primera vez
+- **Cuando** el usuario toca «Reintentar movimientos»
+- **Entonces** la vista completa sigue en pantalla (pestañas, selector, tarjetas) y solo «Últimos movimientos» muestra su indicador «Cargando tus últimos movimientos»; el esqueleto «Cargando tu resumen» no vuelve a aparecer.
+
+> El esqueleto es solo de la primera carga de cada apertura del Inicio: si el usuario cambia de sección con la barra y vuelve, el Inicio se abre de nuevo y vuelve a ser una primera carga.
 
 ### CA-RF20-46 — Una consulta que falla solo afecta a sus tarjetas
 
@@ -307,7 +350,7 @@ La cifra de ahorro (1245000) es distinta a propósito del balance (1250000), par
   - `reports/period` → «Balance del mes» muestra «No pudimos cargar tu balance. Inténtalo de nuevo en unos minutos.» con «Reintentar balance»; las demás tarjetas, sus datos;
   - `indicators` → «Ingresos» y «Egresos» muestran cada una su aviso («…tus ingresos…», «…tus egresos…») con su «Reintentar»; «Balance del mes» y «Ahorro del mes» siguen con sus datos (sin la línea «% de ingresos», CA-RF20-26);
   - `savings/progress` → solo «Ahorro del mes» muestra «No pudimos cargar tu ahorro. …» con «Reintentar ahorro»;
-  - `transactions` → solo «Últimos movimientos» muestra «No pudimos cargar tus últimos movimientos. …» con «Reintentar movimientos», y no se ve el estado vacío general.
+  - `transactions` → solo «Últimos movimientos» muestra «No pudimos cargar tus últimos movimientos. …» con «Reintentar movimientos», y no se ve el estado vacío general ni el esqueleto «Cargando tu resumen» (CA-RF20-66).
 - **Y** los botones «+ Ingreso» y «− Egreso», los accesos de «Deuda pendiente», «Ver reportes detallados →» y el selector siguen funcionando. Ningún aviso muestra el `message` del servidor.
 
 ### CA-RF20-47 — «Reintentar» repite solo la consulta de esa tarjeta
@@ -403,7 +446,7 @@ La cifra de ahorro (1245000) es distinta a propósito del balance (1250000), par
 
 - **Dado** una sesión activa y el dispositivo en inglés
 - **Cuando** el usuario ve el Inicio en modo Mes y en modo Rango (móvil), y el vacío total
-- **Entonces** todos los textos salen en inglés según D9 (incluidos el nombre del mes, el periodo «July – September 2026», los avisos de carga y de error) y no queda ningún texto en español. Los nombres, descripciones y categorías que vienen del backend o del usuario se muestran como son.
+- **Entonces** todos los textos salen en inglés según D9 (incluidos el nombre del mes, el periodo «July – September 2026», los avisos de carga y de error y el esqueleto: «Loading your summary») y no queda ningún texto en español. Los nombres, descripciones y categorías que vienen del backend o del usuario se muestran como son.
 
 ### CA-RF20-59 — Se puede usar con lector de pantalla
 
@@ -429,6 +472,7 @@ Pruebas que cambian porque el Inicio de hoy solo saluda y no hace consultas:
 - `__tests__/navigation-sidebar.test.tsx` y `navigation-bottom-bar.test.tsx`, `navigation-session.test.tsx`, `navigation-more-sheet.test.tsx`, `navigation-english.test.tsx`: abren «/» y buscan enlaces y botones por nombre. Con los nombres de D13 no deberían chocar («Ver tarjetas» ≠ «Tarjetas»; «Ingreso» y «Egreso» solo existen una vez en escritorio); si D13 se cambia, estas pruebas se rompen por nombres duplicados. En móvil, los conteos de `tab` (CA-RNF05-04, 05, 25) cambian por «Mes» y «Rango»: hay que contar solo los de la barra o buscar por nombre.
 - `__tests__/reports-screen.test.tsx`: CA-RF14-14 «al salir y volver a entrar vuelve al mes actual» (línea 703, la reformulación aprobada está en `03-reportes-dashboard.md`) y, con el estado compartido en memoria, cualquier prueba que dependa de que Reportes abra siempre en «Septiembre 2026»: el estado compartido debe reiniciarse entre pruebas. CA-RF14-01 («al entrar se ve el mes actual») sigue valiendo mientras no se haya elegido otro mes. Hay que reformular CA-RF14-14 de `03-reportes-dashboard.md` con la aprobación del desarrollador (en Reportes, «salir y volver» conserva el mes elegido).
 - `__tests__/integration-*.test.tsx` y `session-guard.test.tsx` (usan su propio árbol de rutas con `app/index`, con `fetch` que responde 404/vacío a lo no simulado): el Inicio mostrará avisos de error; deberían seguir pasando, pero hay que ejecutarlas y confirmar que el registro, el login y el perfil que empiezan en «/» no chocan con los botones nuevos (por eso D13 no usa «Registrar ingreso»).
+- **Cambio D18 (issue #102):** en `home-states.test.tsx`, CA-RF20-45 (antes todas las consultas pendientes) pasa a tener los movimientos ya respondidos; sus indicadores y todo lo demás se conservan. Las demás pruebas del Inicio ya esperan datos de movimientos o fallan solo por otra consulta: no cambian.
 - `criteria/03-navegacion.md`: nota en CA-RNF05-35 y 36 de que los reemplaza este archivo (la edita el tester cuando el desarrollador apruebe).
 
 ## Sin cubrir por pruebas (la puerta B lo revisa)
@@ -439,6 +483,8 @@ Pruebas que cambian porque el Inicio de hoy solo saluda y no hace consultas:
 - Los triángulos ▲▼ del Figma junto a «Ingresos» y «Egresos» y el texto «este mes» del escritorio: no se piden (serían decoración sin dato del backend).
 
 ## Dudas resueltas (2026-12-22)
+
+0. D18 (issue #102): primera carga con esqueleto «Cargando tu resumen» hasta que responde `GET /transactions` (CA-RF20-63 a 68).
 
 1. «Egresos»: D10 aceptada; en Rango Ingresos − Egresos puede no dar el balance (limitación conocida, pendiente del backend).
 2. Vacío total: solo con `GET /transactions` vacío; sin selector ni pestañas (D11).

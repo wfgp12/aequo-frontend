@@ -2,6 +2,7 @@ import { fireEvent, screen } from 'expo-router/testing-library';
 import { MOBILE, resetApp, textsInOrder } from './helpers/navigation';
 import { SPANISH_MARKS } from './helpers/english';
 import {
+  gate,
   homeBackend,
   openHome,
   serverError,
@@ -108,6 +109,16 @@ describe('Inicio en inglés', () => {
         "Add your first income or expense and you'll see your balance, your savings and how your month is going here.",
       ),
     ).toBeOnTheScreen();
+    expect(spanishLeft()).toBe(false);
+  });
+
+  it('CA-RF20-58 el esqueleto de la primera carga sale en inglés (D18)', async () => {
+    homeBackend(fetchMock, { transactions: () => gate(transactionsBody()).promise });
+    await openHome(MOBILE);
+
+    expect(await screen.findByText('Hi, Ana Prueba')).toBeOnTheScreen();
+    expect(await screen.findByLabelText('Loading your summary')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Cargando tu resumen')).toBeNull();
     expect(spanishLeft()).toBe(false);
   });
 

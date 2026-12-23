@@ -373,6 +373,8 @@ export const LOADING = {
   savings: 'Cargando tu ahorro',
   transactions: 'Cargando tus últimos movimientos',
 };
+/** El esqueleto de la primera carga, hasta que responden los movimientos (D18). */
+export const SUMMARY_LOADING = 'Cargando tu resumen';
 export const RETRY = {
   balance: 'Reintentar balance',
   income: 'Reintentar ingresos',
