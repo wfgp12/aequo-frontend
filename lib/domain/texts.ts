@@ -584,6 +584,7 @@ const DICTIONARY = {
   balance: { es: 'Balance', en: 'Balance' },
   incomeAndExpenses: { es: 'Ingresos y egresos', en: 'Income and expenses' },
   byCategory: { es: 'Por categoría', en: 'By category' },
+  variableExpenses: { es: 'Gastos variables', en: 'Variable expenses' },
   loadingComparison: { es: 'Cargando comparación de meses', en: 'Loading month comparison' },
   noExpensesThisMonth: { es: 'Sin gastos este mes.', en: 'No expenses this month.' },
   comparisonFailed: {

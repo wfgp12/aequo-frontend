@@ -29,6 +29,8 @@ type FrameProps = {
   action?: ReactNode;
   /** Escritorio (con `wide`): el panel lateral abierto, a la derecha de la lista. */
   panel?: ReactNode;
+  /** Escritorio (con `wide`): un segundo panel gris junto a la lista (por ejemplo, "Gastos variables"). */
+  aside?: ReactNode;
   children: ReactNode;
 };
 
@@ -69,7 +71,16 @@ export function ListState({ loadingLabel, loading, failure, onRetry, children }:
 }
 
 /** El marco de escritorio (≥ 768 px): cabecera en una fila, la lista en un panel gris y el panel lateral a la derecha. */
-function DesktopFrame({ title, subtitle, header, action, panel, section, children }: FrameProps) {
+function DesktopFrame({
+  title,
+  subtitle,
+  header,
+  action,
+  panel,
+  aside,
+  section,
+  children,
+}: FrameProps) {
   return (
     <View className="flex-1 bg-background px-5 pt-12">
       <ScrollView
@@ -89,7 +100,12 @@ function DesktopFrame({ title, subtitle, header, action, panel, section, childre
         </View>
 
         <View className="flex-row items-start gap-6">
-          <View className="max-w-[576px] flex-1 gap-3 rounded-xl bg-muted p-5">{children}</View>
+          <View
+            className={cn('flex-1 gap-3 rounded-xl bg-muted p-5', aside ? '' : 'max-w-[576px]')}
+          >
+            {children}
+          </View>
+          {aside ? <View className="flex-1 gap-3 rounded-xl bg-muted p-5">{aside}</View> : null}
           {panel ? (
             <View className="w-[360px]">
               <PanelContext.Provider value>{panel}</PanelContext.Provider>

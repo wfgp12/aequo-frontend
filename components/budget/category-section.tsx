@@ -49,13 +49,20 @@ type Props = {
   categories: BudgetSummary['categories'];
   totals: BudgetSummary['totals'];
   onEditLimits: () => void;
+  /** El título de la sección: "Por categoría" en móvil y "Gastos variables" en escritorio. */
+  title?: string;
 };
 
 /** Presupuestado frente a real por categoría, con los totales del mes y el paso a los límites. */
-export function CategorySection({ categories, totals, onEditLimits }: Props) {
+export function CategorySection({
+  categories,
+  totals,
+  onEditLimits,
+  title = t('byCategory'),
+}: Props) {
   return (
     <>
-      <SectionTitle>{t('byCategory')}</SectionTitle>
+      <SectionTitle>{title}</SectionTitle>
       {categories.length === 0 ? (
         <Text variant="muted" className="py-2 text-center">
           {t('noBudgetCategories')}
