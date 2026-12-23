@@ -9,8 +9,9 @@ import { inOrder, modals } from './helpers/recurring';
 // Escritorio de «Perfil»: dos columnas con los datos de la cuenta, la seguridad social y la zona de peligro
 // (criteria/10-perfil-escritorio.md, CA-RNF05-119 a 126, issue #120). El backend se simula en el borde de los
 // adaptadores, como en profile.test.tsx y profile-delete.test.tsx; el ancho de la ventana se cambia con
-// `Dimensions`. «Miembro desde» y «Movimientos registrados» solo salen si GET /users/me trae `createdAt` y
-// `transactionCount`. No se prueban medidas ni colores.
+// `Dimensions`. «Miembro desde» y «Movimientos registrados» solo salen si GET /users/me trae `memberSince` y
+// `transactionCount` (CAMBIA con el paquete #129: antes se pedía `createdAt`, que el backend nunca entrega).
+// No se prueban medidas ni colores.
 const mockCloseSession = jest.fn();
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn(), push: mockPush }) }));
@@ -25,9 +26,9 @@ const setWidth = (width: number) => {
 };
 
 const ana: User = { id: 'u1', name: 'Ana Prueba', email: 'ana@correo.com', photoUrl: null };
-// Los campos que el backend agrega después (su issue #108): el tipo `User` de hoy no los tiene
+// Los campos que el backend entrega en GET /users/me desde su issue #108 (`memberSince` y `transactionCount`)
 const withStats = (extra: Record<string, unknown>) => ({ ...ana, ...extra }) as User;
-const STATS = { createdAt: '2026-09-15T12:00:00.000Z', transactionCount: 128 };
+const STATS = { memberSince: '2026-09-15T12:00:00.000Z', transactionCount: 128 };
 
 const NOTE = 'Tu nombre y foto vienen de tu cuenta de Google.';
 const INTRO = 'Configura tus descuentos de ley para ver tu ingreso neto.';
@@ -103,7 +104,7 @@ describe('Perfil en escritorio: la pantalla', () => {
   });
 
   it.each([
-    ['solo la fecha de alta', { createdAt: STATS.createdAt }],
+    ['solo la fecha de alta', { memberSince: STATS.memberSince }],
     ['solo la cantidad de movimientos', { transactionCount: 128 }],
   ])('CA-RNF05-120 con %s no sale ninguna de las dos fichas', async (_case, extra) => {
     await show(withStats(extra));
@@ -117,6 +118,22 @@ describe('Perfil en escritorio: la pantalla', () => {
 
     expect(screen.getByText('Movimientos registrados')).toBeOnTheScreen();
     expect(screen.getByText('0')).toBeOnTheScreen();
+  });
+
+  it('CA-RNF05-127 el dato viejo `createdAt` no cuenta: sin `memberSince` no salen las fichas', async () => {
+    await show(withStats({ createdAt: STATS.memberSince, transactionCount: 128 }));
+
+    expect(screen.getByText('Inicio de sesión')).toBeOnTheScreen();
+    expect(screen.queryByText('Miembro desde')).toBeNull();
+    expect(screen.queryByText('Movimientos registrados')).toBeNull();
+  });
+
+  it('CA-RNF05-128 una fecha de alta que no se puede leer no muestra las fichas', async () => {
+    await show(withStats({ memberSince: 'no es una fecha', transactionCount: 128 }));
+
+    expect(screen.getByText('Inicio de sesión')).toBeOnTheScreen();
+    expect(screen.queryByText('Miembro desde')).toBeNull();
+    expect(screen.queryByText('Movimientos registrados')).toBeNull();
   });
 
   it('CA-RNF05-121 «Configurar» abre la seguridad social', async () => {
