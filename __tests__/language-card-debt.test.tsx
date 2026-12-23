@@ -114,7 +114,7 @@ describe('Mis tarjetas en inglés', () => {
     await screen.findByText('New card');
 
     for (const label of FIELDS) expect(theSheet().getByLabelText(label)).toBeOnTheScreen();
-    await fireEvent.changeText(screen.getByLabelText('Alias'), 'Nu');
+    await fireEvent.changeText(screen.getByLabelText('Nickname'), 'Nu');
     await fireEvent.changeText(screen.getByLabelText('Yearly rate'), '20');
     await fireEvent.changeText(screen.getByLabelText('Statement day (optional)'), '32');
     await fireEvent.press(button('Save card'));
