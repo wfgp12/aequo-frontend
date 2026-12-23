@@ -34,6 +34,8 @@ type Props = {
   onClose: () => void;
   /** Algo cambió en el servidor (se guardó, se eliminó o ya no existe): la lista debe volver a cargarse. */
   onChanged: () => void;
+  /** `sheet` es la hoja modal del móvil; `panel` es el panel lateral de escritorio. */
+  variant?: 'sheet' | 'panel';
 };
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -147,7 +149,7 @@ function MethodOptions({
  * Hoja "Editar movimiento" del wireframe de Figma: todos los campos a la vista, "Guardar cambios" que envía solo
  * lo que cambió, y "Eliminar movimiento", que siempre pide confirmar.
  */
-export function EditTransactionSheet({ item, onClose, onChanged }: Props) {
+export function EditTransactionSheet({ item, onClose, onChanged, variant = 'sheet' }: Props) {
   const [form, setForm] = useState<TransactionForm>(() => formFromTransaction(item));
   const [open, setOpen] = useState<Selector>(null);
   const [methodNotice, setMethodNotice] = useState<string | null>(null);
@@ -213,126 +215,135 @@ export function EditTransactionSheet({ item, onClose, onChanged }: Props) {
     }
   }
 
-  return (
-    <>
+  const header = (title: string) => (
+    <View className="flex-row items-center justify-between">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('close')}
+        onPress={onClose}
+        hitSlop={12}
+      >
+        <Text className="text-xl">✕</Text>
+      </Pressable>
+      <Text className="text-lg font-semibold">{title}</Text>
+      <View className="w-5" />
+    </View>
+  );
+
+  const content = (
+    <ScrollView keyboardShouldPersistTaps="handled">
+      <TypeSelector type={form.type} onChange={changeType} />
+
+      <Field label={t('amount')}>
+        <AmountField
+          value={form.value}
+          onChange={(value) => change({ value })}
+          className="h-12 rounded-lg border border-border bg-card px-3 text-base"
+        />
+      </Field>
+
+      <SelectorField
+        label={t('category')}
+        value={form.category ? categoryName(form.category) : ''}
+        open={open === 'category'}
+        onPress={() => toggle('category')}
+      >
+        <CategoryList
+          type={form.type}
+          selectedItem={form.category?.id}
+          onSelect={(category) => {
+            change({ category });
+            setError(null);
+            setOpen(null);
+          }}
+        />
+      </SelectorField>
+
+      <SelectorField
+        label={t('paymentMethod')}
+        value={PAYMENT_METHOD_LABEL[form.method]}
+        open={open === 'method'}
+        onPress={() => toggle('method')}
+      >
+        <MethodOptions type={form.type} notice={methodNotice} onSelect={selectMethod} />
+      </SelectorField>
+
+      <SelectorField
+        label={t('date')}
+        value={formatDdMmYyyy(form.date)}
+        open={open === 'date'}
+        onPress={() => toggle('date')}
+      >
+        <Calendar
+          value={form.date}
+          onSelect={(date) => {
+            change({ date });
+            setOpen(null);
+          }}
+        />
+      </SelectorField>
+
+      <Field label={t('description')}>
+        <TextInput
+          value={form.description}
+          onChangeText={(description) => change({ description })}
+          placeholder={t('addNote')}
+          placeholderTextColor="#757B81"
+          maxLength={MAX_DESCRIPTION}
+          accessibilityLabel={t('description')}
+          className="h-12 rounded-lg border border-border bg-card px-3 text-foreground"
+        />
+      </Field>
+
+      {error ? (
+        <Text variant="muted" role="alert" className="mt-4 text-center text-xs text-destructive">
+          {error}
+        </Text>
+      ) : null}
+
+      <Button
+        className="mt-4 h-[50px] w-full"
+        disabled={Number(form.value) <= 0 || saving}
+        onPress={() => {
+          void save();
+        }}
+      >
+        {saving ? <ActivityIndicator /> : <Text className="font-semibold">{t('saveChanges')}</Text>}
+      </Button>
+      <Button
+        variant="outline"
+        className="mt-3 h-[50px] w-full"
+        disabled={saving}
+        onPress={() => setConfirming(true)}
+      >
+        <Text className="font-semibold text-destructive">{t('deleteTransaction')}</Text>
+      </Button>
+    </ScrollView>
+  );
+
+  const panelOrSheet =
+    variant === 'panel' ? (
+      <View className="max-w-[420px] flex-1 rounded-xl border border-border bg-card px-5 pb-6 pt-4">
+        {header(t('transactionDetail'))}
+        {content}
+      </View>
+    ) : (
       <Modal transparent animationType="slide" onRequestClose={onClose}>
         <View className="flex-1 justify-end bg-black/50">
           <View
             accessibilityViewIsModal
             className="max-h-[720px] w-full max-w-[420px] self-center rounded-t-3xl bg-background px-5 pb-6 pt-4"
           >
-            <View className="flex-row items-center justify-between">
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('close')}
-                onPress={onClose}
-                hitSlop={12}
-              >
-                <Text className="text-xl">✕</Text>
-              </Pressable>
-              <Text className="text-lg font-semibold">{t('editTransaction')}</Text>
-              <View className="w-5" />
-            </View>
-
-            <ScrollView keyboardShouldPersistTaps="handled">
-              <TypeSelector type={form.type} onChange={changeType} />
-
-              <Field label={t('amount')}>
-                <AmountField
-                  value={form.value}
-                  onChange={(value) => change({ value })}
-                  className="h-12 rounded-lg border border-border bg-card px-3 text-base"
-                />
-              </Field>
-
-              <SelectorField
-                label={t('category')}
-                value={form.category ? categoryName(form.category) : ''}
-                open={open === 'category'}
-                onPress={() => toggle('category')}
-              >
-                <CategoryList
-                  type={form.type}
-                  selectedItem={form.category?.id}
-                  onSelect={(category) => {
-                    change({ category });
-                    setError(null);
-                    setOpen(null);
-                  }}
-                />
-              </SelectorField>
-
-              <SelectorField
-                label={t('paymentMethod')}
-                value={PAYMENT_METHOD_LABEL[form.method]}
-                open={open === 'method'}
-                onPress={() => toggle('method')}
-              >
-                <MethodOptions type={form.type} notice={methodNotice} onSelect={selectMethod} />
-              </SelectorField>
-
-              <SelectorField
-                label={t('date')}
-                value={formatDdMmYyyy(form.date)}
-                open={open === 'date'}
-                onPress={() => toggle('date')}
-              >
-                <Calendar
-                  value={form.date}
-                  onSelect={(date) => {
-                    change({ date });
-                    setOpen(null);
-                  }}
-                />
-              </SelectorField>
-
-              <Field label={t('description')}>
-                <TextInput
-                  value={form.description}
-                  onChangeText={(description) => change({ description })}
-                  placeholder={t('addNote')}
-                  placeholderTextColor="#757B81"
-                  maxLength={MAX_DESCRIPTION}
-                  accessibilityLabel={t('description')}
-                  className="h-12 rounded-lg border border-border bg-card px-3 text-foreground"
-                />
-              </Field>
-
-              {error ? (
-                <Text
-                  variant="muted"
-                  role="alert"
-                  className="mt-4 text-center text-xs text-destructive"
-                >
-                  {error}
-                </Text>
-              ) : null}
-
-              <Button
-                className="mt-4 h-[50px] w-full"
-                disabled={Number(form.value) <= 0 || saving}
-                onPress={() => {
-                  void save();
-                }}
-              >
-                {saving ? (
-                  <ActivityIndicator />
-                ) : (
-                  <Text className="font-semibold">{t('saveChanges')}</Text>
-                )}
-              </Button>
-              <Button
-                variant="outline"
-                className="mt-3 h-[50px] w-full"
-                disabled={saving}
-                onPress={() => setConfirming(true)}
-              >
-                <Text className="font-semibold text-destructive">{t('deleteTransaction')}</Text>
-              </Button>
-            </ScrollView>
+            {header(t('editTransaction'))}
+            {content}
           </View>
         </View>
       </Modal>
+    );
+
+  return (
+    <>
+      {panelOrSheet}
 
       {confirming ? (
         <DeleteTransactionDialog

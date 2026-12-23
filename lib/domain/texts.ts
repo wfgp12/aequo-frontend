@@ -485,6 +485,7 @@ const DICTIONARY = {
 
   // Editar y eliminar
   editTransaction: { es: 'Editar movimiento', en: 'Edit transaction' },
+  transactionDetail: { es: 'Detalle del movimiento', en: 'Transaction detail' },
   paymentMethod: { es: 'Método de pago', en: 'Payment method' },
   choose: { es: 'Elegir', en: 'Choose' },
   description: { es: 'Descripción (opcional)', en: 'Description (optional)' },
