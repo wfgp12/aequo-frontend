@@ -121,26 +121,47 @@ export function inSection(text: Matcher) {
     .filter((t) => (typeof text === 'string' ? t === text : text.test(t))).length;
 }
 
-type Instance = { props: Record<string, unknown>; parent: Instance | null };
+type Fiber = {
+  memoizedProps?: Record<string, unknown> | null;
+  return: Fiber | null;
+  type?: unknown;
+};
+type Instance = {
+  props: Record<string, unknown>;
+  parent: Instance | null;
+  unstable_fiber?: Fiber | null;
+};
+
+type Handler = (...a: unknown[]) => void;
+
+/** La acción de un elemento: la de sus props o, como hace `fireEvent`, la del componente que lo envuelve (un Pressable
+ * pone `onPress` en su propio componente, no en el elemento nativo) hasta llegar al siguiente elemento nativo. */
+function handlerOf(node: Instance, name: string): Handler | null {
+  if (typeof node.props[name] === 'function') return node.props[name] as Handler;
+  let fiber = node.unstable_fiber ?? null;
+  while (fiber?.memoizedProps) {
+    if (typeof fiber.memoizedProps[name] === 'function')
+      return fiber.memoizedProps[name] as Handler;
+    if (fiber.return === null || typeof fiber.return.type === 'string') return null;
+    fiber = fiber.return;
+  }
+  return null;
+}
 
 /**
  * Activa un control por su propia acción (`onPress` o `onChangeText`), como lo harían el teclado o un lector de
- * pantalla: busca la acción hacia arriba desde el elemento y la llama directo. A diferencia de `fireEvent.press`, no
- * respeta `disabled` ni `pointerEvents`, así que prueba que la pantalla se defiende sola.
+ * pantalla: busca la acción como `fireEvent` (hacia arriba desde el elemento, también en el componente que lo
+ * envuelve) y la llama directo. A diferencia de `fireEvent.press`, no respeta `disabled` ni `pointerEvents`, así que
+ * prueba que la pantalla se defiende sola. Si no encuentra la acción, falla en vez de pasar en vano.
  */
-export function activate(
-  target: Instance,
-  handler: 'onPress' | 'onChangeText',
-  ...args: unknown[]
-) {
+export function activate(target: Instance, name: 'onPress' | 'onChangeText', ...args: unknown[]) {
   let node: Instance | null = target;
-  while (node && typeof node.props[handler] !== 'function') node = node.parent;
-  if (!node) throw new Error(`El elemento no tiene ${handler}`);
-  const found = node;
+  let handler: Handler | null = null;
+  while (node && !(handler = handlerOf(node, name))) node = node.parent;
+  if (!handler) throw new Error(`El elemento no tiene ${name}`);
+  const run = handler;
   return act(async () => {
-    (found.props[handler] as (...a: unknown[]) => void)(
-      ...(args.length ? args : [{ nativeEvent: {} }]),
-    );
+    run(...(args.length ? args : [{ nativeEvent: {} }]));
   });
 }
 
