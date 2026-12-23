@@ -967,6 +967,9 @@ const DICTIONARY = {
   // Perfil
   profile: { es: 'Perfil', en: 'Profile' },
   loadingProfile: { es: 'Cargando tu perfil', en: 'Loading your profile' },
+  memberSince: { es: 'Miembro desde', en: 'Member since' },
+  transactionsRecorded: { es: 'Movimientos registrados', en: 'Transactions recorded' },
+  setUp: { es: 'Configurar', en: 'Set up' },
   profilePhoto: { es: 'Tu foto de perfil', en: 'Your profile photo' },
   profileLoadFailed: {
     es: 'No pudimos cargar tu perfil. Inténtalo de nuevo en unos minutos.',

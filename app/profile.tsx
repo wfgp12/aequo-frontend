@@ -1,37 +1,20 @@
 import { t } from '@/lib/domain/texts';
 import { DeleteAccountDialog } from '@/components/profile/delete-account-dialog';
-import { Button } from '@/components/ui/button';
-import { Text } from '@/components/ui/text';
+import { ProfileDesktop } from '@/components/profile/profile-desktop';
+import { ProfileMobile } from '@/components/profile/profile-mobile';
 import { ApiError } from '@/lib/api/client';
 import type { User } from '@/lib/api/auth';
 import { deleteAccount, getProfile } from '@/lib/api/users';
 import { changeErrorMessage, failureMessage } from '@/lib/domain/errors';
+import { isDesktop } from '@/lib/domain/navigation';
 import { useSession } from '@/lib/session/session';
-import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, View } from 'react-native';
+import { useWindowDimensions } from 'react-native';
 
-function Photo({ user }: { user: User }) {
-  if (user.photoUrl) {
-    return (
-      <Image
-        source={{ uri: user.photoUrl }}
-        accessibilityLabel={t('profilePhoto')}
-        className="size-[72px] rounded-full bg-muted"
-      />
-    );
-  }
-  return (
-    <View className="size-[72px] items-center justify-center rounded-full bg-muted">
-      <Text className="text-2xl font-semibold">{user.name.charAt(0).toUpperCase()}</Text>
-    </View>
-  );
-}
-
-// Wireframe "Perfil" de Figma. Quedan fuera por ahora "Miembro desde" y "Movimientos registrados" (el backend aún
-// no los entrega), "Seguridad social" (otro módulo) y la zona de peligro (eliminar cuenta es el paquete 1.3.4).
+// Wireframe "Perfil" de Figma. En escritorio (dos columnas) "Miembro desde" y "Movimientos registrados" salen solo
+// cuando el backend los entrega (su issue #108); la seguridad social es otra pantalla y se abre desde su tarjeta.
 export default function Profile() {
-  const router = useRouter();
+  const desktop = isDesktop(useWindowDimensions().width);
   const { signOut } = useSession();
   const [user, setUser] = useState<User | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -90,89 +73,30 @@ export default function Profile() {
     }
   }
 
+  const ProfileView = desktop ? ProfileDesktop : ProfileMobile;
+
   return (
-    <View className="flex-1 bg-background px-5 pt-12">
-      <View className="flex-row items-center gap-3">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('goBack')}
-          onPress={() => router.back()}
-          className="min-h-11 min-w-11 items-center justify-center"
-        >
-          <Text className="text-2xl">‹</Text>
-        </Pressable>
-        <Text variant="large">{t('profile')}</Text>
-      </View>
-
-      {loading ? (
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator accessibilityLabel={t('loadingProfile')} />
-        </View>
-      ) : error || !user ? (
-        <View className="flex-1 items-center justify-center gap-4">
-          <Text variant="muted" role="alert" className="text-center">
-            {error}
-          </Text>
-          <Button variant="outline" onPress={retry}>
-            <Text>{t('retry')}</Text>
-          </Button>
-        </View>
-      ) : (
-        <View className="mt-8 w-full max-w-[360px] items-center self-center">
-          <Photo user={user} />
-          <Text variant="large" className="mt-4">
-            {user.name}
-          </Text>
-          <Text variant="muted" className="mt-1">
-            {user.email}
-          </Text>
-
-          <View className="mt-8 w-full rounded-xl border border-border bg-card px-4 py-3">
-            <View className="flex-row items-center justify-between">
-              <Text variant="muted">{t('signInMethod')}</Text>
-              <Text className="font-semibold">Google</Text>
-            </View>
-          </View>
-          <Text variant="muted" className="mt-3 w-full text-xs">
-            {t('googleAccountNote')}
-          </Text>
-
-          <Button
-            variant="outline"
-            className="mt-10 h-[50px] w-full"
-            onPress={() => {
-              void signOut();
+    <ProfileView
+      user={user}
+      loading={loading}
+      error={error}
+      onRetry={retry}
+      onSignOut={() => {
+        void signOut();
+      }}
+      onDelete={() => setDialogOpen(true)}
+      dialog={
+        dialogOpen ? (
+          <DeleteAccountDialog
+            deleting={deleting}
+            error={deleteError}
+            onCancel={closeDialog}
+            onConfirm={() => {
+              void confirmDelete();
             }}
-          >
-            <Text className="font-semibold">{t('signOut')}</Text>
-          </Button>
-
-          <View className="mt-12 w-full">
-            <Text className="text-xs font-semibold">{t('dangerZone')}</Text>
-            <Text variant="muted" className="mt-1 text-xs">
-              {t('dangerZoneNote')}
-            </Text>
-            <Button
-              variant="outline"
-              className="mt-3 h-[50px] w-full"
-              onPress={() => setDialogOpen(true)}
-            >
-              <Text className="font-semibold">{t('deleteMyAccount')}</Text>
-            </Button>
-          </View>
-        </View>
-      )}
-
-      {dialogOpen ? (
-        <DeleteAccountDialog
-          deleting={deleting}
-          error={deleteError}
-          onCancel={closeDialog}
-          onConfirm={() => {
-            void confirmDelete();
-          }}
-        />
-      ) : null}
-    </View>
+          />
+        ) : null
+      }
+    />
   );
 }
