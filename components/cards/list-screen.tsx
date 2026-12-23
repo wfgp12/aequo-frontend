@@ -1,6 +1,7 @@
 import { BackArrow } from '@/components/common/back-arrow';
 import { isDesktop, type SectionPath } from '@/lib/domain/navigation';
 import { t } from '@/lib/domain/texts';
+import { PanelContext } from '@/components/cards/form-sheet';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { LoadFailure } from '@/lib/hooks/use-remote-list';
@@ -89,7 +90,11 @@ function DesktopFrame({ title, subtitle, header, action, panel, section, childre
 
         <View className="flex-row items-start gap-6">
           <View className="max-w-[576px] flex-1 gap-3 rounded-xl bg-muted p-5">{children}</View>
-          {panel ? <View className="w-[360px]">{panel}</View> : null}
+          {panel ? (
+            <View className="w-[360px]">
+              <PanelContext.Provider value>{panel}</PanelContext.Provider>
+            </View>
+          ) : null}
         </View>
       </ScrollView>
     </View>
