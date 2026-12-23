@@ -767,7 +767,7 @@ describe('Reportes: la vista del reporte', () => {
 
     expect(screen.queryByText(/método de pago/i)).toBeNull();
     expect(screen.queryByText(/Presupuesto del mes/i)).toBeNull();
-    expect(screen.queryByText(/Deuda total/i)).toBeNull();
+    // CAMBIA con #134: ya no se exige que falte «Deuda total»; la tarjeta existe (CA-RF48-G15, reports-debt.test.tsx)
     expect(screen.queryByText(/próximamente|pronto/i)).toBeNull();
   });
 

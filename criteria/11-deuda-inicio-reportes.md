@@ -32,6 +32,7 @@ Hoy el Inicio muestra «Deuda pendiente» con dos enlaces y sin montos (CA-RF20-
 
 | Criterio vigente | Qué cambia |
 |---|---|
+| CA-RF20-03 «no dibuja las tarjetas que aún no existen» (`reports-screen.test.tsx`) | Se quita solo la exigencia de que Reportes no muestre «Deuda total»: la tarjeta existe (CA-RF48-G15). «Método de pago», «Presupuesto del mes» y «próximamente» siguen sin verse. |
 | CA-RF20-58 «el modo Mes sale en inglés» (`home-english.test.tsx`) | «Cards» y «Loans» salen dos veces (cifra y acceso), no una. |
 | CA-RF20-20 «Deuda pendiente muestra solo los accesos, sin montos ni consultas» (`home-layout.test.tsx`) | Ahora la tarjeta muestra el total, «Tarjetas $ …», «Préstamos $ …» y la nota (CA-RF48-G05), y el Inicio pide `GET /debt-summary` (nunca `/cards` ni `/debts`). Los enlaces y su destino no cambian. |
 | CA-RF20-12 «el Inicio no pide nada que no sea de sus cinco consultas» (`home-states.test.tsx`) | La lista de rutas conocidas suma `/debt-summary`. |
@@ -80,9 +81,9 @@ Hoy el Inicio muestra «Deuda pendiente» con dos enlaces y sin montos (CA-RF20-
 
 ### CA-RF48-G07 — El total es el del backend, no una suma
 
-- **Dado** que el backend responde `cards: 1000000.4`, `loans: 2000000.4` y `total: 3000005` (que no coincide con la suma de las otras dos, ni siquiera redondeadas: 1.000.000 + 2.000.000 = 3.000.000)
+- **Dado** que el backend responde `cards: 1000000.4`, `loans: 2000000.4` y `total: 3000005` en el Inicio (en Reportes, `1100000.4`, `2100000.4` y `3200005`, para no chocar con «$ 3.000.000» de los indicadores); en ambos casos el total no coincide con la suma de las otras dos, ni siquiera redondeadas (1.000.000 + 2.000.000 = 3.000.000)
 - **Cuando** el usuario mira la tarjeta
-- **Entonces** el total es «$ 3.000.005» (nunca «$ 3.000.000»), «Tarjetas» es «$ 1.000.000» y «Préstamos» es «$ 2.000.000» (cada cifra redondeada sola al mostrar).
+- **Entonces** el total es «$ 3.000.005» (nunca «$ 3.000.000»; en Reportes «$ 3.200.005», nunca «$ 3.200.000»), «Tarjetas» es «$ 1.000.000» y «Préstamos» es «$ 2.000.000» (en Reportes «$ 1.100.000» y «$ 2.100.000») (cada cifra redondeada sola al mostrar).
 
 ### CA-RF48-G08 — Se pide una vez, y cambiar de mes no la vuelve a pedir
 

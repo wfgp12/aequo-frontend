@@ -193,13 +193,13 @@ describe.each([
   });
 
   it('CA-RF48-G15 el total es el del backend, no una suma: cada cifra se redondea sola', async () => {
-    debtMock.mockResolvedValue({ cards: 1000000.4, loans: 2000000.4, total: 3000005 });
+    debtMock.mockResolvedValue({ cards: 1100000.4, loans: 2100000.4, total: 3200005 });
     await show();
 
-    expect(await screen.findByLabelText('Total, $ 3.000.005')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Tarjetas, $ 1.000.000')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Préstamos, $ 2.000.000')).toBeOnTheScreen();
-    expect(screen.queryByText('$ 3.000.000')).toBeNull();
+    expect(await screen.findByLabelText('Total, $ 3.200.005')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Tarjetas, $ 1.100.000')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Préstamos, $ 2.100.000')).toBeOnTheScreen();
+    expect(screen.queryByText('$ 3.200.000')).toBeNull();
   });
 
   it('CA-RF48-G15 se pide una sola vez y sin parámetros', async () => {
