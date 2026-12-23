@@ -157,7 +157,9 @@ describe('Movimientos en escritorio: lista y panel de detalle', () => {
     expect(fieldValue().props.value).toBe('$ 45.000');
     expect(screen.getByLabelText(/^Categoría/)).toBeOnTheScreen();
     expect(screen.getByText('Alimentación')).toBeOnTheScreen();
-    expect(screen.getByText('Tarjeta débito')).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Método de pago, Tarjeta débito' }),
+    ).toBeOnTheScreen();
     expect(screen.getByText('17/09/2026')).toBeOnTheScreen();
     expect(screen.getByLabelText(/^(Descripción \(opcional\)|Nota)$/).props.value).toBe('Almuerzo');
     expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeOnTheScreen();
@@ -176,8 +178,9 @@ describe('Movimientos en escritorio: lista y panel de detalle', () => {
     await fireEvent.press(screen.getByText('Transporte'));
 
     await waitFor(() => expect(fieldValue().props.value).toBe('$ 12.000'));
-    expect(screen.getByText('Efectivo')).toBeOnTheScreen();
-    expect(screen.queryByText('Tarjeta débito')).toBeNull();
+    // En escritorio la lista sigue a la vista (la fila «Transporte» también dice «Efectivo»): se mira el campo del panel
+    expect(screen.getByRole('button', { name: 'Método de pago, Efectivo' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Método de pago, Tarjeta débito' })).toBeNull();
     expect(screen.getAllByText('Detalle del movimiento')).toHaveLength(1);
   });
 
