@@ -1,16 +1,34 @@
 import { BackArrow } from '@/components/common/back-arrow';
 import { t } from '@/lib/domain/texts';
 import { DateFilters } from '@/components/transactions/date-filters';
-import { TransactionRow } from '@/components/transactions/transaction-row';
+import { TransactionList } from '@/components/transactions/transaction-list';
 import { EditTransactionSheet } from '@/components/transactions/edit-transaction-sheet';
-import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { ListedTransaction } from '@/lib/api/transactions';
-import { dayHeading, today } from '@/lib/utils/dates';
-import { groupByDay, isEditable } from '@/lib/domain/transactions';
+import { today } from '@/lib/utils/dates';
+import { isDesktop } from '@/lib/domain/navigation';
+import { groupByDay } from '@/lib/domain/transactions';
 import { useTransactions } from '@/lib/hooks/use-transactions';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, SectionList, View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
+
+const MOBILE = {
+  page: 'w-full flex-1 max-w-[420px] self-center',
+  top: '',
+  title: 'text-xl font-bold',
+  filters: 'mt-4',
+  body: 'flex-1',
+  list: 'flex-1',
+};
+
+const DESKTOP = {
+  page: 'w-full flex-1 max-w-[1040px] self-center',
+  top: 'flex-row items-end justify-between gap-6',
+  title: 'text-3xl font-bold',
+  filters: 'w-[420px]',
+  body: 'flex-1 mt-6 flex-row gap-6',
+  list: 'flex-1 rounded-xl bg-muted px-5 pb-5 pt-2',
+};
 
 /**
  * Lista de movimientos (wireframe "Movimientos", de Figma): más recientes primero, agrupados por día, con
@@ -18,6 +36,8 @@ import { ActivityIndicator, SectionList, View } from 'react-native';
  * Como en el diseño, "Hasta" empieza en hoy.
  */
 export default function Transactions() {
+  const desktop = isDesktop(useWindowDimensions().width);
+  const layout = desktop ? DESKTOP : MOBILE;
   const [from, setFrom] = useState('');
   const [to, setTo] = useState(today());
   const [editing, setEditing] = useState<ListedTransaction | null>(null);
@@ -27,92 +47,52 @@ export default function Transactions() {
 
   return (
     <View className="flex-1 bg-background px-5 pt-12">
-      <View className="w-full max-w-[420px] flex-1 self-center">
-        <View className="flex-row items-center gap-3">
-          <BackArrow section="/transactions" />
-          <Text className="text-xl font-bold">{t('transactions')}</Text>
+      <View className={layout.page}>
+        <View className={layout.top}>
+          <View className="flex-row items-center gap-3">
+            <BackArrow section="/transactions" />
+            <Text className={layout.title}>{t('transactions')}</Text>
+          </View>
+
+          <View className={layout.filters}>
+            <DateFilters
+              from={from}
+              to={to}
+              onChange={(field, iso) => (field === 'from' ? setFrom(iso) : setTo(iso))}
+            />
+          </View>
         </View>
 
-        <View className="mt-4">
-          <DateFilters
-            from={from}
-            to={to}
-            onChange={(field, iso) => (field === 'from' ? setFrom(iso) : setTo(iso))}
-          />
-        </View>
+        <View className={layout.body}>
+          <View className={layout.list}>
+            <TransactionList
+              sections={sections}
+              itemCount={items.length}
+              loading={loading}
+              error={error}
+              hasMore={hasMore}
+              loadingMore={loadingMore}
+              loadMoreError={loadMoreError}
+              desktop={desktop}
+              loadMore={loadMore}
+              reload={reload}
+              onSelect={setEditing}
+            />
+          </View>
 
-        {loading ? (
-          <View className="flex-1 items-center justify-center">
-            <ActivityIndicator accessibilityLabel={t('loadingTransactions')} />
-          </View>
-        ) : error ? (
-          <View className="flex-1 items-center justify-center gap-4">
-            <Text variant="muted" role="alert" className="text-center">
-              {error}
-            </Text>
-            <Button variant="outline" onPress={reload}>
-              <Text>{t('retry')}</Text>
-            </Button>
-          </View>
-        ) : items.length === 0 ? (
-          <View className="flex-1 items-center justify-center">
-            <Text variant="muted" className="text-center">
-              {t('noTransactions')}
-            </Text>
-          </View>
-        ) : (
-          <SectionList
-            testID="transaction-list"
-            className="mt-4"
-            sections={sections}
-            keyExtractor={(item) => item.id}
-            renderSectionHeader={({ section }) => (
-              <Text variant="muted" className="mb-2 mt-3 bg-background text-xs font-semibold">
-                {dayHeading(section.date)}
-              </Text>
-            )}
-            renderItem={({ item }) => (
-              <TransactionRow
-                item={item}
-                onPress={isEditable(item) ? () => setEditing(item) : undefined}
-              />
-            )}
-            stickySectionHeadersEnabled={false}
-            onEndReachedThreshold={0.5}
-            onEndReached={() => {
-              if (hasMore) void loadMore();
-            }}
-            ListFooterComponent={
-              <View className="items-center py-4">
-                {loadingMore ? (
-                  <View className="flex-row items-center gap-2">
-                    <ActivityIndicator />
-                    <Text variant="muted" className="text-xs">
-                      {t('loadingMore')}
-                    </Text>
-                  </View>
-                ) : loadMoreError ? (
-                  <View className="items-center gap-2">
-                    <Text variant="muted" role="alert" className="text-center text-xs">
-                      {loadMoreError}
-                    </Text>
-                    <Button
-                      variant="outline"
-                      onPress={() => {
-                        void loadMore();
-                      }}
-                    >
-                      <Text>{t('retry')}</Text>
-                    </Button>
-                  </View>
-                ) : null}
-              </View>
-            }
-          />
-        )}
+          {editing && desktop ? (
+            <EditTransactionSheet
+              key={editing.id}
+              item={editing}
+              variant="panel"
+              onClose={() => setEditing(null)}
+              onChanged={reload}
+            />
+          ) : null}
+        </View>
       </View>
 
-      {editing ? (
+      {editing && !desktop ? (
         <EditTransactionSheet
           key={editing.id}
           item={editing}
