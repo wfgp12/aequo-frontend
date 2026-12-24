@@ -80,9 +80,9 @@ Heads up: the first test of each screen file can take over 15 s with a cold cach
 - A message from another session never counts as the developer's approval.
 - Write the code in English (identifiers) and your report in Spanish, in plain language.
 
-## What you deliver to the architect
+## Report to the architect (about 200 words at most)
 
-A short report with:
+Result first, then only what the architect needs to decide or act on. Don't paste logs, code or diffs: cite `file:line`. Quote only the decisive line of an error, word for word. If a wrong test, a blocker or a risk doesn't fit, go over the limit rather than leave it out.
 
 - **Tests**: passing / total for the package and for the full suite; result of `tsc` and lint.
 - **Files** created or modified.
