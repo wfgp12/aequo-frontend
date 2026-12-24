@@ -29,6 +29,9 @@ function restore(form: string | null, send: string | null) {
   };
 }
 
+// Una misma clave puede llevar varios envíos: solo la respuesta del último toca el borrador
+const latestSend = new Map<string, symbol>();
+
 /**
  * Envía con la clave guardada ANTES de enviar. La respuesta puede llegar cuando la pantalla ya no está: solo toca el
  * borrador si el envío que guarda sigue siendo este.
@@ -43,18 +46,22 @@ async function send<R>(
   const text = JSON.stringify(request);
   // Si el envío recuperado se confirmó con el formulario ya reabierto, su clave evita crear otro igual
   const previous = decodeAttempt(store.peek('send')) ?? recovered;
-  const attempt = nextAttempt(previous, text, 'purchase' in request, Date.now(), randomUUID);
-  const isCurrent = () => decodeAttempt(store.peek('send'))?.key === attempt.key;
+  const cardId = 'purchase' in request ? request.cardId : undefined;
+  const attempt = nextAttempt(previous, text, cardId, Date.now(), randomUUID);
+  const mine = Symbol();
+  latestSend.set(attempt.key, mine);
+  const isCurrent = () =>
+    latestSend.get(attempt.key) === mine && decodeAttempt(store.peek('send'))?.key === attempt.key;
   await store.write('send', JSON.stringify(attempt));
   try {
     const result = await submit(attempt.key);
     if (isCurrent()) {
-      // Si después se escribió otra cosa, ese borrador nuevo se conserva
+      // Si después se escribió otra cosa, se conserva, y con ella la clave: enviarla con otra crearía uno sin avisar
       const form = decodeForm(store.peek('form'), attempt);
-      if (form && JSON.stringify(requestFor(type, form.data)) === text) {
+      if (!form || JSON.stringify(requestFor(type, form.data)) === text) {
         void store.write('form', null);
+        void store.write('send', null);
       }
-      void store.write('send', null);
     }
     return result;
   } catch (e) {
@@ -82,15 +89,22 @@ export function useDraft(type: TransactionType) {
     };
   }, [store, userId]);
 
+  /** El envío guardado del que no se sabe el final. */
+  const pendingDoubt = () => {
+    const attempt = decodeAttempt(store.peek('send'));
+    return attempt?.unconfirmed ? attempt : null;
+  };
+
   return {
     store,
     restored,
     send: <R>(request: SaveRequest, submit: (key: string) => Promise<R>) =>
       send(store, type, request, submit, restored?.attempt ?? null),
+    pendingDoubt,
     /** El envío sin confirmar cuya clave ya caducó: hay que avisar antes de volver a enviar. */
     expiredDoubt: () => {
-      const attempt = decodeAttempt(store.peek('send'));
-      return attempt?.unconfirmed && isKeyExpired(attempt.firstSentAt, Date.now()) ? attempt : null;
+      const attempt = pendingDoubt();
+      return attempt && isKeyExpired(attempt.firstSentAt, Date.now()) ? attempt : null;
     },
     discard: () => discardDraft(store),
   };
@@ -104,6 +118,8 @@ export function useDraftWriter(
   data: TransactionData,
   done: Step[],
   firstDate: string,
+  /** El envío sin confirmar con el que se recuperó el borrador. */
+  doubt: Attempt | null,
 ) {
   const keep = hasInput(data, firstDate) || Boolean(decodeAttempt(store.peek('send'))?.unconfirmed);
   const text = keep ? encodeForm(data, done, firstDate) : null;
@@ -114,7 +130,9 @@ export function useDraftWriter(
     if (text === written.current) return;
     written.current = text;
     void store.write('form', text);
-  }, [store, text]);
+    // El envío anterior pudo confirmarse con esto ya reabierto: lo que se cambie ahora conserva su clave y su aviso
+    if (text && doubt && !store.peek('send')) void store.write('send', JSON.stringify(doubt));
+  }, [store, text, doubt]);
 
   return keep;
 }

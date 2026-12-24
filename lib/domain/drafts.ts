@@ -5,6 +5,7 @@ import type { NewTransaction } from '@/lib/api/transactions';
 import type { CardChoice } from '@/lib/domain/cards';
 import { isKeyReused } from '@/lib/domain/errors';
 import type { PaymentMethodOption } from '@/lib/domain/payment-methods';
+import { t } from '@/lib/domain/texts';
 import { today } from '@/lib/utils/dates';
 
 // El borrador del registro: lo escrito y no guardado, y el envío del que todavía no se sabe el final.
@@ -28,9 +29,17 @@ export type Attempt = {
   firstSentAt: number;
   /** Puede que ya se haya guardado. */
   unconfirmed: boolean;
+  /** La duda es de una clave anterior: con esta el backend no tiene nada guardado. */
+  otherKeyDoubt?: boolean;
   /** Fue una compra con tarjeta: cambia dónde se manda a revisar. */
   purchase: boolean;
+  /** La tarjeta de esa compra. */
+  cardId?: string;
 };
+
+/** El aviso de que puede estar guardado. */
+export const doubtText = ({ purchase }: Attempt) =>
+  t(purchase ? 'maybeSavedPurchase' : 'maybeSavedTransaction');
 
 // El backend recuerda la clave 24 horas: se deja de reutilizar una hora antes
 const KEY_LIFETIME_MS = 23 * 3600_000;
@@ -42,23 +51,32 @@ export const isKeyExpired = (firstSentAt: number, now: number) =>
 export const isUnconfirmedFailure = (e: unknown) =>
   !(e instanceof ApiError) || e.status >= 500 || e.status === 409 || isKeyReused(e);
 
-/** La clave se conserva mientras se envíe lo mismo y no haya caducado, contando desde el primer envío. */
+/**
+ * La clave se conserva, contando desde el primer envío hasta que caduca, mientras se envíe lo mismo o el backend pueda
+ * tenerla guardada: cambiar un dato no puede crear un segundo registro sin avisar.
+ */
 export function nextAttempt(
   previous: Attempt | null,
   request: string,
-  purchase: boolean,
+  cardId: string | undefined,
   now: number,
   newKey: () => string,
 ): Attempt {
-  const reused =
-    previous?.request === request && !isKeyExpired(previous.firstSentAt, now) ? previous : null;
+  const alive =
+    previous && previous.request !== null && !isKeyExpired(previous.firstSentAt, now)
+      ? previous
+      : null;
+  // Puede estar ocupada: lo que hay que revisar es su primer envío
+  const held = alive?.unconfirmed && !alive.otherKeyDoubt ? alive : null;
+  const reused = held ?? (alive?.request === request ? alive : null);
   // Mientras está en camino cuenta como sin confirmar: la app puede recargarse antes de la respuesta
   return {
     key: reused?.key ?? newKey(),
     request,
     firstSentAt: reused?.firstSentAt ?? now,
     unconfirmed: true,
-    purchase,
+    purchase: held ? held.purchase : cardId !== undefined,
+    cardId: held ? held.cardId : cardId,
   };
 }
 
@@ -66,11 +84,17 @@ export function nextAttempt(
 export function failedAttempt(attempt: Attempt, previous: Attempt | null, e: unknown): Attempt {
   const unconfirmed = isUnconfirmedFailure(e);
   const doubtful = previous?.unconfirmed ? previous : null;
+  // Tras un rechazo claro el aviso sigue hablando del envío dudoso
+  const inherited = unconfirmed ? null : doubtful;
+  const { purchase, cardId } = inherited ?? attempt;
   return {
     ...attempt,
     request: isKeyReused(e) ? null : attempt.request,
     unconfirmed: unconfirmed || doubtful !== null,
-    purchase: !unconfirmed && doubtful ? doubtful.purchase : attempt.purchase,
+    otherKeyDoubt:
+      inherited !== null && (inherited.key !== attempt.key || Boolean(inherited.otherKeyDoubt)),
+    purchase,
+    cardId,
   };
 }
 
@@ -157,7 +181,7 @@ function parse<T>(text: string | null): T | null {
 export function decodeForm(text: string | null, attempt: Attempt | null) {
   const form = parse<{ data?: TransactionData; isToday?: boolean; done?: Step[] }>(text);
   if (!form?.data?.choice || !Array.isArray(form.done)) return null;
-  // Con un envío sin confirmar se conserva la fecha enviada: cambiarla daría otra clave y duplicaría
+  // Con un envío sin confirmar se conserva la fecha enviada: reintentar sin cambios es el mismo envío
   const date = form.isToday && !attempt?.unconfirmed ? today() : form.data.date;
   return { data: { ...form.data, date }, done: form.done };
 }

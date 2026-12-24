@@ -16,7 +16,13 @@ import type { TransactionType } from '@/lib/api/categories';
 import { createPurchase, type CreditPurchase } from '@/lib/api/cards';
 import { createTransaction } from '@/lib/api/transactions';
 import { formatPesos } from '@/lib/utils/money';
-import { isCase, changeErrorMessage, inProgressText, hasCode } from '@/lib/domain/errors';
+import {
+  isCase,
+  isKeyReused,
+  changeErrorMessage,
+  inProgressText,
+  hasCode,
+} from '@/lib/domain/errors';
 import { today } from '@/lib/utils/dates';
 import { PAYMENT_METHOD_LABEL } from '@/lib/domain/transactions';
 import {
@@ -26,7 +32,13 @@ import {
   INSTALLMENT_NOTE,
   type CardChoice,
 } from '@/lib/domain/cards';
-import { requestFor, resumeStep, type Step, type TransactionData } from '@/lib/domain/drafts';
+import {
+  doubtText,
+  requestFor,
+  resumeStep,
+  type Step,
+  type TransactionData,
+} from '@/lib/domain/drafts';
 import { useDraft, useDraftWriter, type Draft } from '@/lib/hooks/use-draft';
 import { useInstallmentPreview } from '@/lib/hooks/use-installment-preview';
 import { useLeaveGuard } from '@/lib/hooks/use-leave-guard';
@@ -155,7 +167,7 @@ function Register({ type, desktop, onAgain, onClose, draft, restored }: Register
       },
   );
   const { step, done, editing, goTo, forward, back, edit } = useSteps(data, setData, restored.done);
-  const unsaved = useDraftWriter(draft.store, data, done, firstDate);
+  const unsaved = useDraftWriter(draft.store, data, done, firstDate, restored.doubt);
   // El envío que puede haberse guardado ya: se avisa al recuperarlo o al caducar su clave
   const [doubt, setDoubt] = useState(restored.doubt);
   const estimate = useSummaryEstimate(data, !desktop && step === 'note');
@@ -208,6 +220,17 @@ function Register({ type, desktop, onAgain, onClose, draft, restored }: Register
     };
   }
 
+  // Con la clave ocupada no se sabe si ya se guardó: en vez de un error se avisa
+  function withDoubtNotice(describeFailure: (e: unknown) => string) {
+    return (e: unknown) => {
+      const stored = isKeyReused(e) ? draft.pendingDoubt() : null;
+      if (!stored) return describeFailure(e);
+      setDoubt(stored);
+      // Con el aviso ya a la vista nada cambiaría: se repite junto a «Guardar»
+      return doubt ? doubtText(stored) : null;
+    };
+  }
+
   async function saveRecord() {
     const request = requestFor(type, data);
     if (!request) return;
@@ -233,8 +256,10 @@ function Register({ type, desktop, onAgain, onClose, draft, restored }: Register
           await createTransaction(request.transaction, key);
           return { purchase: null, sent };
         }),
-      withFormRecovery(
-        'purchase' in request ? (e) => savePurchaseErrorMessage(e, 'compra') : errorMessage,
+      withDoubtNotice(
+        withFormRecovery(
+          'purchase' in request ? (e) => savePurchaseErrorMessage(e, 'compra') : errorMessage,
+        ),
       ),
     );
   }
@@ -284,6 +309,7 @@ function Register({ type, desktop, onAgain, onClose, draft, restored }: Register
         }
         step={STEP_NUMBER[step]}
         onClose={guard.requestClose}
+        disabled={saving}
       />
       {notice}
       {STEPS[step]({
