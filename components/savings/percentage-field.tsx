@@ -1,7 +1,8 @@
+import { Input } from '@/components/ui/input';
 import { t } from '@/lib/domain/texts';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils/utils';
-import { TextInput, View } from 'react-native';
+import { View } from 'react-native';
 
 /** Deja solo dígitos y un separador decimal (coma o punto, se muestra siempre coma) con hasta 2 decimales. */
 export function normalizePercentage(text: string) {
@@ -32,11 +33,10 @@ export function PercentageField({
 }: Props) {
   return (
     <View className={cn('flex-row items-center gap-2', className)}>
-      <TextInput
+      <Input
         value={value}
         onChangeText={(t) => onChange(normalizePercentage(t))}
         placeholder="0"
-        placeholderTextColor="#757B81"
         keyboardType="decimal-pad"
         accessibilityLabel={label}
         className="flex-1 text-foreground outline-none"

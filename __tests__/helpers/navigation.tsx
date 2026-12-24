@@ -77,10 +77,16 @@ export function resetApp() {
   setWidth(MOBILE);
 }
 
-export function saveSession(as: TestUser = user, validForMs = 60_000) {
+/** Con `test` la sesión guardada es la de prueba (la que abre «Entrar con sesión de prueba»): lleva `test: true`. */
+export function saveSession(as: TestUser = user, validForMs = 60_000, test = false) {
   store.set(
     'session',
-    JSON.stringify({ accessToken: 'jwt-guardado', user: as, expiresAt: Date.now() + validForMs }),
+    JSON.stringify({
+      accessToken: 'jwt-guardado',
+      user: as,
+      expiresAt: Date.now() + validForMs,
+      ...(test ? { test: true } : {}),
+    }),
   );
 }
 
@@ -92,15 +98,21 @@ export const route = {
   params: () => current!.getSearchParams(),
 };
 
-type Options = { width?: number; signedIn?: boolean; as?: TestUser; validForMs?: number };
+type Options = {
+  width?: number;
+  signedIn?: boolean;
+  as?: TestUser;
+  validForMs?: number;
+  test?: boolean;
+};
 
 /** Abre la app real en `url`, con el ancho dado y (por defecto) con la sesión de Ana Prueba activa. */
 export async function openApp(
   url = '/',
-  { width = MOBILE, signedIn = true, as = user, validForMs }: Options = {},
+  { width = MOBILE, signedIn = true, as = user, validForMs, test }: Options = {},
 ) {
   setWidth(width);
-  if (signedIn) saveSession(as, validForMs);
+  if (signedIn) saveSession(as, validForMs, test);
   // Desde Expo SDK 58 `renderRouter` devuelve una promesa: los métodos de ruta (`getPathname`, ...) cuelgan de su resultado
   current = await renderRouter('app', { initialUrl: url });
   return current;

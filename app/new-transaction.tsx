@@ -1,3 +1,4 @@
+import { KeyboardAvoider } from '@/components/common/keyboard-avoider';
 import { TransactionFlow } from '@/components/register/transaction-flow';
 import { isDesktop } from '@/lib/domain/navigation';
 import { cn } from '@/lib/utils/utils';
@@ -25,12 +26,14 @@ export default function NewTransaction() {
 
   return (
     <View className="flex-1 bg-background px-5 pb-6 pt-12">
-      <View
-        className={cn('w-full flex-1 self-center', desktop ? 'max-w-[1040px]' : 'max-w-[420px]')}
-      >
-        {/* Con `key` al cambiar de tipo (replace a la misma ruta) el formulario empieza de cero */}
-        <TransactionFlow key={type} type={type} desktop={desktop} onClose={close} />
-      </View>
+      <KeyboardAvoider>
+        <View
+          className={cn('w-full flex-1 self-center', desktop ? 'max-w-[1040px]' : 'max-w-[420px]')}
+        >
+          {/* Con `key` al cambiar de tipo (replace a la misma ruta) el formulario empieza de cero */}
+          <TransactionFlow key={type} type={type} desktop={desktop} onClose={close} />
+        </View>
+      </KeyboardAvoider>
     </View>
   );
 }

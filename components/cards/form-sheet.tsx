@@ -1,3 +1,6 @@
+import { Input } from '@/components/ui/input';
+import { SlideUp } from '@/components/common/slide-up';
+import { KeyboardAvoider } from '@/components/common/keyboard-avoider';
 import { t } from '@/lib/domain/texts';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -9,7 +12,6 @@ import {
   Modal,
   Pressable,
   ScrollView,
-  TextInput,
   View,
   type TextInputProps,
 } from 'react-native';
@@ -60,28 +62,35 @@ export function SheetFrame({ title, onClose, children }: FrameProps) {
     );
   }
   return (
-    <Modal transparent animationType="slide" onRequestClose={onClose}>
-      <View className="flex-1 justify-end bg-black/50">
-        <View
-          accessibilityViewIsModal
-          className="max-h-[720px] w-full max-w-[420px] self-center rounded-t-3xl bg-background px-5 pb-6 pt-4"
-        >
-          <View className="flex-row items-center justify-between">
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('goBack')}
-              onPress={onClose}
-              className="min-h-11 min-w-11 items-center justify-center"
+    <Modal transparent animationType="fade" onRequestClose={onClose}>
+      <KeyboardAvoider offset={0}>
+        <View className="flex-1 justify-end bg-black/50 pt-12">
+          <SlideUp onClose={onClose}>
+            <View
+              accessibilityViewIsModal
+              className="max-h-[720px] w-full shrink max-w-[420px] self-center rounded-t-3xl bg-background px-5 pb-6 pt-4"
             >
-              <Text className="text-2xl">‹</Text>
-            </Pressable>
-            <Text className="text-lg font-semibold">{title}</Text>
-            <View className="w-11" />
-          </View>
+              <View className="flex-row items-center justify-between">
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('goBack')}
+                  onPress={onClose}
+                  className="min-h-11 min-w-11 items-center justify-center"
+                >
+                  <Text className="text-2xl">‹</Text>
+                </Pressable>
+                <Text className="text-lg font-semibold">{title}</Text>
+                <View className="w-11" />
+              </View>
 
-          <ScrollView keyboardShouldPersistTaps="handled">{children}</ScrollView>
+              {/* El teclado numérico no tiene tecla para cerrarlo: al desplazar la hoja se cierra */}
+              <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+                {children}
+              </ScrollView>
+            </View>
+          </SlideUp>
         </View>
-      </View>
+      </KeyboardAvoider>
     </Modal>
   );
 }
@@ -163,11 +172,10 @@ export function TextField({
 } & Pick<TextInputProps, 'placeholder' | 'keyboardType' | 'maxLength'>) {
   return (
     <Field label={label}>
-      <TextInput
+      <Input
         {...props}
         value={value}
         onChangeText={onChange}
-        placeholderTextColor="#757B81"
         accessibilityLabel={name}
         className={cn(FIELD_STYLE, 'text-foreground')}
       />

@@ -14,6 +14,7 @@ import {
   createDebtPayment,
   type RegisteredDebtPayment,
   type DebtWithFigures,
+  type DebtWithLoans,
 } from '@/lib/api/debts';
 import { MAX_DESCRIPTION } from '@/lib/api/transactions';
 import {
@@ -29,7 +30,7 @@ import { useRef, useState } from 'react';
 import { View } from 'react-native';
 
 type Props = {
-  debt: DebtWithFigures;
+  debt: DebtWithFigures & Partial<Pick<DebtWithLoans, 'loans'>>;
   onClose: () => void;
   /** Algo cambió en el servidor (se registró el abono o se descubrió que la deuda ya no admite abonos). */
   onChanged: () => void;
@@ -57,7 +58,7 @@ export function DebtPaymentSheet({ debt, onClose, onChanged }: Props) {
     };
 
   function submit() {
-    const parsed = parseDebtPayment(amount, date, note);
+    const parsed = parseDebtPayment(amount, date, note, debt.loans);
     if ('error' in parsed) return setNotice(parsed.error);
     const { data } = parsed;
     return save(

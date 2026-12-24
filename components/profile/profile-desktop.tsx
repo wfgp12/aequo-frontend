@@ -30,21 +30,21 @@ function sinceLabel(memberSince: string) {
 }
 
 /** Las fichas de la cuenta. Las dos últimas solo salen si el backend entrega la fecha de alta y la cantidad de movimientos. */
-function Tiles({ user }: { user: User }) {
+function Tiles({ user, testSession }: { user: User; testSession?: boolean }) {
   const since = user.memberSince ? sinceLabel(user.memberSince) : null;
   const count = user.transactionCount;
   const stats = since !== null && count !== undefined;
 
   return (
     <View className="flex-row flex-wrap gap-3">
-      <Tile label={t('signInMethod')} value="Google" />
+      <Tile label={t('signInMethod')} value={testSession ? t('testSession') : 'Google'} />
       {stats ? <Tile label={t('memberSince')} value={since} /> : null}
       {stats ? <Tile label={t('transactionsRecorded')} value={String(count)} /> : null}
     </View>
   );
 }
 
-function AccountPanel({ user }: { user: User }) {
+function AccountPanel({ user, testSession }: { user: User; testSession?: boolean }) {
   return (
     <>
       <View className="flex-row items-center gap-4">
@@ -54,18 +54,20 @@ function AccountPanel({ user }: { user: User }) {
           <Text variant="muted">{user.email}</Text>
         </View>
       </View>
-      <Tiles user={user} />
-      <Text variant="muted" className="text-xs">
-        {t('googleAccountNote')}
-      </Text>
+      <Tiles user={user} testSession={testSession} />
+      {testSession ? null : (
+        <Text variant="muted" className="text-xs">
+          {t('googleAccountNote')}
+        </Text>
+      )}
     </>
   );
 }
 
-type SideProps = Pick<ProfileViewProps, 'onSignOut' | 'onDelete'>;
+type SideProps = Pick<ProfileViewProps, 'onSignOut' | 'onDelete' | 'testSession'>;
 
 /** A la derecha: la puerta a la seguridad social (su formulario ya existe en su pantalla) y la zona de peligro. */
-function SidePanels({ onSignOut, onDelete }: SideProps) {
+function SidePanels({ onSignOut, onDelete, testSession }: SideProps) {
   const router = useRouter();
 
   return (
@@ -78,16 +80,19 @@ function SidePanels({ onSignOut, onDelete }: SideProps) {
         </Button>
       </View>
 
-      <View className="gap-2 rounded-xl border border-destructive bg-card p-4">
-        <Text className="font-semibold">{t('dangerZone')}</Text>
-        <Text variant="muted">{t('dangerZoneNote')}</Text>
-        <Button variant="outline" onPress={onSignOut}>
-          <Text className="font-semibold">{t('signOut')}</Text>
-        </Button>
-        <Button variant="destructive" onPress={onDelete}>
-          <Text className="font-semibold">{t('deleteMyAccount')}</Text>
-        </Button>
-      </View>
+      {/* El usuario de prueba lo comparte el desarrollo: ni se cierra su sesión ni se elimina */}
+      {testSession ? null : (
+        <View className="gap-2 rounded-xl border border-destructive bg-card p-4">
+          <Text className="font-semibold">{t('dangerZone')}</Text>
+          <Text variant="muted">{t('dangerZoneNote')}</Text>
+          <Button variant="outline" onPress={onSignOut}>
+            <Text className="font-semibold">{t('signOut')}</Text>
+          </Button>
+          <Button variant="destructive" onPress={onDelete}>
+            <Text className="font-semibold">{t('deleteMyAccount')}</Text>
+          </Button>
+        </View>
+      )}
     </>
   );
 }
@@ -101,6 +106,7 @@ export function ProfileDesktop({
   onSignOut,
   onDelete,
   dialog,
+  testSession,
 }: ProfileViewProps) {
   const failure = error ? { message: error, retry: true } : null;
 
@@ -108,7 +114,11 @@ export function ProfileDesktop({
     <ScreenFrame
       title={t('profile')}
       wide
-      aside={user ? <SidePanels onSignOut={onSignOut} onDelete={onDelete} /> : undefined}
+      aside={
+        user ? (
+          <SidePanels onSignOut={onSignOut} onDelete={onDelete} testSession={testSession} />
+        ) : undefined
+      }
     >
       <ListState
         loadingLabel={t('loadingProfile')}
@@ -116,7 +126,7 @@ export function ProfileDesktop({
         failure={failure}
         onRetry={onRetry}
       >
-        {user ? <AccountPanel user={user} /> : null}
+        {user ? <AccountPanel user={user} testSession={testSession} /> : null}
       </ListState>
       {dialog}
     </ScreenFrame>

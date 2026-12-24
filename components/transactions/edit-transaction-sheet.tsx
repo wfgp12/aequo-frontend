@@ -1,4 +1,7 @@
+import { Input } from '@/components/ui/input';
+import { SlideUp } from '@/components/common/slide-up';
 import { categoryName } from '@/lib/domain/categories';
+import { KeyboardAvoider } from '@/components/common/keyboard-avoider';
 import { t } from '@/lib/domain/texts';
 import { Calendar } from '@/components/common/calendar';
 import { AmountField } from '@/components/common/amount-field';
@@ -25,7 +28,7 @@ import {
 } from '@/lib/domain/transactions';
 import { cn } from '@/lib/utils/utils';
 import { useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, ScrollView, View } from 'react-native';
 
 type Selector = 'category' | 'method' | 'date' | null;
 
@@ -231,14 +234,14 @@ export function EditTransactionSheet({ item, onClose, onChanged, variant = 'shee
   );
 
   const content = (
-    <ScrollView keyboardShouldPersistTaps="handled">
+    <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
       <TypeSelector type={form.type} onChange={changeType} />
 
       <Field label={t('amount')}>
         <AmountField
           value={form.value}
           onChange={(value) => change({ value })}
-          className="h-12 rounded-lg border border-border bg-card px-3 text-base"
+          className="h-12 rounded-lg border border-border bg-card px-3 text-[16px]"
         />
       </Field>
 
@@ -284,11 +287,10 @@ export function EditTransactionSheet({ item, onClose, onChanged, variant = 'shee
       </SelectorField>
 
       <Field label={t('description')}>
-        <TextInput
+        <Input
           value={form.description}
           onChangeText={(description) => change({ description })}
           placeholder={t('addNote')}
-          placeholderTextColor="#757B81"
           maxLength={MAX_DESCRIPTION}
           accessibilityLabel={t('description')}
           className="h-12 rounded-lg border border-border bg-card px-3 text-foreground"
@@ -328,16 +330,20 @@ export function EditTransactionSheet({ item, onClose, onChanged, variant = 'shee
         {content}
       </View>
     ) : (
-      <Modal transparent animationType="slide" onRequestClose={onClose}>
-        <View className="flex-1 justify-end bg-black/50">
-          <View
-            accessibilityViewIsModal
-            className="max-h-[720px] w-full max-w-[420px] self-center rounded-t-3xl bg-background px-5 pb-6 pt-4"
-          >
-            {header(t('editTransaction'))}
-            {content}
+      <Modal transparent animationType="fade" onRequestClose={onClose}>
+        <KeyboardAvoider offset={0}>
+          <View className="flex-1 justify-end bg-black/50 pt-12">
+            <SlideUp onClose={onClose}>
+              <View
+                accessibilityViewIsModal
+                className="max-h-[720px] w-full shrink max-w-[420px] self-center rounded-t-3xl bg-background px-5 pb-6 pt-4"
+              >
+                {header(t('editTransaction'))}
+                {content}
+              </View>
+            </SlideUp>
           </View>
-        </View>
+        </KeyboardAvoider>
       </Modal>
     );
 

@@ -1,3 +1,4 @@
+import { NavLink } from '@/components/navigation/nav-link';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
@@ -6,7 +7,7 @@ import { t } from '@/lib/domain/texts';
 import { useSingleTap } from '@/lib/hooks/use-single-tap';
 import { useSession } from '@/lib/session/session';
 import { cn } from '@/lib/utils/utils';
-import { Link, usePathname, useRouter } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 
 /** Barra lateral de escritorio: logo, las diez secciones, los botones de registro y el usuario al pie. */
@@ -32,7 +33,7 @@ export function Sidebar() {
         {SECTIONS.map(({ path, label, icon }) => {
           const selected = current === path;
           return (
-            <Link key={path} href={path} replace asChild>
+            <NavLink key={path} href={path} replace>
               <Pressable
                 accessibilityRole="link"
                 accessibilityLabel={label}
@@ -47,7 +48,7 @@ export function Sidebar() {
                   {label}
                 </Text>
               </Pressable>
-            </Link>
+            </NavLink>
           );
         })}
       </ScrollView>
@@ -67,7 +68,7 @@ export function Sidebar() {
         >
           <Text className="font-semibold">{t('sidebarExpense')}</Text>
         </Button>
-        <Link href="/profile" asChild>
+        <NavLink href="/profile">
           <Pressable className="min-h-14 justify-center px-3">
             <Text className="font-semibold" numberOfLines={1}>
               {user?.name || user?.email}
@@ -76,10 +77,12 @@ export function Sidebar() {
               {t('viewProfile')}
             </Text>
           </Pressable>
-        </Link>
-        <Button variant="ghost" className="h-11 w-full" onPress={() => void signOut()}>
-          <Text className="text-muted-foreground">{t('signOut')}</Text>
-        </Button>
+        </NavLink>
+        {session?.test ? null : (
+          <Button variant="ghost" className="h-11 w-full" onPress={() => void signOut()}>
+            <Text className="text-muted-foreground">{t('signOut')}</Text>
+          </Button>
+        )}
       </View>
     </View>
   );

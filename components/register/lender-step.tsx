@@ -1,3 +1,4 @@
+import { Input } from '@/components/ui/input';
 import { t } from '@/lib/domain/texts';
 import { AddButton, ListState } from '@/components/cards/list-screen';
 import { Button } from '@/components/ui/button';
@@ -5,7 +6,7 @@ import { Text } from '@/components/ui/text';
 import { findLender, MAX_CREDITOR_LENGTH, lendersOf, type Lender } from '@/lib/domain/debts';
 import { useDebts } from '@/lib/hooks/use-debts';
 import { useState } from 'react';
-import { ScrollView, TextInput, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 type Props = { onSelect: (lender: Lender) => void; onBack: () => void };
 
@@ -46,7 +47,7 @@ export function LenderStep({ onSelect, onBack }: Props) {
               <Text variant="muted" className="text-xs">
                 {t('lenderName')}
               </Text>
-              <TextInput
+              <Input
                 value={name}
                 onChangeText={setName}
                 autoFocus

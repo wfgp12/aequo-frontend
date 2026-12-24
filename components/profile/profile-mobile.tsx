@@ -15,6 +15,7 @@ export function ProfileMobile({
   onSignOut,
   onDelete,
   dialog,
+  testSession,
 }: ProfileViewProps) {
   const router = useRouter();
 
@@ -58,26 +59,33 @@ export function ProfileMobile({
           <View className="mt-8 w-full rounded-xl border border-border bg-card px-4 py-3">
             <View className="flex-row items-center justify-between">
               <Text variant="muted">{t('signInMethod')}</Text>
-              <Text className="font-semibold">Google</Text>
+              <Text className="font-semibold">{testSession ? t('testSession') : 'Google'}</Text>
             </View>
           </View>
-          <Text variant="muted" className="mt-3 w-full text-xs">
-            {t('googleAccountNote')}
-          </Text>
-
-          <Button variant="outline" className="mt-10 h-[50px] w-full" onPress={onSignOut}>
-            <Text className="font-semibold">{t('signOut')}</Text>
-          </Button>
-
-          <View className="mt-12 w-full">
-            <Text className="text-xs font-semibold">{t('dangerZone')}</Text>
-            <Text variant="muted" className="mt-1 text-xs">
-              {t('dangerZoneNote')}
+          {testSession ? null : (
+            <Text variant="muted" className="mt-3 w-full text-xs">
+              {t('googleAccountNote')}
             </Text>
-            <Button variant="outline" className="mt-3 h-[50px] w-full" onPress={onDelete}>
-              <Text className="font-semibold">{t('deleteMyAccount')}</Text>
+          )}
+
+          {testSession ? null : (
+            <Button variant="outline" className="mt-10 h-[50px] w-full" onPress={onSignOut}>
+              <Text className="font-semibold">{t('signOut')}</Text>
             </Button>
-          </View>
+          )}
+
+          {/* El usuario de prueba lo comparte el desarrollo: ni se cierra su sesión ni se elimina */}
+          {testSession ? null : (
+            <View className="mt-12 w-full">
+              <Text className="text-xs font-semibold">{t('dangerZone')}</Text>
+              <Text variant="muted" className="mt-1 text-xs">
+                {t('dangerZoneNote')}
+              </Text>
+              <Button variant="outline" className="mt-3 h-[50px] w-full" onPress={onDelete}>
+                <Text className="font-semibold">{t('deleteMyAccount')}</Text>
+              </Button>
+            </View>
+          )}
         </View>
       )}
 

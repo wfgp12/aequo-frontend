@@ -1,4 +1,5 @@
 import { t } from '@/lib/domain/texts';
+import { SuccessCheck } from '@/components/common/success-check';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { ReactNode } from 'react';
@@ -19,6 +20,7 @@ export function Confirmation({ message, note, children, onClose }: Props) {
   return (
     <View className="flex-1">
       <View className="flex-1 items-center justify-center gap-3">
+        <SuccessCheck />
         <Text className="text-2xl font-semibold">{t('allSet')}</Text>
         <Text variant="muted" className="text-center">
           {message}
@@ -30,7 +32,7 @@ export function Confirmation({ message, note, children, onClose }: Props) {
         ) : null}
         {children}
       </View>
-      <Button className="h-[50px] w-full" onPress={onClose}>
+      <Button className="mt-6 h-[50px] w-full" onPress={onClose}>
         <Text className="font-semibold">{t('done')}</Text>
       </Button>
     </View>

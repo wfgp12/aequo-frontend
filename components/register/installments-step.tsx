@@ -1,3 +1,4 @@
+import { Input } from '@/components/ui/input';
 import { t } from '@/lib/domain/texts';
 import { MonthSelector } from '@/components/common/month-selector';
 import { Button } from '@/components/ui/button';
@@ -15,7 +16,7 @@ import {
 } from '@/lib/domain/cards';
 import { useInstallmentPreview, type PreviewState } from '@/lib/hooks/use-installment-preview';
 import { cn } from '@/lib/utils/utils';
-import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 
 const PRESET = [1, 3, 6, 12];
 
@@ -153,14 +154,13 @@ export function InstallmentsFields({ choice, onChange, view, onRetry }: FieldsPr
       </View>
       {custom ? (
         <>
-          <TextInput
+          <Input
             value={installments}
             onChangeText={(text) => onChange({ installments: digitsOnly(text).slice(0, 2) })}
             keyboardType="number-pad"
             maxLength={2}
             accessibilityLabel={t('installmentCount')}
             placeholder={t('installmentCount')}
-            placeholderTextColor="#757B81"
             className="mt-3 h-11 rounded-lg border border-input bg-background px-3 text-foreground"
           />
           {installments !== '' && count === null ? (
