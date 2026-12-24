@@ -155,7 +155,7 @@ export function parseDebtPayment(
 ): ParseResult<DebtPaymentData> {
   if (!(Number(amount) > 0)) return { error: t('valueRequired') };
   // No se abona lo que todavía no se ha prestado; las fechas YYYY-MM-DD se comparan como texto
-  const firstLoan = loans.map((loan) => loan.date).sort()[0];
+  const firstLoan = loans.map((loan) => loan.date).sort((a, b) => a.localeCompare(b))[0];
   if (firstLoan && date < firstLoan) return { error: t('paymentBeforeLoan')(longDate(firstLoan)) };
   const description = note.trim();
   return { data: { amount: Number(amount), date, ...(description ? { description } : {}) } };
