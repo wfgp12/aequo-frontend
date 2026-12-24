@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { BackHandler, Platform } from 'react-native';
 
 /**
- * Salir del registro sin perder lo escrito sin querer: ✕ o «Cancelar», el atrás de Android y, en la web, recargar o
- * cerrar la pestaña. Mientras guarda, salir de la pantalla se comporta como siempre.
+ * Cancelar el registro (✕, «Cancelar» o el atrás de Android) pregunta antes si hay algo escrito. Mientras guarda,
+ * salir de la pantalla se comporta como siempre. Salir de otra forma no pregunta: queda el borrador.
  */
 export function useLeaveGuard(unsaved: boolean, saving: boolean, onClose: () => void) {
   const [asking, setAsking] = useState(false);
@@ -19,17 +19,6 @@ export function useLeaveGuard(unsaved: boolean, saving: boolean, onClose: () => 
     });
     return () => subscription.remove();
   }, [mustAsk]);
-
-  useEffect(() => {
-    if (Platform.OS !== 'web' || !unsaved) return;
-    const warn = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      // Algunos navegadores solo muestran el aviso con `returnValue`
-      event.returnValue = '';
-    };
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [unsaved]);
 
   function leave() {
     if (left.current) return;

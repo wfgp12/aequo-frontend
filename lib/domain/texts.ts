@@ -59,10 +59,34 @@ const DICTIONARY = {
   cancel: { es: 'Cancelar', en: 'Cancel' },
   remove: { es: 'Eliminar', en: 'Delete' },
   close: { es: 'Cerrar', en: 'Close' },
-  leaveQuestion: { es: '¿Salir sin guardar?', en: 'Leave without saving?' },
-  leaveDetail: { es: 'Vas a perder lo que escribiste.', en: "You'll lose what you entered." },
+  leaveQuestion: {
+    es: '¿Seguro que quieres cancelar?',
+    en: 'Are you sure you want to cancel?',
+  },
+  leaveDetail: {
+    es: 'Se borrará lo que habías escrito.',
+    en: 'What you had written will be deleted.',
+  },
   keepRegistering: { es: 'Seguir registrando', en: 'Keep editing' },
-  leave: { es: 'Salir', en: 'Leave' },
+  leave: { es: 'Sí, cancelar', en: 'Yes, cancel' },
+  draftRecovered: {
+    es: 'Recuperamos lo que estabas escribiendo.',
+    en: 'We recovered what you were writing.',
+  },
+  loadingDraft: {
+    es: 'Cargando lo que estabas escribiendo',
+    en: 'Loading what you were writing',
+  },
+  startOver: { es: 'Empezar de nuevo', en: 'Start over' },
+  startOverQuestion: { es: '¿Empezar de nuevo?', en: 'Start over?' },
+  maybeSavedTransaction: {
+    es: 'Puede que ya se haya guardado. Revisa Movimientos antes de guardar.',
+    en: 'It may already be saved. Check Transactions before saving.',
+  },
+  maybeSavedPurchase: {
+    es: 'Puede que ya se haya guardado. Revisa el detalle de la tarjeta antes de guardar.',
+    en: 'It may already be saved. Check the card details before saving.',
+  },
   registerAnother: { es: 'Registrar otro', en: 'Add another' },
   retry: { es: 'Reintentar', en: 'Try again' },
   income: { es: 'Ingreso', en: 'Income' },

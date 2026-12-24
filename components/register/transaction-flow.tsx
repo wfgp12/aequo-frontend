@@ -1,6 +1,7 @@
 import { categoryName } from '@/lib/domain/categories';
 import { t } from '@/lib/domain/texts';
 import { Confirmation } from '@/components/register/confirmation';
+import { DraftNotice } from '@/components/register/draft-notice';
 import { FlowHeader } from '@/components/register/flow-header';
 import { CategoryStep } from '@/components/register/category-step';
 import { installmentCount, InstallmentsStep } from '@/components/register/installments-step';
@@ -11,13 +12,12 @@ import { DateStep } from '@/components/register/date-step';
 import { TransactionForm } from '@/components/register/transaction-form';
 import { PaymentMethodStep } from '@/components/register/payment-method-step';
 import { AmountStep } from '@/components/register/amount-step';
-import type { Category, TransactionType } from '@/lib/api/categories';
-import { createPurchase, type CreditPurchase, type PurchaseData } from '@/lib/api/cards';
-import { createTransaction, type NewTransaction } from '@/lib/api/transactions';
+import type { TransactionType } from '@/lib/api/categories';
+import { createPurchase, type CreditPurchase } from '@/lib/api/cards';
+import { createTransaction } from '@/lib/api/transactions';
 import { formatPesos } from '@/lib/utils/money';
 import { isCase, changeErrorMessage, inProgressText, hasCode } from '@/lib/domain/errors';
 import { today } from '@/lib/utils/dates';
-import type { PaymentMethodOption } from '@/lib/domain/payment-methods';
 import { PAYMENT_METHOD_LABEL } from '@/lib/domain/transactions';
 import {
   initialCardChoice,
@@ -26,10 +26,13 @@ import {
   INSTALLMENT_NOTE,
   type CardChoice,
 } from '@/lib/domain/cards';
+import { requestFor, resumeStep, type Step, type TransactionData } from '@/lib/domain/drafts';
+import { useDraft, useDraftWriter, type Draft } from '@/lib/hooks/use-draft';
 import { useInstallmentPreview } from '@/lib/hooks/use-installment-preview';
 import { useLeaveGuard } from '@/lib/hooks/use-leave-guard';
 import { useSaveRecord } from '@/lib/hooks/use-save-record';
 import { useState, type ReactNode } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
 // Lenguaje cotidiano, sin jerga técnica (RNF-04)
 function errorMessage(e: unknown) {
@@ -38,8 +41,6 @@ function errorMessage(e: unknown) {
   if (hasCode(e, 'CATEGORY_NOT_FOUND')) return t('categoryGone');
   return changeErrorMessage(e, t('saveRecordFailed')('movimiento'));
 }
-
-type Step = 'amount' | 'category' | 'method' | 'card' | 'installments' | 'date' | 'note';
 
 // La tarjeta y las cuotas son la continuación del método de pago: la barra de cinco tramos no cambia
 const STEP_NUMBER: Record<Step, number> = {
@@ -52,15 +53,6 @@ const STEP_NUMBER: Record<Step, number> = {
   note: 5,
 };
 
-export type TransactionData = {
-  value: string;
-  category: Category | null;
-  method: PaymentMethodOption['value'] | null;
-  date: string;
-  description: string;
-  choice: CardChoice;
-};
-
 type Props = {
   type: TransactionType;
   /** Escritorio (≥ 768 px): un formulario combinado en lugar de los pasos. El estado y el guardado son los mismos. */
@@ -70,19 +62,18 @@ type Props = {
   onClose: () => void;
 };
 
-// Con algo escrito o elegido, salir pregunta antes
-const hasInput = (
-  { value, category, method, date, description, choice }: TransactionData,
-  firstDate: string,
-) =>
-  [Number(value) > 0, category, method, date !== firstDate, description, choice.card].some(Boolean);
-
 /**
  * Los pasos del registro guiado. Desde el resumen se puede abrir uno para corregirlo: se guarda una copia de lo
  * registrado, confirmar vuelve al resumen y «Atrás» recupera la copia.
  */
-function useSteps(data: TransactionData, restore: (copy: TransactionData) => void) {
-  const [step, setStep] = useState<Step>('amount');
+function useSteps(
+  data: TransactionData,
+  restore: (copy: TransactionData) => void,
+  confirmed: Step[],
+) {
+  const [step, setStep] = useState<Step>(() => resumeStep(data, confirmed));
+  // Los pasos ya confirmados: con un borrador se vuelve al primero que falte
+  const [done, setDone] = useState(confirmed);
   const [beforeEdit, setBeforeEdit] = useState<TransactionData | null>(null);
 
   function goTo(next: Step) {
@@ -92,9 +83,13 @@ function useSteps(data: TransactionData, restore: (copy: TransactionData) => voi
 
   return {
     step,
+    done,
     editing: beforeEdit !== null,
     goTo,
-    forward: (next: Step) => goTo(beforeEdit ? 'note' : next),
+    forward: (next: Step) => {
+      setDone((all) => (all.includes(step) ? all : [...all, step]));
+      goTo(beforeEdit ? 'note' : next);
+    },
     back: (previous: Step) => {
       if (!beforeEdit) return goTo(previous);
       restore(beforeEdit);
@@ -129,19 +124,40 @@ function useSummaryEstimate(data: TransactionData, onSummary: boolean) {
 
 /**
  * Estado y pasos del registro guiado. El tipo (ingreso o egreso) lo fija el botón con el que se entró. En escritorio
- * los mismos datos se piden en un solo formulario.
+ * los mismos datos se piden en un solo formulario. Antes de dibujarlo se lee el borrador, para no perder lo que se
+ * escriba mientras tanto.
  */
-export function TransactionFlow({ type, desktop, onAgain, onClose }: Props) {
+export function TransactionFlow(props: Props) {
+  const draft = useDraft(props.type);
+  if (!draft.restored) {
+    return (
+      <View className="flex-1 items-center justify-center">
+        <ActivityIndicator accessibilityLabel={t('loadingDraft')} />
+      </View>
+    );
+  }
+  return <Register {...props} draft={draft} restored={draft.restored} />;
+}
+
+type RegisterProps = Props & { draft: Draft; restored: NonNullable<Draft['restored']> };
+
+function Register({ type, desktop, onAgain, onClose, draft, restored }: RegisterProps) {
   const [firstDate] = useState(today);
-  const [data, setData] = useState<TransactionData>({
-    value: '',
-    category: null,
-    method: null,
-    date: firstDate,
-    description: '',
-    choice: initialCardChoice(),
-  });
-  const { step, editing, goTo, forward, back, edit } = useSteps(data, setData);
+  const [data, setData] = useState<TransactionData>(
+    () =>
+      restored.data ?? {
+        value: '',
+        category: null,
+        method: null,
+        date: firstDate,
+        description: '',
+        choice: initialCardChoice(),
+      },
+  );
+  const { step, done, editing, goTo, forward, back, edit } = useSteps(data, setData, restored.done);
+  const unsaved = useDraftWriter(draft.store, data, done, firstDate);
+  // El envío que puede haberse guardado ya: se avisa al recuperarlo o al caducar su clave
+  const [doubt, setDoubt] = useState(restored.doubt);
   const estimate = useSummaryEstimate(data, !desktop && step === 'note');
   // `purchase` es la respuesta del guardado de una compra con tarjeta; null si se guardó un movimiento. `sent` es lo
   // que se envió (no lo que haya en pantalla al terminar): es lo que dice la confirmación.
@@ -154,10 +170,27 @@ export function TransactionFlow({ type, desktop, onAgain, onClose }: Props) {
   const changeChoice = (partial: Partial<CardChoice>) =>
     setData((d) => ({ ...d, choice: { ...d.choice, ...partial } }));
   const withCard = data.method === 'CREDIT_CARD';
-  const guard = useLeaveGuard(!saved && hasInput(data, firstDate), saving, onClose);
+  const guard = useLeaveGuard(!saved && unsaved, saving, onClose);
   const leaveDialog = guard.asking ? (
-    <LeaveDialog onKeep={guard.keep} onLeave={guard.leave} />
+    <LeaveDialog
+      onKeep={guard.keep}
+      onLeave={() => {
+        draft.discard();
+        guard.leave();
+      }}
+    />
   ) : null;
+  const notice = (
+    <DraftNotice
+      recovered={restored.data !== null}
+      doubt={doubt}
+      disabled={saving}
+      onRestart={() => {
+        draft.discard();
+        onAgain();
+      }}
+    />
+  );
 
   // En el formulario de escritorio lo que ya no existe se borra de la selección en lugar de pedir volver atrás
   function withFormRecovery(describeFailure: (e: unknown) => string) {
@@ -176,51 +209,33 @@ export function TransactionFlow({ type, desktop, onAgain, onClose }: Props) {
   }
 
   async function saveRecord() {
-    const { category, method, value, date, description, choice } = data;
-    // Defensa en una ruta de dinero: sin un valor mayor que cero no se envía nada
-    if (!(Number(value) > 0)) return;
-    if (!category || !method) return;
-    const note = description.trim();
+    const request = requestFor(type, data);
+    if (!request) return;
+    // Caducada la clave de un envío sin confirmar, el aviso es obligatorio: este toque solo lo muestra
+    const expired = draft.expiredDoubt();
+    if (expired && !doubt) return setDoubt(expired);
     const sent: SentSummary = {
-      amount: formatPesos(Number(value)),
-      category: categoryName(category),
-      card: choice.card?.name ?? '',
+      amount: formatPesos(Number(data.value)),
+      category: data.category ? categoryName(data.category) : '',
+      card: data.choice.card?.name ?? '',
     };
-    if (method === 'CREDIT_CARD') {
-      if (!choice.card) return;
-      const cardId = choice.card.id;
-      // Sin nota, la descripción es la categoría: el backend exige una
-      const purchase: PurchaseData = {
-        description: note || category.name,
-        categoryId: category.id,
-        value: Number(value),
-        installments: Number(choice.installments),
-        firstPayment: choice.firstPayment,
-        date,
-      };
-      await save(
-        [cardId, purchase],
-        async (key) => ({ purchase: await createPurchase(cardId, purchase, key), sent }),
-        withFormRecovery((e) => savePurchaseErrorMessage(e, 'compra')),
-      );
-      return;
-    }
-    const created: NewTransaction = {
-      type,
-      amount: Number(value),
-      date,
-      categoryId: category.id,
-      paymentMethod: method,
-      // Sin nota no viaja la propiedad `description`
-      ...(note ? { description: note } : {}),
-    };
+    // La clave la pone el borrador, que la guarda antes de enviar y la recupera tras recargar
     await save(
-      created,
-      async (key) => {
-        await createTransaction(created, key);
-        return { purchase: null, sent };
-      },
-      withFormRecovery(errorMessage),
+      request,
+      () =>
+        draft.send(request, async (key) => {
+          if ('purchase' in request) {
+            return {
+              purchase: await createPurchase(request.cardId, request.purchase, key),
+              sent,
+            };
+          }
+          await createTransaction(request.transaction, key);
+          return { purchase: null, sent };
+        }),
+      withFormRecovery(
+        'purchase' in request ? (e) => savePurchaseErrorMessage(e, 'compra') : errorMessage,
+      ),
     );
   }
 
@@ -250,6 +265,7 @@ export function TransactionFlow({ type, desktop, onAgain, onClose }: Props) {
             void saveRecord();
           }}
           onClose={guard.requestClose}
+          notice={notice}
         />
         {leaveDialog}
       </>
@@ -269,6 +285,7 @@ export function TransactionFlow({ type, desktop, onAgain, onClose }: Props) {
         step={STEP_NUMBER[step]}
         onClose={guard.requestClose}
       />
+      {notice}
       {STEPS[step]({
         type,
         data,

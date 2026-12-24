@@ -16,7 +16,7 @@ import {
 } from './helpers/register-desktop';
 import { openModals } from './helpers/sheets';
 
-// Salir sin guardar (criteria/13-mejoras-registro.md, CA-RF06-26 a 38 y 65, issue #143). Se usa el router real para que
+// Cancelar el registro (criteria/13-mejoras-registro.md, CA-RF06-26 a 38 y 65, con los textos de #145). Se usa el router real para que
 // «salir» sea salir de verdad; el backend se simula en el borde de los adaptadores.
 jest.mock('@/lib/api/categories', () => ({
   ...jest.requireActual('@/lib/api/categories'),
@@ -55,7 +55,7 @@ jest.mock('react-native/Libraries/Utilities/BackHandler', () => {
   };
 });
 
-const TITLE = '¿Salir sin guardar?';
+const TITLE = '¿Seguro que quieres cancelar?';
 const routes = {
   _layout: () => <Stack screenOptions={{ headerShown: false }} />,
   index: () => <Text>Inicio de prueba</Text>,
@@ -135,9 +135,9 @@ describe('Salir del registro en móvil', () => {
     await close();
 
     expectDialog();
-    expect(screen.getByText('Vas a perder lo que escribiste.')).toBeOnTheScreen();
+    expect(screen.getByText('Se borrará lo que habías escrito.')).toBeOnTheScreen();
     expect(button('Seguir registrando')).toBeOnTheScreen();
-    expect(button('Salir')).toBeOnTheScreen();
+    expect(button('Sí, cancelar')).toBeOnTheScreen();
   });
 
   it('CA-RF06-28 «Seguir registrando» me deja en el mismo paso con lo escrito', async () => {
@@ -154,12 +154,12 @@ describe('Salir del registro en móvil', () => {
     expect(app.getPathname()).toBe('/new-transaction');
   });
 
-  it('CA-RF06-29 «Salir» vuelve a la pantalla anterior sin enviar nada', async () => {
+  it('CA-RF06-29 «Sí, cancelar» vuelve a la pantalla anterior sin enviar nada', async () => {
     await open();
     await writeAmount('45000');
     await close();
 
-    await fireEvent.press(button('Salir'));
+    await fireEvent.press(button('Sí, cancelar'));
 
     expectLeft();
     expect(createTransaction).not.toHaveBeenCalled();
@@ -239,14 +239,14 @@ describe('Salir del registro en móvil', () => {
     expectLeft();
   });
 
-  it('CA-RF06-35 dos toques en «✕» abren un solo diálogo y dos en «Salir» vuelven una sola pantalla', async () => {
+  it('CA-RF06-35 dos toques en «✕» abren un solo diálogo y dos en «Sí, cancelar» vuelven una sola pantalla', async () => {
     await open();
     await writeAmount('45000');
 
     await twice('Cerrar');
     expect(screen.getAllByText(TITLE)).toHaveLength(1);
 
-    await twice('Salir');
+    await twice('Sí, cancelar');
     expectLeft();
   });
 
@@ -278,7 +278,7 @@ describe('Salir del formulario en escritorio', () => {
     ['otra fecha', () => fireEvent.press(chip('Ayer'))],
     ['una nota', () => fireEvent.changeText(noteField(), 'almuerzo')],
   ])(
-    'CA-RF06-38 con %s, «Cancelar» pregunta; seguir lo conserva y salir no envía nada',
+    'CA-RF06-38 con %s, «Cancelar» pregunta; seguir lo conserva y confirmar no envía nada',
     async (_case, fill) => {
       await open(DESKTOP);
       await fill();
@@ -290,7 +290,7 @@ describe('Salir del formulario en escritorio', () => {
       expect(app.getPathname()).toBe('/new-transaction');
 
       await fireEvent.press(button('Cancelar'));
-      await fireEvent.press(button('Salir'));
+      await fireEvent.press(button('Sí, cancelar'));
       expectLeft();
       expect(createTransaction).not.toHaveBeenCalled();
     },

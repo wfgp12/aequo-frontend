@@ -12,6 +12,8 @@ Pantalla: registro de ingreso y egreso (`/new-transaction`), por pasos en móvil
 
 ## 1. Salir sin guardar
 
+> Cambia en el paquete #145: los textos del diálogo son «¿Seguro que quieres cancelar?», «Se borrará lo que habías escrito.» y «Sí, cancelar», y confirmar borra el borrador (ver `14-borrador-registro.md`).
+
 ### CA-RF06-26 — Sin nada escrito, «✕» sale directo
 
 - **Dado** el primer paso del registro en móvil, sin nada escrito (o con el monto en 0)
@@ -268,6 +270,8 @@ En todos, al confirmar el cambio vuelvo al resumen y se conserva todo lo demás,
 ---
 
 ## 8. Aviso al recargar o cerrar la pestaña (solo web)
+
+> Sustituida por el paquete #145: ya no hay aviso y lo escrito se conserva en un borrador (CA-RF06-83 y 110).
 
 ### CA-RF06-59 — Con datos sin guardar, el navegador avisa
 

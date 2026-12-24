@@ -8,11 +8,11 @@ import { FormActions } from '@/components/register/form-actions';
 import { FormHeader } from '@/components/register/form-header';
 import { FormSummary } from '@/components/register/form-summary';
 import { installmentCount } from '@/components/register/installments-step';
-import type { TransactionData } from '@/components/register/transaction-flow';
 import { Text } from '@/components/ui/text';
 import type { TransactionType } from '@/lib/api/categories';
 import { MAX_DESCRIPTION } from '@/lib/api/transactions';
 import { initialCardChoice, type CardChoice } from '@/lib/domain/cards';
+import type { TransactionData } from '@/lib/domain/drafts';
 import { paymentMethodOptions } from '@/lib/domain/payment-methods';
 import { t } from '@/lib/domain/texts';
 import { useInstallmentPreview, type PreviewState } from '@/lib/hooks/use-installment-preview';
@@ -28,6 +28,8 @@ type Props = {
   changeChoice: (partial: Partial<CardChoice>) => void;
   onSave: () => void;
   onClose: () => void;
+  /** Lo que va bajo el encabezado: el aviso del borrador recuperado. */
+  notice: ReactNode;
 };
 
 function Field({ title, children }: { title: string; children: ReactNode }) {
@@ -100,6 +102,7 @@ export function TransactionForm({
   changeChoice,
   onSave,
   onClose,
+  notice,
 }: Props) {
   const { value, category, method, date, description, choice } = data;
   const withCard = method === 'CREDIT_CARD';
@@ -125,6 +128,7 @@ export function TransactionForm({
       keyboardShouldPersistTaps="handled"
     >
       <FormHeader type={type} disabled={saving} />
+      {notice}
       <View className="flex-row items-start gap-6">
         {/* Mientras guarda, nada de lo escrito o elegido se puede cambiar */}
         <View

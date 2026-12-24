@@ -118,7 +118,7 @@ Decisiones agregadas tras la revisión de la puerta A (2026-12-23, también «Ap
 - **Cuando** el usuario toca «Cancelar»
 - **Entonces** vuelve atrás si hay historial y, si no, va a «/»; no pide confirmación ni guarda nada.
 
-> Cambia en el paquete #143: con datos sin guardar, «Cancelar» pregunta «¿Salir sin guardar?» antes de salir (CA-RF06-38).
+> Cambia en el paquete #143: con datos sin guardar, «Cancelar» pregunta antes de salir (CA-RF06-38); desde #145 el texto es «¿Seguro que quieres cancelar?» y confirmar borra el borrador (CA-RF06-80).
 
 ## Con tarjeta de crédito
 
