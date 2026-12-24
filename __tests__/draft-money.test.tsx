@@ -1,7 +1,7 @@
 import { createPurchase } from '@/lib/api/cards';
 import { ApiError, NetworkError } from '@/lib/api/client';
 import { createTransaction } from '@/lib/api/transactions';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { leaveClock, useClock, wait } from './helpers/card-purchase';
 import { device, diskText, releaseWrites, resetDevice, disk } from './helpers/device-storage';
 import { openRegister, press, RECOVERED, settle, toMobileSummary, WARNING } from './helpers/draft';
@@ -406,5 +406,74 @@ describe('Cuándo se borra el borrador', () => {
 
     expect(screen.getByText(RECOVERED)).toBeOnTheScreen();
     expect(amountField().props.value).toBe('$ 45.000');
+  });
+});
+
+describe('Huecos de la revisión del código', () => {
+  /** Borrador de ayer con «Hoy» tocado, recuperado hoy (20 de noviembre). */
+  async function yesterdayDraft() {
+    const view = await openFilled();
+    await fireEvent.press(chip('Hoy'));
+    await settle();
+    later(24);
+    return reload(view);
+  }
+
+  it('CA-RF06-88 un borrador de ayer con «Hoy» se borra al guardarlo hoy', async () => {
+    const view = await yesterdayDraft();
+    expect(screen.getByText(RECOVERED)).toBeOnTheScreen();
+
+    await tapSave();
+    await screen.findByText('¡Listo!');
+    expect(create.mock.calls[0][0].date).toBe('2026-11-20');
+
+    await reload(view);
+    expectEmpty();
+  });
+
+  it('CA-RF06-107 sin confirmar, el borrador de ayer con «Hoy» conserva la fecha enviada y la clave', async () => {
+    const view = await yesterdayDraft();
+    await fail(NETWORK());
+    later(22);
+
+    await reload(view);
+    await tapSave();
+
+    expect(create.mock.calls[0][0].date).toBe('2026-11-20');
+    expect(create.mock.calls[1]).toEqual(create.mock.calls[0]);
+  });
+
+  it('CA-RF06-91 si el éxito del primer envío llega con el formulario ya reabierto, «Guardar» no crea otro', async () => {
+    let succeed!: () => void;
+    create.mockReturnValueOnce(new Promise((resolve) => (succeed = () => resolve({} as never))));
+    const view = await openFilled();
+    await tapSave();
+    await reload(view);
+    expect(amountField().props.value).toBe('$ 45.000');
+
+    await act(async () => succeed());
+    await settle();
+    const again = screen.queryByRole('button', { name: 'Guardar' });
+    if (again) await fireEvent.press(again);
+    await settle();
+
+    expect(new Set(keys()).size).toBe(1);
+  });
+
+  it('CA-RF06-105 con la clave caducada, dos toques seguidos en «Guardar» avisan y no envían', async () => {
+    await openFilled();
+    await fail(NETWORK());
+    later(23);
+    // Con el aviso ya a la vista, «Guardar» sí envía (D1): entonces el doble toque envía una sola vez
+    const visible = screen.queryByText(WARNING) !== null;
+    const button = save();
+
+    await act(async () => {
+      await Promise.all([fireEvent.press(button), fireEvent.press(button)]);
+    });
+    await settle();
+
+    expect(create).toHaveBeenCalledTimes(visible ? 2 : 1);
+    expect(screen.queryByText(visible ? '¡Listo!' : WARNING)).toBeOnTheScreen();
   });
 });
