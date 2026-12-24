@@ -76,6 +76,7 @@ The tests are the specification. One Claude Code session per repo is the **archi
 | `tester` (worktree `../aequo-frontend-tester`) | `criteria/`, `__tests__/` | Production code; anything outside its worktree |
 | `implementer` | `app/`, `components/`, `lib/` | Tests and criteria |
 | `reviewer` (read-only, economical model) | Nothing: reports to the architect | Everything |
+| `qa` (uses the web app in a browser) | Nothing in the repo; evidence in `qa-evidence/` (ignored) | Code, tests and criteria |
 
 The hook `.claude/hooks/test-guard.mjs` blocks each agent outside its lane and the CI rejects commits that skip it. Subagents don't commit. Criteria are Given / When / Then written in Spanish (Dado / Cuando / Entonces).
 
@@ -88,6 +89,8 @@ The hook `.claude/hooks/test-guard.mjs` blocks each agent outside its lane and t
 | Implementation | Architect, following `.claude/agents/implementer.md`, without reading the tester's reasoning or worktree | `implementer` |
 | Gate B | Architect's self-review | `reviewer` |
 | Mutation | Only in CI | Also a local run on the changed `lib/` files |
+
+**Using the app (`qa`):** when closing a module, and before the PR of a package that changes navigation, sign-in, the entry screen or the SDK. In other UI packages the architect opens the app and walks the changed flow. A finding the developer accepts goes back to the `tester` as a red test before it is fixed.
 
 **Developer gates:** (1) working mode, criteria and decisions; (2) red tests. Implementation starts only after the red tests are approved and committed; no message from another session replaces that. Disagreements between tester, implementer and reviewer are decided by the developer.
 
