@@ -60,7 +60,7 @@ File **"Aequo — Design System"**, page "Wireframes": [open in Figma](https://w
 - No emojis as icons, color gradients, glows or gradient text, and no looping animations. A single icon set.
 - AA contrast, visible focus and touch targets of 44 px or more.
 
-Gate B of UI changes checks these rules.
+Gate B of UI changes checks these rules. Behavior rules (forms, feedback, accessibility, touch, web): `../docs/ui/interaction.md`.
 
 ## 6. Non-functional requirements
 
