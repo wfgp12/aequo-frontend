@@ -107,6 +107,8 @@ Y esta respuesta simulada de `listarPagos('66a0…', '2026-11')` (`items`): `pag
 
 > Decisión aprobada (D3): el backend acepta hasta 2 decimales, pero todos los montos que el usuario escribe en Aequo son pesos enteros y los montos que se le muestran se redondean al peso. Se aprobó pesos enteros (reutiliza el campo de monto). Con esto, un pago de $ 346.270,50 no se puede registrar desde la app; si se necesita, se cambia el campo (decisión de interfaz, no del backend).
 
+> Cambiado por #147 (CA-RF06-123, D3): la coma sí se ve («12,5» muestra «$ 12,»), pero lo que sigue no entra y el monto queda en $ 12; nunca $ 125.
+
 ### CA-RF32-F05 — La fecha: hoy, ayer u otra con calendario
 
 - **Dado** la hoja "Nuevo pago" abierta el 19 de noviembre de 2026
