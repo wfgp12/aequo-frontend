@@ -551,10 +551,10 @@ describe('Registro en escritorio: si guardar falla', () => {
     ['la nota', async () => fireEvent.changeText(noteField(), 'otra')],
     ['la fecha', async () => fireEvent.press(chip('Ayer'))],
   ])(
-    'CA-RNF05-146 si tras un fallo cambia %s, la nueva solicitud lleva otra clave',
+    'CA-RNF05-146 si tras un rechazo claro cambia %s, la nueva solicitud lleva otra clave',
     async (_what, change) => {
       await showForm();
-      await failOnce(new ApiError(500, 'x'));
+      await failOnce(new ApiError(400, 'x', 'VALIDATION_ERROR'));
 
       await change();
       await fireEvent.press(save());

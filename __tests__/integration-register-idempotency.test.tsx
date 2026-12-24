@@ -251,8 +251,8 @@ describe('Registro: clave de idempotencia (integración)', () => {
     expect(bodyOf(1)).toEqual(bodyOf(0));
   });
 
-  it('CA-RF06-22 si tras un fallo cambia el monto, la nueva solicitud lleva una clave distinta', async () => {
-    backend((attempt) => (attempt === 1 ? response(500, { message: 'error' }) : response(201, {})));
+  it('CA-RF06-22 si tras un rechazo claro cambia el monto, la nueva solicitud lleva una clave distinta', async () => {
+    backend((attempt) => (attempt === 1 ? response(400, { message: 'error' }) : response(201, {})));
     await reachOnSummary();
     await fireEvent.press(screen.getByText('Guardar'));
     await screen.findByText(/No pudimos guardar tu movimiento/);
@@ -276,8 +276,8 @@ describe('Registro: clave de idempotencia (integración)', () => {
     expect(keyOf(1)).not.toBe(keyOf(0));
   });
 
-  it('CA-RF06-22 si tras un fallo cambia la nota, la nueva solicitud lleva una clave distinta', async () => {
-    backend((attempt) => (attempt === 1 ? response(500, { message: 'error' }) : response(201, {})));
+  it('CA-RF06-22 si tras un rechazo claro cambia la nota, la nueva solicitud lleva una clave distinta', async () => {
+    backend((attempt) => (attempt === 1 ? response(400, { message: 'error' }) : response(201, {})));
     await reachOnSummary();
     await fireEvent.press(screen.getByText('Guardar'));
     await screen.findByText(/No pudimos guardar tu movimiento/);
@@ -395,10 +395,11 @@ describe('Registro: clave de idempotencia (integración)', () => {
       expect(screen.getByText('Resumen')).toBeOnTheScreen();
     });
 
-    it('CA-RNF04-08 con IDEMPOTENCIA_CLAVE_REUTILIZADA muestra el texto general y reintenta con otra clave', async () => {
+    it('CA-RNF04-08 con IDEMPOTENCIA_CLAVE_REUTILIZADA avisa que puede estar guardado y reintenta con otra clave', async () => {
       const alert = await failTheFirst(bodyOfError(422, 'IDEMPOTENCY_KEY_REUSED'));
 
-      expect(alert).toHaveTextContent(GENERAL);
+      expect(alert).toHaveTextContent(/Puede que ya se haya guardado/);
+      expect(screen.queryByText(GENERAL)).toBeNull();
       expect(screen.getByText('5 de 5')).toBeOnTheScreen();
       await retry();
       expect(keyOf(1)).toMatch(UUID);

@@ -338,7 +338,9 @@ describe('Salir con un envío en camino', () => {
     await toMobileSummary();
     await press('Guardar');
     expect(disk.size).toBeGreaterThan(0);
-    await press('Cerrar');
+    // Mientras guarda «✕» no sale (CA-RF06-118): se sale por navegación
+    await act(async () => router.back());
+    await settle();
 
     await act(async () => finish()[result]());
     await settle();
@@ -413,6 +415,57 @@ describe('Salir con un envío en camino', () => {
       expect(create.mock.calls[1][1]).not.toBe(create.mock.calls[0][1]);
     },
   );
+});
+
+describe('Mientras se guarda no se puede cerrar', () => {
+  async function savingOnSummary() {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    let fail!: () => void;
+    create.mockReturnValueOnce(
+      new Promise((_, reject) => {
+        fail = () => reject(new (jest.requireActual('@/lib/api/client').NetworkError)());
+      }),
+    );
+    await openApp('/');
+    await toRegister();
+    await toMobileSummary();
+    await press('Guardar');
+    return () => fail();
+  }
+
+  it.each([
+    [
+      '«✕»',
+      async () => {
+        // Si ya salió no hay «✕» que tocar: la prueba falla abajo, en la ruta
+        const close = screen.queryByRole('button', { name: 'Cerrar' });
+        if (close) await fireEvent.press(close);
+        await settle();
+      },
+    ],
+    ['el atrás de Android', pressAndroidBack],
+  ])('CA-RF06-118 %s no sale ni pregunta, ni una vez ni dos', async (_c, leave) => {
+    await savingOnSummary();
+
+    await leave();
+    await leave();
+
+    expect(route.path()).toBe('/new-transaction');
+    expect(screen.queryByText(CANCEL_TITLE)).toBeNull();
+    expect(screen.getByText('5 de 5')).toBeOnTheScreen();
+  });
+
+  it('CA-RF06-118 «✕» se ve deshabilitado y vuelve a preguntar cuando llega el error', async () => {
+    const fail = await savingOnSummary();
+    expect(screen.getByRole('button', { name: 'Cerrar' })).toBeDisabled();
+
+    await act(async () => fail());
+    await settle();
+
+    expect(screen.getByRole('button', { name: 'Cerrar' })).toBeEnabled();
+    await press('Cerrar');
+    expect(screen.getByText(CANCEL_TITLE)).toBeOnTheScreen();
+  });
 });
 
 describe('La sesión y el borrador', () => {
