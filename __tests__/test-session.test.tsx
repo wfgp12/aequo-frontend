@@ -56,7 +56,9 @@ describe.each([
   it('CA-RF49-02 no ofrece «Cerrar sesión» ni «Eliminar mi cuenta» ni la nota de Google, y el inicio de sesión dice «Sesión de prueba»', async () => {
     await profile(width, true);
 
-    expect(await screen.findByText('Ana Prueba')).toBeOnTheScreen();
+    // En escritorio el nombre también sale al pie de la barra lateral: el perfil cargado se reconoce por su correo
+    expect(await screen.findByText('ana@correo.com')).toBeOnTheScreen();
+    expect(screen.getAllByText('Ana Prueba').length).toBe(width === DESKTOP ? 2 : 1);
     expect(screen.getByText('Inicio de sesión')).toBeOnTheScreen();
     expect(screen.getByText('Sesión de prueba')).toBeOnTheScreen();
     expect(screen.queryByText('Google')).toBeNull();
@@ -70,11 +72,14 @@ describe.each([
   it('CA-RF49-05 con una sesión normal el Perfil sigue igual: «Google», la nota, «Cerrar sesión» y «Eliminar mi cuenta»', async () => {
     await profile(width, false);
 
-    expect(await screen.findByText('Ana Prueba')).toBeOnTheScreen();
+    expect(await screen.findByText('ana@correo.com')).toBeOnTheScreen();
     expect(screen.getByText('Google')).toBeOnTheScreen();
     expect(screen.queryByText('Sesión de prueba')).toBeNull();
     expect(screen.getByText(NOTE)).toBeOnTheScreen();
-    expect(screen.getAllByText('Cerrar sesión').length).toBeGreaterThan(0);
+    // En escritorio hay dos: el del Perfil y el de la barra lateral; en móvil, solo el del Perfil
+    expect(screen.getAllByRole('button', { name: 'Cerrar sesión' })).toHaveLength(
+      width === DESKTOP ? 2 : 1,
+    );
     expect(screen.getByRole('button', { name: 'Eliminar mi cuenta' })).toBeOnTheScreen();
   });
 });

@@ -46,7 +46,9 @@ describe.each([
   it('CA-RF49-06 el inicio de sesión dice «Test session» y no hay «Sign out», «Delete my account» ni la nota de Google', async () => {
     await openApp('/profile', { width, test: true });
 
-    expect(await screen.findByText('Ana Prueba')).toBeOnTheScreen();
+    // En escritorio el nombre también sale al pie de la barra lateral: el perfil cargado se reconoce por su correo
+    expect(await screen.findByText('ana@correo.com')).toBeOnTheScreen();
+    expect(screen.getAllByText('Ana Prueba').length).toBe(width === DESKTOP ? 2 : 1);
     expect(screen.getByText('Sign-in')).toBeOnTheScreen();
     expect(screen.getByText('Test session')).toBeOnTheScreen();
     expect(screen.queryByText('Sesión de prueba')).toBeNull();
