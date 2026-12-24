@@ -49,3 +49,6 @@ Thumbs.db
 # Stryker (pruebas de mutación)
 /reports
 .stryker-tmp
+
+# Evidencia del agente qa
+/qa-evidence
