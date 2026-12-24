@@ -84,7 +84,7 @@ export function saveSession(as: TestUser = user, validForMs = 60_000) {
   );
 }
 
-let current: ReturnType<typeof renderRouter> | undefined;
+let current: Awaited<ReturnType<typeof renderRouter>> | undefined;
 
 /** La ruta que quedó abierta (el `screen` de Testing Library no la conoce: la da el resultado de `renderRouter`). */
 export const route = {
@@ -101,9 +101,8 @@ export async function openApp(
 ) {
   setWidth(width);
   if (signedIn) saveSession(as, validForMs);
-  // Los métodos de ruta (`getPathname`, ...) cuelgan del valor que devuelve `renderRouter`, no de lo que resuelve su `await`
-  current = renderRouter('app', { initialUrl: url });
-  await current;
+  // Desde Expo SDK 58 `renderRouter` devuelve una promesa: los métodos de ruta (`getPathname`, ...) cuelgan de su resultado
+  current = await renderRouter('app', { initialUrl: url });
   return current;
 }
 
