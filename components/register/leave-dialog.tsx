@@ -3,8 +3,23 @@ import { Text } from '@/components/ui/text';
 import { t } from '@/lib/domain/texts';
 import { Modal, Pressable, View } from 'react-native';
 
-/** «¿Salir sin guardar?». Lo seguro es lo principal: tocar fuera o el atrás de Android es seguir registrando. */
-export function LeaveDialog({ onKeep, onLeave }: { onKeep: () => void; onLeave: () => void }) {
+type Props = {
+  onKeep: () => void;
+  onLeave: () => void;
+  title?: string;
+  confirmLabel?: string;
+};
+
+/**
+ * Confirmación antes de borrar lo escrito (al cancelar o al empezar de nuevo). Lo seguro es lo principal: tocar fuera
+ * o el atrás de Android es seguir registrando.
+ */
+export function LeaveDialog({
+  onKeep,
+  onLeave,
+  title = t('leaveQuestion'),
+  confirmLabel = t('leave'),
+}: Props) {
   return (
     <Modal transparent animationType="fade" onRequestClose={onKeep}>
       <View className="flex-1 items-center justify-center px-6">
@@ -18,9 +33,9 @@ export function LeaveDialog({ onKeep, onLeave }: { onKeep: () => void; onLeave: 
         <View
           accessibilityViewIsModal
           className="w-full max-w-[312px] rounded-2xl bg-card p-5"
-          accessibilityLabel={t('leaveQuestion')}
+          accessibilityLabel={title}
         >
-          <Text className="text-lg font-semibold">{t('leaveQuestion')}</Text>
+          <Text className="text-lg font-semibold">{title}</Text>
           <Text variant="muted" className="mt-2">
             {t('leaveDetail')}
           </Text>
@@ -29,7 +44,7 @@ export function LeaveDialog({ onKeep, onLeave }: { onKeep: () => void; onLeave: 
               <Text>{t('keepRegistering')}</Text>
             </Button>
             <Button variant="outline" className="h-11" onPress={onLeave}>
-              <Text>{t('leave')}</Text>
+              <Text>{confirmLabel}</Text>
             </Button>
           </View>
         </View>

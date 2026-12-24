@@ -11,9 +11,11 @@ import {
 import { registerSessionHandler } from '@/lib/api/authenticated';
 import { login, devLogin, type LoginResponse, type User } from '@/lib/api/auth';
 import { devSessionAvailable } from '@/lib/session/dev-session';
+import { clearDrafts } from '@/lib/session/draft-store';
 import { auth } from '@/lib/session/firebase';
 import { signInWithGoogle } from '@/lib/session/google-sign-in';
 import { sessionStorage } from '@/lib/session/session-storage';
+import { SessionUserContext } from '@/lib/session/session-user';
 
 // La sesión es el JWT propio del backend (ADR-007); el ID Token de Firebase solo se usa en el login.
 type Session = {
@@ -87,7 +89,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   // Un cierre en curso se comparte: dos toques seguidos (o el vencimiento y un 401) cierran la sesión una sola vez
   const signingOut = useRef<Promise<void> | null>(null);
-  const signOut = useCallback(() => {
+  const endSession = useCallback(() => {
     signingOut.current ??= (async () => {
       // Cerrar sesión siempre debe completarse, aunque el almacenamiento falle
       await sessionStorage.remove().catch(() => undefined);
@@ -100,36 +102,50 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return signingOut.current;
   }, []);
 
-  // Las llamadas autenticadas del Adapter leen la sesión actual y cierran la sesión si el backend la rechaza (401)
   const currentSession = useRef<Session | null>(null);
   currentSession.current = session;
+
+  // Salir a propósito borra los borradores; si la sesión vence o el backend la rechaza, se conservan
+  const signOut = useCallback(() => {
+    const userId = currentSession.current?.user.id;
+    if (userId) clearDrafts(userId);
+    return endSession();
+  }, [endSession]);
+
+  // Las llamadas autenticadas del Adapter leen la sesión actual y cierran la sesión si el backend la rechaza (401)
   useEffect(() => {
     return registerSessionHandler({
       getSession: () => currentSession.current,
       onSessionRejected: () => {
-        void signOut();
+        void endSession();
       },
     });
-  }, [signOut]);
+  }, [endSession]);
 
   // La sesión dura 24 h (RNF-01): al vencer, la app cierra la sesión sola y vuelve al login
   useEffect(() => {
     if (!session) return;
     const timer = setTimeout(
       () => {
-        void signOut();
+        void endSession();
       },
       Math.max(session.expiresAt - Date.now(), 0),
     );
     return () => clearTimeout(timer);
-  }, [session, signOut]);
+  }, [session, endSession]);
 
   const value = useMemo(
     () => ({ status, session, signIn, signInWithDevSession, signOut }),
     [status, session, signIn, signInWithDevSession, signOut],
   );
 
-  return <Context.Provider value={value}>{children}</Context.Provider>;
+  return (
+    <Context.Provider value={value}>
+      <SessionUserContext.Provider value={session?.user.id ?? null}>
+        {children}
+      </SessionUserContext.Provider>
+    </Context.Provider>
+  );
 }
 
 export function useSession() {
