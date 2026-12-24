@@ -41,16 +41,16 @@ const press = async (name: string) => fireEvent.press(await screen.findByRole('b
 beforeEach(() => serve());
 
 describe('Mejoras del registro en inglés', () => {
-  it('CA-RF06-39 el diálogo para salir sin guardar está en inglés', async () => {
+  it('CA-RF06-39 el diálogo para cancelar está en inglés', async () => {
     await open(MOBILE);
     await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '45000');
 
     await press('Close');
 
-    expect(screen.getByText('Leave without saving?')).toBeOnTheScreen();
-    expect(screen.getByText("You'll lose what you entered.")).toBeOnTheScreen();
+    expect(screen.getByText('Are you sure you want to cancel?')).toBeOnTheScreen();
+    expect(screen.getByText('What you had written will be deleted.')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Keep editing' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Leave' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Yes, cancel' })).toBeOnTheScreen();
   });
 
   it('CA-RF06-58 la confirmación ofrece "Add another"', async () => {
