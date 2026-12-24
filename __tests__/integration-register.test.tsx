@@ -111,7 +111,7 @@ async function reachOnSummaryOfExpense() {
   await writeAmount('45000');
   await fireEvent.press(await screen.findByLabelText('Alimentación'));
   await fireEvent.press(await screen.findByLabelText('Tarjeta débito'));
-  await fireEvent.press(await screen.findByText('Siguiente'));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Hoy' }));
   await screen.findByText('Resumen');
 }
 
@@ -145,7 +145,7 @@ describe('Registro paso a paso (integración)', () => {
     await fireEvent.press(screen.getByLabelText('Tarjeta débito'));
 
     expect(await screen.findByText('4 de 5')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByText('Siguiente'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Hoy' }));
 
     expect(await screen.findByText('5 de 5')).toBeOnTheScreen();
     expect(screen.getByText('$ 45.000')).toBeOnTheScreen();
@@ -191,7 +191,7 @@ describe('Registro paso a paso (integración)', () => {
     expect(await screen.findByText('¿Cómo lo recibiste?')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Tarjeta crédito')).toBeNull();
     await fireEvent.press(screen.getByLabelText('Transferencia'));
-    await fireEvent.press(await screen.findByText('Siguiente'));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Hoy' }));
     await fireEvent.press(await screen.findByText('Guardar'));
 
     expect(await screen.findByText('¡Listo!')).toBeOnTheScreen();

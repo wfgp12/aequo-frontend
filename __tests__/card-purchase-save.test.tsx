@@ -21,7 +21,7 @@ import {
   writeValue,
   wait,
   toDate,
-  toSummary,
+  purchaseToSummary as toSummary,
   reachOnSummary,
   monthNext,
   OPTION,
@@ -393,7 +393,7 @@ describe('Guardar la compra: la clave de idempotencia', () => {
 
     await returnItem(1);
     await fireEvent.press(await screen.findByRole('button', { name: 'Ayer' }));
-    await toSummary();
+    await screen.findByText('¿Quieres agregar una nota?');
     await saveOfNew();
 
     expect(body(1)).toEqual({ ...body(0), date: '2026-11-18' });

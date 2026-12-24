@@ -178,9 +178,15 @@ export async function toDate() {
   await screen.findByText('¿Cuándo fue?');
 }
 
-/** De la fecha a la nota y el resumen. */
+/** De la fecha a la nota y el resumen en el avance en efectivo, que se confirma con "Siguiente". */
 export async function toSummary() {
   await fireEvent.press(screen.getByText('Siguiente'));
+  await screen.findByText('¿Quieres agregar una nota?');
+}
+
+/** Lo mismo en la compra con tarjeta, donde tocar "Hoy" avanza solo. */
+export async function purchaseToSummary() {
+  await fireEvent.press(screen.getByRole('button', { name: 'Hoy' }));
   await screen.findByText('¿Quieres agregar una nota?');
 }
 
@@ -254,7 +260,9 @@ export async function reachOnSummary(options: OptionsOfRoute = {}) {
     await wait(400);
   }
   await toDate();
-  if (yesterday) await fireEvent.press(screen.getByRole('button', { name: 'Ayer' }));
-  await toSummary();
+  if (yesterday) {
+    await fireEvent.press(screen.getByRole('button', { name: 'Ayer' }));
+    await screen.findByText('¿Quieres agregar una nota?');
+  } else await purchaseToSummary();
   return screenView;
 }

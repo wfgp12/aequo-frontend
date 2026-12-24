@@ -85,7 +85,7 @@ async function toDate(
 }
 
 async function fromDateToSummary() {
-  await fireEvent.press(button('Next'));
+  await fireEvent.press(button('Today'));
   await screen.findByText('Want to add a note?');
 }
 
@@ -327,16 +327,20 @@ describe('Fecha', () => {
   it('CA-RF47-34 el paso de fecha ofrece "Today", "Yesterday" y "Another date"', async () => {
     await toDate();
 
-    for (const name of ['Today', 'Yesterday', 'Another date', 'Back', 'Next']) {
+    for (const name of ['Today', 'Yesterday', 'Another date', 'Back']) {
       expect(screen.getByRole('button', { name })).toBeOnTheScreen();
     }
+    await fireEvent.press(button('Another date'));
+    expect(button('Next')).toBeOnTheScreen();
   });
 
   it('CA-RF47-14 la fecha elegida se lee completa en inglés', async () => {
     await toDate();
 
     expect(screen.getByText('Thursday, September 17, 2026')).toBeOnTheScreen();
+    // "Yesterday" avanza solo: la fecha completa se lee al volver al paso
     await fireEvent.press(button('Yesterday'));
+    await fireEvent.press(button('Back'));
     expect(screen.getByText('Wednesday, September 16, 2026')).toBeOnTheScreen();
   });
 
@@ -387,7 +391,9 @@ describe('Nota y resumen', () => {
     if (option !== 'Yesterday') await fireEvent.press(button('Another date'));
     await fireEvent.press(button(option));
 
-    await fromDateToSummary();
+    // "Yesterday" avanza solo; el calendario se confirma con "Next"
+    if (option !== 'Yesterday') await fireEvent.press(button('Next'));
+    await screen.findByText('Want to add a note?');
 
     expect(flat()).toContain(row);
   });

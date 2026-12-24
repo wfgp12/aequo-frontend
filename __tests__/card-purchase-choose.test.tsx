@@ -131,7 +131,7 @@ describe('Registro con tarjeta: entrada y orden de los pasos', () => {
 
       expect(await screen.findByText('¿Cuándo fue?')).toBeOnTheScreen();
       expect(screen.getByText('4 de 5')).toBeOnTheScreen();
-      await fireEvent.press(screen.getByText('Siguiente'));
+      await fireEvent.press(screen.getByRole('button', { name: 'Hoy' }));
       await fireEvent.press(await screen.findByText('Guardar'));
       expect(await screen.findByText('¡Listo!')).toBeOnTheScreen();
 

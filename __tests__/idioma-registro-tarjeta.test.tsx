@@ -80,7 +80,7 @@ async function toInstallments(option = VISA_OPTION, value?: string) {
 async function toSummary() {
   await fireEvent.press(button('Next'));
   await screen.findByText('When was it?');
-  await fireEvent.press(button('Next'));
+  await fireEvent.press(button('Today'));
   await screen.findByText('Want to add a note?');
 }
 

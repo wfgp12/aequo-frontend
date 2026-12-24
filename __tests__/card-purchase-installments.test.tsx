@@ -21,7 +21,7 @@ import {
   wait,
   toInstallments,
   toDate,
-  toSummary,
+  purchaseToSummary as toSummary,
   toCards,
   hasCalculating,
   hasEstimate,

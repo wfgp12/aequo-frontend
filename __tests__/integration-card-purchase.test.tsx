@@ -156,7 +156,7 @@ async function toTheSummary() {
   expect(screen.getByRole('button', { name: 'Siguiente' })).toBeEnabled();
   await fireEvent.press(screen.getByRole('button', { name: 'Siguiente' }));
   await screen.findByText('¿Cuándo fue?');
-  await fireEvent.press(screen.getByText('Siguiente'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Hoy' }));
   await screen.findByText('Resumen');
 }
 
