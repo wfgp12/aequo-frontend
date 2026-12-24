@@ -1,6 +1,6 @@
 import { isApiStatus } from '@/lib/domain/errors';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState, type EffectCallback } from 'react';
+import { useCallback, useEffect, useRef, useState, type EffectCallback } from 'react';
 
 /** Cómo se le explica al usuario un fallo al cargar y si tiene sentido ofrecerle reintentar. */
 export type LoadFailure = { message: string; retry: boolean };
@@ -17,6 +17,33 @@ type State<T> = {
 /** `useEffect` con la forma de `useFocusEffect`: recibe el efecto ya memorizado. */
 function useMountEffect(effect: EffectCallback) {
   useEffect(effect, [effect]);
+}
+
+/**
+ * Expo Router 58: si la pantalla se monta justo al iniciar sesión, el aviso de foco pasa antes de que
+ * `useFocusEffect` se suscriba y el dato no se pediría nunca. Devuelve el efecto para `useFocusEffect` y,
+ * si tras montar no ha corrido, lo ejecuta aquí.
+ */
+function useFocusFallback(effect: EffectCallback, onFocus: boolean) {
+  const ran = useRef<EffectCallback | null>(null);
+  const tracked = useCallback(() => {
+    ran.current = effect;
+    return effect();
+  }, [effect]);
+
+  useEffect(() => {
+    if (!onFocus) return;
+    let cleanup: ReturnType<EffectCallback>;
+    const timer = setTimeout(() => {
+      if (ran.current !== effect) cleanup = effect();
+    });
+    return () => {
+      clearTimeout(timer);
+      cleanup?.();
+    };
+  }, [effect, onFocus]);
+
+  return tracked;
 }
 
 /** Pide el dato y entrega el resultado a `setter`; la función devuelta descarta una respuesta que llega tarde. */
@@ -68,12 +95,11 @@ export function useRemoteResource<T>(
   const [status, setStatus] = useState<State<T> | null>(null);
   const runEffect = onFocus ? useFocusEffect : useMountEffect;
 
-  runEffect(
-    useCallback(
-      () => request(load, describeFailure, (r) => setStatus({ key, attempt, ...r })),
-      [key, load, describeFailure, attempt],
-    ),
+  const fetchData = useCallback(
+    () => request(load, describeFailure, (r) => setStatus({ key, attempt, ...r })),
+    [key, load, describeFailure, attempt],
   );
+  runEffect(useFocusFallback(fetchData, onFocus));
 
   return { ...viewOf(status, key, attempt), reload: () => setAttempt((n) => n + 1) };
 }
