@@ -64,7 +64,7 @@ Gate B of UI changes checks these rules. Behavior rules (forms, feedback, access
 
 ## 6. Non-functional requirements
 
-RNF-02 responsive between registration steps and a loading indicator on first access (Render cold start) · RNF-04 simple everyday language, no accounting or technical jargon · RNF-05 responsive web and the same interface on Android and iOS · RNF-06 basic accessibility (contrast, legible sizes) · RNF-07 supported Expo SDK versions and most used browsers · RNF-11 calculations come from the backend · RNF-12 what is registered on one platform looks the same on the others (no local data that isn't on the server).
+RNF-02 responsive between registration steps and a loading indicator on first access (Render cold start) · RNF-04 simple everyday language, no accounting or technical jargon · RNF-05 responsive web and the same interface on Android and iOS · RNF-06 basic accessibility (contrast, legible sizes) · RNF-07 supported Expo SDK versions and most used browsers · RNF-11 calculations come from the backend · RNF-12 what is registered on one platform looks the same on the others (no local data that isn't on the server; the one exception, approved for #145, is the unsent draft of an income or expense, which is not a record and counts in no figure).
 
 ## 7. Working model and tests (architect + subagents, tests first)
 
