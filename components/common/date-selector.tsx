@@ -18,6 +18,8 @@ type Props = {
   /** Fecha elegida, en formato YYYY-MM-DD; vacía si todavía no hay ninguna (no se marca ninguna opción). */
   date: string;
   onChange: (iso: string) => void;
+  /** Qué opción se tocó, después de `onChange` (para quien avanza con «Hoy» o «Ayer»). */
+  onPick?: (mode: Mode) => void;
   /** El mes (YYYY-MM) con que abre el calendario cuando no hay fecha elegida. */
   initialMonth?: string;
   /** Un rótulo sobre la fecha en letras ("Fecha seleccionada"); sin él, la fecha va sola. */
@@ -34,7 +36,7 @@ function initialMode(date: string): Mode | null {
 }
 
 /** Hoy, ayer u otra fecha con calendario, con la fecha elegida en letras debajo. */
-export function DateSelector({ date, onChange, initialMonth, caption, disabled }: Props) {
+export function DateSelector({ date, onChange, onPick, initialMonth, caption, disabled }: Props) {
   const [mode, setMode] = useState<Mode | null>(() => initialMode(date));
 
   function select(next: Mode) {
@@ -42,6 +44,7 @@ export function DateSelector({ date, onChange, initialMonth, caption, disabled }
     setMode(next);
     if (next === 'today') onChange(today());
     if (next === 'yesterday') onChange(yesterday());
+    onPick?.(next);
   }
 
   return (

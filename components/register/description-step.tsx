@@ -28,6 +28,10 @@ type Props = {
   example?: string;
   saving: boolean;
   error: string | null;
+  /** Con false, "Guardar" espera (por ejemplo, a que llegue la cuota recalculada). */
+  canSave?: boolean;
+  /** Con él, las filas propias del resumen llevan a corregir ese dato. */
+  onEdit?: (field: 'amount' | 'category' | 'method' | 'date') => void;
   onBack: () => void;
   onSave: () => void;
 };
@@ -42,9 +46,14 @@ export function DescriptionStep({
   example = t('noteExample'),
   saving,
   error,
+  canSave = true,
+  onEdit,
   onBack,
   onSave,
 }: Props) {
+  const edit = (field: 'amount' | 'category' | 'method' | 'date') =>
+    onEdit ? () => onEdit(field) : undefined;
+
   return (
     <View className="flex-1">
       <ScrollView className="flex-1" keyboardShouldPersistTaps="handled">
@@ -64,16 +73,21 @@ export function DescriptionStep({
 
         <View className="mt-4">
           <SummaryBox
+            disabled={saving}
             rows={[
-              { label: t('amount'), value: `$ ${formatPesos(summary.amount)}` },
+              {
+                label: t('amount'),
+                value: `$ ${formatPesos(summary.amount)}`,
+                onPress: edit('amount'),
+              },
               ...(summary.category === undefined
                 ? []
-                : [{ label: t('category'), value: summary.category }]),
+                : [{ label: t('category'), value: summary.category, onPress: edit('category') }]),
               ...(summary.method === undefined
                 ? []
-                : [{ label: t('method'), value: summary.method }]),
+                : [{ label: t('method'), value: summary.method, onPress: edit('method') }]),
               ...details,
-              { label: t('date'), value: shortDate(summary.date) },
+              { label: t('date'), value: shortDate(summary.date), onPress: edit('date') },
             ]}
           />
         </View>
@@ -94,7 +108,7 @@ export function DescriptionStep({
           <Button variant="outline" className="h-[50px] flex-1" onPress={onBack} disabled={saving}>
             <Text className="font-semibold">{t('back')}</Text>
           </Button>
-          <Button className="h-[50px] flex-1" onPress={onSave} disabled={saving}>
+          <Button className="h-[50px] flex-1" onPress={onSave} disabled={saving || !canSave}>
             {saving ? <ActivityIndicator /> : <Text className="font-semibold">{t('save')}</Text>}
           </Button>
         </View>

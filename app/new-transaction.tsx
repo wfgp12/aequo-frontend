@@ -3,6 +3,7 @@ import { TransactionFlow } from '@/components/register/transaction-flow';
 import { isDesktop } from '@/lib/domain/navigation';
 import { cn } from '@/lib/utils/utils';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 
 /**
@@ -15,6 +16,8 @@ export default function NewTransaction() {
   const router = useRouter();
   const { type } = useLocalSearchParams<{ type?: string }>();
   const desktop = isDesktop(useWindowDimensions().width);
+  // «Registrar otro» empieza un registro nuevo, con su propio estado y su propia clave de idempotencia
+  const [round, setRound] = useState(0);
 
   // Sin un tipo válido no se sabe si es ingreso o egreso: se vuelve al inicio en lugar de adivinar
   if (type !== 'INCOME' && type !== 'EXPENSE') return <Redirect href="/" />;
@@ -31,7 +34,13 @@ export default function NewTransaction() {
           className={cn('w-full flex-1 self-center', desktop ? 'max-w-[1040px]' : 'max-w-[420px]')}
         >
           {/* Con `key` al cambiar de tipo (replace a la misma ruta) el formulario empieza de cero */}
-          <TransactionFlow key={type} type={type} desktop={desktop} onClose={close} />
+          <TransactionFlow
+            key={`${type}-${round}`}
+            type={type}
+            desktop={desktop}
+            onAgain={() => setRound(round + 1)}
+            onClose={close}
+          />
         </View>
       </KeyboardAvoider>
     </View>

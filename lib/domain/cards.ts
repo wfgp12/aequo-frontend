@@ -194,14 +194,22 @@ export function parseInstallments(text: string): number | null {
 export const installmentsText = (installments: number) => t('installments')(installments);
 
 /** Las filas del resumen que son de la tarjeta; todo sale del backend, el mes del último pago incluido. */
-export function cardSummaryRows({ card, installments, firstPayment, preview }: CardChoice) {
-  if (!card || !preview) return [];
+export function cardSummaryRows(
+  { card, installments, firstPayment, preview }: CardChoice,
+  // Con true se muestra lo elegido aunque la cuota se esté volviendo a calcular (sin las filas que dependen de ella)
+  withoutEstimate = false,
+) {
+  if (!card || !(preview || withoutEstimate)) return [];
   return [
     { label: t('card'), value: card.name },
     { label: t('installmentsLabel'), value: installmentsText(Number(installments)) },
-    { label: t('estimatedInstallment'), value: `$ ${formatPesos(preview.installment)}` },
+    ...(preview
+      ? [{ label: t('estimatedInstallment'), value: `$ ${formatPesos(preview.installment)}` }]
+      : []),
     { label: t('firstPayment'), value: monthInWords(firstPayment) },
-    { label: t('lastPayment'), value: monthInWords(preview.lastPaymentMonth) },
+    ...(preview
+      ? [{ label: t('lastPayment'), value: monthInWords(preview.lastPaymentMonth) }]
+      : []),
   ];
 }
 
