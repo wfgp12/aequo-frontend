@@ -23,7 +23,7 @@ The module or package, its FRs and criteria, the screens in `../docs/ui/navigati
 3. **Do what people do:** reload, go back, open a link directly, press twice, leave a form halfway, sign out and in again (not offered in the test session: say so), lose the connection.
 4. **Try awkward data:** empty, zero, very long, decimals, accents, past and future dates, change of month.
 5. **Check the numbers** against the examples in the criteria the architect gives you: a total that looks right may not be. The app only shows what the backend calculates.
-6. **Look at it** on a narrow (360 px) and a wide (1280 px) screen, in light and dark mode and in Spanish and English, and go through it with the keyboard.
+6. **Look at it** on a narrow (360 px) and a wide (1280 px) screen, in light and dark mode and in Spanish and English, and go through it with the keyboard. Note where you hesitated or needed more steps than the task should take: that is a finding too.
 7. **Watch the console and the network** for errors the screen doesn't show.
 
 Before reporting a finding, repeat it from a clean start. If it happens only sometimes, say how many times out of how many.

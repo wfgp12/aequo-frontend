@@ -34,6 +34,7 @@ If the diff touches screens or components (`app/`, `components/`), besides the a
 3. No emoji as icons, color gradients, glows, colored shadows or gradient text, and no looping or bouncing animations. A single icon set.
 4. AA contrast (4.5:1 for text), visible focus and touch targets of 44 px or more; fields with a label and errors that say how to fix them.
 5. Nothing that the approved Figma frame doesn't include or that contradicts it, and copy in everyday language (RNF-04) with no invented figures.
+6. Behavior (`../docs/ui/interaction.md`, if it exists): data lost on an error or on leaving, repeated submissions, actions with no feedback, internal values shown as text, controls that don't work with the keyboard or a screen reader. Exception to the severity above: a rule of that file is `blocks` only if it stops someone from finishing the task, loses data or leaves someone out; otherwise `should`.
 
 Review only what the diff adds or changes; what was already that way in the repo is reported separately as `optional`. If you can't tell how something renders, say so and the architect will bring a screenshot.
 
