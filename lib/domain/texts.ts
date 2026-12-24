@@ -1038,6 +1038,7 @@ const DICTIONARY = {
     en: "We couldn't load your profile. Please try again in a few minutes.",
   },
   signInMethod: { es: 'Inicio de sesión', en: 'Sign-in' },
+  testSession: { es: 'Sesión de prueba', en: 'Test session' },
   googleAccountNote: {
     es: 'Tu nombre y foto vienen de tu cuenta de Google.',
     en: 'Your name and photo come from your Google account.',
@@ -1305,6 +1306,10 @@ const DICTIONARY = {
   debtSettled: {
     es: (creditor: string) => `Ya no le debes nada a ${creditor}.`,
     en: (creditor: string) => `You no longer owe ${creditor} anything.`,
+  },
+  paymentBeforeLoan: {
+    es: (date: string) => `El abono no puede ser anterior al préstamo (${date}).`,
+    en: (date: string) => `A payment can't be dated before the loan (${date}).`,
   },
   stillOweDebt: {
     es: (amount: string) => `Todavía le debes ${amount}.`,

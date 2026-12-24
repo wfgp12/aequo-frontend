@@ -2,7 +2,7 @@ import { t } from '@/lib/domain/texts';
 import { AmountField } from '@/components/common/amount-field';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { View } from 'react-native';
+import { Keyboard, Pressable, View } from 'react-native';
 
 type Props = {
   type: 'INCOME' | 'EXPENSE';
@@ -18,7 +18,12 @@ type Props = {
 export function AmountStep({ type, value, onChange, onNext, question }: Props) {
   return (
     <View className="flex-1">
-      <View className="flex-1 items-center justify-center">
+      {/* El teclado numérico de iOS no tiene tecla para cerrarlo: tocar fuera del monto lo cierra */}
+      <Pressable
+        accessible={false}
+        onPress={Keyboard.dismiss}
+        className="flex-1 items-center justify-center"
+      >
         <Text className="text-lg font-semibold">
           {question ?? (type === 'EXPENSE' ? t('howMuchSpent') : t('howMuchReceived'))}
         </Text>
@@ -26,12 +31,13 @@ export function AmountStep({ type, value, onChange, onNext, question }: Props) {
           value={value}
           onChange={onChange}
           autoFocus
-          className="mt-4 w-full text-center text-4xl font-bold"
+          // Tamaño sin altura de línea: con ella iOS descuadra el siguiente campo
+          className="mt-4 w-full text-center text-[36px] font-bold"
         />
         <Text variant="muted" className="mt-2 text-xs">
           {t('colombianPesos')}
         </Text>
-      </View>
+      </Pressable>
       <Button className="h-[50px] w-full" disabled={Number(value) <= 0} onPress={onNext}>
         <Text className="font-semibold">{t('next')}</Text>
       </Button>

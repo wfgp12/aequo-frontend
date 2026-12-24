@@ -63,7 +63,10 @@ export function BottomBar() {
       label={label}
       icon={icon}
       selected={selected === path}
-      onPress={() => router.replace(path)}
+      // Estando ya en esa vista, tocarla otra vez no la vuelve a cargar
+      onPress={() => {
+        if (pathname !== path) router.replace(path);
+      }}
     />
   );
 

@@ -16,7 +16,13 @@ import { signInWithGoogle } from '@/lib/session/google-sign-in';
 import { sessionStorage } from '@/lib/session/session-storage';
 
 // La sesión es el JWT propio del backend (ADR-007); el ID Token de Firebase solo se usa en el login.
-type Session = { accessToken: string; expiresAt: number; user: User };
+type Session = {
+  accessToken: string;
+  expiresAt: number;
+  user: User;
+  /** Entró con el usuario de prueba del backend (solo desarrollo). */
+  test?: boolean;
+};
 
 type Status = 'loading' | 'signed-out' | 'active';
 
@@ -56,8 +62,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const openSession = useCallback(async ({ accessToken, expiresIn, user }: LoginResponse) => {
-    const created: Session = { accessToken, user, expiresAt: Date.now() + expiresIn * 1000 };
+  const openSession = useCallback(async (response: LoginResponse, test?: boolean) => {
+    const { accessToken, expiresIn, user } = response;
+    const created: Session = { accessToken, user, expiresAt: Date.now() + expiresIn * 1000, test };
     await sessionStorage.set(JSON.stringify(created));
     setSession(created);
     setStatus('active');
@@ -75,7 +82,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (!devSessionAvailable()) {
       throw new Error('La sesión de prueba solo está disponible en desarrollo');
     }
-    await openSession(await devLogin());
+    await openSession(await devLogin(), true);
   }, [openSession]);
 
   // Un cierre en curso se comparte: dos toques seguidos (o el vencimiento y un 401) cierran la sesión una sola vez

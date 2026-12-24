@@ -7,6 +7,7 @@ const ICONS = {
   home: <Path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z M9 21v-7h6v7" />,
   activity: <Path d="M8 6h13 M8 12h13 M8 18h13 M3 6h.01 M3 12h.01 M3 18h.01" />,
   plus: <Path d="M12 5v14 M5 12h14" />,
+  check: <Path d="M5 13l4 4L19 7" />,
   reports: <Path d="M5 20v-8 M12 20V5 M19 20v-5 M3 20h18" />,
   more: (
     <>

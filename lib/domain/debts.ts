@@ -1,6 +1,7 @@
 import { t } from '@/lib/domain/texts';
 import type { DebtPaymentData, LoanData, Debt, DebtWithLoans, InterestType } from '@/lib/api/debts';
 import { formatPesos } from '@/lib/utils/money';
+import { longDate } from '@/lib/utils/dates';
 import {
   isCase,
   changeErrorMessage,
@@ -150,8 +151,12 @@ export function parseDebtPayment(
   amount: string,
   date: string,
   note: string,
+  loans: { date: string }[] = [],
 ): ParseResult<DebtPaymentData> {
   if (!(Number(amount) > 0)) return { error: t('valueRequired') };
+  // No se abona lo que todavía no se ha prestado; las fechas YYYY-MM-DD se comparan como texto
+  const firstLoan = loans.map((loan) => loan.date).sort()[0];
+  if (firstLoan && date < firstLoan) return { error: t('paymentBeforeLoan')(longDate(firstLoan)) };
   const description = note.trim();
   return { data: { amount: Number(amount), date, ...(description ? { description } : {}) } };
 }

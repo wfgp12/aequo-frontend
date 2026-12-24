@@ -1,7 +1,7 @@
+import { Input } from '@/components/ui/input';
 import { t } from '@/lib/domain/texts';
 import { formatPesos, digitsOnly } from '@/lib/utils/money';
 import { cn } from '@/lib/utils/utils';
-import { TextInput } from 'react-native';
 
 // Tope del backend: 999.999.999.999 pesos (12 dígitos)
 const MAX_DIGITS = 12;
@@ -40,11 +40,10 @@ export function AmountField({
   };
 
   return (
-    <TextInput
+    <Input
       value={value === '' ? '' : `$ ${formatPesos(Number(value))}`}
       onChangeText={type}
       placeholder={placeholder}
-      placeholderTextColor="#757B81"
       keyboardType="number-pad"
       inputMode="numeric"
       autoFocus={autoFocus}

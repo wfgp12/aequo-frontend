@@ -1,10 +1,11 @@
+import { NavLink } from '@/components/navigation/nav-link';
 import { NavSheet } from '@/components/navigation/nav-sheet';
 import { Button } from '@/components/ui/button';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { t } from '@/lib/domain/texts';
 import { useSession } from '@/lib/session/session';
-import { Link, type Href } from 'expo-router';
+import type { Href } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
 type Row = { href: Href; icon: IconName; title: string; subtitle: string };
@@ -57,7 +58,7 @@ export function MoreSheet({ onClose }: { onClose: () => void }) {
 
   return (
     <NavSheet onClose={onClose}>
-      <Link href="/profile" onPress={onClose} asChild>
+      <NavLink href="/profile" onPress={onClose}>
         <Pressable className="min-h-14 flex-row items-center gap-3 py-2">
           <View className="flex-1">
             <Text className="text-lg font-semibold" numberOfLines={1}>
@@ -69,7 +70,7 @@ export function MoreSheet({ onClose }: { onClose: () => void }) {
             ›
           </Text>
         </Pressable>
-      </Link>
+      </NavLink>
 
       {GROUPS.map((group) => (
         <View key={group.title} className="mt-2 border-t border-border pt-3">
@@ -77,7 +78,7 @@ export function MoreSheet({ onClose }: { onClose: () => void }) {
             {group.title}
           </Text>
           {group.rows.map((row) => (
-            <Link key={row.title} href={row.href} onPress={onClose} asChild>
+            <NavLink key={row.title} href={row.href} onPress={onClose}>
               <Pressable className="min-h-14 flex-row items-center gap-3 py-2">
                 <Icon name={row.icon} size={22} />
                 <View className="flex-1">
@@ -85,15 +86,18 @@ export function MoreSheet({ onClose }: { onClose: () => void }) {
                   <Text variant="muted">{row.subtitle}</Text>
                 </View>
               </Pressable>
-            </Link>
+            </NavLink>
           ))}
         </View>
       ))}
 
       <View className="mt-2 gap-3 border-t border-border pt-4">
-        <Button variant="outline" className="h-[50px] w-full" onPress={() => void signOut()}>
-          <Text className="font-semibold">{t('signOut')}</Text>
-        </Button>
+        {/* La sesión de prueba no es una cuenta: no hay nada que cerrar */}
+        {session?.test ? null : (
+          <Button variant="outline" className="h-[50px] w-full" onPress={() => void signOut()}>
+            <Text className="font-semibold">{t('signOut')}</Text>
+          </Button>
+        )}
         <Button variant="ghost" className="h-[50px] w-full" onPress={onClose}>
           <Text>{t('close')}</Text>
         </Button>

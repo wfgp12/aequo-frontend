@@ -1,3 +1,4 @@
+import { Input } from '@/components/ui/input';
 import { t } from '@/lib/domain/texts';
 import { Button } from '@/components/ui/button';
 import { SummaryBox, type SummaryRow } from '@/components/register/summary-box';
@@ -5,7 +6,7 @@ import { Text } from '@/components/ui/text';
 import { formatPesos } from '@/lib/utils/money';
 import { shortDate } from '@/lib/utils/dates';
 import { MAX_DESCRIPTION } from '@/lib/api/transactions';
-import { ActivityIndicator, ScrollView, TextInput, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 
 export type FlowSummary = {
   amount: number;
@@ -51,11 +52,10 @@ export function DescriptionStep({
         <Text variant="muted" className="mt-1 text-xs">
           {t('optional')}
         </Text>
-        <TextInput
+        <Input
           value={description}
           onChangeText={(t) => onChange(t.slice(0, MAX_DESCRIPTION))}
           placeholder={example}
-          placeholderTextColor="#757B81"
           accessibilityLabel={t('note')}
           maxLength={MAX_DESCRIPTION}
           editable={!saving}

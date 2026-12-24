@@ -1,3 +1,4 @@
+import { Input } from '@/components/ui/input';
 import { CategoryList } from '@/components/categories/category-list';
 import { AmountField } from '@/components/common/amount-field';
 import { DateSelector } from '@/components/common/date-selector';
@@ -16,7 +17,7 @@ import { paymentMethodOptions } from '@/lib/domain/payment-methods';
 import { t } from '@/lib/domain/texts';
 import { useInstallmentPreview, type PreviewState } from '@/lib/hooks/use-installment-preview';
 import type { ReactNode } from 'react';
-import { ScrollView, TextInput, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 type Props = {
   type: TransactionType;
@@ -73,11 +74,10 @@ function NoteField({
 }) {
   return (
     <Field title={t('optionalNote')}>
-      <TextInput
+      <Input
         value={description}
         onChangeText={(text) => onChange(text.slice(0, MAX_DESCRIPTION))}
         placeholder={t('noteExample')}
-        placeholderTextColor="#757B81"
         accessibilityLabel={t('note')}
         maxLength={MAX_DESCRIPTION}
         editable={!saving}

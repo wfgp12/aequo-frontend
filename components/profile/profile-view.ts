@@ -12,4 +12,6 @@ export type ProfileViewProps = {
   onDelete: () => void;
   /** El diálogo de eliminar la cuenta, si está abierto: siempre es una ventana modal. */
   dialog: ReactNode;
+  /** Entró con el usuario de prueba: sin Google y sin eliminar la cuenta. */
+  testSession?: boolean;
 };

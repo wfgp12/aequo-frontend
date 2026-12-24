@@ -1,3 +1,4 @@
+import { Input } from '@/components/ui/input';
 import { categoriesLoadFailure, categoryName } from '@/lib/domain/categories';
 import { t } from '@/lib/domain/texts';
 import { NewCategorySheet } from '@/components/categories/new-category-sheet';
@@ -6,7 +7,7 @@ import { Text } from '@/components/ui/text';
 import { listCategories, type Category, type TransactionType } from '@/lib/api/categories';
 import { cn } from '@/lib/utils/utils';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
 // Búsqueda sin distinguir mayúsculas ni tildes: "alimentacion" encuentra "Alimentación"
 const normalizeText = (t: string) =>
@@ -78,11 +79,10 @@ export function CategoryList({ type, selectedItem, onSelect }: Props) {
 
   return (
     <View>
-      <TextInput
+      <Input
         value={search}
         onChangeText={setSearch}
         placeholder={t('searchCategory')}
-        placeholderTextColor="#757B81"
         accessibilityLabel={t('searchCategory')}
         className="h-11 rounded-lg bg-muted px-3 text-foreground"
       />

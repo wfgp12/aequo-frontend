@@ -15,7 +15,7 @@ import { useWindowDimensions } from 'react-native';
 // cuando el backend los entrega (su issue #108); la seguridad social es otra pantalla y se abre desde su tarjeta.
 export default function Profile() {
   const desktop = isDesktop(useWindowDimensions().width);
-  const { signOut } = useSession();
+  const { session, signOut } = useSession();
   const [user, setUser] = useState<User | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -78,6 +78,7 @@ export default function Profile() {
   return (
     <ProfileView
       user={user}
+      testSession={session?.test}
       loading={loading}
       error={error}
       onRetry={retry}

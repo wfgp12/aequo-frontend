@@ -1,9 +1,12 @@
+import { Input } from '@/components/ui/input';
+import { SlideUp } from '@/components/common/slide-up';
+import { KeyboardAvoider } from '@/components/common/keyboard-avoider';
 import { t } from '@/lib/domain/texts';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { TransactionType } from '@/lib/api/categories';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Modal, Pressable, TextInput, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, View } from 'react-native';
 
 type Props = {
   title: string;
@@ -59,11 +62,10 @@ export function CategorySheet({
       <Text variant="muted" className="mb-1 mt-4 text-xs font-semibold">
         {t('name')}
       </Text>
-      <TextInput
+      <Input
         value={name}
         onChangeText={onChangeName}
         placeholder={t('categoryExample')}
-        placeholderTextColor="#757B81"
         accessibilityLabel={t('name')}
         className="h-12 rounded-lg border border-border bg-card px-3 text-foreground"
       />
@@ -87,15 +89,19 @@ export function CategorySheet({
     );
   }
   return (
-    <Modal transparent animationType="slide" onRequestClose={onClose}>
-      <View className="flex-1 justify-end bg-black/50">
-        <View
-          accessibilityViewIsModal
-          className="w-full max-w-[420px] self-center rounded-t-3xl bg-background px-5 pb-6 pt-4"
-        >
-          {content}
+    <Modal transparent animationType="fade" onRequestClose={onClose}>
+      <KeyboardAvoider offset={0}>
+        <View className="flex-1 justify-end bg-black/50">
+          <SlideUp onClose={onClose}>
+            <View
+              accessibilityViewIsModal
+              className="w-full max-w-[420px] self-center rounded-t-3xl bg-background px-5 pb-6 pt-4"
+            >
+              {content}
+            </View>
+          </SlideUp>
         </View>
-      </View>
+      </KeyboardAvoider>
     </Modal>
   );
 }
