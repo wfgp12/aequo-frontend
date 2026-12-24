@@ -421,6 +421,10 @@ describe('La sesión y el borrador', () => {
     ['la barra lateral', DESKTOP, async () => {}],
     ['el Perfil', MOBILE, goToProfile],
   ])('CA-RF06-93 «Cerrar sesión» desde %s borra los dos borradores', async (_c, width, reach) => {
+    const base = fetchMock.getMockImplementation()!;
+    fetchMock.mockImplementation(async (url: string, init: unknown) =>
+      /\/users\/me$/.test(url) ? reply(200, user) : base(url, init),
+    );
     await interrupted('EXPENSE', width);
     await interrupted('INCOME', width);
     await openApp('/', { width });
