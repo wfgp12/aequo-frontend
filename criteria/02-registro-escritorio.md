@@ -15,7 +15,7 @@ Hoy, `/new-transaction?type=INCOME|EXPENSE` muestra el flujo guiado de cinco pas
 - **D3 — Decidido.** Orden en pantalla: «Valor» (campo de monto), «Categoría» (fichas con las categorías del tipo, generales y personales, y «+ Agregar categoría», que abre la hoja de siempre), «Método de pago» (fichas), «Fecha» («Hoy», «Ayer», «Otra fecha» y «Fecha seleccionada»), «Nota» (opcional, mismo máximo de caracteres de hoy), «Resumen» (Valor, Categoría, Método, Fecha; se actualiza mientras se llena) y los botones «Guardar» y «Cancelar». Las dos columnas del Figma no se prueban (son medidas): solo el orden.
 - **D4 — Decidido.** Con el método «Tarjeta crédito», bajo el método aparecen: la tarjeta (fichas de las tarjetas del usuario y «+ Agregar tarjeta», que abre la hoja de siempre), las cuotas (1, 3, 6, 12 u «Otra» de 1 a 60), el mes del primer pago y la cuota estimada que calcula el backend (cargando, error con «Reintentar», o la cuota; con 1 cuota y sin interés, el aviso de hoy). El resumen agrega las filas de la tarjeta y la nota de la cuota. Se guarda como COMPRA con tarjeta (`createPurchase`), no como movimiento, con el cuerpo de hoy.
 - **D5 — Decidido.** «Guardar» se habilita solo con valor mayor que cero, categoría y método; con tarjeta, además tarjeta elegida, cuotas válidas y la estimación lista. Mientras guarda queda deshabilitado con un indicador y dos toques envían UNA sola solicitud. Mismos cuerpos, misma clave de idempotencia (un reintento tras un fallo usa la misma clave mientras no cambie nada de lo enviado; si cambia, otra; con `IDEMPOTENCY_KEY_REUSED`, otra) y mismos mensajes de error (409 en proceso, categoría borrada, errores de la compra), en una alerta sobre los botones.
-- **D6 — Decidido.** Al guardar se ve la misma pantalla de confirmación de móvil («¡Listo!», con el mensaje de ingreso, egreso o compra en cuotas) y su botón «Listo». «Cancelar» y «Listo» vuelven atrás si hay historial y, si no, a «/»; «Cancelar» no pide confirmación.
+- **D6 — Decidido.** Al guardar se ve la misma pantalla de confirmación de móvil («¡Listo!», con el mensaje de ingreso, egreso o compra en cuotas) y su botón «Listo». «Cancelar» y «Listo» vuelven atrás si hay historial y, si no, a «/»; «Cancelar» no pide confirmación (cambia en #143: con datos sin guardar, pregunta).
 - **D7 — Decidido.** Cambiar el método de «Tarjeta crédito» a otro oculta la sección de la tarjeta, deja de exigirla y se guarda como movimiento normal (sin tarjeta ni cuotas en lo enviado). Al volver a «Tarjeta crédito» no queda elegida la tarjeta de antes.
 - **D8 — Decidido (fuera de alcance).** Préstamos y avance en efectivo (rutas aparte), editar movimientos, y cualquier cambio a lo que se envía al backend. Tampoco se prueban medidas ni colores.
 
@@ -114,9 +114,11 @@ Decisiones agregadas tras la revisión de la puerta A (2026-12-23, también «Ap
 
 ### CA-RNF05-147 — Cancelar
 
-- **Dado** el formulario, con o sin datos
+- **Dado** el formulario sin datos
 - **Cuando** el usuario toca «Cancelar»
 - **Entonces** vuelve atrás si hay historial y, si no, va a «/»; no pide confirmación ni guarda nada.
+
+> Cambia en el paquete #143: con datos sin guardar, «Cancelar» pregunta «¿Salir sin guardar?» antes de salir (CA-RF06-38).
 
 ## Con tarjeta de crédito
 

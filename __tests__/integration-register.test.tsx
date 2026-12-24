@@ -268,13 +268,15 @@ describe('Registro paso a paso (integración)', () => {
     expect(screen.getByLabelText('Monto en pesos').props.value).toBe('$ 45.000');
   });
 
-  it('cerrar con la ✕ vuelve al inicio sin guardar nada', async () => {
+  it('cerrar con la ✕ y «Salir» vuelve al inicio sin guardar nada', async () => {
     backend();
     await openHome();
     await startRegister('EXPENSE');
     await writeAmount('45000');
 
     await fireEvent.press(await screen.findByLabelText('Cerrar'));
+    expect(await screen.findByText('¿Salir sin guardar?')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Salir' }));
 
     await waitFor(() => expect(screen.queryByText('Nuevo egreso')).toBeNull());
     expect(screen.getByText('Hola, Ana Prueba')).toBeOnTheScreen();
