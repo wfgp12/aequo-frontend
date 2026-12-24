@@ -230,7 +230,7 @@ describe('Crear categoría desde el registro (integración)', () => {
     expect(await screen.findByText('3 de 5')).toBeOnTheScreen();
     expect(screen.queryByText('Nueva categoría')).toBeNull();
     await fireEvent.press(await screen.findByLabelText('Efectivo'));
-    await fireEvent.press(await screen.findByText('Siguiente'));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Hoy' }));
     await screen.findByText('Resumen');
     expect(screen.getByText('Mascotas')).toBeOnTheScreen();
 
@@ -253,7 +253,7 @@ describe('Crear categoría desde el registro (integración)', () => {
     expect(await screen.findByText('3 de 5')).toBeOnTheScreen();
     expect(await screen.findByText('¿Cómo lo recibiste?')).toBeOnTheScreen();
     await fireEvent.press(screen.getByLabelText('Transferencia'));
-    await fireEvent.press(await screen.findByText('Siguiente'));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Hoy' }));
     await screen.findByText('Resumen');
     expect(screen.getByText('Becas')).toBeOnTheScreen();
     await fireEvent.press(screen.getByText('Guardar'));

@@ -3,6 +3,7 @@ import { categoriesLoadFailure, categoryName } from '@/lib/domain/categories';
 import { t } from '@/lib/domain/texts';
 import { NewCategorySheet } from '@/components/categories/new-category-sheet';
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { listCategories, type Category, type TransactionType } from '@/lib/api/categories';
 import { cn } from '@/lib/utils/utils';
@@ -111,6 +112,11 @@ export function CategoryList({ type, selectedItem, onSelect }: Props) {
                   {t('personal')}
                 </Text>
               )}
+              {c.id === selectedItem ? (
+                <View testID="selected-mark">
+                  <Icon name="check" size={20} />
+                </View>
+              ) : null}
             </Pressable>
           ))
         )}

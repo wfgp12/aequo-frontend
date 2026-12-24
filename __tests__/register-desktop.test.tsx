@@ -577,9 +577,8 @@ describe('Registro en escritorio: si guardar falla', () => {
 });
 
 describe('Registro en escritorio: cancelar', () => {
-  it('CA-RNF05-147 «Cancelar» vuelve atrás si hay historial, sin pedir confirmación ni guardar nada', async () => {
+  it('CA-RNF05-147 sin datos «Cancelar» vuelve atrás si hay historial, sin pedir confirmación ni guardar nada', async () => {
     await showForm();
-    await fillIn();
 
     await fireEvent.press(button('Cancelar'));
 

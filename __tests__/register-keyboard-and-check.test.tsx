@@ -64,7 +64,7 @@ describe('Registrar un movimiento en móvil', () => {
     await fireEvent.press(screen.getByText('Siguiente'));
     await fireEvent.press(await screen.findByLabelText('Alimentación'));
     await fireEvent.press(await screen.findByLabelText('Tarjeta débito'));
-    await fireEvent.press(await screen.findByText('Siguiente'));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Hoy' }));
     await screen.findByText('Resumen');
     expect(screen.queryByTestId('success-check', VIEW_ALL)).toBeNull();
 

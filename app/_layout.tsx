@@ -40,7 +40,11 @@ function Navigation() {
             <Stack.Screen name="index" />
             <Stack.Screen name="profile" />
             <Stack.Screen name="categories" />
-            <Stack.Screen name="new-transaction" options={{ presentation: 'modal' }} />
+            {/* Sin deslizar para cerrar (iOS): se saldría sin el aviso de datos sin guardar */}
+            <Stack.Screen
+              name="new-transaction"
+              options={{ presentation: 'modal', gestureEnabled: false }}
+            />
             <Stack.Screen name="transactions" />
             <Stack.Screen name="reports" />
             <Stack.Screen name="savings-goal" />

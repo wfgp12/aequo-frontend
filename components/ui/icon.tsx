@@ -8,6 +8,7 @@ const ICONS = {
   activity: <Path d="M8 6h13 M8 12h13 M8 18h13 M3 6h.01 M3 12h.01 M3 18h.01" />,
   plus: <Path d="M12 5v14 M5 12h14" />,
   check: <Path d="M5 13l4 4L19 7" />,
+  chevron: <Path d="M9 6l6 6-6 6" />,
   reports: <Path d="M5 20v-8 M12 20V5 M19 20v-5 M3 20h18" />,
   more: (
     <>

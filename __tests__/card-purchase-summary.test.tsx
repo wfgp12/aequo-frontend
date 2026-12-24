@@ -13,7 +13,7 @@ import {
   selectInstallments,
   toInstallments,
   toDate,
-  toSummary,
+  purchaseToSummary as toSummary,
   OPTION,
   flat,
   TECHNICAL,

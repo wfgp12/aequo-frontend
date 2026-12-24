@@ -3,7 +3,8 @@ import { t } from '@/lib/domain/texts';
 import { Confirmation } from '@/components/register/confirmation';
 import { FlowHeader } from '@/components/register/flow-header';
 import { CategoryStep } from '@/components/register/category-step';
-import { InstallmentsStep } from '@/components/register/installments-step';
+import { installmentCount, InstallmentsStep } from '@/components/register/installments-step';
+import { LeaveDialog } from '@/components/register/leave-dialog';
 import { DescriptionStep } from '@/components/register/description-step';
 import { CardStep } from '@/components/register/card-step';
 import { DateStep } from '@/components/register/date-step';
@@ -25,6 +26,8 @@ import {
   INSTALLMENT_NOTE,
   type CardChoice,
 } from '@/lib/domain/cards';
+import { useInstallmentPreview } from '@/lib/hooks/use-installment-preview';
+import { useLeaveGuard } from '@/lib/hooks/use-leave-guard';
 import { useSaveRecord } from '@/lib/hooks/use-save-record';
 import { useState, type ReactNode } from 'react';
 
@@ -62,23 +65,84 @@ type Props = {
   type: TransactionType;
   /** Escritorio (≥ 768 px): un formulario combinado en lugar de los pasos. El estado y el guardado son los mismos. */
   desktop: boolean;
+  /** «Registrar otro»: empieza de nuevo el registro del mismo tipo. */
+  onAgain: () => void;
   onClose: () => void;
 };
+
+// Con algo escrito o elegido, salir pregunta antes
+const hasInput = (
+  { value, category, method, date, description, choice }: TransactionData,
+  firstDate: string,
+) =>
+  [Number(value) > 0, category, method, date !== firstDate, description, choice.card].some(Boolean);
+
+/**
+ * Los pasos del registro guiado. Desde el resumen se puede abrir uno para corregirlo: se guarda una copia de lo
+ * registrado, confirmar vuelve al resumen y «Atrás» recupera la copia.
+ */
+function useSteps(data: TransactionData, restore: (copy: TransactionData) => void) {
+  const [step, setStep] = useState<Step>('amount');
+  const [beforeEdit, setBeforeEdit] = useState<TransactionData | null>(null);
+
+  function goTo(next: Step) {
+    if (next === 'note') setBeforeEdit(null);
+    setStep(next);
+  }
+
+  return {
+    step,
+    editing: beforeEdit !== null,
+    goTo,
+    forward: (next: Step) => goTo(beforeEdit ? 'note' : next),
+    back: (previous: Step) => {
+      if (!beforeEdit) return goTo(previous);
+      restore(beforeEdit);
+      goTo('note');
+    },
+    edit: (target: Step) => {
+      setBeforeEdit(data);
+      setStep(target);
+    },
+  };
+}
+
+const missingEstimate = ({ method, choice }: TransactionData) =>
+  method === 'CREDIT_CARD' && choice.card !== null && choice.preview === null;
+
+/** En el resumen, si la cuota dejó de valer (se corrigió el valor) se le vuelve a pedir al backend. */
+function useSummaryEstimate(data: TransactionData, onSummary: boolean) {
+  const { value, choice } = data;
+  const stale = onSummary && missingEstimate(data);
+  const { view } = useInstallmentPreview(
+    choice.card?.id ?? '',
+    Number(value),
+    stale ? installmentCount(choice) : null,
+    choice.firstPayment,
+  );
+  if (!stale) return { choice, ready: true, failure: null };
+  if (view.status === 'ready') {
+    return { choice: { ...choice, preview: view.installment }, ready: true, failure: null };
+  }
+  return { choice, ready: false, failure: view.status === 'failed' ? view.failure.message : null };
+}
 
 /**
  * Estado y pasos del registro guiado. El tipo (ingreso o egreso) lo fija el botón con el que se entró. En escritorio
  * los mismos datos se piden en un solo formulario.
  */
-export function TransactionFlow({ type, desktop, onClose }: Props) {
-  const [step, setStep] = useState<Step>('amount');
+export function TransactionFlow({ type, desktop, onAgain, onClose }: Props) {
+  const [firstDate] = useState(today);
   const [data, setData] = useState<TransactionData>({
     value: '',
     category: null,
     method: null,
-    date: today(),
+    date: firstDate,
     description: '',
     choice: initialCardChoice(),
   });
+  const { step, editing, goTo, forward, back, edit } = useSteps(data, setData);
+  const estimate = useSummaryEstimate(data, !desktop && step === 'note');
   // `purchase` es la respuesta del guardado de una compra con tarjeta; null si se guardó un movimiento. `sent` es lo
   // que se envió (no lo que haya en pantalla al terminar): es lo que dice la confirmación.
   const { saving, error, saved, save } = useSaveRecord<{
@@ -89,11 +153,11 @@ export function TransactionFlow({ type, desktop, onClose }: Props) {
   const change = (partial: Partial<TransactionData>) => setData((d) => ({ ...d, ...partial }));
   const changeChoice = (partial: Partial<CardChoice>) =>
     setData((d) => ({ ...d, choice: { ...d.choice, ...partial } }));
-  const select = (partial: Partial<TransactionData>, next: Step) => {
-    change(partial);
-    setStep(next);
-  };
   const withCard = data.method === 'CREDIT_CARD';
+  const guard = useLeaveGuard(!saved && hasInput(data, firstDate), saving, onClose);
+  const leaveDialog = guard.asking ? (
+    <LeaveDialog onKeep={guard.keep} onLeave={guard.leave} />
+  ) : null;
 
   // En el formulario de escritorio lo que ya no existe se borra de la selección en lugar de pedir volver atrás
   function withFormRecovery(describeFailure: (e: unknown) => string) {
@@ -166,6 +230,7 @@ export function TransactionFlow({ type, desktop, onClose }: Props) {
         type={type}
         sent={saved.sent}
         purchase={saved.purchase}
+        onAgain={onAgain}
         onClose={onClose}
       />
     );
@@ -173,18 +238,21 @@ export function TransactionFlow({ type, desktop, onClose }: Props) {
 
   if (desktop) {
     return (
-      <TransactionForm
-        type={type}
-        data={data}
-        saving={saving}
-        error={error}
-        change={change}
-        changeChoice={changeChoice}
-        onSave={() => {
-          void saveRecord();
-        }}
-        onClose={onClose}
-      />
+      <>
+        <TransactionForm
+          type={type}
+          data={data}
+          saving={saving}
+          error={error}
+          change={change}
+          changeChoice={changeChoice}
+          onSave={() => {
+            void saveRecord();
+          }}
+          onClose={guard.requestClose}
+        />
+        {leaveDialog}
+      </>
     );
   }
 
@@ -199,7 +267,7 @@ export function TransactionFlow({ type, desktop, onClose }: Props) {
               : t('newIncome')
         }
         step={STEP_NUMBER[step]}
-        onClose={onClose}
+        onClose={guard.requestClose}
       />
       {STEPS[step]({
         type,
@@ -207,14 +275,19 @@ export function TransactionFlow({ type, desktop, onClose }: Props) {
         withCard,
         saving,
         error,
+        estimate,
+        editing,
         change,
         changeChoice,
-        select,
-        goTo: setStep,
+        goTo,
+        forward,
+        back,
+        edit,
         save: () => {
           void saveRecord();
         },
       })}
+      {leaveDialog}
     </>
   );
 }
@@ -227,11 +300,13 @@ function SavedConfirmation({
   type,
   sent,
   purchase,
+  onAgain,
   onClose,
 }: {
   type: TransactionType;
   sent: SentSummary;
   purchase: CreditPurchase | null;
+  onAgain: () => void;
   onClose: () => void;
 }) {
   const { amount, category, card } = sent;
@@ -248,6 +323,7 @@ function SavedConfirmation({
             })
           : t(type === 'EXPENSE' ? 'expenseSaved' : 'incomeSaved')(amount, category)
       }
+      onAgain={onAgain}
       onClose={onClose}
     />
   );
@@ -259,48 +335,76 @@ type StepProps = {
   withCard: boolean;
   saving: boolean;
   error: string | null;
+  estimate: ReturnType<typeof useSummaryEstimate>;
+  editing: boolean;
   change: (partial: Partial<TransactionData>) => void;
   changeChoice: (partial: Partial<CardChoice>) => void;
-  select: (partial: Partial<TransactionData>, next: Step) => void;
   goTo: (step: Step) => void;
+  forward: (next: Step) => void;
+  back: (previous: Step) => void;
+  edit: (step: Step) => void;
   save: () => void;
 };
 
+// Las filas de la tarjeta que se pueden corregir, y en qué paso (la cuota y el último pago los calcula el backend)
+const CARD_ROW_STEP: Partial<Record<string, Step>> = {
+  [t('card')]: 'card',
+  [t('installmentsLabel')]: 'installments',
+  [t('firstPayment')]: 'installments',
+};
+
+const cardRows = (choice: CardChoice, edit: (step: Step) => void) =>
+  cardSummaryRows(choice, true).map((row) => {
+    const target = CARD_ROW_STEP[row.label];
+    return target ? { ...row, onPress: () => edit(target) } : row;
+  });
+
 // Cada paso dibuja su pantalla y dice a cuál se va hacia adelante y hacia atrás
 const STEPS: Record<Step, (p: StepProps) => ReactNode> = {
-  amount: ({ type, data, change, goTo }) => (
+  amount: ({ type, data, change, forward }) => (
     <AmountStep
       type={type}
       value={data.value}
-      onChange={(value) => change({ value })}
-      onNext={() => goTo('category')}
+      // Con otro valor, la cuota que se había estimado ya no vale
+      onChange={(value) => change({ value, choice: { ...data.choice, preview: null } })}
+      onNext={() => forward('category')}
     />
   ),
-  category: ({ type, select, goTo }) => (
+  category: ({ type, data, change, forward, back }) => (
     <CategoryStep
       type={type}
-      onSelect={(category) => select({ category }, 'method')}
-      onBack={() => goTo('amount')}
+      selectedItem={data.category?.id}
+      onSelect={(category) => {
+        change({ category });
+        forward('method');
+      }}
+      onBack={() => back('amount')}
     />
   ),
-  method: ({ type, select, goTo }) => (
+  method: ({ type, data, change, goTo, forward, back }) => (
     <PaymentMethodStep
       type={type}
-      onSelect={(method) => select({ method }, method === 'CREDIT_CARD' ? 'card' : 'date')}
-      onBack={() => goTo('category')}
+      selected={data.method}
+      onSelect={(method) => {
+        change({ method });
+        // La tarjeta sigue con sus pasos, aunque se esté corrigiendo desde el resumen
+        if (method === 'CREDIT_CARD') goTo('card');
+        else forward('date');
+      }}
+      onBack={() => back('category')}
     />
   ),
-  card: ({ changeChoice, goTo }) => (
+  card: ({ changeChoice, goTo, back }) => (
     <CardStep
       question={t('whichCard')}
       onSelect={(card) => {
         changeChoice({ card });
         goTo('installments');
       }}
-      onBack={() => goTo('method')}
+      onBack={() => back('method')}
     />
   ),
-  installments: ({ data, changeChoice, goTo }) =>
+  installments: ({ data, changeChoice, forward, back }) =>
     data.choice.card ? (
       <InstallmentsStep
         card={data.choice.card}
@@ -309,20 +413,21 @@ const STEPS: Record<Step, (p: StepProps) => ReactNode> = {
         onChange={changeChoice}
         onNext={(preview) => {
           changeChoice({ preview });
-          goTo('date');
+          forward('date');
         }}
-        onBack={() => goTo('card')}
+        onBack={() => back('card')}
       />
     ) : null,
-  date: ({ data, withCard, change, goTo }) => (
+  date: ({ data, withCard, change, forward, back }) => (
     <DateStep
+      quickPick
       date={data.date}
       onChange={(date) => change({ date })}
-      onNext={() => goTo('note')}
-      onBack={() => goTo(withCard ? 'installments' : 'method')}
+      onNext={() => forward('note')}
+      onBack={() => back(withCard ? 'installments' : 'method')}
     />
   ),
-  note: ({ data, withCard, saving, error, change, goTo, save }) => (
+  note: ({ data, withCard, saving, error, estimate, change, goTo, edit, save }) => (
     <DescriptionStep
       description={data.description}
       onChange={(description) => change({ description })}
@@ -332,10 +437,12 @@ const STEPS: Record<Step, (p: StepProps) => ReactNode> = {
         method: data.method ? PAYMENT_METHOD_LABEL[data.method] : '',
         date: data.date,
       }}
-      details={withCard ? cardSummaryRows(data.choice) : undefined}
+      details={withCard ? cardRows(estimate.choice, edit) : undefined}
       notices={withCard ? [INSTALLMENT_NOTE] : undefined}
       saving={saving}
-      error={error}
+      error={error ?? estimate.failure}
+      canSave={estimate.ready}
+      onEdit={edit}
       onBack={() => goTo('date')}
       onSave={save}
     />

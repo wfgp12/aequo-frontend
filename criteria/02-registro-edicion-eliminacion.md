@@ -41,6 +41,8 @@ Cubre la segunda parte del paquete **2.2.5** (RF-08): editar cualquier campo de 
 
 > Pendiente de decisión: si el usuario escribió cambios, no se le pide confirmar antes de descartarlos. Falta definir si debe pedirse.
 
+> El paquete #143 (preguntar antes de salir) solo cambia el registro; la edición no cambia.
+
 ---
 
 ## RF-08 — Guardar cambios

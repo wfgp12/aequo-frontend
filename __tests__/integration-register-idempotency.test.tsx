@@ -88,7 +88,7 @@ async function goThroughExpense(amount = '45000') {
   await fireEvent.press(screen.getByText('Siguiente'));
   await fireEvent.press(await screen.findByLabelText('Alimentación'));
   await fireEvent.press(await screen.findByLabelText('Tarjeta débito'));
-  await fireEvent.press(await screen.findByText('Siguiente'));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Hoy' }));
   await screen.findByText('Resumen');
 }
 
@@ -240,7 +240,7 @@ describe('Registro: clave de idempotencia (integración)', () => {
 
     await fireEvent.press(screen.getByText('Atrás'));
     await screen.findByText('4 de 5');
-    await fireEvent.press(screen.getByText('Siguiente'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Hoy' }));
     await screen.findByText('5 de 5');
     await fireEvent.press(screen.getByText('Guardar'));
 
@@ -265,7 +265,7 @@ describe('Registro: clave de idempotencia (integración)', () => {
     await fireEvent.press(screen.getByText('Siguiente'));
     await fireEvent.press(await screen.findByLabelText('Alimentación'));
     await fireEvent.press(await screen.findByLabelText('Tarjeta débito'));
-    await fireEvent.press(await screen.findByText('Siguiente'));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Hoy' }));
     await screen.findByText('5 de 5');
     await fireEvent.press(screen.getByText('Guardar'));
 

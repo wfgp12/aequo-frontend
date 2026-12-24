@@ -291,7 +291,7 @@ describe('PasoFecha', () => {
   });
 
   it('Siguiente y Atrás navegan', async () => {
-    await open(today());
+    await open('2026-03-10');
 
     await fireEvent.press(screen.getByText('Siguiente'));
     await fireEvent.press(screen.getByText('Atrás'));
