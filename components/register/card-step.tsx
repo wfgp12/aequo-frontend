@@ -12,6 +12,8 @@ import { ScrollView, View } from 'react-native';
 type Props = {
   /** "¿Con cuál tarjeta fue?" en la compra; "¿Con cuál tarjeta necesitas el avance?" en el avance. */
   question: string;
+  /** Id de la tarjeta que aparece marcada, sin avanzar sola. */
+  selected?: string;
   onSelect: (card: Card) => void;
   onBack: () => void;
 };
@@ -20,7 +22,7 @@ type Props = {
  * Paso "elegir la tarjeta" de la compra con tarjeta y del avance en efectivo. La lista se pide al llegar; la hoja
  * "Nueva tarjeta" se abre encima, sin salir del registro, y la tarjeta creada aparece como una opción más.
  */
-export function CardStep({ question, onSelect, onBack }: Props) {
+export function CardStep({ question, selected, onSelect, onBack }: Props) {
   const { loading, items, failure, reload } = useCards();
   const [creating, setCreating] = useState(false);
 
@@ -48,6 +50,7 @@ export function CardStep({ question, onSelect, onBack }: Props) {
                 key={card.id}
                 title={card.name}
                 detail={rateText(card.effectiveAnnualRate)}
+                selected={selected === undefined ? undefined : card.id === selected}
                 onPress={() => onSelect(card)}
               />
             ))

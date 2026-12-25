@@ -43,8 +43,17 @@ const CATEGORIES: Category[] = [
     isDefault: true,
     systemKey: 'FOOD',
     entries: 0,
+    usageCount: 0,
   },
-  { id: 'c2', name: 'Transporte', type: 'EXPENSE', isDefault: true, systemKey: 'FOOD', entries: 0 },
+  {
+    id: 'c2',
+    name: 'Transporte',
+    type: 'EXPENSE',
+    isDefault: true,
+    systemKey: 'FOOD',
+    entries: 0,
+    usageCount: 0,
+  },
 ];
 const byId = (id: string) => CATEGORIES.find((c) => c.id === id) as Category;
 

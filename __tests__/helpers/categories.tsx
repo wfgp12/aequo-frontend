@@ -53,6 +53,7 @@ const category = (
   isDefault,
   systemKey: isDefault ? (SYSTEM_KEYS[name] ?? null) : null,
   entries,
+  usageCount: 0,
 });
 
 export const PETS = category('c-mascotas', 'Mascotas', 'EXPENSE', false, 12);

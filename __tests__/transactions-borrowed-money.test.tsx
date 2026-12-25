@@ -72,7 +72,7 @@ beforeEach(() => {
   listMock.mockReset();
   updateMock.mockReset();
   deleteMock.mockReset();
-  categories.mockReset().mockResolvedValue([{ ...FOOD, entries: 0 }] as never);
+  categories.mockReset().mockResolvedValue([{ ...FOOD, entries: 0, usageCount: 0 }] as never);
 });
 
 async function show(items: ListedTransaction[]) {

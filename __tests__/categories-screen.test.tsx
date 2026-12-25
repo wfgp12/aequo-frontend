@@ -120,7 +120,11 @@ describe('Mis categorías: la lista', () => {
   });
 
   it('CA-RF11-F05 dice "1 movimiento" en singular y "0 movimientos" en cero', async () => {
-    await show([...GENERAL_EXPENSE, { ...PETS, entries: 1 }, { ...GYM, entries: 0 }]);
+    await show([
+      ...GENERAL_EXPENSE,
+      { ...PETS, entries: 1, usageCount: 0 },
+      { ...GYM, entries: 0, usageCount: 0 },
+    ]);
 
     expect(screen.getByText('1 movimiento')).toBeOnTheScreen();
     expect(screen.getByText('0 movimientos')).toBeOnTheScreen();
@@ -275,7 +279,7 @@ describe('Mis categorías: crear', () => {
     expect(screen.getByText('Mascotas')).toBeOnTheScreen();
     expect(screen.queryByLabelText(TEXT.loading)).toBeNull();
 
-    const plants = { ...PETS, id: 'c-nueva', name: 'Plantas', entries: 0 };
+    const plants = { ...PETS, id: 'c-nueva', name: 'Plantas', entries: 0, usageCount: 0 };
     await act(async () => response.resolvePromise([...GENERAL_EXPENSE, PETS, plants]));
 
     expect(row('Plantas', 0)).toBeOnTheScreen();
@@ -306,4 +310,13 @@ describe('Mis categorías: accesibilidad y lenguaje', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.errorSave);
     expect(textOfScreen()).not.toMatch(TECHNICAL);
   });
+});
+
+it('CA-RF06-146 «Mis categorías» no ordena por uso', async () => {
+  await show([
+    { ...PETS, usageCount: 0 },
+    { ...GYM, usageCount: 9 },
+  ]);
+
+  expect(textOfScreen().indexOf('Mascotas')).toBeLessThan(textOfScreen().indexOf('Gimnasio'));
 });

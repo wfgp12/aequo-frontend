@@ -14,6 +14,7 @@ const food = {
   isDefault: true,
   systemKey: 'FOOD',
   entries: 0,
+  usageCount: 0,
 };
 
 describe('Adapters del registro', () => {

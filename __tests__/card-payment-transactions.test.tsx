@@ -85,7 +85,7 @@ beforeEach(() => {
   listMock.mockReset();
   updateMock.mockReset();
   deleteMock.mockReset();
-  categories.mockReset().mockResolvedValue([{ ...FOOD, entries: 0 }] as never);
+  categories.mockReset().mockResolvedValue([{ ...FOOD, entries: 0, usageCount: 0 }] as never);
 });
 
 /** Dibuja Movimientos con esos movimientos y espera a que aparezca el primero (por su monto). */

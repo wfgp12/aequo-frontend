@@ -44,6 +44,7 @@ export const FOOD = {
   isDefault: true,
   systemKey: 'FOOD' as const,
   entries: 0,
+  usageCount: 0,
 };
 
 export const OPTION = {

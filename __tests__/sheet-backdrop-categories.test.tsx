@@ -14,6 +14,7 @@ const FOOD: Category = {
   isDefault: true,
   systemKey: 'FOOD',
   entries: 0,
+  usageCount: 0,
 };
 
 async function openSheet() {

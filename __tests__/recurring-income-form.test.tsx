@@ -595,3 +595,19 @@ describe('Agregar: errores al guardar', () => {
     expect(created(1)[0].categoryId).toBe('u-clases');
   });
 });
+
+it('CA-RF06-146 el ingreso recurrente no ordena las categorías por uso', async () => {
+  api.categories.mockResolvedValue([
+    { ...incomeCategory('c-salary', 'Salario', 'SALARY'), usageCount: 0 },
+    { ...incomeCategory('u-clases', 'Clases', null), usageCount: 9 },
+  ]);
+  await openNew();
+  await pressInSheet('Elegir categoría');
+  await screen.findByRole('button', { name: 'Clases' });
+
+  const shown = theSheet()
+    .getAllByRole('button')
+    .map((b) => b.props.accessibilityLabel)
+    .filter((label) => ['Salario', 'Clases'].includes(label));
+  expect(shown).toEqual(['Salario', 'Clases']);
+});

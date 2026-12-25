@@ -531,3 +531,19 @@ describe('Gastos fijos: la hoja', () => {
     expect(nameField()).toHaveDisplayValue('');
   });
 });
+
+it('CA-RF06-146 el gasto fijo no ordena las categorías por uso', async () => {
+  api.categories.mockResolvedValue([
+    { ...category('c-a', 'Servicios', null), usageCount: 0 },
+    { ...category('c-b', 'Vivienda', null), usageCount: 9 },
+  ]);
+  await openNew();
+  await pressInSheet('Elegir categoría');
+  await screen.findByRole('button', { name: 'Vivienda' });
+
+  const shown = theSheet()
+    .getAllByRole('button')
+    .map((b) => b.props.accessibilityLabel)
+    .filter((label) => ['Servicios', 'Vivienda'].includes(label));
+  expect(shown).toEqual(['Servicios', 'Vivienda']);
+});

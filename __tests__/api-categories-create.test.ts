@@ -12,7 +12,14 @@ describe('crearCategoria (POST /categorias)', () => {
   const onSessionRejected = jest.fn();
   const data = { name: 'Mascotas', type: 'EXPENSE' as const };
   const key = '0b9d3c1e-6a52-4f7e-9d8e-2c4f1a7b5e60';
-  const created = { id: 'c20', ...data, isDefault: false, systemKey: null, entries: 0 };
+  const created = {
+    id: 'c20',
+    ...data,
+    isDefault: false,
+    systemKey: null,
+    entries: 0,
+    usageCount: 0,
+  };
 
   beforeEach(() => {
     fetchMock.mockReset();

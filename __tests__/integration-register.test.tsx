@@ -42,6 +42,7 @@ const food = {
   isDefault: true,
   systemKey: 'FOOD',
   entries: 0,
+  usageCount: 0,
 };
 const otherIncome = {
   id: 'c9',
@@ -50,6 +51,7 @@ const otherIncome = {
   isDefault: true,
   systemKey: 'OTHER_INCOME',
   entries: 0,
+  usageCount: 0,
 };
 
 const card = {

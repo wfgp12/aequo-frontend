@@ -22,10 +22,12 @@ type Props = {
   /** Id de la categoría elegida, si ya hay una (se resalta). */
   selectedItem?: string | null;
   onSelect: (category: Category) => void;
+  /** En el registro, las más usadas primero. */
+  byUsage?: boolean;
 };
 
 /** Selector de categorías: busca, lista las del backend para el tipo (generales y personales) y avisa al tocar una. */
-export function CategoryList({ type, selectedItem, onSelect }: Props) {
+export function CategoryList({ type, selectedItem, onSelect, byUsage }: Props) {
   const [categories, setCategories] = useState<Category[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -74,7 +76,11 @@ export function CategoryList({ type, selectedItem, onSelect }: Props) {
     );
   }
 
-  const visible = categories.filter((c) =>
+  // `sort` es estable: en empate queda el orden del backend
+  const ordered = byUsage
+    ? [...categories].sort((a, b) => b.usageCount - a.usageCount)
+    : categories;
+  const visible = ordered.filter((c) =>
     normalizeText(categoryName(c)).includes(normalizeText(search.trim())),
   );
 

@@ -65,6 +65,16 @@ export type TransactionPage = {
   nextCursor: string | null;
 };
 
+/** Cómo se hizo el último registro de un tipo; `cardId` solo con tarjeta de crédito. */
+export type LastPaymentMethod = {
+  paymentMethod: ListedPaymentMethod | null;
+  cardId: string | null;
+};
+
+export function getLastPaymentMethod(type: TransactionType) {
+  return authenticatedRequest<LastPaymentMethod>(`/transactions/last-payment-method?type=${type}`);
+}
+
 /** Un movimiento tal como lo lista GET /transactions. */
 export type ListedTransaction = Omit<Transaction, 'paymentMethod'> & {
   paymentMethod: ListedPaymentMethod;

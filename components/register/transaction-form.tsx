@@ -146,6 +146,7 @@ export function TransactionForm({
           </Field>
           <Field title={t('category')}>
             <CategoryList
+              byUsage
               type={type}
               selectedItem={category?.id ?? null}
               onSelect={(selected) => changeIdle({ category: selected })}

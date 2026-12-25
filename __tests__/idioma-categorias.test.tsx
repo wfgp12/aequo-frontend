@@ -54,7 +54,7 @@ const texts = (...list: string[]) => {
 describe('Lista de categorías', () => {
   it('CA-RF47-82 título, pestañas, secciones, conteos, botón, nota y generales traducidas', async () => {
     // Una propia que se llama como una general: es del usuario y no se traduce
-    await show([...ALL, { ...PETS, id: 'u-salud', name: 'Salud', entries: 1 }]);
+    await show([...ALL, { ...PETS, id: 'u-salud', name: 'Salud', entries: 1, usageCount: 0 }]);
 
     texts(
       'My categories',
@@ -82,7 +82,7 @@ describe('Lista de categorías', () => {
       ...GENERAL_EXPENSE,
       PETS,
       ...GENERAL_INCOME,
-      { ...PETS, id: 'u-i', type: 'INCOME', name: 'Rifa', entries: 0 },
+      { ...PETS, id: 'u-i', type: 'INCOME', name: 'Rifa', entries: 0, usageCount: 0 },
     ]);
 
     await fireEvent.press(button('Income'));

@@ -20,9 +20,26 @@ const categories = [
     isDefault: true,
     systemKey: 'FOOD',
     entries: 0,
+    usageCount: 0,
   },
-  { id: 'c2', name: 'Transporte', type: 'EXPENSE', isDefault: true, systemKey: 'FOOD', entries: 0 },
-  { id: 'c3', name: 'Mascotas', type: 'EXPENSE', isDefault: false, systemKey: null, entries: 12 },
+  {
+    id: 'c2',
+    name: 'Transporte',
+    type: 'EXPENSE',
+    isDefault: true,
+    systemKey: 'FOOD',
+    entries: 0,
+    usageCount: 0,
+  },
+  {
+    id: 'c3',
+    name: 'Mascotas',
+    type: 'EXPENSE',
+    isDefault: false,
+    systemKey: null,
+    entries: 12,
+    usageCount: 0,
+  },
 ] as const;
 
 describe('EncabezadoRegistro', () => {

@@ -101,6 +101,16 @@ export function failedAttempt(attempt: Attempt, previous: Attempt | null, e: unk
 export type SaveRequest =
   { transaction: NewTransaction } | { cardId: string; purchase: PurchaseData };
 
+/** El método del último registro y, si fue con tarjeta y todavía existe, la tarjeta. */
+export type Proposal = { paymentMethod: TransactionData['method']; card: CardChoice['card'] };
+
+/** El registro con la propuesta puesta; el mismo objeto si no hay nada que proponer. */
+export function withProposal(data: TransactionData, proposal: Proposal | null): TransactionData {
+  if (data.method || !proposal?.paymentMethod) return data;
+  const choice = { ...data.choice, card: data.choice.card ?? proposal.card };
+  return { ...data, method: proposal.paymentMethod, choice };
+}
+
 /** Lo que se envía al guardar; null mientras falte algo (sin un valor mayor que cero no se envía nada). */
 export function requestFor(
   type: TransactionType,

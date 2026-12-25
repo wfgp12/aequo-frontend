@@ -36,12 +36,14 @@ import {
   doubtText,
   requestFor,
   resumeStep,
+  type Proposal,
   type Step,
   type TransactionData,
 } from '@/lib/domain/drafts';
 import { useDraft, useDraftWriter, type Draft } from '@/lib/hooks/use-draft';
 import { useInstallmentPreview } from '@/lib/hooks/use-installment-preview';
 import { useLeaveGuard } from '@/lib/hooks/use-leave-guard';
+import { useProposedMethod } from '@/lib/hooks/use-proposed-method';
 import { useSaveRecord } from '@/lib/hooks/use-save-record';
 import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, View } from 'react-native';
@@ -171,6 +173,7 @@ function Register({ type, desktop, onAgain, onClose, draft, restored }: Register
   // El envío que puede haberse guardado ya: se avisa al recuperarlo o al caducar su clave
   const [doubt, setDoubt] = useState(restored.doubt);
   const estimate = useSummaryEstimate(data, !desktop && step === 'note');
+  const { proposal, shown } = useProposedMethod(type, desktop, data, setData, firstDate);
   // `purchase` es la respuesta del guardado de una compra con tarjeta; null si se guardó un movimiento. `sent` es lo
   // que se envió (no lo que haya en pantalla al terminar): es lo que dice la confirmación.
   const { saving, error, saved, save } = useSaveRecord<{
@@ -281,7 +284,7 @@ function Register({ type, desktop, onAgain, onClose, draft, restored }: Register
       <>
         <TransactionForm
           type={type}
-          data={data}
+          data={shown}
           saving={saving}
           error={error}
           change={change}
@@ -315,6 +318,7 @@ function Register({ type, desktop, onAgain, onClose, draft, restored }: Register
       {STEPS[step]({
         type,
         data,
+        proposal,
         withCard,
         saving,
         error,
@@ -375,6 +379,7 @@ function SavedConfirmation({
 type StepProps = {
   type: TransactionType;
   data: TransactionData;
+  proposal: Proposal | null;
   withCard: boolean;
   saving: boolean;
   error: string | null;
@@ -424,10 +429,10 @@ const STEPS: Record<Step, (p: StepProps) => ReactNode> = {
       onBack={() => back('amount')}
     />
   ),
-  method: ({ type, data, change, goTo, forward, back }) => (
+  method: ({ type, data, proposal, change, goTo, forward, back }) => (
     <PaymentMethodStep
       type={type}
-      selected={data.method}
+      selected={data.method ?? proposal?.paymentMethod}
       onSelect={(method) => {
         change({ method });
         // La tarjeta sigue con sus pasos, aunque se esté corrigiendo desde el resumen
@@ -437,9 +442,10 @@ const STEPS: Record<Step, (p: StepProps) => ReactNode> = {
       onBack={() => back('category')}
     />
   ),
-  card: ({ changeChoice, goTo, back }) => (
+  card: ({ data, proposal, changeChoice, goTo, back }) => (
     <CardStep
       question={t('whichCard')}
+      selected={data.choice.card?.id ?? proposal?.card?.id}
       onSelect={(card) => {
         changeChoice({ card });
         goTo('installments');
