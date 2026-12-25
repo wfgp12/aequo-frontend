@@ -16,6 +16,8 @@ export type Category = {
   systemKey: SystemKey | null;
   /** Cantidad de movimientos del usuario con esta categoría. */
   entries: number;
+  /** Movimientos más compras con tarjeta: con esto se ordenan en el registro. */
+  usageCount: number;
 };
 
 /**

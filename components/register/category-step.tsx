@@ -19,7 +19,7 @@ export function CategoryStep({ type, selectedItem, onSelect, onBack }: Props) {
     <View className="flex-1">
       <Text className="mt-6 text-lg font-semibold">{t('whichCategory')}</Text>
       <View className="mt-3 flex-1">
-        <CategoryList type={type} selectedItem={selectedItem} onSelect={onSelect} />
+        <CategoryList type={type} selectedItem={selectedItem} onSelect={onSelect} byUsage />
       </View>
       <Button variant="outline" className="h-[50px] w-full" onPress={onBack}>
         <Text className="font-semibold">{t('back')}</Text>
