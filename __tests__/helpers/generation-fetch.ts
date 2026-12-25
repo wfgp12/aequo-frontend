@@ -59,6 +59,10 @@ const EMPTY_ANSWERS: [RegExp, unknown][] = [
   [/\/debt-summary/, { cards: 0, loans: 0, total: 0 }],
 ];
 
+// El registro pide además el último método de pago (criteria/15-metodo-y-orden.md): se responde sin propuesta y
+// tampoco cuenta.
+const LAST_METHOD = /\/transactions\/last-payment-method\?/;
+
 const isHomeQuery = (url: unknown, init?: { method?: string }) =>
   HOME_QUERIES.test(String(url)) && (init?.method ?? 'GET') === 'GET';
 
@@ -68,6 +72,13 @@ export function homeQueryReply(url: unknown, init?: { method?: string }) {
   const [, body] = EMPTY_ANSWERS.find(([route]) => route.test(String(url)))!;
   return { ok: true, status: 200, statusText: 'x', json: async () => body };
 }
+
+const noProposal = () => ({
+  ok: true,
+  status: 200,
+  statusText: 'x',
+  json: async () => ({ paymentMethod: null, cardId: null }),
+});
 
 const generationResponse = () => ({
   ok: true,
@@ -86,14 +97,16 @@ export function fetchWithGeneration(fetchMock: jest.Mock, ...replies: unknown[])
     if (GENERATION.test(String(url))) return generationResponse();
     const home = homeQueryReply(url, init);
     if (home) return home;
+    if (LAST_METHOD.test(String(url))) return noProposal();
     const reply = replies[Math.min(next++, replies.length - 1)];
     if (reply instanceof Error) throw reply;
     return reply;
   });
 }
 
-/** Las llamadas de `fetchMock` sin la generación de ingresos recurrentes ni las consultas del Inicio. */
+/** Las llamadas de `fetchMock` sin la generación de ingresos recurrentes ni las consultas del Inicio (ni la del último método). */
 export const withoutGeneration = (fetchMock: jest.Mock) =>
   fetchMock.mock.calls.filter(
-    ([url, init]) => !GENERATION.test(String(url)) && !isHomeQuery(url, init),
+    ([url, init]) =>
+      !GENERATION.test(String(url)) && !LAST_METHOD.test(String(url)) && !isHomeQuery(url, init),
   );

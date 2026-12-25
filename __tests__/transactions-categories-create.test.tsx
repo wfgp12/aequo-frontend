@@ -31,8 +31,17 @@ const CATEGORIES: Category[] = [
     isDefault: true,
     systemKey: 'FOOD',
     entries: 0,
+    usageCount: 0,
   },
-  { id: 'c2', name: 'Transporte', type: 'EXPENSE', isDefault: true, systemKey: 'FOOD', entries: 0 },
+  {
+    id: 'c2',
+    name: 'Transporte',
+    type: 'EXPENSE',
+    isDefault: true,
+    systemKey: 'FOOD',
+    entries: 0,
+    usageCount: 0,
+  },
   {
     id: 'c9',
     name: 'Otros ingresos',
@@ -40,6 +49,7 @@ const CATEGORIES: Category[] = [
     isDefault: true,
     systemKey: 'FOOD',
     entries: 0,
+    usageCount: 0,
   },
 ];
 const pets: Category = {
@@ -49,6 +59,7 @@ const pets: Category = {
   isDefault: false,
   systemKey: null,
   entries: 0,
+  usageCount: 0,
 };
 const grants: Category = {
   id: 'c21',
@@ -57,6 +68,7 @@ const grants: Category = {
   isDefault: false,
   systemKey: null,
   entries: 0,
+  usageCount: 0,
 };
 const byId = (id: string) => [...CATEGORIES, pets, grants].find((c) => c.id === id) as Category;
 

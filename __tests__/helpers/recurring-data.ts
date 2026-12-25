@@ -46,6 +46,7 @@ export const incomeCategory = (id: string, name: string, systemKey: SystemKey | 
   isDefault: systemKey !== null,
   systemKey,
   entries: 0,
+  usageCount: 0,
 });
 
 export const CATEGORIES = [

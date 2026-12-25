@@ -44,8 +44,17 @@ const CATEGORIES: Category[] = [
     isDefault: true,
     systemKey: 'FOOD',
     entries: 0,
+    usageCount: 0,
   },
-  { id: 'c2', name: 'Transporte', type: 'EXPENSE', isDefault: true, systemKey: 'FOOD', entries: 0 },
+  {
+    id: 'c2',
+    name: 'Transporte',
+    type: 'EXPENSE',
+    isDefault: true,
+    systemKey: 'FOOD',
+    entries: 0,
+    usageCount: 0,
+  },
   {
     id: 'c9',
     name: 'Otros ingresos',
@@ -53,6 +62,7 @@ const CATEGORIES: Category[] = [
     isDefault: true,
     systemKey: 'FOOD',
     entries: 0,
+    usageCount: 0,
   },
 ];
 const byId = (id: string) => CATEGORIES.find((c) => c.id === id) as Category;
@@ -696,4 +706,23 @@ describe('Movimientos: editar y eliminar', () => {
       staysInTheDialog();
     });
   });
+});
+
+it('CA-RF06-146 la edición de un movimiento no ordena las categorías por uso', async () => {
+  server = [transaction()];
+  categoriesOfBackend.mockResolvedValue([
+    { ...byId('c1'), usageCount: 0 },
+    { ...byId('c2'), usageCount: 9 },
+  ]);
+  listMock.mockResolvedValue({ items: server, nextCursor: null });
+  await render(<Transactions />);
+  await openEdit();
+  await fireEvent.press(screen.getByRole('button', { name: /^Categoría/ }));
+  await screen.findByRole('button', { name: 'Transporte' });
+
+  const shown = screen
+    .getAllByRole('button')
+    .map((b) => b.props.accessibilityLabel)
+    .filter((label) => ['Alimentación', 'Transporte'].includes(label));
+  expect(shown).toEqual(['Alimentación', 'Transporte']);
 });

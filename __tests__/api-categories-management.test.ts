@@ -72,6 +72,7 @@ describe('Peticiones según el contrato', () => {
       isDefault: false,
       systemKey: null,
       entries: 12,
+      usageCount: 0,
     };
     fetchMock.mockResolvedValue(response(200, saved));
 

@@ -40,6 +40,7 @@ const food = {
   isDefault: true,
   systemKey: 'FOOD',
   entries: 0,
+  usageCount: 0,
 };
 const otherIncome = {
   id: 'c9',
@@ -48,6 +49,7 @@ const otherIncome = {
   isDefault: true,
   systemKey: 'OTHER_INCOME',
   entries: 0,
+  usageCount: 0,
 };
 const pets = {
   id: 'c20',
@@ -56,6 +58,7 @@ const pets = {
   isDefault: false,
   systemKey: null,
   entries: 0,
+  usageCount: 0,
 };
 const grants = {
   id: 'c21',
@@ -64,6 +67,7 @@ const grants = {
   isDefault: false,
   systemKey: null,
   entries: 0,
+  usageCount: 0,
 };
 
 // Mismo formato que valida el backend para Idempotency-Key

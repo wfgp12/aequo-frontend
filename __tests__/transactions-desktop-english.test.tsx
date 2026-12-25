@@ -22,6 +22,7 @@ const food: Category = {
   isDefault: false,
   systemKey: null,
   entries: 0,
+  usageCount: 0,
 };
 const lunch: ListedTransaction = {
   id: 't-a',

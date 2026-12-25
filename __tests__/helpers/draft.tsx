@@ -31,6 +31,8 @@ function Gate({ Screen }: { Screen: typeof NewTransaction }) {
  * de la app; volver a abrir es llamar otra vez a `openRegister`.
  */
 export async function openRegister(user = ANA) {
+  // Los adaptadores que cada prueba no simula (el último método de pago) no salen a la red
+  globalThis.fetch = jest.fn().mockRejectedValue(new TypeError('sin red'));
   saveStoredSession({ accessToken: 'jwt', user, expiresAt: Date.now() + 72 * 3600_000 });
   const view = await render(
     <SessionProvider>

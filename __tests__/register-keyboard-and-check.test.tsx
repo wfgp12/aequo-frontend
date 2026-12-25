@@ -28,6 +28,7 @@ const FOOD = {
   isDefault: true,
   systemKey: 'FOOD',
   entries: 0,
+  usageCount: 0,
 };
 
 function backend() {

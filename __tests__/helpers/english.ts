@@ -42,7 +42,15 @@ const category = (
   name: string,
   type: TransactionType,
   systemKey: SystemKey | null,
-): Category => ({ id, name, type, isDefault: systemKey !== null, systemKey, entries: 0 });
+): Category => ({
+  id,
+  name,
+  type,
+  isDefault: systemKey !== null,
+  systemKey,
+  entries: 0,
+  usageCount: 0,
+});
 
 export const FOOD = category('c-food', 'Alimentación', 'EXPENSE', 'FOOD');
 export const TRANSPORT = category('c-transport', 'Transporte', 'EXPENSE', 'TRANSPORT');

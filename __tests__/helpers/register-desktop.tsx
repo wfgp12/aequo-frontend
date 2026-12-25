@@ -32,6 +32,7 @@ export const PET: Category = {
   isDefault: false,
   systemKey: null,
   entries: 12,
+  usageCount: 0,
 };
 export const SALARY: Category = {
   id: 'cat-9',
@@ -40,6 +41,7 @@ export const SALARY: Category = {
   isDefault: true,
   systemKey: 'SALARY',
   entries: 0,
+  usageCount: 0,
 };
 
 /** Lo que responde el backend por defecto: categorías por tipo, dos tarjetas y una cuota estimada. */

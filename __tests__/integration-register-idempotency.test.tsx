@@ -42,6 +42,7 @@ const food = {
   isDefault: true,
   systemKey: 'FOOD',
   entries: 0,
+  usageCount: 0,
 };
 
 // Mismo formato que valida el backend para Idempotency-Key

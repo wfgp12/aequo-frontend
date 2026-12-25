@@ -45,6 +45,7 @@ const food = {
   isDefault: true,
   systemKey: 'FOOD',
   entries: 0,
+  usageCount: 0,
 };
 const visa = {
   id: VISA_ID,
