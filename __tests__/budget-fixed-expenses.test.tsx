@@ -534,8 +534,8 @@ describe('Gastos fijos: la hoja', () => {
 
 it('CA-RF06-146 el gasto fijo no ordena las categorías por uso', async () => {
   api.categories.mockResolvedValue([
-    { ...category('c-a', 'Servicios'), usageCount: 0 },
-    { ...category('c-b', 'Vivienda'), usageCount: 9 },
+    { ...category('c-a', 'Servicios', null), usageCount: 0 },
+    { ...category('c-b', 'Vivienda', null), usageCount: 9 },
   ]);
   await openNew();
   await pressInSheet('Elegir categoría');
