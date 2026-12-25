@@ -2,6 +2,7 @@ import { Input } from '@/components/ui/input';
 import { t } from '@/lib/domain/texts';
 import { formatPesos, digitsOnly } from '@/lib/utils/money';
 import { cn } from '@/lib/utils/utils';
+import { useState } from 'react';
 
 // Tope del backend: 999.999.999.999 pesos (12 dígitos)
 const MAX_DIGITS = 12;
@@ -32,17 +33,25 @@ export function AmountField({
   label = t('amountInPesos'),
   placeholder = '$ 0',
 }: Props) {
+  // El valor sobre el que se tecleó una coma: se ve mientras siga siendo ese, para que lo que sigue no entre
+  const [commaAfter, setCommaAfter] = useState<string | null>(null);
+  const comma = commaAfter === value ? ',' : '';
+
   const type = (text: string) => {
-    const digits = digitsOnly(text);
+    // No hay centavos: lo que va tras la coma se descarta en lugar de pegarse al monto
+    const digits = digitsOnly(text.split(',')[0]);
     // Teclear otro cero sobre un cero guardado no lo borra
     const keepsZero = value === '0' && /^0+$/.test(digits);
-    onChange(keepsZero ? '0' : digits.replace(/^0+/, '').slice(0, MAX_DIGITS));
+    const next = keepsZero ? '0' : digits.replace(/^0+/, '').slice(0, MAX_DIGITS);
+    setCommaAfter(text.includes(',') ? next : null);
+    onChange(next);
   };
 
   return (
     <Input
-      value={value === '' ? '' : `$ ${formatPesos(Number(value))}`}
+      value={value === '' && !comma ? '' : `$ ${formatPesos(Number(value))}${comma}`}
       onChangeText={type}
+      onBlur={() => setCommaAfter(null)}
       placeholder={placeholder}
       keyboardType="number-pad"
       inputMode="numeric"

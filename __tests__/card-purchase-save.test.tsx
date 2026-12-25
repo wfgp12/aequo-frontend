@@ -361,7 +361,8 @@ describe('Guardar la compra: el resultado', () => {
 describe('Guardar la compra: la clave de idempotencia', () => {
   /** Hace fallar el primer guardado y deja el resumen listo para tocar "Guardar" otra vez. */
   async function withAFirstFailure(options: Parameters<typeof reachOnSummary>[0] = {}) {
-    buy.mockRejectedValueOnce(new ApiError(500, 'x'));
+    // Un rechazo claro: sin confirmar (500, sin red) la clave se conserva (criteria/14, CA-RF06-111)
+    buy.mockRejectedValueOnce(new ApiError(400, 'x', 'VALIDATION_ERROR'));
     await reachOnSummary(options);
     await fireEvent.press(save());
     await screen.findByText(TEXT.errorPurchase);
@@ -379,7 +380,7 @@ describe('Guardar la compra: la clave de idempotencia', () => {
     expect(key(1)).not.toBe(key(0));
   }
 
-  it('CA-RF26-F24 si cambia la nota tras el fallo, la nueva llamada lleva otra clave y el cuerpo nuevo', async () => {
+  it('CA-RF26-F24 si cambia la nota tras un rechazo claro, la nueva llamada lleva otra clave y el cuerpo nuevo', async () => {
     await withAFirstFailure();
 
     await fireEvent.changeText(screen.getByLabelText('Nota'), 'Nevera nueva');
@@ -388,7 +389,7 @@ describe('Guardar la compra: la clave de idempotencia', () => {
     expect(body(1)).toEqual({ ...body(0), description: 'Nevera nueva' });
   });
 
-  it('CA-RF26-F24 si cambia la fecha tras el fallo, la nueva llamada lleva otra clave y el cuerpo nuevo', async () => {
+  it('CA-RF26-F24 si cambia la fecha tras un rechazo claro, la nueva llamada lleva otra clave y el cuerpo nuevo', async () => {
     await withAFirstFailure();
 
     await returnItem(1);
@@ -399,7 +400,7 @@ describe('Guardar la compra: la clave de idempotencia', () => {
     expect(body(1)).toEqual({ ...body(0), date: '2026-11-18' });
   });
 
-  it('CA-RF26-F24 si cambia las cuotas tras el fallo, la nueva llamada lleva otra clave y el cuerpo nuevo', async () => {
+  it('CA-RF26-F24 si cambia las cuotas tras un rechazo claro, la nueva llamada lleva otra clave y el cuerpo nuevo', async () => {
     await withAFirstFailure();
 
     await returnItem(2);
@@ -413,7 +414,7 @@ describe('Guardar la compra: la clave de idempotencia', () => {
     expect(body(1).firstPayment).toBe(body(0).firstPayment);
   });
 
-  it('CA-RF26-F24 si cambia el mes del primer pago tras el fallo, la nueva llamada lleva otra clave y el cuerpo nuevo', async () => {
+  it('CA-RF26-F24 si cambia el mes del primer pago tras un rechazo claro, la nueva llamada lleva otra clave y el cuerpo nuevo', async () => {
     await withAFirstFailure();
 
     await returnItem(2);
@@ -428,7 +429,7 @@ describe('Guardar la compra: la clave de idempotencia', () => {
     expect(body(1).firstPayment).toBe('2027-01');
   });
 
-  it('CA-RF26-F24 si cambia la tarjeta tras el fallo, la nueva llamada lleva otra clave y la tarjeta nueva', async () => {
+  it('CA-RF26-F24 si cambia la tarjeta tras un rechazo claro, la nueva llamada lleva otra clave y la tarjeta nueva', async () => {
     await withAFirstFailure();
 
     await returnItem(3);
@@ -442,7 +443,7 @@ describe('Guardar la compra: la clave de idempotencia', () => {
     expect(buy.mock.calls[1][0]).toBe(AMEX_ID);
   });
 
-  it('CA-RF26-F24 si cambia el valor tras el fallo, la nueva llamada lleva otra clave y el valor nuevo', async () => {
+  it('CA-RF26-F24 si cambia el valor tras un rechazo claro, la nueva llamada lleva otra clave y el valor nuevo', async () => {
     await withAFirstFailure();
 
     for (const step of [
@@ -471,7 +472,7 @@ describe('Guardar la compra: la clave de idempotencia', () => {
     expect(body(1).value).toBe(2000000);
   });
 
-  it('CA-RF26-F24 si cambia la categoría tras el fallo, la nueva llamada lleva otra clave y la categoría nueva', async () => {
+  it('CA-RF26-F24 si cambia la categoría tras un rechazo claro, la nueva llamada lleva otra clave y la categoría nueva', async () => {
     await withAFirstFailure();
 
     for (const step of [
@@ -539,10 +540,11 @@ describe('Guardar la compra: códigos de error', () => {
     expect(key(1)).toBe(key(0));
   });
 
-  it('CA-RNF04-08 si la clave ya se usó muestra el texto general y el siguiente intento lleva otra clave', async () => {
+  it('CA-RNF04-08 si la clave ya se usó avisa que puede estar guardado y el siguiente intento lleva otra clave', async () => {
     const alert = await fail(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
 
-    expect(alert).toHaveTextContent(TEXT.errorPurchase);
+    expect(alert).toHaveTextContent(/Puede que ya se haya guardado/);
+    expect(screen.queryByText(TEXT.errorPurchase)).toBeNull();
     expect(flat()).not.toMatch(CODES_AND_JARGON);
     await retry();
     expect(key(1)).toMatch(UUID);

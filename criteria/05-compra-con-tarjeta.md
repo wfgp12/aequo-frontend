@@ -248,9 +248,11 @@ Se llega desde "Registrar egreso", en el paso "¿Cómo pagaste?", al tocar "Tarj
 
 > Decisión (E3): se distingue por el mensaje fijo del backend (`Tarjeta no encontrada`, `Categoría no encontrada`, contrato de compras).
 
-### CA-RF26-F24 — Cambiar algo tras un fallo es una acción nueva; una compra nueva, otra clave
+### CA-RF26-F24 — Cambiar algo tras un rechazo claro es una acción nueva; una compra nueva, otra clave
 
-- **Dado** que el primer "Guardar" falló
+> Cambiado por #147: tras un envío sin confirmar la clave se conserva (`14-borrador-registro.md`, CA-RF06-111 a 116).
+
+- **Dado** que el primer "Guardar" fue un rechazo claro (400, 401, 404 o 422 de validación)
 - **Cuando** el usuario vuelve atrás, cambia algo (otra tarjeta, las cuotas, el mes, la fecha, la categoría, el valor o la nota) y vuelve a guardar
 - **Entonces** la nueva llamada a `registrarCompra` lleva una clave **distinta** y el cuerpo nuevo (el backend respondería `422` si se reutilizara la clave con otro cuerpo).
 - **Y** si más tarde registra otra compra (después de guardar o de cerrar y volver a entrar), aunque los datos sean idénticos, la clave es distinta: dos compras iguales seguidas son legítimas.

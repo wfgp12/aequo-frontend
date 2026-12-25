@@ -156,6 +156,8 @@ con `total` 400000.
 - **Cuando** el usuario escribe "-abc1250000"
 - **Entonces** el campo muestra "$ 1.250.000" (solo dígitos, con puntos de miles; sin signos ni decimales).
 
+> Cambiado por #147 (CA-RF06-123, D3): la coma sí se ve («12,5» muestra «$ 12,»), pero lo que sigue no entra y el monto queda en $ 12; nunca $ 125.
+
 ### CA-RF23-F15 — Campo vacío: no se envía
 
 - **Dado** la hoja con el campo vacío (o con "0", que el campo deja vacío)

@@ -157,9 +157,9 @@ describe('La clave de idempotencia del borrador', () => {
     expect(buy.mock.calls[1]).toEqual(buy.mock.calls[0]);
   });
 
-  it('CA-RF06-99 si cambia un dato, la clave es otra', async () => {
+  it('CA-RF06-99 tras un rechazo claro, si cambia un dato la clave es otra', async () => {
     const view = await openFilled();
-    await fail(NETWORK());
+    await fail(REJECTED[0][1]());
 
     await reload(view);
     await fireEvent.changeText(noteField(), 'cambio');

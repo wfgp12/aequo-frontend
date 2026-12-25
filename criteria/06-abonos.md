@@ -280,6 +280,8 @@ Para probar "Hoy" y "Ayer" en el historial (CA-RF38-F14) se usan, aparte, `abono
 
 > Decisión D14 (pesos enteros, como el resto de la app).
 
+> Cambiado por #147 (CA-RF06-123, D3): la coma sí se ve («12,5» muestra «$ 12,»), pero lo que sigue no entra y el monto queda en $ 12; nunca $ 125.
+
 ### CA-RF37-F08 — La fecha: hoy, ayer u otra con calendario
 
 - **Dado** la hoja abierta el 28 de noviembre de 2026

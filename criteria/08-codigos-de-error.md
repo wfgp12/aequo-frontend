@@ -87,6 +87,8 @@ Los demás textos aprobados en criterios anteriores no cambian.
 
 ### CA-RNF04-08 — Clave ya usada: el siguiente intento lleva una clave nueva
 
+> Cambiado por #147: en el registro de ingreso, egreso y compra con tarjeta no se ve el texto general sino el aviso de que puede estar guardado (`14-borrador-registro.md`, CA-RF06-113). La clave nueva sigue igual.
+
 - **Dado** cualquiera de los guardados de CA-RNF04-07
 - **Cuando** el backend responde `422` `IDEMPOTENCIA_CLAVE_REUTILIZADA`
 - **Entonces** ve el texto general de esa pantalla, con lo escrito intacto.

@@ -5,10 +5,10 @@ import { Pressable, View } from 'react-native';
 
 export const TOTAL_STEPS = 5;
 
-type Props = { title: string; step: number; onClose: () => void };
+type Props = { title: string; step: number; onClose: () => void; disabled?: boolean };
 
 /** Encabezado del registro: ✕, título, "N de 5" y la barra de progreso de cinco tramos. */
-export function FlowHeader({ title, step, onClose }: Props) {
+export function FlowHeader({ title, step, onClose, disabled }: Props) {
   return (
     <View>
       <View className="flex-row items-center justify-between">
@@ -16,7 +16,8 @@ export function FlowHeader({ title, step, onClose }: Props) {
           accessibilityRole="button"
           accessibilityLabel={t('close')}
           onPress={onClose}
-          hitSlop={12}
+          disabled={disabled}
+          className={cn('min-h-11 min-w-11 justify-center', disabled && 'opacity-50')}
         >
           <Text className="text-xl">✕</Text>
         </Pressable>

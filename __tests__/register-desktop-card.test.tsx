@@ -771,8 +771,8 @@ describe('Registro en escritorio con tarjeta: guardar la compra', () => {
     expect(buy.mock.calls[1][1]).toEqual(buy.mock.calls[0][1]);
   });
 
-  it('CA-RNF05-156 si tras un fallo cambian las cuotas, la nueva solicitud lleva otra clave', async () => {
-    await failOnce(new ApiError(500, 'x'));
+  it('CA-RNF05-156 si tras un rechazo claro cambian las cuotas, la nueva solicitud lleva otra clave', async () => {
+    await failOnce(new ApiError(400, 'x', 'VALIDATION_ERROR'));
 
     await fireEvent.press(chip('6 cuotas'));
     await wait(400);
@@ -791,9 +791,9 @@ describe('Registro en escritorio con tarjeta: guardar la compra', () => {
     ['la nota', async () => fireEvent.changeText(noteField(), 'otra')],
     ['la categoría', async () => fireEvent.press(chip('Mascotas'))],
   ])(
-    'CA-RNF05-167 si tras un fallo cambia %s, la nueva compra lleva otra clave',
+    'CA-RNF05-167 si tras un rechazo claro cambia %s, la nueva compra lleva otra clave',
     async (_what, change) => {
-      await failOnce(new ApiError(500, 'x'));
+      await failOnce(new ApiError(400, 'x', 'VALIDATION_ERROR'));
 
       await change();
       await wait(400);
@@ -816,8 +816,8 @@ describe('Registro en escritorio con tarjeta: guardar la compra', () => {
     expect(keyOf(1)).not.toBe(keyOf(0));
   });
 
-  it('CA-RNF05-167 si tras fallar con tarjeta se cambia a «Efectivo», se guarda un movimiento con otra clave y sin tarjeta ni cuotas', async () => {
-    await failOnce(new ApiError(500, 'x'));
+  it('CA-RNF05-167 si tras un rechazo claro con tarjeta se cambia a «Efectivo», se guarda un movimiento con otra clave y sin tarjeta ni cuotas', async () => {
+    await failOnce(new ApiError(400, 'x', 'VALIDATION_ERROR'));
 
     await fireEvent.press(chip('Efectivo'));
     await fireEvent.press(save());

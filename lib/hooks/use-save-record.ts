@@ -19,7 +19,8 @@ export function useSaveRecord<R>(discardsKey: (e: unknown) => boolean = isKeyReu
   async function save(
     fingerprint: unknown,
     submit: (key: string) => Promise<R>,
-    errorMessage: (e: unknown) => string,
+    /** null: el fallo ya se explica en otra parte de la pantalla. */
+    errorMessage: (e: unknown) => string | null,
   ) {
     if (inFlight.current) return;
     inFlight.current = true;

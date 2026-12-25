@@ -193,8 +193,9 @@ describe('Registrar un abono: los campos', () => {
     await writeAmount('-3a4b5');
     expect(fieldAmount()).toHaveDisplayValue('$ 345');
 
+    // Sin centavos: la coma se ve y lo que sigue no entra (CA-RF06-123, #147)
     await writeAmount('12,5');
-    expect(fieldAmount()).toHaveDisplayValue('$ 125');
+    expect(fieldAmount()).toHaveDisplayValue('$ 12,');
 
     await writeAmount('0012');
     expect(fieldAmount()).toHaveDisplayValue('$ 12');

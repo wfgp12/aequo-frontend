@@ -1,6 +1,6 @@
 # Criterios de aceptación — 2. Registro: no duplicar un movimiento (clave de idempotencia)
 
-Estado: Aprobado (2026-10-29), con el contrato `crearTransaccion(datos, clave)` y con clave nueva cuando el usuario cambia un dato después de un fallo (CA-RF06-22). Los demás "Pendiente de decisión" siguen abiertos y no tienen prueba.
+Estado: Aprobado (2026-10-29), con el contrato `crearTransaccion(datos, clave)` y con clave nueva cuando el usuario cambia un dato después de un fallo (CA-RF06-22; #147 lo limita a los rechazos claros). Los demás "Pendiente de decisión" siguen abiertos y no tienen prueba.
 
 Este archivo cubre el uso, desde el frontend, de la **clave de idempotencia** que ya implementó el backend (rama `feature/idempotencia-peticiones`, paquete que ellos numeran 2.2.7). Va en un archivo aparte de `02-registro.md` porque `feature/lista-de-movimientos` todavía no está mezclada en `develop` y así las dos ramas no chocan; cuando ambas estén en `develop` se pueden unir.
 
@@ -66,13 +66,15 @@ Este archivo cubre el uso, desde el frontend, de la **clave de idempotencia** qu
 - **Cuando** el usuario vuelve a pasos anteriores sin cambiar ningún dato, regresa al resumen y toca "Guardar"
 - **Entonces** la solicitud lleva la misma clave que el intento fallido.
 
-### CA-RF06-22 — Si el usuario cambia un dato después de un fallo, es una acción nueva
+### CA-RF06-22 — Si el usuario cambia un dato después de un rechazo claro, es una acción nueva
 
-- **Dado** que el primer "Guardar" falló
+> Cambiado por #147: vale tras un rechazo claro (400, 404). Sin respuesta, sin conexión o con 5xx la clave **se conserva** aunque cambien los datos (`14-borrador-registro.md`, CA-RF06-111 a 116).
+
+- **Dado** que el primer "Guardar" fue un rechazo claro (400, 401, 404 o 422 de validación)
 - **Cuando** el usuario cambia cualquier dato (el monto, la categoría, el método, la fecha o la nota) y vuelve a tocar "Guardar"
 - **Entonces** la nueva solicitud lleva una clave **distinta** a la del intento fallido, y los datos nuevos.
 
-> Decidido por el desarrollador: se trata como una acción nueva, porque el backend define que "una acción nueva lleva una clave nueva". Riesgo conocido: si el primer intento sí se había guardado en el servidor sin que el usuario lo supiera, el cambio crea un segundo movimiento (el usuario puede editarlo o eliminarlo después).
+> Decidido por el desarrollador (antes de #147; para un envío sin confirmar ya no vale y el riesgo de abajo queda cubierto): se trata como una acción nueva, porque el backend define que "una acción nueva lleva una clave nueva". Riesgo conocido: si el primer intento sí se había guardado en el servidor sin que el usuario lo supiera, el cambio crea un segundo movimiento (el usuario puede editarlo o eliminarlo después).
 
 ---
 
@@ -104,7 +106,7 @@ Este archivo cubre el uso, desde el frontend, de la **clave de idempotencia** qu
 
 ## Pendientes de decisión (sin prueba hasta que se definan)
 
-> Pendiente de decisión: **respuesta 422** ("la clave ya se usó con otra petición"). En la práctica solo se da si se reutiliza una clave con otros datos. Falta definir el mensaje al usuario y si el siguiente "Guardar" lleva clave nueva.
+> Resuelto en #147: **respuesta 422** ("la clave ya se usó con otra petición"): ver `14-borrador-registro.md`, CA-RF06-113 y 114.
 
 > Pendiente de decisión: **cómo se genera el UUID en el celular.** El backend sugiere `crypto.randomUUID()`, que no existe en todos los motores de React Native (Hermes). Probablemente hará falta una dependencia de Expo (`expo-crypto`). Las pruebas solo piden que la clave tenga formato de UUID y no dependen de cómo se genere; la elección del generador es de la implementación y, si agrega una dependencia, conviene avisarte (CLAUDE.md pide fijar versiones y revisar `npm audit`).
 

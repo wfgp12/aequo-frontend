@@ -1,6 +1,6 @@
 # Criterios de aceptación — 14. Borrador del registro de movimientos (issue #145)
 
-Estado: Aprobado (2026-12-24), con D4 ajustada por el desarrollador: cancelar pide confirmación y borra el borrador.
+Estado: Aprobado (2026-12-24), con D4 ajustada por el desarrollador: cancelar pide confirmación y borra el borrador. Los cambios de #147 (CA-RF06-89, 91, 99, 100, 102 y 104, secciones 7 a 11) están **Aprobados (2026-12-24)**.
 
 Pantalla: «Registrar ingreso» y «Registrar egreso» (incluida la compra con tarjeta), por pasos en móvil y formulario combinado en escritorio. Requisito: RF-06. Fuera: préstamos, avance en efectivo y edición.
 
@@ -8,7 +8,11 @@ Pantalla: «Registrar ingreso» y «Registrar egreso» (incluida la compra con t
 
 **Cancelar** es tocar «✕» o «Cancelar», o el atrás de Android cuando cierra el registro. Es lo único que borra al salir, y solo tras confirmar. **Todo lo demás conserva:** ir a otra sección, cambiar entre ingreso y egreso, atrás del navegador, recarga, cierre de la app o de la pestaña y sesión vencida.
 
-**Envío sin confirmar:** un envío sin resultado claro: sin respuesta, sin conexión, error 5xx, 409 en proceso, `IDEMPOTENCY_KEY_REUSED` o la app recargada a mitad.
+**Envío sin confirmar:** un envío sin resultado claro: sin respuesta, sin conexión, error 5xx, 409 en proceso o la app recargada a mitad. Su clave se conserva (CA-RF06-98 y 111).
+
+**422 `IDEMPOTENCY_KEY_REUSED`** (#147): deja el aviso de que puede estar guardado, pero suelta la clave: el siguiente envío lleva una nueva (CA-RF06-100 y 114). CA-RF06-98 y 111 no le aplican.
+
+**Rechazo claro:** 400, 401, 404 o 422 de validación.
 
 ## Criterios que sustituye o cambia
 
@@ -149,6 +153,8 @@ Pantalla: «Registrar ingreso» y «Registrar egreso» (incluida la compra con t
 - **Cuando** el servidor responde
 - **Entonces** con éxito el borrador se borra; con error se conserva.
 
+> Cambiado por #147: mientras guarda solo se puede salir por otra sección, el atrás del navegador o cerrando la app; «✕» y el atrás de Android no hacen nada (CA-RF06-118).
+
 ### CA-RF06-90 — Una escritura pendiente no lo revive
 
 - **Dado** una escritura del borrador que todavía no termina
@@ -160,6 +166,8 @@ Pantalla: «Registrar ingreso» y «Registrar egreso» (incluida la compra con t
 - **Dado** que envié, salí, volví y tengo otro borrador (tras cancelar o «Empezar de nuevo», o con datos distintos de los enviados)
 - **Cuando** llega el éxito del envío anterior
 - **Entonces** el borrador nuevo se conserva.
+
+> Cambiado por #147: si no cancelé ni toqué «Empezar de nuevo», además se conservan la clave y el aviso (CA-RF06-117).
 
 ### CA-RF06-92 — Si el guardado falla, se conserva
 
@@ -209,16 +217,18 @@ El servidor recuerda la clave **24 horas**; pasado el plazo, repetirla crea un d
 - **Cuando** guardo sin cambiar nada
 - **Entonces** se envían la misma clave y los mismos datos, en movimiento y en compra con tarjeta.
 
-### CA-RF06-99 — Si algo cambió, clave nueva
+### CA-RF06-99 — Tras un rechazo claro, si algo cambió, clave nueva
 
-- **Dado** ese borrador
+> Cambiado por #147: antes valía para cualquier fallo. Con un envío sin confirmar la clave se conserva (CA-RF06-111).
+
+- **Dado** un borrador cuyos envíos con esa clave fueron todos un rechazo claro
 - **Cuando** cambio un dato y guardo
 - **Entonces** la clave es otra.
 
 ### CA-RF06-100 — Clave ya usada: se renueva
 
 - **Dado** que el servidor responde `IDEMPOTENCY_KEY_REUSED`
-- **Cuando** vuelvo a guardar, aunque haya recargado en medio
+- **Cuando** vuelvo a guardar, ya con el aviso a la vista (CA-RF06-113), aunque haya recargado en medio
 - **Entonces** la clave es nueva.
 
 ### CA-RF06-101 — Si no se puede escribir la clave, se envía igual
@@ -231,7 +241,7 @@ El servidor recuerda la clave **24 horas**; pasado el plazo, repetirla crea un d
 
 - **Dado** un borrador con un envío sin confirmar
 - **Cuando** lo recupero
-- **Entonces** veo, antes de poder guardar, que puede que ya se haya guardado y que revise Movimientos.
+- **Entonces** veo, antes de poder guardar, que puede que ya se haya guardado y que revise Movimientos (o el detalle de la tarjeta), con el enlace para ir a revisar (CA-RF06-119 y 120).
 
 ### CA-RF06-103 — Un rechazo claro no avisa
 
@@ -244,6 +254,7 @@ El servidor recuerda la clave **24 horas**; pasado el plazo, repetirla crea un d
 - **Dado** un envío sin confirmar
 - **Cuando** un intento posterior es rechazado con 400, 401, 404 o 422 de validación
 - **Entonces** el aviso sigue, hasta guardar con éxito, descartar o cancelar.
+- **Y** (#147) igual si antes hubo un 422 `IDEMPOTENCY_KEY_REUSED`: cuando el envío siguiente, con clave nueva, recibe un rechazo claro y recargo, sigo viendo el aviso.
 
 ### CA-RF06-105 — Pasadas 23 horas no se reutiliza la clave
 
@@ -288,10 +299,164 @@ El servidor recuerda la clave **24 horas**; pasado el plazo, repetirla crea un d
 
 ---
 
+## 7. Cambiar datos tras un envío sin confirmar (#147)
+
+El backend responde 422 `IDEMPOTENCY_KEY_REUSED` si la clave ya está ocupada por otros datos u otra ruta (movimiento ↔ compra, u otra tarjeta). Eso **no garantiza** que el primer envío se haya guardado: la app nunca afirma «ya se había guardado».
+
+### CA-RF06-111 — Cambiar un dato no cambia la clave
+
+- **Dado** un envío sin confirmar (sin respuesta, sin conexión, 5xx, 409 en proceso o recarga a mitad) de hace menos de 23 horas
+- **Cuando** cambio cualquier dato (monto, categoría, método de pago, fecha, nota, tarjeta, cuotas o primer pago) y guardo
+- **Entonces** se envían los datos nuevos con **la misma clave**, también al pasar de movimiento a compra con tarjeta, al revés o a otra tarjeta.
+- **Y** vale sin salir de la pantalla, al salir y volver y tras recargar, en móvil y en escritorio. Las 23 horas cuentan desde el primer envío con esa clave.
+
+### CA-RF06-112 — Si el primero no se había guardado, se guarda normal
+
+- **Dado** ese envío con datos cambiados
+- **Cuando** el servidor lo guarda
+- **Entonces** veo «¡Listo!» con los datos nuevos, sin ningún aviso nuevo, y el borrador se borra.
+
+### CA-RF06-113 — Si la clave está ocupada, aviso de que puede estar guardado
+
+- **Dado** un registro listo para guardar
+- **Cuando** el servidor responde 422 `IDEMPOTENCY_KEY_REUSED` a cualquier envío, haya cambiado datos o no
+- **Entonces** veo el aviso que ya existe, según lo que fue el **primer** envío con esa clave: «Puede que ya se haya guardado. Revisa Movimientos antes de guardar.» o, si fue una compra, «…Revisa el detalle de la tarjeta antes de guardar.».
+- **Y** no veo un mensaje de error genérico (junto a «Guardar» solo puede repetirse ese mismo aviso, CA-RF06-126), no se envía nada más solo, y lo escrito se conserva, también tras recargar.
+
+### CA-RF06-114 — Guardar otra vez, ya avisado, crea uno nuevo
+
+- **Dado** el aviso mostrado por ese 422
+- **Cuando** toco «Guardar» otra vez
+- **Entonces** se envía una sola vez lo que está en pantalla, con una clave **nueva**.
+- **Y** haber visto antes el aviso al recuperar no cuenta: el primer «Guardar» sale con la clave conservada.
+
+### CA-RF06-115 — Tras un rechazo claro, sin aviso y con clave nueva
+
+- **Dado** que mis únicos envíos fueron un rechazo claro
+- **Cuando** cambio un dato, incluido el método de pago, y guardo
+- **Entonces** la clave es nueva y no veo el aviso.
+
+### CA-RF06-116 — Un rechazo claro después de uno sin confirmar no suelta la clave
+
+- **Dado** un envío sin confirmar y un intento posterior con un rechazo claro
+- **Cuando** cambio un dato y guardo
+- **Entonces** va la misma clave y el aviso sigue (D4 de #147).
+
+### CA-RF06-117 — El primer envío contesta tarde
+
+- **Dado** que envié, salí antes de la respuesta, volví y cambié un dato (antes o después de que llegue la respuesta)
+- **Cuando** el primer envío responde que se guardó
+- **Entonces**, si toco «Guardar», va la misma clave (el servidor contesta 422 y veo el aviso).
+- **Y** si en lugar de guardar salgo o recargo, al volver veo «Puede que ya se haya guardado…» antes de poder enviar. Nunca se crea otro sin avisar.
+
+### CA-RF06-125 — La respuesta de un envío anterior no quita la duda
+
+- **Dado** dos envíos con la misma clave (el segundo con datos cambiados)
+- **Cuando** llega después la respuesta del primero: éxito, rechazo claro o fallo
+- **Entonces** no quita la duda, el aviso ni el «ya avisado» del segundo, tampoco tras recargar: tras un 422, el siguiente «Guardar» sigue llevando clave nueva.
+
+### CA-RF06-126 — 422 con el aviso ya a la vista
+
+- **Dado** un borrador recuperado, con el aviso a la vista
+- **Cuando** toco «Guardar» y el servidor responde 422 `IDEMPOTENCY_KEY_REUSED`
+- **Entonces** veo un cambio: el mismo texto del aviso aparece también junto a «Guardar».
+
+Decidido (D1): sin texto nuevo.
+
+---
+
+## 8. Mientras se guarda (#147)
+
+### CA-RF06-118 — «✕» y el atrás de Android no hacen nada
+
+- **Dado** un envío en camino, también si tarda por el arranque del servidor
+- **Cuando** toco «✕» o el atrás de Android, una o varias veces
+- **Entonces** no salgo ni veo la confirmación, y «✕» se ve deshabilitado. «Cancelar» de escritorio sigue deshabilitado.
+- **Y** cuando llega la respuesta vuelven a funcionar: con error, «✕» pregunta como siempre.
+
+---
+
+## 9. Ir a revisar desde el aviso (#147)
+
+### CA-RF06-119 — Enlace a Movimientos
+
+- **Dado** el aviso de un movimiento que puede estar guardado
+- **Cuando** toco su enlace
+- **Entonces** voy a Movimientos sin confirmación y sin enviar nada; el borrador, la clave y el aviso se conservan.
+- **Y** la lista se pide de nuevo al servidor y el registro queda cerrado.
+
+> Límite aceptado: un movimiento con fecha futura puede no verse en la lista.
+
+### CA-RF06-120 — Enlace al detalle de la tarjeta
+
+- **Dado** el aviso cuando el primer envío fue una compra con tarjeta, aunque ahora haya cambiado de tarjeta o de método
+- **Cuando** toco su enlace
+- **Entonces** voy al detalle de la tarjeta de ese primer envío, que se pide de nuevo; el registro queda cerrado y se conserva lo mismo que en CA-RF06-119.
+
+> Límite aceptado: una compra con primer pago en otro mes puede no verse en lo que muestra el detalle.
+
+### CA-RF06-121 — Cómo es el enlace
+
+- **Dado** cualquiera de los dos avisos
+- **Cuando** lo veo o lo toco
+- **Entonces** se anuncia como enlace, mide al menos 44×44, está en el idioma del dispositivo («Ver Movimientos» o «Ver la tarjeta»; en inglés "View Transactions" o "View card"), dos toques seguidos navegan una sola vez y mientras se guarda está deshabilitado.
+
+---
+
+## 10. «✕» del registro (#147)
+
+### CA-RF06-122 — Área de toque
+
+- **Dado** el registro por pasos (y el avance en efectivo y el préstamo, que comparten encabezado)
+- **Cuando** toco «✕»
+- **Entonces** el propio botón mide al menos 44×44 (un área de toque añadida por fuera no cuenta: en la web no existe).
+
+---
+
+## 11. El monto no tiene centavos (#147)
+
+### CA-RF06-123 — La coma no multiplica el monto
+
+- **Dado** un campo de monto vacío
+- **Cuando** escribo «12,50» tecla a tecla, o lo pego
+- **Entonces** el monto queda en $ 12 y así se envía; nunca $ 1.250.
+
+### CA-RF06-124 — El punto sigue siendo de miles y la coma se puede borrar
+
+- **Dado** un campo de monto
+- **Cuando** escribo o pego «1.250», o «1.250,50»
+- **Entonces** queda en $ 1.250.
+- **Y** tras escribir una coma, si la borro puedo seguir agregando dígitos.
+- **Y** tras «12,», si selecciono todo y escribo «300», queda en $ 300.
+
+> Límite aceptado: «12.50» con punto sigue siendo $ 1.250.
+
+> Choque anotado: `05-pago-de-tarjeta.md` (CA-RF32-F04) y `06-abonos.md` (CA-RF37-F07) dicen que no se pueden escribir signos ni decimales; con D3 la coma se ve, aunque no cambia el monto.
+
+### CA-RF06-127 — La coma no habilita ni se arrastra
+
+- **Dado** el registro
+- **Cuando** escribo «0,50»
+- **Entonces** «Siguiente» (y «Guardar» en escritorio) sigue deshabilitado.
+- **Y** tras «Empezar de nuevo» el campo está vacío y acepta dígitos: la coma anterior no queda.
+
+---
+
+## Decisiones de #147 (resueltas el 2026-12-24)
+- **D1 — 422 con el aviso ya a la vista** (borrador recuperado): el primer «Guardar» no cambiaría nada visible y parecería que no respondió. Decidido: repetir el mismo texto junto a «Guardar», sin texto nuevo.
+- **D2 — Texto del enlace.** Decidido: «Ver Movimientos» y «Ver la tarjeta» (en: "View Transactions", "View card").
+- **D3 — Qué se ve al teclear la coma.** Decidido: se vea «$ 12,», que los dígitos siguientes no entren y que al salir del campo quede «$ 12». Si la coma desapareciera al instante, el «5» siguiente daría $ 125. El teclado numérico del teléfono normalmente no trae coma: pasa con teclado físico, al pegar o con algunos teclados de Android. Decidido: aplicarlo en el componente compartido, o sea en **todos** los campos de monto (registro, edición, tarjetas, cuota de manejo, pagos, abonos, presupuesto, aportes, ingresos recurrentes, ahorro e interés en pesos); tasas y porcentajes no cambian. Límite: un «1,250» pegado al estilo inglés queda en $ 1.
+- **D4 — Rechazo claro después de uno sin confirmar.** Decidido: conservar la clave (CA-RF06-116): el rechazo no aclara qué pasó con el anterior.
+- **D5 — «✕» bloqueado sin límite de tiempo.** Las peticiones no tienen tiempo máximo propio, así que con el servidor arrancando «✕» puede quedar deshabilitado un buen rato. Decidido: aceptarlo (quedan la barra lateral, el atrás del navegador y cerrar la app).
+- **D6 — Otros formularios.** Préstamo, avance en efectivo y las demás hojas siguen con clave nueva al cambiar datos (mismo riesgo de duplicado), y préstamo y avance dejan salir con «✕» mientras guardan. Decidido: un issue aparte.
+- **D7 — Dos respuestas perdidas con cambio de destino** (no se guardó el primero, sí el segundo, en otro lugar): el aviso y el enlace siguen al primero. Decidido: aceptarlo como límite.
+
+---
+
 ## Decisiones tomadas (2026-12-24)
 
 - **D1 — Envío sin confirmar.** Avisar «Puede que ya se haya guardado. Revisa Movimientos antes de guardar.» (en compra con tarjeta, «Revisa el detalle de la tarjeta»); el aviso no lo quita un cambio de datos ni un rechazo posterior, solo guardar o descartar. 400, 401, 404 y 422 de validación son rechazos claros: solos no avisan. A las 23 h del primer envío no se reutiliza la clave, y si el aviso no estaba a la vista, el primer «Guardar» solo lo muestra.
-- **D2 — Fecha con un envío sin confirmar.** Conservar la enviada, para no cambiar la clave y duplicar.
+- **D2 — Fecha con un envío sin confirmar.** Conservar la enviada, para que reintentar sin cambios sea el mismo envío y no duplique.
 - **D3 — Textos y lugar.** Bajo el encabezado, «Recuperamos lo que estabas escribiendo.» y «Empezar de nuevo»; confirmación «¿Empezar de nuevo?», «Se borrará lo que habías escrito.», botones «Seguir registrando» y «Empezar de nuevo».
 - **D4 — Cancelar.** «✕», «Cancelar» y atrás de Android piden confirmación y borran. Otra sección, cambio de tipo y atrás del navegador no preguntan y conservan. En iOS no se cierra deslizando. Al recargar no avisa el navegador.
 - **D5 — Tocar «Hoy».** No cuenta como elegir fecha; «Hoy» sigue siendo hoy.

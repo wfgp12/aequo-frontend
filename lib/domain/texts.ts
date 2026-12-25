@@ -87,6 +87,8 @@ const DICTIONARY = {
     es: 'Puede que ya se haya guardado. Revisa el detalle de la tarjeta antes de guardar.',
     en: 'It may already be saved. Check the card details before saving.',
   },
+  seeTransactions: { es: 'Ver Movimientos', en: 'View Transactions' },
+  seeCard: { es: 'Ver la tarjeta', en: 'View card' },
   registerAnother: { es: 'Registrar otro', en: 'Add another' },
   retry: { es: 'Reintentar', en: 'Try again' },
   income: { es: 'Ingreso', en: 'Income' },
