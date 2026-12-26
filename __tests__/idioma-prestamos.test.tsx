@@ -3,7 +3,7 @@ import { NetworkError } from '@/lib/api/client';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { button, pending, theSheet, UUID } from './helpers/cards';
 import { NETWORK_EN } from './helpers/english';
-import { unknownWithoutAction, withCode } from './helpers/errors';
+import { expectNoDoubtAfter, unknownWithoutAction, withCode } from './helpers/errors';
 import {
   BANCOLOMBIA,
   DAD,
@@ -77,7 +77,7 @@ beforeEach(() => {
 afterEach(() => leaveToday());
 
 const alertSays = async (notice: string) =>
-  expect(await screen.findByRole('alert')).toHaveTextContent(notice, { exact: true });
+  expect(await screen.findByRole('alert', { name: notice })).toBeOnTheScreen();
 const texts = (...list: string[]) => {
   for (const text of list) expect(screen.getByText(text)).toBeOnTheScreen();
 };
@@ -451,6 +451,7 @@ describe('Pagar una deuda', () => {
     await fireEvent.press(saveButton());
 
     await alertSays(notice);
+    expectNoDoubtAfter(failure);
   });
 
   it('CA-RF47-46 / CA-RF47-79 con doble toque guarda una vez y confirma con lo que queda', async () => {
@@ -644,5 +645,6 @@ describe('Registrar un préstamo', () => {
     await save();
 
     await alertSays(notice);
+    expectNoDoubtAfter(failure);
   });
 });

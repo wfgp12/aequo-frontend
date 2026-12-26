@@ -213,13 +213,16 @@ describe('Agregar: lo que se puede escribir', () => {
     ['301', '30'],
     ['a3b', '3'],
     ['abc', ''],
-  ])('CA-RF44-F26 escribir "%s" en el día deja "%s": solo dígitos y dos como máximo', async (typed, shown) => {
-    await openNew();
+  ])(
+    'CA-RF44-F26 escribir "%s" en el día deja "%s": solo dígitos y dos como máximo',
+    async (typed, shown) => {
+      await openNew();
 
-    await writeDay(typed);
+      await writeDay(typed);
 
-    expect(dayField()).toHaveDisplayValue(shown);
-  });
+      expect(dayField()).toHaveDisplayValue(shown);
+    },
+  );
 
   it('CA-RF44-F26 la descripción admite hasta 100 caracteres y muestra lo que se escribe', async () => {
     await openNew();
@@ -229,12 +232,15 @@ describe('Agregar: lo que se puede escribir', () => {
 
     expect(descriptionField()).toHaveDisplayValue('a'.repeat(100));
   });
-
 });
 
 describe('Agregar: validar antes de guardar', () => {
   it.each<[string, Fill, string]>([
-    ['sin nada', { description: '', category: null, method: null, amount: '', day: '' }, NO_DESCRIPTION],
+    [
+      'sin nada',
+      { description: '', category: null, method: null, amount: '', day: '' },
+      NO_DESCRIPTION,
+    ],
     ['una descripción de solo espacios', { description: '   ' }, NO_DESCRIPTION],
     ['sin monto', { amount: '' }, NO_AMOUNT],
     ['un monto en cero', { amount: '0' }, NO_AMOUNT],
@@ -246,20 +252,19 @@ describe('Agregar: validar antes de guardar', () => {
     ['sin monto ni categoría (gana el monto)', { amount: '', category: null }, NO_AMOUNT],
     ['sin categoría ni método (gana la categoría)', { category: null, method: null }, NO_CATEGORY],
     ['sin método ni día (gana el método)', { method: null, day: '' }, NO_METHOD],
-  ])('CA-RF44-F27 con %s ve un solo aviso y no llama al backend', async (_case, values, message) => {
-    await filled(values);
+  ])(
+    'CA-RF44-F27 con %s ve un solo aviso y no llama al backend',
+    async (_case, values, message) => {
+      await filled(values);
 
-    await fireEvent.press(save());
+      await fireEvent.press(save());
 
-    expect(await theSheet().findByText(message)).toBeOnTheScreen();
-    expect(
-      theSheet().queryAllByText(
-        /^(Escribe|Elige|El día debe)/,
-      ),
-    ).toHaveLength(1);
-    expect(api.create).not.toHaveBeenCalled();
-    expect(api.generate).not.toHaveBeenCalled();
-  });
+      expect(await theSheet().findByText(message)).toBeOnTheScreen();
+      expect(theSheet().queryAllByText(/^(Escribe|Elige|El día debe)/)).toHaveLength(1);
+      expect(api.create).not.toHaveBeenCalled();
+      expect(api.generate).not.toHaveBeenCalled();
+    },
+  );
 
   it('CA-RF44-F27 el aviso se anuncia como alerta y desaparece al corregir el campo', async () => {
     await filled({ description: '' });
@@ -272,7 +277,10 @@ describe('Agregar: validar antes de guardar', () => {
     expect(theSheet().queryByText(NO_DESCRIPTION)).toBeNull();
   });
 
-  it.each([['1', 1], ['31', 31]])(
+  it.each([
+    ['1', 1],
+    ['31', 31],
+  ])(
     'CA-RF44-F27 el día %s sí se envía (un extremo válido del contrato)',
     async (day, expected) => {
       await filled({ day });
@@ -364,7 +372,11 @@ describe('Agregar: guardar', () => {
 
     await waitFor(() => expect(api.create).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(api.generate).toHaveBeenCalledTimes(2));
-    const keys = [created(0)[1], created(1)[1], ...api.generate.mock.calls.map((call: unknown[]) => call[0])];
+    const keys = [
+      created(0)[1],
+      created(1)[1],
+      ...api.generate.mock.calls.map((call: unknown[]) => call[0]),
+    ];
     expect(new Set(keys).size).toBe(4);
   });
 
@@ -432,12 +444,15 @@ describe('Agregar: avisar si hoy es su día', () => {
     ['el 29 de febrero de 2028 con día 30', [2028, 1, 29], '30'],
     ['el 29 de febrero de 2028 con día 29', [2028, 1, 29], '29'],
     ['el 30 de abril de 2027 con día 31', [2027, 3, 30], '31'],
-  ])('CA-RF44-F29 avisa %s: el último día del mes cuenta como su día', async (_case, today, day) => {
-    await ask(today, day);
+  ])(
+    'CA-RF44-F29 avisa %s: el último día del mes cuenta como su día',
+    async (_case, today, day) => {
+      await ask(today, day);
 
-    expect(await screen.findByText(TODAY_TITLE)).toBeOnTheScreen();
-    expect(api.create).not.toHaveBeenCalled();
-  });
+      expect(await screen.findByText(TODAY_TITLE)).toBeOnTheScreen();
+      expect(api.create).not.toHaveBeenCalled();
+    },
+  );
 
   it.each<[string, [number, number, number], string]>([
     ['el 18 de diciembre con día 17 (ya pasó)', [2026, 11, 18], '17'],
@@ -474,46 +489,85 @@ describe('Agregar: guardando', () => {
   });
 
   it.each([
-    ['sin cambiar nada', async () => {}, true],
-    ['cambiando la descripción', async () => writeDescription('Sueldo'), false],
-    ['cambiando el monto', async () => writeAmount('4000000'), false],
-    ['cambiando la categoría', async () => choose('Salario', 'Clases'), false],
-    ['cambiando el método de pago', async () => choose('Transferencia', 'Efectivo'), false],
-    ['cambiando el día', async () => writeDay('16'), false],
-  ])('CA-RF44-F30 al reintentar %s la clave es la que toca', async (_case, change, same) => {
-    await filled();
-    api.create.mockRejectedValueOnce(new NetworkError());
-    await fireEvent.press(save());
-    await theSheet().findByText(NETWORK);
+    // Con cambios, solo tras un rechazo claro la clave es otra (criteria/16, CA-RF06-148 y 153)
+    ['sin cambiar nada', async () => {}, true, new NetworkError(), NETWORK],
+    [
+      'cambiando la descripción',
+      async () => writeDescription('Sueldo'),
+      false,
+      withCode(400, 'VALIDATION_ERROR'),
+      SAVE_FAILED,
+    ],
+    [
+      'cambiando el monto',
+      async () => writeAmount('4000000'),
+      false,
+      withCode(400, 'VALIDATION_ERROR'),
+      SAVE_FAILED,
+    ],
+    [
+      'cambiando la categoría',
+      async () => choose('Salario', 'Clases'),
+      false,
+      withCode(400, 'VALIDATION_ERROR'),
+      SAVE_FAILED,
+    ],
+    [
+      'cambiando el método de pago',
+      async () => choose('Transferencia', 'Efectivo'),
+      false,
+      withCode(400, 'VALIDATION_ERROR'),
+      SAVE_FAILED,
+    ],
+    [
+      'cambiando el día',
+      async () => writeDay('16'),
+      false,
+      withCode(400, 'VALIDATION_ERROR'),
+      SAVE_FAILED,
+    ],
+  ])(
+    'CA-RF44-F30 al reintentar %s la clave es la que toca',
+    async (_case, change, same, failure, message) => {
+      await filled();
+      api.create.mockRejectedValueOnce(failure);
+      await fireEvent.press(save());
+      await theSheet().findByText(message);
 
-    await change();
-    await fireEvent.press(save());
+      await change();
+      await fireEvent.press(save());
 
-    await waitFor(() => expect(api.create).toHaveBeenCalledTimes(2));
-    expect(created(1)[1]).toMatch(UUID);
-    expect(created(1)[1] === created(0)[1]).toBe(same);
-  });
+      await waitFor(() => expect(api.create).toHaveBeenCalledTimes(2));
+      expect(created(1)[1]).toMatch(UUID);
+      expect(created(1)[1] === created(0)[1]).toBe(same);
+    },
+  );
 
   it.each([
     ['un 500', withCode(500, 'INTERNAL_ERROR'), SAVE_FAILED],
     ['IDEMPOTENCY_IN_PROGRESS', withCode(409, 'IDEMPOTENCY_IN_PROGRESS'), IN_PROGRESS],
-  ])('CA-RF44-F30 tras %s, reintentar sin cambiar nada envía la misma clave', async (_case, failure, message) => {
-    await filled();
-    api.create.mockRejectedValueOnce(failure);
-    await fireEvent.press(save());
-    await theSheet().findByText(message);
+  ])(
+    'CA-RF44-F30 tras %s, reintentar sin cambiar nada envía la misma clave',
+    async (_case, failure, message) => {
+      await filled();
+      api.create.mockRejectedValueOnce(failure);
+      await fireEvent.press(save());
+      await theSheet().findByText(message);
 
-    await fireEvent.press(save());
+      await fireEvent.press(save());
 
-    await waitFor(() => expect(api.create).toHaveBeenCalledTimes(2));
-    expect(created(1)[1]).toBe(created(0)[1]);
-  });
+      await waitFor(() => expect(api.create).toHaveBeenCalledTimes(2));
+      expect(created(1)[1]).toBe(created(0)[1]);
+    },
+  );
 
   it('CA-RF44-F30 si la clave ya se usó, el siguiente intento lleva otra', async () => {
     await filled();
     api.create.mockRejectedValueOnce(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
     await fireEvent.press(save());
-    await theSheet().findByText(SAVE_FAILED);
+    await theSheet().findByText(
+      'Puede que ya se haya guardado. Revisa tus ingresos recurrentes antes de guardar.',
+    );
 
     await fireEvent.press(save());
 
@@ -539,25 +593,36 @@ describe('Agregar: errores al guardar', () => {
     ['sin conexión', new NetworkError(), NETWORK],
     ['IDEMPOTENCY_IN_PROGRESS', withCode(409, 'IDEMPOTENCY_IN_PROGRESS'), IN_PROGRESS],
     ['un 400 VALIDATION_ERROR', withCode(400, 'VALIDATION_ERROR'), SAVE_FAILED],
-    ['un 422', withCode(422, 'IDEMPOTENCY_KEY_REUSED'), SAVE_FAILED],
+    [
+      'un 422',
+      withCode(422, 'IDEMPOTENCY_KEY_REUSED'),
+      'Puede que ya se haya guardado. Revisa tus ingresos recurrentes antes de guardar.',
+    ],
     ['un 500', withCode(500, 'INTERNAL_ERROR'), SAVE_FAILED],
-  ])('CA-RF44-F31 ante %s la hoja sigue abierta con lo escrito', async (_case, failure, message) => {
-    await filled();
-    api.create.mockRejectedValueOnce(failure);
+  ])(
+    'CA-RF44-F31 ante %s la hoja sigue abierta con lo escrito',
+    async (_case, failure, message) => {
+      await filled();
+      api.create.mockRejectedValueOnce(failure);
 
-    await fireEvent.press(save());
+      await fireEvent.press(save());
 
-    expect(await theSheet().findByText(message)).toBeOnTheScreen();
-    expect(screen.queryByText('mensaje del servidor')).toBeNull();
-    expect(descriptionField()).toHaveDisplayValue('Salario');
-    expect(amountField()).toHaveDisplayValue('$ 3.500.000');
-    expect(dayField()).toHaveDisplayValue('15');
-  });
+      expect(await theSheet().findByText(message)).toBeOnTheScreen();
+      expect(screen.queryByText('mensaje del servidor')).toBeNull();
+      expect(descriptionField()).toHaveDisplayValue('Salario');
+      expect(amountField()).toHaveDisplayValue('$ 3.500.000');
+      expect(dayField()).toHaveDisplayValue('15');
+    },
+  );
 
   it('CA-RF44-F31 un VALIDATION_ERROR con varios textos nunca los muestra', async () => {
     await filled();
     api.create.mockRejectedValueOnce(
-      withCode(400, 'VALIDATION_ERROR', 'amount must be a positive number, property foo should not exist'),
+      withCode(
+        400,
+        'VALIDATION_ERROR',
+        'amount must be a positive number, property foo should not exist',
+      ),
     );
 
     await fireEvent.press(save());

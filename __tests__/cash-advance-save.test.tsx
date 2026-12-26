@@ -31,6 +31,8 @@ import {
   unknown,
   MESSAGE_AND_ACTION,
   routeNotFound,
+  ERROR_ALERT,
+  expectNoDoubtAfter,
 } from './helpers/errors';
 import { button, pending, NETWORK, UUID } from './helpers/cards';
 
@@ -237,7 +239,8 @@ describe('Guardar el avance: el resultado', () => {
       await fireEvent.press(save());
 
       expect(await screen.findByText(message)).toBeOnTheScreen();
-      expect(screen.getByRole('alert')).toHaveTextContent(message);
+      expect(screen.getByRole('alert', { name: message })).toBeOnTheScreen();
+      expectNoDoubtAfter(failure);
       expect(flat()).not.toMatch(TECHNICAL);
       expect(flat()).not.toContain(failure.message);
       expect(flat()).toContain('Valor $ 500.000');
@@ -271,7 +274,8 @@ describe('Guardar el avance: el resultado', () => {
 
 describe('Guardar el avance: la clave de idempotencia', () => {
   async function withAFirstFailure(options: Parameters<typeof cashAdvanceToTheSummary>[0] = {}) {
-    advance.mockRejectedValueOnce(new ApiError(500, 'x'));
+    // Un rechazo claro: tras un envío sin confirmar la clave ya no cambia (criteria/16, CA-RF06-148)
+    advance.mockRejectedValueOnce(new ApiError(400, 'x'));
     await cashAdvanceToTheSummary(options);
     await fireEvent.press(save());
     await screen.findByText(TEXT.errorCashAdvance);
@@ -404,7 +408,9 @@ describe('Guardar el avance: códigos de error', () => {
     advance.mockRejectedValueOnce(failure);
     await cashAdvanceToTheSummary();
     await fireEvent.press(save());
-    return screen.findByRole('alert');
+    const alert = await screen.findByRole('alert', ERROR_ALERT);
+    expectNoDoubtAfter(failure);
+    return alert;
   }
 
   async function retry() {
@@ -421,10 +427,17 @@ describe('Guardar el avance: códigos de error', () => {
     expect(key(1)).toBe(key(0));
   });
 
-  it('CA-RNF04-08 si la clave ya se usó muestra el texto general y el siguiente intento lleva otra clave', async () => {
-    const alert = await fail(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
+  it('CA-RNF04-08 si la clave ya se usó avisa que puede estar guardado y el siguiente intento lleva otra clave', async () => {
+    advance.mockRejectedValueOnce(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
+    await cashAdvanceToTheSummary();
+    await fireEvent.press(save());
 
-    expect(alert).toHaveTextContent(TEXT.errorCashAdvance);
+    expect(
+      await screen.findByRole('alert', {
+        name: 'Puede que ya se haya guardado. Revisa Movimientos antes de guardar.',
+      }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(TEXT.errorCashAdvance)).toBeNull();
     await retry();
     expect(key(1)).toMatch(UUID);
     expect(key(1)).not.toBe(key(0));

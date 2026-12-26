@@ -1,7 +1,7 @@
 import { ApiError, NetworkError } from '@/lib/api/client';
 import type { RegisteredLoan } from '@/lib/api/debts';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { withCode } from './helpers/errors';
+import { expectNoDoubtAfter, withCode } from './helpers/errors';
 import {
   aTheDate,
   aTheNote,
@@ -159,7 +159,11 @@ describe('Guardar el préstamo: errores', () => {
     ['409 interés distinto', of(409, 'DEBT_INTEREST_MISMATCH'), TEXT.interestDifferent],
     ['409 registro simultáneo', of(409, 'DEBT_CONCURRENT_REGISTRATION'), TEXT.concurrent],
     ['400', of(400, 'VALIDATION_ERROR'), TEXT.errorSave],
-    ['422', of(422, 'IDEMPOTENCY_KEY_REUSED'), TEXT.errorSave],
+    [
+      '422',
+      of(422, 'IDEMPOTENCY_KEY_REUSED'),
+      'Puede que ya se haya guardado. Revisa Movimientos antes de guardar.',
+    ],
     ['500', of(500, 'INTERNAL_ERROR'), TEXT.errorSave],
     ['500 sin code', new ApiError(500, 'Internal server error'), TEXT.errorSave],
   ])(
@@ -170,7 +174,8 @@ describe('Guardar el préstamo: errores', () => {
 
       await save();
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(message);
+      expect(await screen.findByRole('alert', { name: message })).toBeOnTheScreen();
+      expectNoDoubtAfter(failure);
       expect(flat()).toContain('Valor $ 500.000');
       expect(flat()).toContain('Te prestó Juan');
       expect(flat()).not.toContain(failure.message);
@@ -199,7 +204,7 @@ describe('Guardar el préstamo: la clave de idempotencia', () => {
     registerMock().mockRejectedValueOnce(failure);
     await toSummary();
     await save();
-    await screen.findByRole('alert');
+    await screen.findAllByRole('alert');
   }
 
   async function otherKey() {
@@ -208,6 +213,9 @@ describe('Guardar el préstamo: la clave de idempotencia', () => {
     expect(keySent(1)).toMatch(UUID);
     expect(keySent(1)).not.toBe(keySent(0));
   }
+
+  // Solo tras un rechazo claro, cambiar un dato da otra clave (criteria/16, CA-RF06-153)
+  const rejection = () => withCode(400, 'VALIDATION_ERROR');
 
   async function goBack(to: string[]) {
     for (const title of to) {
@@ -226,7 +234,7 @@ describe('Guardar el préstamo: la clave de idempotencia', () => {
   });
 
   it('CA-RF34-F21 si cambia la nota, la clave es nueva', async () => {
-    await withAFirstFailure();
+    await withAFirstFailure(rejection());
 
     await fireEvent.changeText(note(), 'Para el arriendo');
 
@@ -234,7 +242,7 @@ describe('Guardar el préstamo: la clave de idempotencia', () => {
   });
 
   it('CA-RF34-F21 si cambia la fecha, la clave es nueva', async () => {
-    await withAFirstFailure();
+    await withAFirstFailure(rejection());
 
     await goBack(['¿Cuándo fue?']);
     await fireEvent.press(button('Ayer'));
@@ -244,7 +252,7 @@ describe('Guardar el préstamo: la clave de idempotencia', () => {
   });
 
   it('CA-RF34-F21 si cambia el interés, la clave es nueva', async () => {
-    await withAFirstFailure();
+    await withAFirstFailure(rejection());
 
     await goBack(['¿Cuándo fue?', '¿Tiene interés?']);
     await fireEvent.press(button('Valor fijo'));
@@ -256,7 +264,7 @@ describe('Guardar el préstamo: la clave de idempotencia', () => {
   });
 
   it('CA-RF34-F21 si cambia quién prestó, la clave es nueva', async () => {
-    await withAFirstFailure();
+    await withAFirstFailure(rejection());
 
     await goBack(['¿Cuándo fue?', '¿Tiene interés?', '¿Quién te prestó?']);
     await selectLender('Papá');
@@ -267,7 +275,7 @@ describe('Guardar el préstamo: la clave de idempotencia', () => {
   });
 
   it('CA-RF34-F21 si cambia el valor, la clave es nueva', async () => {
-    await withAFirstFailure();
+    await withAFirstFailure(rejection());
 
     await goBack(['¿Cuándo fue?', '¿Tiene interés?', '¿Quién te prestó?', '¿Cuánto te prestaron?']);
     await fireEvent.changeText(fieldValue(), '750000');

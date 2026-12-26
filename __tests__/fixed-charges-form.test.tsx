@@ -15,6 +15,8 @@ import {
   unknown,
   MESSAGE_AND_ACTION,
   routeNotFound,
+  ERROR_ALERT,
+  expectNoDoubtAfter,
 } from './helpers/errors';
 import {
   toggle,
@@ -538,7 +540,8 @@ describe('Errores al guardar un cargo', () => {
 
       await fireEvent.press(save());
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.errorSave);
+      expect(await screen.findByRole('alert', { name: TEXT.errorSave })).toBeOnTheScreen();
+      expectNoDoubtAfter(new ApiError(status, 'x'));
       expect(screen.queryByText(/valor debe ser/)).toBeNull();
       expect(fieldDescription()).toHaveDisplayValue('Netflix');
       expect(fieldValue()).toHaveDisplayValue('$ 45.000');
@@ -567,10 +570,10 @@ describe('Errores al guardar un cargo', () => {
   );
 
   it.each([
-    ['falta de conexión', () => new NetworkError(), NETWORK],
-    ['un error del servidor (500)', () => new ApiError(500, 'x'), TEXT.errorSave],
+    ['un 400', () => new ApiError(400, 'x'), TEXT.errorSave],
+    ['un 422 sin code', () => new ApiError(422, 'x'), TEXT.errorSave],
   ])(
-    'CA-RF29-F30 si el primer intento falló por %s y el usuario cambia la descripción, es una acción nueva con otra clave',
+    'CA-RF29-F30 si el primer intento fue rechazado con %s y el usuario cambia la descripción, es una acción nueva con otra clave',
     async (_case, error, notice) => {
       await newFilled('Netflix', '45000');
       createMock.mockRejectedValueOnce(error());
@@ -599,10 +602,10 @@ describe('Errores al guardar un cargo', () => {
       { description: 'Netflix', value: 45000, active: false },
     ],
   ])(
-    'CA-RF29-F30 si el primer intento falló y el usuario cambia %s, es una acción nueva con otra clave',
+    'CA-RF29-F30 si el primer intento fue rechazado y el usuario cambia %s, es una acción nueva con otra clave',
     async (_field, change, body) => {
       await newFilled('Netflix', '45000');
-      createMock.mockRejectedValueOnce(new ApiError(500, 'x'));
+      createMock.mockRejectedValueOnce(new ApiError(400, 'x'));
       await fireEvent.press(save());
       await screen.findByText(TEXT.errorSave);
 
@@ -634,14 +637,18 @@ describe('Guardar un cargo: códigos de error', () => {
     await newFilled();
     createMock.mockRejectedValueOnce(failure);
     await fireEvent.press(save());
-    return screen.findByRole('alert');
+    const alert = await screen.findByRole('alert', ERROR_ALERT);
+    expectNoDoubtAfter(failure);
+    return alert;
   }
   async function failOnEdit(failure: Error) {
     await openEdit();
     updateMock.mockRejectedValueOnce(failure);
     await writeValue('49900');
     await fireEvent.press(save());
-    return screen.findByRole('alert');
+    const alert = await screen.findByRole('alert', ERROR_ALERT);
+    expectNoDoubtAfter(failure);
+    return alert;
   }
   async function retry() {
     await fireEvent.press(save());
@@ -659,10 +666,17 @@ describe('Guardar un cargo: códigos de error', () => {
     expect(createMock.mock.calls[1][2]).toBe(createMock.mock.calls[0][2]);
   });
 
-  it('CA-RNF04-08 si la clave ya se usó muestra el texto general y el siguiente intento lleva otra clave', async () => {
-    const alert = await failOnCreate(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
+  it('CA-RNF04-08 si la clave ya se usó avisa que puede estar guardado y el siguiente intento lleva otra clave', async () => {
+    await newFilled();
+    createMock.mockRejectedValueOnce(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
+    await fireEvent.press(save());
 
-    expect(alert).toHaveTextContent(TEXT.errorSave);
+    expect(
+      await screen.findByRole('alert', {
+        name: 'Puede que ya se haya guardado. Revisa tus cargos fijos antes de guardar.',
+      }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(TEXT.errorSave)).toBeNull();
     expect(fieldDescription()).toHaveDisplayValue('Netflix');
     await retry();
     expect(createMock.mock.calls[1][2]).toMatch(UUID);

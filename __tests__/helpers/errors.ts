@@ -1,4 +1,5 @@
 import { ApiError } from '@/lib/api/client';
+import { screen } from '@testing-library/react-native';
 
 // Ayudas de las pruebas de los códigos de error (criteria/08-codigos-de-error.md). No son pruebas: Jest solo corre
 // los archivos *.test.ts(x).
@@ -19,6 +20,17 @@ const MESSAGE = 'Esa deuda tiene abonos y no se puede quitar.';
 const ACTION = 'Elimina primero los abonos de esa deuda.';
 export const unknown = (status = 409) => withCode(status, 'DEBT_HAS_PAYMENTS', MESSAGE, ACTION);
 export const unknownWithoutAction = (status = 409) => withCode(status, 'ALGO_NUEVO', MESSAGE);
+/** La alerta del error, no el aviso de posible guardado que puede acompañarla (CA-RF06-150). */
+export const ERROR_ALERT = { name: /^(?!Puede que ya se haya guardado)/ };
+/** Tras un rechazo claro no puede colarse el aviso junto a la alerta que se mira (CA-RF06-153). */
+export function expectNoDoubtAfter(failure: Error) {
+  const { status, code } = failure as ApiError;
+  const unconfirmed =
+    !(failure instanceof ApiError) || status >= 500 || /^IDEMPOTENCY_/.test(code ?? '');
+  if (!unconfirmed) {
+    expect(screen.queryByText(/Puede que ya se haya guardado|It may already be saved/)).toBeNull();
+  }
+}
 /** El aviso único: el `message` y debajo el `action`, sin nada más. */
 export const MESSAGE_AND_ACTION =
   /^Esa deuda tiene abonos y no se puede quitar\.\s*Elimina primero los abonos de esa deuda\.$/;

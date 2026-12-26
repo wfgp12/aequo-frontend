@@ -255,23 +255,45 @@ describe('Gastos fijos: la hoja', () => {
   });
 
   it.each([
-    ['sin cambiar nada', async () => {}, true],
-    ['cambiando el nombre', async () => writeName('Internet hogar'), false],
-    ['cambiando el valor', async () => writeAmount('90000'), false],
-    ['cambiando solo la categoría', async () => chooseCategory('Servicios', 'Transporte'), false],
-  ])('CA-RF40-F07 al reintentar %s la clave es la que toca', async (_case, change, same) => {
-    await filled();
-    api.create.mockRejectedValueOnce(new NetworkError());
-    await fireEvent.press(save());
-    await theSheet().findByText(NETWORK);
+    // Con cambios, solo tras un rechazo claro la clave es otra (criteria/16, CA-RF06-148 y 153)
+    ['sin cambiar nada', async () => {}, true, new NetworkError(), NETWORK],
+    [
+      'cambiando el nombre',
+      async () => writeName('Internet hogar'),
+      false,
+      withCode(400, 'VALIDATION_ERROR'),
+      SAVE_FAILED,
+    ],
+    [
+      'cambiando el valor',
+      async () => writeAmount('90000'),
+      false,
+      withCode(400, 'VALIDATION_ERROR'),
+      SAVE_FAILED,
+    ],
+    [
+      'cambiando solo la categoría',
+      async () => chooseCategory('Servicios', 'Transporte'),
+      false,
+      withCode(400, 'VALIDATION_ERROR'),
+      SAVE_FAILED,
+    ],
+  ])(
+    'CA-RF40-F07 al reintentar %s la clave es la que toca',
+    async (_case, change, same, failure, message) => {
+      await filled();
+      api.create.mockRejectedValueOnce(failure);
+      await fireEvent.press(save());
+      await theSheet().findByText(message);
 
-    await change();
-    await fireEvent.press(save());
+      await change();
+      await fireEvent.press(save());
 
-    await waitFor(() => expect(api.create).toHaveBeenCalledTimes(2));
-    expect(api.create.mock.calls[1][1]).toMatch(UUID);
-    expect(api.create.mock.calls[1][1] === api.create.mock.calls[0][1]).toBe(same);
-  });
+      await waitFor(() => expect(api.create).toHaveBeenCalledTimes(2));
+      expect(api.create.mock.calls[1][1]).toMatch(UUID);
+      expect(api.create.mock.calls[1][1] === api.create.mock.calls[0][1]).toBe(same);
+    },
+  );
 
   it.each([
     ['un 500', withCode(500, 'INTERNAL_ERROR'), SAVE_FAILED],
@@ -299,7 +321,9 @@ describe('Gastos fijos: la hoja', () => {
     await filled();
     api.create.mockRejectedValueOnce(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
     await fireEvent.press(save());
-    await theSheet().findByText(SAVE_FAILED);
+    await theSheet().findByText(
+      'Puede que ya se haya guardado. Revisa tus gastos fijos antes de guardar.',
+    );
 
     await fireEvent.press(save());
 
@@ -334,7 +358,11 @@ describe('Gastos fijos: la hoja', () => {
       'Esta categoría ya no existe. Elige otra.',
     ],
     ['400', withCode(400, 'VALIDATION_ERROR'), SAVE_FAILED],
-    ['422', withCode(422, 'IDEMPOTENCY_KEY_REUSED'), SAVE_FAILED],
+    [
+      '422',
+      withCode(422, 'IDEMPOTENCY_KEY_REUSED'),
+      'Puede que ya se haya guardado. Revisa tus gastos fijos antes de guardar.',
+    ],
     ['500', withCode(500, 'INTERNAL_ERROR'), SAVE_FAILED],
   ])(
     'CA-RF40-F08 ante %s la hoja sigue abierta con lo escrito',

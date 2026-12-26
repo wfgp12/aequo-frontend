@@ -29,6 +29,8 @@ import {
   unknown,
   MESSAGE_AND_ACTION,
   routeNotFound,
+  ERROR_ALERT,
+  expectNoDoubtAfter,
 } from './helpers/errors';
 import {
   openSheet,
@@ -380,7 +382,7 @@ describe('Registrar un pago: errores al guardar', () => {
     await fireEvent.press(buttonSavePayment());
 
     expect(await screen.findByText(NETWORK)).toBeOnTheScreen();
-    expect(screen.getByRole('alert')).toHaveTextContent(NETWORK);
+    expect(screen.getByRole('alert', { name: NETWORK })).toBeOnTheScreen();
     expect(sheetOpen()).toBe(true);
     expect(fieldValue()).toHaveDisplayValue('$ 100.000');
     expect(fieldNote()).toHaveDisplayValue('Cuota');
@@ -416,7 +418,8 @@ describe('Registrar un pago: errores al guardar', () => {
       await fireEvent.press(buttonSavePayment());
 
       expect(await screen.findByText(TEXT_PAYMENT.errorSave)).toBeOnTheScreen();
-      expect(screen.getByRole('alert')).toHaveTextContent(TEXT_PAYMENT.errorSave);
+      expect(screen.getByRole('alert', { name: TEXT_PAYMENT.errorSave })).toBeOnTheScreen();
+      expectNoDoubtAfter(new ApiError(status, 'x'));
       expect(screen.queryByText(/mensaje del backend/)).toBeNull();
       expect(flat()).not.toMatch(/\b(400|422|500)\b|idempoten|payload/i);
       expect(sheetOpen()).toBe(true);
@@ -497,9 +500,9 @@ describe('Registrar un pago: la clave de idempotencia y la sesión', () => {
     ['el método', () => tap('Efectivo'), { paymentMethod: 'CASH' }],
     ['la nota', () => writeNote('Cuota'), { description: 'Cuota' }],
   ])(
-    'CA-RF32-F23 tras un fallo, cambiar %s es una acción nueva: otra clave y el cuerpo nuevo',
+    'CA-RF32-F23 tras un rechazo claro, cambiar %s es una acción nueva: otra clave y el cuerpo nuevo',
     async (_field, change, changed) => {
-      registerPaymentMock().mockRejectedValueOnce(new ApiError(500, 'x'));
+      registerPaymentMock().mockRejectedValueOnce(new ApiError(400, 'x'));
       await sheetWithFigures();
       await fireEvent.press(buttonSavePayment());
       await screen.findByText(TEXT_PAYMENT.errorSave);
@@ -532,8 +535,8 @@ describe('Registrar un pago: la clave de idempotencia y la sesión', () => {
     expect(bodiesOfPayment()[1]).toEqual(bodiesOfPayment()[0]);
   });
 
-  it('CA-RF32-F23 cerrar la hoja tras un fallo y abrirla de nuevo con los mismos datos lleva otra clave', async () => {
-    registerPaymentMock().mockRejectedValueOnce(new ApiError(500, 'x'));
+  it('CA-RF32-F23 cerrar la hoja tras un rechazo claro y abrirla de nuevo con los mismos datos lleva otra clave', async () => {
+    registerPaymentMock().mockRejectedValueOnce(new ApiError(400, 'x'));
     await showSheetFilled();
     await fireEvent.press(buttonSavePayment());
     await screen.findByText(TEXT_PAYMENT.errorSave);
@@ -573,7 +576,9 @@ describe('Registrar un pago: códigos de error', () => {
     registerPaymentMock().mockRejectedValueOnce(failure);
     await sheetWithFigures();
     await fireEvent.press(buttonSavePayment());
-    return screen.findByRole('alert');
+    const alert = await screen.findByRole('alert', ERROR_ALERT);
+    expectNoDoubtAfter(failure);
+    return alert;
   }
   async function retry() {
     await fireEvent.press(buttonSavePayment());
@@ -588,10 +593,17 @@ describe('Registrar un pago: códigos de error', () => {
     expect(keysOfPayment()[1]).toBe(keysOfPayment()[0]);
   });
 
-  it('CA-RNF04-08 si la clave ya se usó muestra el texto general y el siguiente intento lleva otra clave', async () => {
-    const alert = await fail(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
+  it('CA-RNF04-08 si la clave ya se usó avisa que puede estar guardado y el siguiente intento lleva otra clave', async () => {
+    registerPaymentMock().mockRejectedValueOnce(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
+    await sheetWithFigures();
+    await fireEvent.press(buttonSavePayment());
 
-    expect(alert).toHaveTextContent(TEXT_PAYMENT.errorSave);
+    expect(
+      await screen.findByRole('alert', {
+        name: 'Puede que ya se haya guardado. Revisa Movimientos antes de guardar.',
+      }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(TEXT_PAYMENT.errorSave)).toBeNull();
     expect(fieldValue()).toHaveDisplayValue('$ 100.000');
     await retry();
     expect(keysOfPayment()[1]).toMatch(UUID);

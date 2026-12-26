@@ -719,11 +719,11 @@ describe('Guardar el pago', () => {
     ['cambia el valor', async () => writeAmount('125000')],
     ['cambia el medio', async () => choose('Transferencia')],
     ['cambia la fecha', async () => choose('Ayer')],
-  ])('CA-RF40-F17 si %s la clave es nueva', async (_case, change) => {
+  ])('CA-RF40-F17 tras un rechazo claro, si %s la clave es nueva', async (_case, change) => {
     await WAYS.now();
-    api.pay.mockRejectedValueOnce(new NetworkError());
+    api.pay.mockRejectedValueOnce(withCode(400, 'VALIDATION_ERROR'));
     await fireEvent.press(payButton());
-    await theSheet().findByText(NETWORK);
+    await theSheet().findByText(PAY_FAILED);
 
     await change();
     await fireEvent.press(payButton());
@@ -755,7 +755,9 @@ describe('Guardar el pago', () => {
     await WAYS.now();
     api.pay.mockRejectedValueOnce(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
     await fireEvent.press(payButton());
-    await theSheet().findByText(PAY_FAILED);
+    await theSheet().findByText(
+      'Puede que ya se haya guardado. Revisa Movimientos antes de guardar.',
+    );
 
     await fireEvent.press(payButton());
 
@@ -790,7 +792,11 @@ describe('Guardar el pago', () => {
       'Con este gasto ya pagaste otro gasto fijo. Elige otro o registra uno nuevo.',
     ],
     ['400', withCode(400, 'VALIDATION_ERROR'), PAY_FAILED],
-    ['422', withCode(422, 'IDEMPOTENCY_KEY_REUSED'), PAY_FAILED],
+    [
+      '422',
+      withCode(422, 'IDEMPOTENCY_KEY_REUSED'),
+      'Puede que ya se haya guardado. Revisa Movimientos antes de guardar.',
+    ],
     ['500', withCode(500, 'INTERNAL_ERROR'), PAY_FAILED],
   ])('CA-RF40-F18 ante %s la hoja sigue abierta y lo explica', async (_case, failure, message) => {
     await WAYS.now();

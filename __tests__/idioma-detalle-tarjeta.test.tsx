@@ -20,7 +20,7 @@ import { paymentRegisteredOf } from './helpers/card-payment';
 import { button, pending, theSheet, UUID, VIEW_ALL } from './helpers/cards';
 import { VISA_ID } from './helpers/cards-data';
 import { NETWORK_EN, useSeptemberClock } from './helpers/english';
-import { unknown, withCode } from './helpers/errors';
+import { expectNoDoubtAfter, unknown, withCode } from './helpers/errors';
 import { resetRouter } from './helpers/router-mock';
 
 // Detalle de una tarjeta y sus pagos, en inglés (criteria/08-languages-part-2.md). Hoy es el 17 de septiembre de
@@ -74,7 +74,7 @@ async function show(options: Options = withPayments()) {
   await screen.findByRole('button', { name: 'Edit card' });
 }
 const alertSays = async (notice: string) =>
-  expect(await screen.findByRole('alert')).toHaveTextContent(notice, { exact: true });
+  expect(await screen.findByRole('alert', { name: notice })).toBeOnTheScreen();
 const texts = (...list: string[]) => {
   for (const text of list) expect(screen.getByText(text)).toBeOnTheScreen();
 };
@@ -360,8 +360,8 @@ describe('Nuevo pago', () => {
 
     await fireEvent.press(saveButton());
 
-    await screen.findByRole('alert', VIEW_ALL);
-    expect(screen.getByRole('alert', VIEW_ALL)).toHaveTextContent(notice, { exact: true });
+    expect(await screen.findByRole('alert', { ...VIEW_ALL, name: notice })).toBeOnTheScreen();
+    expectNoDoubtAfter(failure);
   });
 
   it('CA-RF47-46 / CA-RF47-72 con doble toque guarda una vez y confirma con las cifras en inglés', async () => {
