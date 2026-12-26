@@ -255,3 +255,115 @@ Aplica a: Todos.
 
 - **Lista vacía y carga de listas:** no hay listas nuevas.
 - **Contrato:** la excepción de la regla 5 de `coordination/contracts/errores.md` hoy solo nombra ingreso y egreso; hay que ampliarla (la escribe el arquitecto).
+
+---
+
+## Ampliación: cuando el servidor repite un guardado anterior
+
+Estado: **Aprobado (2026-12-26)**, ampliación de #148 pedida tras la revisión con el backend real. Ante una respuesta repetida la app no dice «¡Listo!», dice «Ya se había guardado. No creamos otro.», y el siguiente guardado es una acción nueva. D6 a D13 (al final) están resueltas.
+
+**Respuesta repetida:** éxito que trae la cabecera `Idempotent-Replayed: true`: el servidor devuelve lo que respondió la primera vez y no crea nada, aunque el registro ya se haya eliminado.
+
+**Aplica a:** los ocho (**Todos**) y, según D11, ingreso, egreso y compra con tarjeta.
+
+**Dependencia (D12):** para que la web pueda leer esa cabecera, el backend la tiene que exponer (aequo-backend#122). Si no se puede leer, la app se comporta como sin ella.
+
+**Criterios aprobados que cambian, solo ante una respuesta repetida:**
+
+| Criterio | Qué deja de valer |
+|---|---|
+| CA-RF06-149 (este archivo) | «veo lo mismo que en un guardado normal» cuando ya estaba guardado |
+| Éxito de cada formulario (CA-RF28, CA-RF32, CA-RF34, CA-RF37, CA-RF29, CA-RF40-F17, CA-RF44) | «¡Listo!», o que la hoja se cierre sola |
+| Éxito de compra con tarjeta (CA-RF26) y de ingreso y egreso (CA-RF06) | «¡Listo!» y «Registrar otro» |
+| `02-registro-idempotencia.md`, CA-RF06-18 (D11) | «ve la misma confirmación "¡Listo!" … sin ningún aviso extra» |
+
+El tercer límite conocido de arriba pasa a ser: la primera vez no crea un segundo registro, pero lo dice, y el siguiente guardado sí lo crea.
+
+### CA-RF06-167 — No dice «¡Listo!»: dice que ya estaba
+
+Aplica a: Todos.
+
+- **Dado** un formulario listo para guardar, por ejemplo tras un envío cuya respuesta se perdió
+- **Cuando** guardo y llega una respuesta repetida
+- **Entonces** en lugar del formulario veo «Ya se había guardado. No creamos otro.» y debajo «Si lo eliminaste o deshiciste, guárdalo otra vez.», anunciados a los lectores de pantalla, y el botón «Listo».
+- **Y** no veo «¡Listo!», la marca de éxito, cifras ni saldos, el aviso de posible guardado, un error ni «Guardar».
+- **Y** no se envía nada más solo.
+- **Y** vale igual en el primer toque de «Guardar» y en un reintento, y en el panel de escritorio.
+
+### CA-RF06-168 — El siguiente guardado es una acción nueva
+
+Aplica a: Todos.
+
+- **Dado** que vi «Ya se había guardado. No creamos otro.»
+- **Cuando** vuelvo a abrir ese formulario y guardo, aunque escriba exactamente lo mismo
+- **Entonces** no hay aviso de posible guardado y la solicitud lleva una clave **nueva**.
+- **Y** si el servidor lo crea, veo la confirmación de siempre (o la hoja se cierra).
+
+### CA-RF06-169 — Lo de abajo se actualiza y «Listo» cierra
+
+Aplica a: Todos.
+
+- **Dado** la vista «Ya se había guardado»
+- **Cuando** salgo de ella por cualquier vía: «Listo», «✕», «Volver», el atrás de Android, tocar fuera, deslizar en iOS, «Ver Movimientos», «Ver la tarjeta» o cambiar de panel
+- **Entonces** el formulario se cierra como tras un guardado normal y la pantalla de abajo vuelve a pedir sus datos.
+- **Y** dos toques seguidos cierran una sola vez.
+
+### CA-RF06-170 — Ver lo que ya estaba guardado
+
+Aplica a: Préstamo, Avance, Abono, Pago de tarjeta y Pago de gasto fijo.
+
+- **Dado** la vista «Ya se había guardado»
+- **Cuando** toco «Ver Movimientos»
+- **Entonces** voy a Movimientos, que se pide de nuevo al servidor, sin enviar nada.
+- **Y** el enlace cumple lo de CA-RF06-156 (se anuncia como enlace, 44×44, dos toques navegan una vez).
+- **Y** en Recurrente, Cargo fijo y Gasto fijo nuevo no hay enlace: «Listo» deja ver la lista.
+
+### CA-RF06-171 — Sin la cabecera, como siempre
+
+Aplica a: Todos.
+
+- **Dado** un reintento tras un envío sin confirmar
+- **Cuando** el servidor responde con éxito **sin** esa cabecera (el primero no se había guardado)
+- **Entonces** veo la confirmación de siempre y nunca «Ya se había guardado».
+
+### CA-RF06-172 — En inglés
+
+Aplica a: Todos.
+
+- **Dado** el dispositivo en inglés
+- **Cuando** llega una respuesta repetida
+- **Entonces** veo "It was already saved. We didn't create another one." y "If you deleted or undid it, save it again.", con "Done" y, donde toque, "View Transactions".
+
+### CA-RF06-173 — Ingreso recurrente con el día de hoy
+
+Aplica a: Recurrente, toda creación repetida, con «Guardar igual» (CA-RF44-F28 y F29) o sin él.
+
+- **Dado** que la creación responde repetida
+- **Cuando** la app recibe la respuesta
+- **Entonces** pide generar el movimiento de este mes (el servidor crea cada mes una sola vez), y veo «Ya se había guardado. No creamos otro.».
+- **Y** si esa generación falla, no veo ningún error: el texto es el mismo.
+
+### CA-RF06-174 — Ingreso, egreso y compra con tarjeta (D11)
+
+- **Dado** un ingreso, un egreso o una compra con tarjeta, en el móvil o en escritorio
+- **Cuando** guardo y llega una respuesta repetida
+- **Entonces** veo lo de CA-RF06-167, con «Ver Movimientos» (en la compra, «Ver la tarjeta») en lugar de «Registrar otro».
+- **Y** el borrador y la clave se borran como al guardar (CA-RF06-88), y el siguiente guardado es una acción nueva.
+
+### Decisiones de la ampliación
+
+> Resuelta: **D6 — ¿El formulario se cierra o queda abierto?** Decidido: vista final en el lugar de «¡Listo!», sin «Guardar», también en las cuatro hojas que hoy se cierran solas.
+
+> Resuelta: **D7 — ¿La vista muestra el valor y el saldo?** Decidido: sin valor ni saldo.
+
+> Resuelta: **D8 — ¿Cómo se llega a la lista?** Decidido: «Ver Movimientos» donde se crea un movimiento y solo «Listo» en los demás.
+
+> Resuelta: **D9 — ¿Qué se refresca?** Decidido: se refresca lo mismo que tras un guardado normal, al salir de la vista por cualquier vía (CA-RF06-169).
+
+> Resuelta: **D10 — Envíos de dos pasos y gasto fijo.** Decidido: el recurrente genera en toda creación repetida y un fallo al generar no se avisa (CA-RF06-173); «Ya lo anoté» y «compra con tarjeta» quedan como están.
+
+> Resuelta: **D11 — ¿Entran ingreso, egreso y compra con tarjeta?** Decidido: entran ingreso, egreso y compra con tarjeta (CA-RF06-174).
+
+> Resuelta: **D12 — La web no puede leer la cabecera.** Decidido: el backend expone la cabecera (aequo-backend#122).
+
+> Resuelta: **D13 — ¿Y si lo eliminé?** Decidido: bajo «Ya se había guardado. No creamos otro.» va «Si lo eliminaste o deshiciste, guárdalo otra vez.» (en inglés "If you deleted or undid it, save it again.").
