@@ -78,7 +78,8 @@ export function useRecurringForm({ income, markAttempt, onChanged, onClose, onSe
     }
   }
 
-  const { notice, saving, clearNotice, save } = useSaveSheet<RecurringChange>({
+  const { notice, saving, doubt, clearNotice, save } = useSaveSheet<RecurringChange>({
+    form: 'recurring-income',
     parse,
     edit: income && {
       changes: (data) => onlyChanged<RecurringChange>(income, data),
@@ -123,6 +124,7 @@ export function useRecurringForm({ income, markAttempt, onChanged, onClose, onSe
     pickCategory: edited(setChoice),
     notice,
     saving,
+    doubt,
     save,
     /** Lo escrito, tal como se enviaría, o el aviso de lo que falta. */
     parse,

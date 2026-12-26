@@ -110,8 +110,8 @@ export function ObligationSheet({ obligation, month, onClose, onChanged }: Props
   // El gasto ya está pagado o ya no existe: la única acción que queda es volver a la lista
   const [gone, setGone] = useState(false);
 
-  const { markAttempt, leave } = useLeaveSheet(onChanged, onClose);
-  const settle = { markAttempt, onChanged, onClose, onSettled: () => setGone(true) };
+  const { markAttempt, changed, leave } = useLeaveSheet(onChanged, onClose);
+  const settle = { markAttempt, onChanged: changed, onClose, onSettled: () => setGone(true) };
   const form = useObligationForm({ obligation, period: obligation?.period ?? month, ...settle });
   const payment = usePayObligation({ obligationId: obligation?.id ?? null, ...settle });
   const busy = form.saving || payment.saving;
@@ -127,11 +127,16 @@ export function ObligationSheet({ obligation, month, onClose, onChanged }: Props
   });
 
   // Las formas de pagar solo existen al editar un gasto que ya está guardado
-  const controls: PayControls | null = obligation && { obligation, ...payment, gone };
+  const controls: PayControls | null = obligation && {
+    obligation,
+    ...payment,
+    gone,
+    onReview: leave,
+  };
 
   return (
     <>
-      <SheetFrame title={TITLE[step]} onClose={back}>
+      <SheetFrame title={TITLE[step]} onClose={back} locked={busy}>
         <StepContent
           step={step}
           card={card}
@@ -152,7 +157,7 @@ export function ObligationSheet({ obligation, month, onClose, onChanged }: Props
           dialog={dialog}
           onCancel={() => setDialog(null)}
           onDone={() => {
-            onChanged();
+            changed();
             onClose();
           }}
         />

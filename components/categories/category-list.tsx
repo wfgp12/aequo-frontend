@@ -8,7 +8,8 @@ import { Text } from '@/components/ui/text';
 import { listCategories, type Category, type TransactionType } from '@/lib/api/categories';
 import { cn } from '@/lib/utils/utils';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Pressable } from '@/components/ui/lock';
+import { ActivityIndicator, View } from 'react-native';
 
 // Búsqueda sin distinguir mayúsculas ni tildes: "alimentacion" encuentra "Alimentación"
 const normalizeText = (t: string) =>

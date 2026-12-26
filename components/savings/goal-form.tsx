@@ -22,8 +22,10 @@ import {
 } from '@/lib/domain/errors';
 import { cn } from '@/lib/utils/utils';
 import { randomUUID } from 'expo-crypto';
-import { useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { NavigationContext } from 'expo-router/react-navigation';
+import { useContext, useEffect, useRef, useState } from 'react';
+import { Lock, Pressable } from '@/components/ui/lock';
+import { ActivityIndicator, View } from 'react-native';
 
 type Notice = { text: string; success?: boolean };
 
@@ -152,6 +154,11 @@ export function GoalForm({ initialGoal, month, longMonth, onGoalChanged }: Props
   const [saving, setSaving] = useState(false);
   // Bandera síncrona: dos toques muy rápidos pueden entrar antes de que se repinte el botón
   const inFlight = useRef(false);
+  // En iOS, mientras guarda no se sale de la pantalla deslizando. Fuera de un navegador no hay nada que ajustar
+  const navigation = useContext(NavigationContext);
+  useEffect(() => {
+    navigation?.setOptions({ gestureEnabled: !saving });
+  }, [navigation, saving]);
   // Clave de la creación en curso: se reutiliza al reintentar y se renueva si cambia el tipo o el valor
   const attempt = useRef<{ type: GoalType; value: number; key: string } | null>(null);
 
@@ -243,7 +250,7 @@ export function GoalForm({ initialGoal, month, longMonth, onGoalChanged }: Props
   }
 
   return (
-    <>
+    <Lock locked={saving}>
       <TypeSelector type={type} onSelect={(next) => change(() => setType(next))} />
 
       <View>
@@ -285,6 +292,6 @@ export function GoalForm({ initialGoal, month, longMonth, onGoalChanged }: Props
       </Button>
 
       {goalId ? <RemoveGoal goalId={goalId} longMonth={longMonth} onRemoved={onRemoved} /> : null}
-    </>
+    </Lock>
   );
 }

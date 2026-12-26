@@ -28,7 +28,8 @@ import {
 } from '@/lib/domain/transactions';
 import { cn } from '@/lib/utils/utils';
 import { useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, View } from 'react-native';
+import { Lock, Pressable } from '@/components/ui/lock';
+import { ActivityIndicator, Modal, ScrollView, View } from 'react-native';
 
 type Selector = 'category' | 'method' | 'date' | null;
 
@@ -218,6 +219,9 @@ export function EditTransactionSheet({ item, onClose, onChanged, variant = 'shee
     }
   }
 
+  const close = () => {
+    if (!saving) onClose();
+  };
   const header = (title: string) => (
     <View className="flex-row items-center justify-between">
       <Pressable
@@ -330,10 +334,10 @@ export function EditTransactionSheet({ item, onClose, onChanged, variant = 'shee
         {content}
       </View>
     ) : (
-      <Modal transparent animationType="fade" onRequestClose={onClose}>
+      <Modal transparent animationType="fade" onRequestClose={close}>
         <KeyboardAvoider offset={0}>
           <View className="flex-1 justify-end bg-black/50 pt-12">
-            <SlideUp onClose={onClose}>
+            <SlideUp onClose={close}>
               <View
                 accessibilityViewIsModal
                 className="max-h-[720px] w-full shrink max-w-[420px] self-center rounded-t-3xl bg-background px-5 pb-6 pt-4"
@@ -349,7 +353,7 @@ export function EditTransactionSheet({ item, onClose, onChanged, variant = 'shee
 
   return (
     <>
-      {panelOrSheet}
+      <Lock locked={saving}>{panelOrSheet}</Lock>
 
       {confirming ? (
         <DeleteTransactionDialog

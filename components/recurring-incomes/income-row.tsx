@@ -5,7 +5,8 @@ import type { RecurringIncome } from '@/lib/api/recurring-incomes';
 import { recurringRowLabel, recurringSubtitle } from '@/lib/domain/recurring-incomes';
 import { cn } from '@/lib/utils/utils';
 import { signedPesos } from '@/lib/utils/money';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Pressable } from '@/components/ui/lock';
+import { ActivityIndicator, View } from 'react-native';
 
 type Props = {
   income: RecurringIncome;

@@ -14,8 +14,6 @@ type Props = {
   errorMessage: (e: unknown) => string;
   /** El texto del botón que confirma; por defecto "Eliminar". */
   confirmText?: string;
-  /** Con true, el gesto "atrás" no cierra el diálogo mientras la acción sigue en curso. */
-  lockWhileDeleting?: boolean;
   onCancel: () => void;
   /** Ya no existe (se eliminó ahora o ya estaba eliminado). */
   onDeleted: () => void;
@@ -28,7 +26,6 @@ export function DeleteDialog({
   deleteItem,
   errorMessage,
   confirmText = t('remove'),
-  lockWhileDeleting = false,
   onCancel,
   onDeleted,
 }: Props) {
@@ -61,7 +58,7 @@ export function DeleteDialog({
       transparent
       animationType="fade"
       onRequestClose={() => {
-        if (!(lockWhileDeleting && deleting)) onCancel();
+        if (!deleting) onCancel();
       }}
     >
       <View className="flex-1 items-center justify-center bg-black/50 px-6">

@@ -1,5 +1,7 @@
 import { t } from '@/lib/domain/texts';
 import { Confirmation } from '@/components/register/confirmation';
+import { DoubtNotice } from '@/components/common/doubt-notice';
+import { Lock } from '@/components/ui/lock';
 import { FlowHeader } from '@/components/register/flow-header';
 import { InstallmentsStep } from '@/components/register/installments-step';
 import { DescriptionStep } from '@/components/register/description-step';
@@ -38,10 +40,10 @@ export function CashAdvanceFlow({ onClose }: { onClose: () => void }) {
     description: '',
     choice: initialCardChoice(),
   });
-  const { saving, error, saved, save } = useSaveRecord<{
+  const { saving, error, saved, doubt, save } = useSaveRecord<{
     installments: number;
     installment: number;
-  }>();
+  }>({ form: 'cash-advance' });
 
   const change = (partial: Partial<Data>) => setData((d) => ({ ...d, ...partial }));
   const changeChoice = (partial: Partial<CardChoice>) =>
@@ -85,13 +87,21 @@ export function CashAdvanceFlow({ onClose }: { onClose: () => void }) {
     );
   }
 
+  // Junto a «Guardar» si acaba de pasar; en cualquier otro caso, bajo el encabezado
+  const atSave = step === 'note' && doubt === 'bottom';
+  const notice = (show: boolean) => (
+    <DoubtNotice show={show} text={t('maybeSavedTransaction')} review />
+  );
+
   return (
-    <>
+    <Lock locked={saving}>
       <FlowHeader title={t('cashAdvance')} step={ORDER.indexOf(step) + 1} onClose={onClose} />
+      {notice(doubt !== null && !atSave)}
       {STEPS[step]({
         data,
         saving,
         error,
+        doubt: notice(atSave),
         change,
         changeChoice,
         goTo: setStep,
@@ -99,7 +109,7 @@ export function CashAdvanceFlow({ onClose }: { onClose: () => void }) {
           void saveCashAdvance();
         },
       })}
-    </>
+    </Lock>
   );
 }
 
@@ -107,6 +117,7 @@ type StepProps = {
   data: Data;
   saving: boolean;
   error: string | null;
+  doubt: ReactNode;
   change: (partial: Partial<Data>) => void;
   changeChoice: (partial: Partial<CardChoice>) => void;
   goTo: (step: Step) => void;
@@ -157,7 +168,7 @@ const STEPS: Record<Step, (p: StepProps) => ReactNode> = {
       onBack={() => goTo('installments')}
     />
   ),
-  note: ({ data, saving, error, change, goTo, save }) => (
+  note: ({ data, saving, error, doubt, change, goTo, save }) => (
     <DescriptionStep
       description={data.description}
       onChange={(description) => change({ description })}
@@ -166,6 +177,7 @@ const STEPS: Record<Step, (p: StepProps) => ReactNode> = {
       notices={[INSTALLMENT_NOTE, BORROWED_MONEY_NOTE]}
       saving={saving}
       error={error}
+      doubt={doubt}
       onBack={() => goTo('date')}
       onSave={save}
     />

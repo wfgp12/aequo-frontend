@@ -51,10 +51,10 @@ function Navigation() {
             <Stack.Screen name="cards/index" />
             <Stack.Screen name="cards/[id]/index" />
             <Stack.Screen name="cards/[id]/charges" />
-            <Stack.Screen name="cash-advance" />
+            <Stack.Screen name="cash-advance" options={{ gestureEnabled: false }} />
             <Stack.Screen name="loans/index" />
             <Stack.Screen name="loans/[id]" />
-            <Stack.Screen name="new-loan" />
+            <Stack.Screen name="new-loan" options={{ gestureEnabled: false }} />
             <Stack.Screen name="budget" />
             <Stack.Screen name="budget-limits" />
             <Stack.Screen name="recurring-incomes" />

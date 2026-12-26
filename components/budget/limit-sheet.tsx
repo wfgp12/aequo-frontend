@@ -33,7 +33,7 @@ type Props = {
 export function LimitSheet({ category, budget, month, onClose, onChanged }: Props) {
   const [value, setValue] = useState(budget ? amountText(budget.amount) : '');
   const [confirming, setConfirming] = useState(false);
-  const { markAttempt, leave } = useLeaveSheet(onChanged, onClose);
+  const { markAttempt, changed, leave } = useLeaveSheet(onChanged, onClose);
 
   const put = (amount: number) => {
     markAttempt();
@@ -49,7 +49,7 @@ export function LimitSheet({ category, budget, month, onClose, onChanged }: Prop
     },
     create: ({ amount }) => put(amount),
     errorMessage: saveLimitErrorMessage,
-    onChanged,
+    onChanged: changed,
     onClose,
   });
 
@@ -95,10 +95,9 @@ export function LimitSheet({ category, budget, month, onClose, onChanged }: Prop
           detail={t('removeLimitDetail')(name, monthInWords(month))}
           deleteItem={() => deleteBudget(budget.id)}
           errorMessage={removeLimitErrorMessage}
-          lockWhileDeleting
           onCancel={() => setConfirming(false)}
           onDeleted={() => {
-            onChanged();
+            changed();
             onClose();
           }}
         />

@@ -7,22 +7,20 @@ import { Switch } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils/utils';
 import { createContext, useContext, type ReactNode } from 'react';
-import {
-  ActivityIndicator,
-  Modal,
-  Pressable,
-  ScrollView,
-  View,
-  type TextInputProps,
-} from 'react-native';
+import { Lock, Pressable } from '@/components/ui/lock';
+import { ActivityIndicator, Modal, ScrollView, View, type TextInputProps } from 'react-native';
 
 type FrameProps = {
   title: string;
   onClose: () => void;
+  /** Algo se está guardando: no se puede salir ni cambiar nada. */
+  locked?: boolean;
   children: ReactNode;
 };
 
 type Props = Omit<FrameProps, 'children'> & {
+  /** El aviso de posible guardado que va junto a «Guardar». */
+  doubt?: ReactNode;
   /** Aviso de validación o de error al guardar. */
   notice: string | null;
   saving: boolean;
@@ -42,56 +40,64 @@ type Props = Omit<FrameProps, 'children'> & {
 export const PanelContext = createContext(false);
 
 /** La hoja que se abre sobre una pantalla: el título, "Volver" y el contenido que se desplaza. */
-export function SheetFrame({ title, onClose, children }: FrameProps) {
+export function SheetFrame({ title, onClose, locked = false, children }: FrameProps) {
+  // Los botones quedan deshabilitados por el bloqueo; el «atrás» y tocar fuera se detienen aquí
+  const close = () => {
+    if (!locked) onClose();
+  };
   if (useContext(PanelContext)) {
     return (
-      <View className="rounded-xl border border-border bg-card px-5 pb-6 pt-4">
-        <View className="flex-row items-center justify-between">
-          <Text className="text-lg font-semibold">{title}</Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('close')}
-            onPress={onClose}
-            className="min-h-11 min-w-11 items-center justify-center"
-          >
-            <Text className="text-xl">✕</Text>
-          </Pressable>
+      <Lock locked={locked}>
+        <View className="rounded-xl border border-border bg-card px-5 pb-6 pt-4">
+          <View className="flex-row items-center justify-between">
+            <Text className="text-lg font-semibold">{title}</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('close')}
+              onPress={onClose}
+              className="min-h-11 min-w-11 items-center justify-center"
+            >
+              <Text className="text-xl">✕</Text>
+            </Pressable>
+          </View>
+          {children}
         </View>
-        {children}
-      </View>
+      </Lock>
     );
   }
   return (
-    <Modal transparent animationType="fade" onRequestClose={onClose}>
-      <KeyboardAvoider offset={0}>
-        <View className="flex-1 justify-end bg-black/50 pt-12">
-          <SlideUp onClose={onClose}>
-            <View
-              accessibilityViewIsModal
-              className="max-h-[720px] w-full shrink max-w-[420px] self-center rounded-t-3xl bg-background px-5 pb-6 pt-4"
-            >
-              <View className="flex-row items-center justify-between">
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('goBack')}
-                  onPress={onClose}
-                  className="min-h-11 min-w-11 items-center justify-center"
-                >
-                  <Text className="text-2xl">‹</Text>
-                </Pressable>
-                <Text className="text-lg font-semibold">{title}</Text>
-                <View className="w-11" />
-              </View>
+    <Lock locked={locked}>
+      <Modal transparent animationType="fade" onRequestClose={close}>
+        <KeyboardAvoider offset={0}>
+          <View className="flex-1 justify-end bg-black/50 pt-12">
+            <SlideUp onClose={close}>
+              <View
+                accessibilityViewIsModal
+                className="max-h-[720px] w-full shrink max-w-[420px] self-center rounded-t-3xl bg-background px-5 pb-6 pt-4"
+              >
+                <View className="flex-row items-center justify-between">
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t('goBack')}
+                    onPress={onClose}
+                    className="min-h-11 min-w-11 items-center justify-center"
+                  >
+                    <Text className="text-2xl">‹</Text>
+                  </Pressable>
+                  <Text className="text-lg font-semibold">{title}</Text>
+                  <View className="w-11" />
+                </View>
 
-              {/* El teclado numérico no tiene tecla para cerrarlo: al desplazar la hoja se cierra */}
-              <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
-                {children}
-              </ScrollView>
-            </View>
-          </SlideUp>
-        </View>
-      </KeyboardAvoider>
-    </Modal>
+                {/* El teclado numérico no tiene tecla para cerrarlo: al desplazar la hoja se cierra */}
+                <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+                  {children}
+                </ScrollView>
+              </View>
+            </SlideUp>
+          </View>
+        </KeyboardAvoider>
+      </Modal>
+    </Lock>
   );
 }
 
@@ -103,7 +109,11 @@ export function FormFooter({
   onSave,
   saveDisabled = false,
   noticeIsNeutral = false,
-}: Pick<Props, 'notice' | 'saving' | 'saveText' | 'onSave' | 'saveDisabled' | 'noticeIsNeutral'>) {
+  doubt,
+}: Pick<
+  Props,
+  'notice' | 'saving' | 'saveText' | 'onSave' | 'saveDisabled' | 'noticeIsNeutral' | 'doubt'
+>) {
   return (
     <>
       {notice ? (
@@ -118,6 +128,7 @@ export function FormFooter({
           {notice}
         </Text>
       ) : null}
+      {doubt}
 
       <Button
         className="mt-4 h-[50px] w-full"
@@ -135,7 +146,7 @@ export function FormFooter({
 /** Hoja de formulario sobre la lista: "Volver", los campos, el aviso y el botón de guardar con su indicador. */
 export function FormSheet({ title, onClose, children, actions, ...footer }: Props) {
   return (
-    <SheetFrame title={title} onClose={onClose}>
+    <SheetFrame title={title} onClose={onClose} locked={footer.saving}>
       {children}
       <FormFooter {...footer} />
       {actions}

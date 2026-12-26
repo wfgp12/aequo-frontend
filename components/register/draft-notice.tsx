@@ -1,12 +1,12 @@
+import { ReviewLink } from '@/components/common/review-link';
 import { LeaveDialog } from '@/components/register/leave-dialog';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { doubtText, type Attempt } from '@/lib/domain/drafts';
 import { t } from '@/lib/domain/texts';
-import { cn } from '@/lib/utils/utils';
 import { useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useState } from 'react';
+import { View } from 'react-native';
 
 type Props = {
   /** El registro se abrió con un borrador. */
@@ -21,14 +21,9 @@ type Props = {
  * Ir a revisar si ya quedó guardado. `replace` cierra el registro y monta la pantalla de nuevo, así pide los datos al
  * servidor; el borrador se queda.
  */
-function ReviewLink({ doubt, disabled }: { doubt: Attempt; disabled: boolean }) {
+function DraftReview({ doubt, disabled }: { doubt: Attempt; disabled: boolean }) {
   const router = useRouter();
-  // Dos toques seguidos navegan una sola vez
-  const followed = useRef(false);
-
   function follow() {
-    if (followed.current) return;
-    followed.current = true;
     if (!doubt.purchase) router.replace('/transactions');
     else if (doubt.cardId)
       router.replace({ pathname: '/cards/[id]', params: { id: doubt.cardId } });
@@ -37,16 +32,11 @@ function ReviewLink({ doubt, disabled }: { doubt: Attempt; disabled: boolean }) 
   }
 
   return (
-    <Pressable
-      accessibilityRole="link"
+    <ReviewLink
+      label={t(doubt.purchase ? 'seeCard' : 'seeTransactions')}
       disabled={disabled}
-      onPress={follow}
-      className={cn('min-h-11 min-w-11 justify-center self-start', disabled && 'opacity-50')}
-    >
-      <Text className="text-sm font-semibold underline">
-        {t(doubt.purchase ? 'seeCard' : 'seeTransactions')}
-      </Text>
-    </Pressable>
+      onFollow={follow}
+    />
   );
 }
 
@@ -75,7 +65,7 @@ export function DraftNotice({ recovered, doubt, disabled, onRestart }: Props) {
           <Text role="alert" className="text-sm font-semibold">
             {doubtText(doubt)}
           </Text>
-          <ReviewLink doubt={doubt} disabled={disabled} />
+          <DraftReview doubt={doubt} disabled={disabled} />
         </>
       ) : null}
       {asking ? (

@@ -1,5 +1,6 @@
+import { Pressable, useLocked } from '@/components/ui/lock';
 import { cn } from '@/lib/utils/utils';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 type Props = {
   value: boolean;
@@ -14,11 +15,12 @@ type Props = {
  * interruptor con su estado; el área de toque es de 44 px aunque el dibujo sea más pequeño.
  */
 export function Switch({ value, onValueChange, disabled, accessibilityLabel }: Props) {
+  const locked = useLocked();
   return (
     <Pressable
       accessibilityRole="switch"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ checked: value, disabled: !!disabled }}
+      accessibilityState={{ checked: value, disabled: locked || !!disabled }}
       disabled={disabled}
       onPress={() => onValueChange(!value)}
       className="min-h-11 min-w-12 items-center justify-center"

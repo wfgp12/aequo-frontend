@@ -1,5 +1,6 @@
 import { t } from '@/lib/domain/texts';
 import { AmountField } from '@/components/common/amount-field';
+import { DoubtNotice } from '@/components/common/doubt-notice';
 import { Confirmation } from '@/components/register/confirmation';
 import { DateSelector } from '@/components/common/date-selector';
 import {
@@ -44,8 +45,11 @@ export function DebtPaymentSheet({ debt, onClose, onChanged }: Props) {
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState(today);
   const [note, setNote] = useState('');
-  const { saving, error, saved, save, setNotice } =
-    useSaveRecord<RegisteredDebtPayment>(isDebtPaymentRejected);
+  const { saving, error, saved, doubt, save, setNotice } = useSaveRecord<RegisteredDebtPayment>({
+    form: `debt-payment:${debt.id}`,
+    discardsKey: isDebtPaymentRejected,
+    onLeave: onChanged,
+  });
   // El servidor dijo que la deuda ya está pagada o ya no existe: el detalle de atrás debe ponerse al día al cerrar
   const stale = useRef(false);
 
@@ -103,8 +107,13 @@ export function DebtPaymentSheet({ debt, onClose, onChanged }: Props) {
     );
   }
 
+  const notice = (at: 'top' | 'bottom') => (
+    <DoubtNotice show={doubt === at} text={t('maybeSavedTransaction')} review onClose={close} />
+  );
+
   return (
     <FormSheet
+      doubt={notice('bottom')}
       title={t('debtPaymentTitle')}
       onClose={close}
       notice={error}
@@ -114,6 +123,7 @@ export function DebtPaymentSheet({ debt, onClose, onChanged }: Props) {
         void submit();
       }}
     >
+      {notice('top')}
       <Text
         variant="muted"
         className="mt-2"

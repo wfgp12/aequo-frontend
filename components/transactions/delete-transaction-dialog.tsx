@@ -43,7 +43,13 @@ export function DeleteTransactionDialog({ item, onCancel, onDeleted }: Props) {
   }
 
   return (
-    <Modal transparent animationType="fade" onRequestClose={onCancel}>
+    <Modal
+      transparent
+      animationType="fade"
+      onRequestClose={() => {
+        if (!deleting) onCancel();
+      }}
+    >
       <View className="flex-1 items-center justify-center bg-black/50 px-6">
         <View
           accessibilityViewIsModal

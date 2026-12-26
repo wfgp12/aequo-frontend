@@ -1,40 +1,47 @@
 import { isKeyReused, isApiStatus } from '@/lib/domain/errors';
-import { randomUUID } from 'expo-crypto';
+import { useAttempt } from '@/lib/hooks/use-attempt';
 import { useRef, useState } from 'react';
 
+type Options = {
+  /** Formulario y recurso con que se recuerda un envío sin confirmar; sin él no se recuerda. */
+  form?: string | null;
+  discardsKey?: (e: unknown) => boolean;
+  /** Se salió tras un envío sin confirmar: lo de abajo debe volver a pedirse. */
+  onLeave?: () => void;
+};
+
 /**
- * Guardado de un registro del flujo paso a paso (movimiento, compra con tarjeta o avance): protege el doble toque y
- * conserva la clave de idempotencia mientras lo que se envía no cambie, así un reintento no crea un segundo registro.
- * `huella` es todo lo que identifica lo enviado: si cambia, es una acción nueva y lleva otra clave. Tras un fallo para el
- * que `discardsKey` dice que sí, la clave se renueva aunque nada haya cambiado.
+ * Guardado de un registro (movimiento, compra con tarjeta, préstamo, abono o pago): protege el doble toque y conserva
+ * la clave de idempotencia para que un reintento no cree un segundo registro (ver `useAttempt`).
+ * `fingerprint` es todo lo que identifica lo enviado. Tras un fallo para el que `discardsKey` dice que sí, la clave se
+ * renueva aunque nada haya cambiado.
  */
-export function useSaveRecord<R>(discardsKey: (e: unknown) => boolean = isKeyReused) {
+export function useSaveRecord<R>({ form = null, discardsKey, onLeave }: Options = {}) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<R | null>(null);
   // Bandera síncrona: dos toques muy rápidos pueden entrar antes de que se repinte el botón deshabilitado
   const inFlight = useRef(false);
-  const attempt = useRef<{ fingerprint: string; key: string } | null>(null);
+  const { doubt, send } = useAttempt(form, onLeave);
 
   async function save(
     fingerprint: unknown,
     submit: (key: string) => Promise<R>,
     /** null: el fallo ya se explica en otra parte de la pantalla. */
     errorMessage: (e: unknown) => string | null,
+    remember = true,
   ) {
     if (inFlight.current) return;
     inFlight.current = true;
     setError(null);
     setSaving(true);
     try {
-      const text = JSON.stringify(fingerprint);
-      if (attempt.current?.fingerprint !== text)
-        attempt.current = { fingerprint: text, key: randomUUID() };
-      setSaved(await submit(attempt.current.key));
+      setSaved(await send(fingerprint, submit, { discardsKey, remember }));
     } catch (e) {
-      if (discardsKey(e)) attempt.current = null;
+      // Con la clave ocupada no se cuenta un error: lo dice el aviso de posible guardado
+      const warned = form !== null && remember && isKeyReused(e);
       // Un 401 ya cerró la sesión y la app vuelve al login; aquí solo se explican los demás fallos
-      if (!isApiStatus(e, 401)) setError(errorMessage(e));
+      if (!warned && !isApiStatus(e, 401)) setError(errorMessage(e));
     } finally {
       inFlight.current = false;
       setSaving(false);
@@ -42,5 +49,5 @@ export function useSaveRecord<R>(discardsKey: (e: unknown) => boolean = isKeyReu
   }
 
   /** Para avisar algo antes de enviar (un dato que falta) o quitar el aviso al cambiar lo escrito (`null`). */
-  return { saving, error, saved, save, setNotice: setError };
+  return { saving, error, saved, doubt, save, setNotice: setError };
 }

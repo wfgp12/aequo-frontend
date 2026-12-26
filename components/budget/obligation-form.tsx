@@ -7,6 +7,7 @@ import {
   SelectField,
   TextField,
 } from '@/components/cards/form-sheet';
+import { DoubtNotice } from '@/components/common/doubt-notice';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { FixedObligation } from '@/lib/api/budgets';
@@ -39,8 +40,13 @@ export function ObligationForm({
   onUndoPayment,
   onRemove,
 }: Props) {
+  const doubtNotice = (at: 'top' | 'bottom') => (
+    <DoubtNotice show={form.doubt === at} text={t('maybeSavedFixedExpense')} />
+  );
+
   return (
     <>
+      {doubtNotice('top')}
       <TextField
         label={t('name')}
         value={form.description}
@@ -63,6 +69,7 @@ export function ObligationForm({
         </Text>
       )}
       <FormFooter
+        doubt={doubtNotice('bottom')}
         notice={form.notice}
         saving={form.saving}
         saveText={t('save')}

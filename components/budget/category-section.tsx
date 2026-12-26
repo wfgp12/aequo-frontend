@@ -6,7 +6,8 @@ import type { BudgetSummary, CategoryBudget } from '@/lib/api/budgets';
 import { categoryRowLabel, overBy, projectedNote, spentText } from '@/lib/domain/budgets';
 import { spendingName } from '@/lib/domain/categories';
 import { signedPesos } from '@/lib/utils/money';
-import { Pressable, View } from 'react-native';
+import { Pressable } from '@/components/ui/lock';
+import { View } from 'react-native';
 
 /** Una categoría: lo gastado y el límite, la barra con el porcentaje del backend y, con palabras, si se pasó. */
 function CategoryRow({ row }: { row: CategoryBudget }) {

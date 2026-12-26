@@ -1,7 +1,8 @@
 import { TextClassContext } from '@/components/ui/text';
 import { cn } from '@/lib/utils/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { Platform, Pressable } from 'react-native';
+import { Pressable, useLocked } from '@/components/ui/lock';
+import { Platform } from 'react-native';
 
 const buttonVariants = cva(
   cn(
@@ -93,10 +94,11 @@ type ButtonProps = React.ComponentProps<typeof Pressable> &
   VariantProps<typeof buttonVariants>;
 
 function Button({ className, variant, size, ...props }: ButtonProps) {
+  const disabled = useLocked() || props.disabled;
   return (
     <TextClassContext.Provider value={buttonTextVariants({ variant, size })}>
       <Pressable
-        className={cn(props.disabled && 'opacity-50', buttonVariants({ variant, size }), className)}
+        className={cn(disabled && 'opacity-50', buttonVariants({ variant, size }), className)}
         role="button"
         {...props}
       />

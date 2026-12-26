@@ -2,7 +2,8 @@ import { Text } from '@/components/ui/text';
 import type { ListedTransaction } from '@/lib/api/transactions';
 import { signedAmount, transactionSubtitle, transactionTitle } from '@/lib/domain/transactions';
 import { cn } from '@/lib/utils/utils';
-import { Pressable, View } from 'react-native';
+import { Pressable } from '@/components/ui/lock';
+import { View } from 'react-native';
 
 /** Una fila de la lista: marca de categoría, título, "Categoría · Método" y el monto con su signo. */
 export function TransactionRow({

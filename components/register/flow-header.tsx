@@ -1,7 +1,8 @@
 import { t } from '@/lib/domain/texts';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils/utils';
-import { Pressable, View } from 'react-native';
+import { Pressable } from '@/components/ui/lock';
+import { View } from 'react-native';
 
 export const TOTAL_STEPS = 5;
 

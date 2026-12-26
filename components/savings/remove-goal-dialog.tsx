@@ -47,7 +47,13 @@ export function RemoveGoalDialog({ goalId, month, onCancel, onRemoved }: Props) 
   }
 
   return (
-    <Modal transparent animationType="fade" onRequestClose={onCancel}>
+    <Modal
+      transparent
+      animationType="fade"
+      onRequestClose={() => {
+        if (!removing) onCancel();
+      }}
+    >
       <View className="flex-1 items-center justify-center bg-black/50 px-6">
         <View
           accessibilityViewIsModal
