@@ -9,8 +9,9 @@ import {
   PurchasesView,
   type PayControls,
 } from '@/components/budget/payment-views';
-import { SheetFrame } from '@/components/cards/form-sheet';
+import { ReplayedSheet, SheetFrame } from '@/components/cards/form-sheet';
 import { CategoryList } from '@/components/categories/category-list';
+import { SeeTransactions } from '@/components/common/doubt-notice';
 import type { FixedObligation } from '@/lib/api/budgets';
 import type { Card } from '@/lib/api/cards';
 import { useLeaveSheet } from '@/lib/hooks/use-leave-sheet';
@@ -101,6 +102,18 @@ function StepContent({
   return <CardsView onPick={onCard} />;
 }
 
+/** Los dos guardados de la hoja: el del gasto y el de su pago. */
+function useSheetSaves(
+  obligation: FixedObligation | null,
+  month: string,
+  settle: Omit<Parameters<typeof usePayObligation>[0], 'obligationId'>,
+) {
+  return {
+    form: useObligationForm({ obligation, period: obligation?.period ?? month, ...settle }),
+    payment: usePayObligation({ obligationId: obligation?.id ?? null, ...settle }),
+  };
+}
+
 /**
  * Hoja "Gasto fijo" (agregar, editar, quitar) y, desde ella, marcarlo como pagado o deshacer el pago. Todo ocurre
  * en la misma hoja: cada paso reemplaza al anterior y "Volver" regresa un paso. Mientras algo se guarda no se puede salir.
@@ -112,8 +125,7 @@ export function ObligationSheet({ obligation, month, onClose, onChanged }: Props
 
   const { markAttempt, changed, leave } = useLeaveSheet(onChanged, onClose);
   const settle = { markAttempt, onChanged: changed, onClose, onSettled: () => setGone(true) };
-  const form = useObligationForm({ obligation, period: obligation?.period ?? month, ...settle });
-  const payment = usePayObligation({ obligationId: obligation?.id ?? null, ...settle });
+  const { form, payment } = useSheetSaves(obligation, month, settle);
   const busy = form.saving || payment.saving;
 
   const { step, card, chooseCard, go, back } = useObligationSteps({
@@ -133,6 +145,12 @@ export function ObligationSheet({ obligation, month, onClose, onChanged }: Props
     gone,
     onReview: leave,
   };
+
+  if (form.replayed || payment.replayed) {
+    // Solo el pago crea un movimiento que ir a ver
+    const review = payment.replayed ? <SeeTransactions onClose={leave} /> : null;
+    return <ReplayedSheet title={TITLE[step]} onClose={leave} review={review} />;
+  }
 
   return (
     <>

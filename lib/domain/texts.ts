@@ -99,6 +99,14 @@ const DICTIONARY = {
     es: 'Puede que ya se haya guardado. Revisa tus gastos fijos antes de guardar.',
     en: 'It may already be saved. Check your fixed expenses before saving.',
   },
+  alreadySaved: {
+    es: 'Ya se había guardado. No creamos otro.',
+    en: "It was already saved. We didn't create another one.",
+  },
+  alreadySavedHint: {
+    es: 'Si lo eliminaste o deshiciste, guárdalo otra vez.',
+    en: 'If you deleted or undid it, save it again.',
+  },
   seeTransactions: { es: 'Ver Movimientos', en: 'View Transactions' },
   seeCard: { es: 'Ver la tarjeta', en: 'View card' },
   registerAnother: { es: 'Registrar otro', en: 'Add another' },

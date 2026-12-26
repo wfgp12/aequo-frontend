@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 
 /** Cierra el formulario y va a Movimientos; `replace` la monta de nuevo, así pide los datos al servidor. */
-function SeeTransactions({ onClose }: { onClose?: () => void }) {
+export function SeeTransactions({ onClose }: { onClose?: () => void }) {
   const router = useRouter();
   return (
     <ReviewLink

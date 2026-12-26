@@ -59,7 +59,7 @@ export function useObligationForm({
     }
   }
 
-  const { notice, saving, doubt, clearNotice, save } = useSaveSheet<ObligationData>({
+  const { notice, saving, doubt, replayed, clearNotice, save } = useSaveSheet<ObligationData>({
     form: 'obligation',
     parse: () => parseObligation({ description, categoryId, value }, period, obligation),
     edit: obligation && {
@@ -91,6 +91,7 @@ export function useObligationForm({
     notice,
     saving,
     doubt,
+    replayed,
     clearNotice,
     save,
   };

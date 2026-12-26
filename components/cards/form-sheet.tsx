@@ -1,4 +1,5 @@
 import { Input } from '@/components/ui/input';
+import { ReplayedView } from '@/components/common/replayed-view';
 import { SlideUp } from '@/components/common/slide-up';
 import { KeyboardAvoider } from '@/components/common/keyboard-avoider';
 import { t } from '@/lib/domain/texts';
@@ -98,6 +99,23 @@ export function SheetFrame({ title, onClose, locked = false, children }: FramePr
         </KeyboardAvoider>
       </Modal>
     </Lock>
+  );
+}
+
+/** La hoja cuando el backend contesta que eso ya estaba guardado: en lugar del formulario, sin «Guardar». */
+export function ReplayedSheet({
+  title,
+  onClose,
+  review,
+}: {
+  title: string;
+  onClose: () => void;
+  review?: ReactNode;
+}) {
+  return (
+    <SheetFrame title={title} onClose={onClose}>
+      <ReplayedView onClose={onClose} review={review} />
+    </SheetFrame>
   );
 }
 

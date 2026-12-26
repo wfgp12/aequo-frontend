@@ -1,6 +1,7 @@
 import { t } from '@/lib/domain/texts';
 import { Confirmation } from '@/components/register/confirmation';
-import { DoubtNotice } from '@/components/common/doubt-notice';
+import { DoubtNotice, SeeTransactions } from '@/components/common/doubt-notice';
+import { ReplayedView } from '@/components/common/replayed-view';
 import { Lock } from '@/components/ui/lock';
 import { FlowHeader } from '@/components/register/flow-header';
 import { InstallmentsStep } from '@/components/register/installments-step';
@@ -40,7 +41,7 @@ export function CashAdvanceFlow({ onClose }: { onClose: () => void }) {
     description: '',
     choice: initialCardChoice(),
   });
-  const { saving, error, saved, doubt, save } = useSaveRecord<{
+  const { saving, error, saved, doubt, replayed, save } = useSaveRecord<{
     installments: number;
     installment: number;
   }>({ form: 'cash-advance' });
@@ -71,6 +72,8 @@ export function CashAdvanceFlow({ onClose }: { onClose: () => void }) {
       (e) => savePurchaseErrorMessage(e, 'avance'),
     );
   }
+
+  if (replayed) return <ReplayedView cross onClose={onClose} review={<SeeTransactions />} />;
 
   if (saved) {
     return (

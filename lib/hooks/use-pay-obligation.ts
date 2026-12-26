@@ -32,6 +32,10 @@ export function usePayObligation({
 }: Options) {
   const record = useSaveRecord<FixedObligation>({
     form: obligationId && `obligation-payment:${obligationId}`,
+    onSaved: () => {
+      onChanged();
+      onClose();
+    },
   });
 
   function pay(parsed: ParseResult<ObligationPayment>, onFailure?: (e: unknown) => void) {
@@ -46,10 +50,7 @@ export function usePayObligation({
       async (key) => {
         markAttempt();
         try {
-          const paid = await payFixedObligation(obligationId, data, key);
-          onChanged();
-          onClose();
-          return paid;
+          return await payFixedObligation(obligationId, data, key);
         } catch (e) {
           if (isObligationSettled(e)) {
             onSettled();
@@ -70,6 +71,7 @@ export function usePayObligation({
     saving: record.saving,
     notice: record.error,
     doubt: record.doubt,
+    replayed: record.replayed,
     clearNotice: () => record.setNotice(null),
   };
 }

@@ -1,3 +1,5 @@
+import { ReplayedView } from '@/components/common/replayed-view';
+import { ReviewLink } from '@/components/common/review-link';
 import { categoryName } from '@/lib/domain/categories';
 import { t } from '@/lib/domain/texts';
 import { Confirmation } from '@/components/register/confirmation';
@@ -13,6 +15,7 @@ import { TransactionForm } from '@/components/register/transaction-form';
 import { PaymentMethodStep } from '@/components/register/payment-method-step';
 import { AmountStep } from '@/components/register/amount-step';
 import type { TransactionType } from '@/lib/api/categories';
+import { takeReplayed } from '@/lib/api/client';
 import { createPurchase, type CreditPurchase } from '@/lib/api/cards';
 import { createTransaction } from '@/lib/api/transactions';
 import { formatPesos } from '@/lib/utils/money';
@@ -45,6 +48,7 @@ import { useInstallmentPreview } from '@/lib/hooks/use-installment-preview';
 import { useLeaveGuard } from '@/lib/hooks/use-leave-guard';
 import { useProposedMethod } from '@/lib/hooks/use-proposed-method';
 import { useSaveRecord } from '@/lib/hooks/use-save-record';
+import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
@@ -176,10 +180,7 @@ function Register({ type, desktop, onAgain, onClose, draft, restored }: Register
   const { proposal, shown } = useProposedMethod(type, desktop, data, setData, firstDate);
   // `purchase` es la respuesta del guardado de una compra con tarjeta; null si se guardó un movimiento. `sent` es lo
   // que se envió (no lo que haya en pantalla al terminar): es lo que dice la confirmación.
-  const { saving, error, saved, save } = useSaveRecord<{
-    purchase: CreditPurchase | null;
-    sent: SentSummary;
-  }>();
+  const { saving, error, saved, save } = useSaveRecord<Saved>();
 
   const change = (partial: Partial<TransactionData>) => setData((d) => ({ ...d, ...partial }));
   const changeChoice = (partial: Partial<CardChoice>) =>
@@ -251,13 +252,12 @@ function Register({ type, desktop, onAgain, onClose, draft, restored }: Register
       () =>
         draft.send(request, async (key) => {
           if ('purchase' in request) {
-            return {
-              purchase: await createPurchase(request.cardId, request.purchase, key),
-              sent,
-            };
+            const { cardId } = request;
+            const purchase = await createPurchase(cardId, request.purchase, key);
+            return { purchase, sent, replayed: takeReplayed(key), cardId };
           }
           await createTransaction(request.transaction, key);
-          return { purchase: null, sent };
+          return { purchase: null, sent, replayed: takeReplayed(key) };
         }),
       withDoubtNotice(
         withFormRecovery(
@@ -268,15 +268,7 @@ function Register({ type, desktop, onAgain, onClose, draft, restored }: Register
   }
 
   if (saved) {
-    return (
-      <SavedConfirmation
-        type={type}
-        sent={saved.sent}
-        purchase={saved.purchase}
-        onAgain={onAgain}
-        onClose={onClose}
-      />
-    );
+    return <SavedResult type={type} saved={saved} onAgain={onAgain} onClose={onClose} />;
   }
 
   if (desktop) {
@@ -339,23 +331,48 @@ function Register({ type, desktop, onAgain, onClose, draft, restored }: Register
   );
 }
 
+/** Ir a ver lo que ya estaba guardado: la tarjeta de la compra o Movimientos. `replace` la monta de nuevo. */
+function SeeSaved({ cardId }: { cardId?: string }) {
+  const router = useRouter();
+  return (
+    <ReviewLink
+      label={t(cardId ? 'seeCard' : 'seeTransactions')}
+      onFollow={() =>
+        router.replace(
+          cardId ? { pathname: '/cards/[id]', params: { id: cardId } } : '/transactions',
+        )
+      }
+    />
+  );
+}
+
 /** Lo que se envió, ya en palabras: la confirmación lo dice tal cual, aunque la pantalla haya cambiado mientras tanto. */
 type SentSummary = { amount: string; category: string; card: string };
 
-/** "¡Listo!" con lo que se registró: el movimiento o, si fue con tarjeta, la compra con sus cuotas. */
-function SavedConfirmation({
+type Saved = {
+  purchase: CreditPurchase | null;
+  sent: SentSummary;
+  /** El backend contestó que ya estaba guardado; `cardId` solo en una compra con tarjeta. */
+  replayed: boolean;
+  cardId?: string;
+};
+
+/**
+ * "¡Listo!" con lo que se registró: el movimiento o, si fue con tarjeta, la compra con sus cuotas. Si el backend
+ * contestó que ya estaba guardado, se dice eso en su lugar.
+ */
+function SavedResult({
   type,
-  sent,
-  purchase,
+  saved: { sent, purchase, replayed, cardId },
   onAgain,
   onClose,
 }: {
   type: TransactionType;
-  sent: SentSummary;
-  purchase: CreditPurchase | null;
+  saved: Saved;
   onAgain: () => void;
   onClose: () => void;
 }) {
+  if (replayed) return <ReplayedView onClose={onClose} review={<SeeSaved cardId={cardId} />} />;
   const { amount, category, card } = sent;
   return (
     <Confirmation

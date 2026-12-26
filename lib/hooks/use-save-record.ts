@@ -8,6 +8,8 @@ type Options = {
   discardsKey?: (e: unknown) => boolean;
   /** Se salió tras un envío sin confirmar: lo de abajo debe volver a pedirse. */
   onLeave?: () => void;
+  /** Se creó el registro (no si el backend contestó que ya estaba: entonces la hoja lo dice y no se cierra sola). */
+  onSaved?: () => void;
 };
 
 /**
@@ -16,13 +18,13 @@ type Options = {
  * `fingerprint` es todo lo que identifica lo enviado. Tras un fallo para el que `discardsKey` dice que sí, la clave se
  * renueva aunque nada haya cambiado.
  */
-export function useSaveRecord<R>({ form = null, discardsKey, onLeave }: Options = {}) {
+export function useSaveRecord<R>({ form = null, discardsKey, onLeave, onSaved }: Options = {}) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<R | null>(null);
   // Bandera síncrona: dos toques muy rápidos pueden entrar antes de que se repinte el botón deshabilitado
   const inFlight = useRef(false);
-  const { doubt, send } = useAttempt(form, onLeave);
+  const { doubt, replayed, send } = useAttempt(form, onLeave);
 
   async function save(
     fingerprint: unknown,
@@ -36,7 +38,9 @@ export function useSaveRecord<R>({ form = null, discardsKey, onLeave }: Options 
     setError(null);
     setSaving(true);
     try {
-      setSaved(await send(fingerprint, submit, { discardsKey, remember }));
+      const sent = await send(fingerprint, submit, { discardsKey, remember });
+      setSaved(sent.result);
+      if (!sent.replayed) onSaved?.();
     } catch (e) {
       // Con la clave ocupada no se cuenta un error: lo dice el aviso de posible guardado
       const warned = form !== null && remember && isKeyReused(e);
@@ -49,5 +53,5 @@ export function useSaveRecord<R>({ form = null, discardsKey, onLeave }: Options 
   }
 
   /** Para avisar algo antes de enviar (un dato que falta) o quitar el aviso al cambiar lo escrito (`null`). */
-  return { saving, error, saved, doubt, save, setNotice: setError };
+  return { saving, error, saved, doubt, replayed, save, setNotice: setError };
 }

@@ -1,6 +1,6 @@
 import { t } from '@/lib/domain/texts';
 import { AmountField } from '@/components/common/amount-field';
-import { DoubtNotice } from '@/components/common/doubt-notice';
+import { DoubtNotice, SeeTransactions } from '@/components/common/doubt-notice';
 import { Confirmation } from '@/components/register/confirmation';
 import { DateSelector } from '@/components/common/date-selector';
 import { PillSelector } from '@/components/common/pill-selector';
@@ -9,6 +9,7 @@ import {
   TextField,
   FIELD_STYLE,
   FormSheet,
+  ReplayedSheet,
   SheetFrame,
 } from '@/components/cards/form-sheet';
 import { Text } from '@/components/ui/text';
@@ -81,10 +82,11 @@ export function CardPaymentSheet({ card, initialValue, onClose, onChanged }: Pro
   const [date, setDate] = useState(today);
   const [method, setMethod] = useState<PaymentMethod>('TRANSFER');
   const [note, setNote] = useState('');
-  const { saving, error, saved, doubt, save, setNotice } = useSaveRecord<RegisteredCardPayment>({
-    form: `card-payment:${card.id}`,
-    onLeave: onChanged,
-  });
+  const { saving, error, saved, doubt, replayed, save, setNotice } =
+    useSaveRecord<RegisteredCardPayment>({
+      form: `card-payment:${card.id}`,
+      onLeave: onChanged,
+    });
 
   // Cualquier cambio en el formulario deja de mostrar el aviso anterior
   const change =
@@ -108,6 +110,11 @@ export function CardPaymentSheet({ card, initialValue, onClose, onChanged }: Pro
         }),
       saveCardPaymentErrorMessage,
     );
+  }
+
+  if (replayed) {
+    const review = <SeeTransactions onClose={onClose} />;
+    return <ReplayedSheet title={t('newPayment')} onClose={onClose} review={review} />;
   }
 
   if (saved) {

@@ -44,16 +44,19 @@ export function useSaveSheet<D extends object>({
   // Bandera síncrona: dos toques muy rápidos pueden entrar antes de que se repinte el botón
   const inFlight = useRef(false);
   const remembered = edit ? null : (form ?? null);
-  const { doubt, send } = useAttempt(remembered, onLeave);
+  const { doubt, replayed, send } = useAttempt(remembered, onLeave);
 
-  async function submit(submission: () => Promise<unknown>) {
+  /** `submission` dice si el backend contestó que eso ya estaba guardado. */
+  async function submit(submission: () => Promise<boolean>) {
     inFlight.current = true;
     setNotice(null);
     setSaving(true);
     try {
-      await submission();
-      onChanged();
-      onClose();
+      // Ya estaba: la hoja se queda diciéndolo y lo de abajo se pide al salir
+      if (!(await submission())) {
+        onChanged();
+        onClose();
+      }
     } catch (e) {
       // Si ya no existe, la lista debe dejar de mostrarlo aunque la hoja siga abierta con el aviso
       if (isResourceGone(e)) onChanged();
@@ -75,10 +78,13 @@ export function useSaveSheet<D extends object>({
     if (edit) {
       const changes = edit.changes(data);
       if (Object.keys(changes).length === 0) return onClose();
-      return submit(() => edit.submit(changes));
+      return submit(async () => {
+        await edit.submit(changes);
+        return false;
+      });
     }
-    return submit(() => send(data, (key) => create(data, key)));
+    return submit(async () => (await send(data, (key) => create(data, key))).replayed);
   }
 
-  return { notice, saving, doubt, clearNotice: () => setNotice(null), save };
+  return { notice, saving, doubt, replayed, clearNotice: () => setNotice(null), save };
 }

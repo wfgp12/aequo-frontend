@@ -1,6 +1,7 @@
 import { t } from '@/lib/domain/texts';
 import { Confirmation } from '@/components/register/confirmation';
-import { DoubtNotice } from '@/components/common/doubt-notice';
+import { DoubtNotice, SeeTransactions } from '@/components/common/doubt-notice';
+import { ReplayedView } from '@/components/common/replayed-view';
 import { Lock } from '@/components/ui/lock';
 import { FlowHeader } from '@/components/register/flow-header';
 import { DescriptionStep } from '@/components/register/description-step';
@@ -33,7 +34,9 @@ export function LoanFlow({ onClose }: { onClose: () => void }) {
     date: today(),
     description: '',
   });
-  const { saving, error, saved, doubt, save } = useSaveRecord<RegisteredLoan>({ form: 'loan' });
+  const { saving, error, saved, doubt, replayed, save } = useSaveRecord<RegisteredLoan>({
+    form: 'loan',
+  });
 
   const change = (partial: Partial<LoanDraft>) => setData((d) => ({ ...d, ...partial }));
 
@@ -41,6 +44,8 @@ export function LoanFlow({ onClose }: { onClose: () => void }) {
     const loan = loanData(data);
     void save(loan, (idempotencyKey) => createLoan(loan, idempotencyKey), saveLoanErrorMessage);
   }
+
+  if (replayed) return <ReplayedView cross onClose={onClose} review={<SeeTransactions />} />;
 
   if (saved) {
     const { debtCreated, debt, loan } = saved;

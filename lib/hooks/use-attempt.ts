@@ -1,3 +1,4 @@
+import { takeReplayed } from '@/lib/api/client';
 import { isKeyReused } from '@/lib/domain/errors';
 import { failedSend, mayBeSaved, nextSend } from '@/lib/domain/pending-saves';
 import { pendingSaveId, pendingSaves, type PendingSave } from '@/lib/session/pending-saves';
@@ -17,7 +18,8 @@ type SendOptions = {
 /**
  * La clave de idempotencia de un formulario. Con `form` (formulario y recurso), un envío sin confirmar se recuerda
  * aunque se cierre, y al salir se llama a `onLeave` para que lo de abajo vuelva a pedirse. Sin él, la clave solo se
- * repite mientras lo enviado no cambie.
+ * repite mientras lo enviado no cambie. `replayed`: el backend contestó que eso ya estaba guardado; la clave y el aviso
+ * se olvidan como al guardar y, al salir, también se llama a `onLeave`.
  */
 export function useAttempt(form: string | null, onLeave?: () => void) {
   const userId = useSessionUserId();
@@ -25,7 +27,9 @@ export function useAttempt(form: string | null, onLeave?: () => void) {
   const remembered = useRef<PendingSave | null>((id && pendingSaves.get(id)) || null);
   const local = useRef<PendingSave | null>(null);
   const [doubt, setDoubt] = useState<DoubtPlace>(() => (remembered.current ? 'top' : null));
-  const unconfirmed = useRef(false);
+  const [replayed, setReplayed] = useState(false);
+  // Lo de abajo puede no saber de un registro que existe en el servidor
+  const stale = useRef(false);
   const leave = useRef(onLeave);
 
   useEffect(() => {
@@ -34,7 +38,7 @@ export function useAttempt(form: string | null, onLeave?: () => void) {
   // Cerrar el formulario o cambiar de panel: en los dos casos se desmonta
   useEffect(
     () => () => {
-      if (unconfirmed.current) leave.current?.();
+      if (stale.current) leave.current?.();
     },
     [],
   );
@@ -52,13 +56,15 @@ export function useAttempt(form: string | null, onLeave?: () => void) {
     if (tracked && id) pendingSaves.set(id, inFlight);
     try {
       const result = await submit(sent.key);
+      const again = tracked && takeReplayed(sent.key);
       attempt.current = remembered.current = null;
       // Si entretanto salió otro envío del mismo formulario, su clave y su aviso se quedan: el éxito de este no dice
       // nada de aquel. No basta comparar la clave, que puede ser la misma
       if (id && (!tracked || pendingSaves.get(id) === inFlight)) pendingSaves.delete(id);
-      unconfirmed.current = false;
+      stale.current = again;
       setDoubt(null);
-      return result;
+      setReplayed(again);
+      return { result, replayed: again };
     } catch (e) {
       const next = tracked
         ? failedSend(sent, e, discardsKey)
@@ -70,12 +76,12 @@ export function useAttempt(form: string | null, onLeave?: () => void) {
         else pendingSaves.delete(id);
       }
       if (tracked && mayBeSaved(e)) {
-        unconfirmed.current = true;
+        stale.current = true;
         setDoubt('bottom');
       }
       throw e;
     }
   }
 
-  return { doubt, send };
+  return { doubt, replayed, send };
 }

@@ -9,6 +9,7 @@ import {
   TextField,
   FIELD_STYLE,
   FormSheet,
+  ReplayedSheet,
 } from '@/components/cards/form-sheet';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -49,7 +50,7 @@ export function FixedChargeSheet({ cardId, charge, onClose, onChanged }: Props) 
   const [active, setActive] = useState(initial.active);
   const [confirming, setConfirming] = useState(false);
 
-  const { notice, saving, doubt, clearNotice, save } = useSaveSheet<FixedChargeData>({
+  const { notice, saving, doubt, replayed, clearNotice, save } = useSaveSheet<FixedChargeData>({
     form: `fixed-charge:${cardId}`,
     onLeave: onChanged,
     parse: () => parseFixedCharge(description, value, active),
@@ -74,6 +75,8 @@ export function FixedChargeSheet({ cardId, charge, onClose, onChanged }: Props) 
   const doubtNotice = (at: 'top' | 'bottom') => (
     <DoubtNotice show={doubt === at} text={t('maybeSavedFixedCharge')} />
   );
+
+  if (replayed) return <ReplayedSheet title={t('newFixedCharge')} onClose={onClose} />;
 
   return (
     <>

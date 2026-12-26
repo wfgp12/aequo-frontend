@@ -4,6 +4,7 @@ import {
   Field,
   FIELD_STYLE,
   FormFooter,
+  ReplayedSheet,
   SelectField,
   SheetFrame,
   SwitchField,
@@ -190,6 +191,8 @@ export function IncomeSheet({ income, onClose, onChanged }: Props) {
     if ('data' in parsed && form.warnsToday(parsed.data)) setAsking(true);
     else void form.save();
   }
+
+  if (form.replayed) return <ReplayedSheet title={TITLE.form} onClose={leave} />;
 
   return (
     <>
