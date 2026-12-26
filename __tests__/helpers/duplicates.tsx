@@ -146,6 +146,8 @@ export type Form = {
   /** El título y el primer texto del cuerpo, para mirar dónde queda el aviso. */
   title: string | RegExp;
   firstText: string | RegExp;
+  /** Un texto del paso donde está «Guardar», cuando el formulario va por pasos y no es el primero. */
+  saveStepText?: string;
   notice: string;
   /** Crea un movimiento: el aviso lleva «Ver Movimientos». */
   review: boolean;
@@ -203,6 +205,7 @@ export const loanForm: Form = {
   post: () => asMock(createLoan),
   title: 'Préstamo recibido',
   firstText: '¿Cuánto te prestaron?',
+  saveStepText: '¿Quieres agregar una nota?',
   notice: NOTICE,
   review: true,
   failed: loans.TEXT.errorSave,
@@ -240,6 +243,7 @@ export const advanceForm: Form = {
   post: () => asMock(createCashAdvance),
   title: 'Avance en efectivo',
   firstText: '¿Cuánto dinero necesitas?',
+  saveStepText: '¿Quieres agregar una nota?',
   notice: NOTICE,
   review: true,
   failed: CARD_TEXT.errorCashAdvance,

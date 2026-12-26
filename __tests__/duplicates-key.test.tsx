@@ -160,7 +160,7 @@ describe('El aviso', () => {
       await failWith(form, error());
 
       expectNotice(form);
-      expectOrder(form.firstText, form.notice, form.saveText);
+      expectOrder(form.saveStepText ?? form.firstText, form.notice, form.saveText);
     },
   );
 
@@ -199,7 +199,7 @@ describe('El aviso', () => {
       await settle();
 
       expectNotice(form);
-      expectOrder(form.firstText, form.notice, form.saveText);
+      expectOrder(form.saveStepText ?? form.firstText, form.notice, form.saveText);
       expect(screen.queryByText(form.failed)).toBeNull();
       expect(screen.queryByText('mensaje del servidor')).toBeNull();
       expect(posts(form)).toBe(1);

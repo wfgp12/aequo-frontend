@@ -175,6 +175,7 @@ describe('Cerrar no olvida un envío sin confirmar', () => {
       const app = await ready(form);
       await failWith(form, network());
       const firstKey = keyOf(form, 0);
+      const firstResource = form.post().mock.calls[0][0];
       await app.leave();
 
       await app.reopen(other);
@@ -183,6 +184,8 @@ describe('Cerrar no olvida un envío sin confirmar', () => {
       await failWith(other, network());
       expect(keyOf(other, 0)).toMatch(UUID);
       expect(keyOf(other, 0)).not.toBe(firstKey);
+      // De verdad es otro recurso: si el backend simulado devolviera el primero, la prueba no diría nada
+      expect(other.post().mock.calls[0][0]).not.toBe(firstResource);
       await press(other);
       await other.done();
       expect(keyOf(other, 1)).toBe(keyOf(other, 0));
@@ -209,7 +212,7 @@ describe('Cerrar no olvida un envío sin confirmar', () => {
       await failWith(form, reused());
 
       expectNotice(form);
-      expectOrder(form.firstText, form.notice, form.saveText);
+      expectOrder(form.saveStepText ?? form.firstText, form.notice, form.saveText);
     },
   );
 

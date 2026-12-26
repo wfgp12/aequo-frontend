@@ -8,7 +8,7 @@ import {
   type CardProjection,
 } from '@/lib/api/cards';
 import { render, screen, waitFor } from '@testing-library/react-native';
-import { VISA, VISA_ID, type createServerOfCards } from './cards-data';
+import { AMEX, AMEX_ID, VISA, VISA_ID, type createServerOfCards } from './cards-data';
 import { setRouteParams } from './router-mock';
 import { button, textsInOrder } from './cards';
 
@@ -166,7 +166,10 @@ export function serveDetail({ server, projection, payments }: Options = {}) {
   jest
     .mocked(getCard)
     .mockReset()
-    .mockImplementation(async (id) => (server ? server.getMock(id) : { ...VISA }));
+    .mockImplementation(async (id) => {
+      if (server) return server.getMock(id);
+      return id === AMEX_ID ? { ...AMEX } : { ...VISA };
+    });
   jest
     .mocked(getProjection)
     .mockReset()
