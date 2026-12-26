@@ -5,8 +5,10 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Dimensions } from 'react-native';
 import { NETWORK, pending, theSheet, UUID } from './helpers/cards';
 import { disk } from './helpers/device-storage';
+import * as loans from './helpers/loans';
 import {
   chargeForm,
+  debtPaymentForm,
   expectNoNotice,
   expectNotice,
   expectOrder,
@@ -16,6 +18,7 @@ import {
   keyOf,
   later,
   LINK,
+  loanForm,
   newObligationForm,
   newPerson,
   OTHER_RESOURCE,
@@ -232,6 +235,40 @@ describe('Cerrar no olvida un envío sin confirmar', () => {
       expect(posts(form)).toBe(2);
       expect(keyOf(form, 1)).toMatch(UUID);
       expect(keyOf(form, 1)).not.toBe(firstKey);
+    },
+  );
+});
+
+describe('Un envío viejo que responde tarde', () => {
+  // Uno de cada mecanismo: paso a paso (préstamo) y hoja (abono)
+  it.each([
+    ['Préstamo', loanForm, () => loans.registered()],
+    ['Abono', debtPaymentForm, () => loans.paymentRegistered()],
+  ])(
+    'CA-RF06-154 (%s) su éxito no borra la clave ni el aviso del envío posterior sin confirmar',
+    async (_name, form, success) => {
+      const app = await ready(form);
+      const old = pending<unknown>();
+      form.post().mockReturnValueOnce(old.promise);
+      await press(form);
+      // Sale con el envío sin responder, vuelve y envía otra cosa, que queda sin confirmar
+      await app.hide();
+      await app.reopen();
+      await form.fill();
+      await form.change();
+      await failWith(form, network());
+      expect(posts(form)).toBe(2);
+
+      await act(async () => old.resolvePromise(success()));
+      await settle();
+
+      expectNotice(form);
+      await app.hide();
+      await app.reopen();
+      expectNotice(form);
+      await form.fill();
+      await press(form);
+      expect(keyOf(form, 2)).toBe(keyOf(form, 1));
     },
   );
 });
