@@ -24,7 +24,7 @@ Look for, in this order:
 
 ## Gate B: implementation (before the feat:/fix: commit)
 
-Compare the diff with the criteria and look for: logic that doesn't meet a criterion or does more than asked (scope), uncovered states (loading, error, empty, 401), races between responses and effects that aren't cleaned up, invented texts that come neither from the criterion nor from Figma, dependencies or configuration touched without anyone asking, changes in `__tests__/` or `criteria/` made by the implementer, accessibility (roles, labels, touch target sizes, contrast, dark mode), duplication, complexity and dead code. Also: a fix that covers the symptom instead of the cause, and impacted code without tests according to Graphify.
+Compare the diff with the criteria and look for: logic that doesn't meet a criterion or does more than asked (scope), uncovered states (loading, error, empty, 401), races between responses and effects that aren't cleaned up, invented texts that come neither from the criterion nor from Figma, dependencies or configuration touched without anyone asking, changes in `__tests__/` or `criteria/` made by the implementer, accessibility (roles, labels, touch target sizes, contrast, dark mode), duplication, complexity and dead code. Also: a fix that covers the symptom instead of the cause, and impacted code without tests. If Graphify returns none, search the repo's tests for the symbol before reporting it: its coverage may be partial.
 
 ## Gate B for UI changes
 
