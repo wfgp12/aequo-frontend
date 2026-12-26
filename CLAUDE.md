@@ -99,6 +99,7 @@ The hook `.claude/hooks/test-guard.mjs` blocks each agent outside its lane and t
 ## 9. Development rules (non-negotiable)
 
 - Readable, modular code over clever code.
+- To locate code use Graphify before reading whole files; see the commitSha rule in the `project-development` skill.
 - **Folders by layers (ADR-0017):** `app/` (routes), `components/ui/`, `components/common/`, `components/<module>/`, `lib/api/`, `lib/hooks/`, `lib/domain/`, `lib/session/`, `lib/utils/`. Nothing loose at the root of `lib/` or `components/`.
 - **Code language (ADR-0019):** identifiers, files, routes and the backend contract in English (glossary in `../coordination/contracts/glosario-ingles.md` and `../coordination/glosario-front-ingles.md`). Interface texts, comments and test and criteria titles stay in Spanish; interface texts live in an es/en dictionary chosen by the device language (ADR-0018).
 - Before building a function not listed in the RF, check the scope exclusions (Requirements Specification and Charter) and ask.

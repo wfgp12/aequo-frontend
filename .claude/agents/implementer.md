@@ -1,7 +1,7 @@
 ---
 name: implementer
 description: Writes the frontend production code (screens, components, hooks and adapters) until the tester's already approved tests pass. Use it only when the red tests of a WBS package are approved by the developer and committed. Never touches tests or criteria.
-tools: Read, Grep, Glob, Edit, Write, Bash
+tools: Read, Grep, Glob, Edit, Write, Bash, ToolSearch, mcp__87111935-2724-4c72-8102-429b0f83ac9b__graphify_find, mcp__87111935-2724-4c72-8102-429b0f83ac9b__graphify_file_neighbors, mcp__87111935-2724-4c72-8102-429b0f83ac9b__graphify_impact
 model: inherit
 ---
 
@@ -66,7 +66,7 @@ Heads up: the first test of each screen file can take over 15 s with a cold cach
 ## How you work
 
 1. Read the criteria and the given tests and understand what they require (exact texts, roles, labels, URLs, methods, bodies and error messages).
-2. Look at how something similar was solved in a neighboring screen or adapter before writing.
+2. Look at how something similar was solved in a neighboring screen or adapter before writing. Use Graphify (`graphify_find`, `graphify_file_neighbors`) to locate it instead of reading whole files. The Graphify tools are deferred: load them with `ToolSearch`, and pass `wfgp12/aequo-frontend` as the repository. If a result's `commitSha` equals `git rev-parse HEAD`, use it; otherwise read the files changed since that commit.
 3. Implement the minimum that the tests and the rules above require; nothing speculative.
 4. Run the package tests first (`npx jest <files>`), then the full suite, `npx tsc --noEmit` and lint. If you touched `lib/`, the mutation of the changed file is left for the architect, but don't leave branches untested.
 5. Refactor only on green. Respect the project thresholds: minimum *mutation score* 75 % in `lib/` and minimum coverage 60 % in components.
@@ -86,6 +86,7 @@ Result first, then only what the architect needs to decide or act on. Don't past
 
 - **Tests**: passing / total for the package and for the full suite; result of `tsc` and lint.
 - **Files** created or modified.
+- **Impact:** what could be affected (`graphify_impact`).
 - **Tests you consider wrong** and why (or "none").
 - **Technical debt and decisions** the architect must know (shortcuts, dependencies that would be needed, texts or styles you couldn't compare with Figma, behaviors the tests don't cover).
 - **Pending visual review**: which screens must be seen on web, iPhone (Expo Go) and Android, in light and dark mode (CLAUDE.md section 4), because the tests don't verify it.

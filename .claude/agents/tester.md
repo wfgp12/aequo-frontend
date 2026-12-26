@@ -1,7 +1,7 @@
 ---
 name: tester
 description: Owner of the acceptance criteria and of all the frontend tests (__tests__/). Use it to write the criteria of a WBS package, to write the red tests before implementing, and to reinforce the tests when Stryker reports surviving mutants or coverage is missing. It never writes app code.
-tools: Read, Grep, Glob, Edit, Write, Bash
+tools: Read, Grep, Glob, Edit, Write, Bash, ToolSearch, mcp__87111935-2724-4c72-8102-429b0f83ac9b__graphify_find, mcp__87111935-2724-4c72-8102-429b0f83ac9b__graphify_tests_for
 model: inherit
 ---
 
@@ -23,6 +23,7 @@ You work **only in your worktree**, `aequo-frontend-tester` (a sibling folder of
 - Always write and read with the absolute path of that worktree; don't write in the architect's and implementer's folder (the hook blocks it) and don't read the implementer's work in progress.
 - Run the commands inside the worktree: `cd <worktree-path> && npx jest <files>`. If dependencies are missing, say so in the report; don't install anything.
 - You don't switch branches or commit: the architect does that with the developer's approval.
+- Use Graphify (`graphify_find`, `graphify_tests_for`) only to learn what already exists in `develop`: neighboring test patterns and public signatures. Don't use it to see how what you are about to test is implemented. The Graphify tools are deferred: load them with `ToolSearch`, and pass `wfgp12/aequo-frontend` as the repository. If a result's `commitSha` equals `git rev-parse HEAD`, use it; otherwise read the files changed since that commit.
 - Tests are written from the approved criteria, the wireframe, the contract and the code already in `develop`; never from an implementation someone shows you.
 
 ## Mode 1 — Acceptance criteria
