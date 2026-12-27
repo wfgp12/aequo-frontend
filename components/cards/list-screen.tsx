@@ -6,8 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { LoadFailure } from '@/lib/hooks/use-remote-list';
 import { cn } from '@/lib/utils/utils';
-import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Lock, LockReport, Pressable } from '@/components/ui/lock';
+import { ActivityIndicator, ScrollView, useWindowDimensions, View } from 'react-native';
 
 type FrameProps = {
   title: string;
@@ -84,6 +85,8 @@ function DesktopFrame({
   section,
   children,
 }: FrameProps) {
+  // El panel está guardando: nada de lo de al lado puede reemplazarlo (CA-RF06-163)
+  const [busy, setBusy] = useState(false);
   return (
     <View className="flex-1 bg-background px-5 pt-12">
       <ScrollView
@@ -91,32 +94,38 @@ function DesktopFrame({
         contentContainerClassName="gap-6 pb-8"
         keyboardShouldPersistTaps="handled"
       >
-        <View className="flex-row items-center gap-4">
-          <BackArrow section={section} />
-          <View>
-            <Text className="text-3xl font-bold">{title}</Text>
-            {subtitle ? <Text variant="muted">{subtitle}</Text> : null}
+        <Lock locked={busy}>
+          <View className="flex-row items-center gap-4">
+            <BackArrow section={section} />
+            <View>
+              <Text className="text-3xl font-bold">{title}</Text>
+              {subtitle ? <Text variant="muted">{subtitle}</Text> : null}
+            </View>
+            {header}
+            <View className="flex-1" />
+            {action}
           </View>
-          {header}
-          <View className="flex-1" />
-          {action}
-        </View>
+        </Lock>
 
         <View className="flex-row items-start gap-6">
-          <View
-            className={cn('flex-1 gap-3 rounded-xl bg-muted p-5', aside ? '' : 'max-w-[576px]')}
-          >
-            {children}
-          </View>
-          {aside ? <View className="flex-1 gap-3 rounded-xl bg-muted p-5">{aside}</View> : null}
+          <Lock locked={busy}>
+            <View
+              className={cn('flex-1 gap-3 rounded-xl bg-muted p-5', aside ? '' : 'max-w-[576px]')}
+            >
+              {children}
+            </View>
+            {aside ? <View className="flex-1 gap-3 rounded-xl bg-muted p-5">{aside}</View> : null}
+          </Lock>
           {panel ? (
             <View className="w-[360px]">
-              <PanelContext.Provider value>{panel}</PanelContext.Provider>
+              <LockReport value={setBusy}>
+                <PanelContext.Provider value>{panel}</PanelContext.Provider>
+              </LockReport>
             </View>
           ) : null}
         </View>
 
-        {below}
+        <Lock locked={busy}>{below}</Lock>
       </ScrollView>
     </View>
   );

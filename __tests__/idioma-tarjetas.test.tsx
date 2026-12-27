@@ -18,7 +18,7 @@ import { renderDetail, serveDetail } from './helpers/card-detail';
 import { button, pending, switchItem, theSheet, toggle, UUID } from './helpers/cards';
 import { AMEX, GYM, NETFLIX, VISA, VISA_ID } from './helpers/cards-data';
 import { NETWORK_EN, useSeptemberClock } from './helpers/english';
-import { unknown, withCode } from './helpers/errors';
+import { expectNoDoubtAfter, unknown, withCode } from './helpers/errors';
 import { resetRouter, router, setRouteParams } from './helpers/router-mock';
 
 // Mis tarjetas, editar y eliminar una tarjeta y cargos fijos, en inglés (criteria/08-languages-part-2.md). Hoy es el
@@ -72,7 +72,7 @@ const write = (label: string, value: string) =>
   fireEvent.changeText(screen.getByLabelText(label), value);
 const dialogButton = (name: string) => theSheet().getByRole('button', { name });
 const alertSays = async (notice: string) =>
-  expect(await screen.findByRole('alert')).toHaveTextContent(notice, { exact: true });
+  expect(await screen.findByRole('alert', { name: notice })).toBeOnTheScreen();
 
 describe('Mis tarjetas', () => {
   async function show() {
@@ -384,6 +384,7 @@ describe('Cargos fijos', () => {
     await fireEvent.press(saveButton());
 
     await alertSays(notice);
+    expectNoDoubtAfter(failure);
   });
 
   it('CA-RF47-46 al editar un cargo fijo, con doble toque guarda una sola vez', async () => {

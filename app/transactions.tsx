@@ -3,6 +3,7 @@ import { t } from '@/lib/domain/texts';
 import { DateFilters } from '@/components/transactions/date-filters';
 import { TransactionList } from '@/components/transactions/transaction-list';
 import { EditTransactionSheet } from '@/components/transactions/edit-transaction-sheet';
+import { Lock, LockReport } from '@/components/ui/lock';
 import { Text } from '@/components/ui/text';
 import type { ListedTransaction } from '@/lib/api/transactions';
 import { today } from '@/lib/utils/dates';
@@ -41,6 +42,8 @@ export default function Transactions() {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState(today());
   const [editing, setEditing] = useState<ListedTransaction | null>(null);
+  // El panel de edición está guardando: ni la lista ni los filtros pueden reemplazarlo (CA-RF06-163)
+  const [busy, setBusy] = useState(false);
   const { items, loading, error, hasMore, loadingMore, loadMoreError, loadMore, reload } =
     useTransactions({ from: from || undefined, to: to || undefined });
   const sections = useMemo(() => groupByDay(items), [items]);
@@ -48,46 +51,52 @@ export default function Transactions() {
   return (
     <View className="flex-1 bg-background px-5 pt-12">
       <View className={layout.page}>
-        <View className={layout.top}>
-          <View className="flex-row items-center gap-3">
-            <BackArrow section="/transactions" />
-            <Text className={layout.title}>{t('transactions')}</Text>
-          </View>
+        <Lock locked={busy}>
+          <View className={layout.top}>
+            <View className="flex-row items-center gap-3">
+              <BackArrow section="/transactions" />
+              <Text className={layout.title}>{t('transactions')}</Text>
+            </View>
 
-          <View className={layout.filters}>
-            <DateFilters
-              from={from}
-              to={to}
-              onChange={(field, iso) => (field === 'from' ? setFrom(iso) : setTo(iso))}
-            />
+            <View className={layout.filters}>
+              <DateFilters
+                from={from}
+                to={to}
+                onChange={(field, iso) => (field === 'from' ? setFrom(iso) : setTo(iso))}
+              />
+            </View>
           </View>
-        </View>
+        </Lock>
 
         <View className={layout.body}>
-          <View className={layout.list}>
-            <TransactionList
-              sections={sections}
-              itemCount={items.length}
-              loading={loading}
-              error={error}
-              hasMore={hasMore}
-              loadingMore={loadingMore}
-              loadMoreError={loadMoreError}
-              desktop={desktop}
-              loadMore={loadMore}
-              reload={reload}
-              onSelect={setEditing}
-            />
-          </View>
+          <Lock locked={busy}>
+            <View className={layout.list}>
+              <TransactionList
+                sections={sections}
+                itemCount={items.length}
+                loading={loading}
+                error={error}
+                hasMore={hasMore}
+                loadingMore={loadingMore}
+                loadMoreError={loadMoreError}
+                desktop={desktop}
+                loadMore={loadMore}
+                reload={reload}
+                onSelect={setEditing}
+              />
+            </View>
+          </Lock>
 
           {editing && desktop ? (
-            <EditTransactionSheet
-              key={editing.id}
-              item={editing}
-              variant="panel"
-              onClose={() => setEditing(null)}
-              onChanged={reload}
-            />
+            <LockReport value={setBusy}>
+              <EditTransactionSheet
+                key={editing.id}
+                item={editing}
+                variant="panel"
+                onClose={() => setEditing(null)}
+                onChanged={reload}
+              />
+            </LockReport>
           ) : null}
         </View>
       </View>

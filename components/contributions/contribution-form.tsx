@@ -8,6 +8,7 @@ import {
 } from '@/components/cards/form-sheet';
 import { AmountField } from '@/components/common/amount-field';
 import { NoteBox } from '@/components/common/note-box';
+import { Lock } from '@/components/ui/lock';
 import { Text } from '@/components/ui/text';
 import type { ContributionSettings } from '@/lib/api/contributions';
 import { typedPercentage } from '@/lib/domain/contributions';
@@ -34,12 +35,11 @@ export function ContributionForm({ settings, onSaved, onSavingChange }: Props) {
     edit(field)(typedPercentage(text));
 
   return (
-    <>
+    <Lock locked={saving}>
       <SwitchField
         label={t('deductAutomatically')}
         value={fields.active}
         onChange={edit('active')}
-        disabled={saving}
       />
       <TextField
         label={t('healthPercentage')}
@@ -81,6 +81,6 @@ export function ContributionForm({ settings, onSaved, onSavingChange }: Props) {
         saveText={t('saveSettings')}
         onSave={() => void save()}
       />
-    </>
+    </Lock>
   );
 }

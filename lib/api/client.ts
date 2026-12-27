@@ -24,6 +24,18 @@ export class NetworkError extends Error {
   }
 }
 
+// Claves que el backend contestó repitiendo un guardado anterior. Se anotan aquí para no cambiar lo que devuelve cada Adapter
+const replayed = new Set<string>();
+
+/** Si esa clave se contestó con `Idempotent-Replayed`: no se creó nada nuevo. Se lee una sola vez. */
+export const takeReplayed = (idempotencyKey: string) => replayed.delete(idempotencyKey);
+
+function noteReplay(res: Response, idempotencyKey?: string) {
+  if (idempotencyKey && res.headers?.get('Idempotent-Replayed') === 'true') {
+    replayed.add(idempotencyKey);
+  }
+}
+
 export type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
@@ -70,5 +82,6 @@ export async function request<T>(
     const message = Array.isArray(data?.message) ? data.message.join(', ') : data?.message;
     throw new ApiError(res.status, message ?? res.statusText, data?.code, data?.action);
   }
+  noteReplay(res, idempotencyKey);
   return data as T;
 }

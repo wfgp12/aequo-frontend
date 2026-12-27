@@ -1,6 +1,7 @@
 import { t } from '@/lib/domain/texts';
 import { AmountField } from '@/components/common/amount-field';
 import { DateSelector } from '@/components/common/date-selector';
+import { DoubtNotice } from '@/components/common/doubt-notice';
 import { PillSelector } from '@/components/common/pill-selector';
 import { Field, FIELD_STYLE, FormFooter } from '@/components/cards/form-sheet';
 import { ListRow, ListState } from '@/components/cards/list-screen';
@@ -20,6 +21,7 @@ import {
 import { hasCode } from '@/lib/domain/errors';
 import { NON_CREDIT_METHODS } from '@/lib/domain/payment-methods';
 import { isEditable, transactionTitle } from '@/lib/domain/transactions';
+import type { DoubtPlace } from '@/lib/hooks/use-attempt';
 import { useExpenseChoices } from '@/lib/hooks/use-expense-choices';
 import { useRemoteList } from '@/lib/hooks/use-remote-list';
 import { useRemoteResource } from '@/lib/hooks/use-remote-resource';
@@ -27,7 +29,8 @@ import type { ParseResult } from '@/lib/hooks/use-save-sheet';
 import { shortDate } from '@/lib/utils/dates';
 import { signedPesos } from '@/lib/utils/money';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Pressable } from '@/components/ui/lock';
+import { ActivityIndicator, View } from 'react-native';
 
 /** Lo que la hoja le da a cada forma de pagar para guardar el pago y mostrar cómo va. */
 export type PayControls = {
@@ -36,6 +39,10 @@ export type PayControls = {
   pay: (parsed: ParseResult<ObligationPayment>, onFailure?: (e: unknown) => void) => void;
   saving: boolean;
   notice: string | null;
+  /** El aviso de posible guardado de un pago nuevo. */
+  doubt: DoubtPlace;
+  /** Cierra la hoja al ir a revisar. */
+  onReview: () => void;
   clearNotice: () => void;
   /** El gasto ya está pagado o ya no existe: no se puede guardar otra vez. */
   gone: boolean;
@@ -75,7 +82,8 @@ export function HowView({ onPick }: { onPick: (way: Way) => void }) {
 }
 
 /** Un pago nuevo: valor (el estimado, que se puede cambiar), fecha y medio de pago. */
-export function PayNowView({ obligation, pay, saving, notice, clearNotice, gone }: PayControls) {
+export function PayNowView(controls: PayControls) {
+  const { obligation, pay, saving, notice, clearNotice, gone, doubt, onReview } = controls;
   const [value, setValue] = useState(amountText(obligation.budgetedAmount));
   const [method, setMethod] = useState<PaymentMethod | null>(null);
   const [date, setDate] = useState(() => initialPaymentDate(obligation.period));
@@ -88,8 +96,13 @@ export function PayNowView({ obligation, pay, saving, notice, clearNotice, gone 
       clearNotice();
     };
 
+  const doubtNotice = (at: 'top' | 'bottom') => (
+    <DoubtNotice show={doubt === at} text={t('maybeSavedTransaction')} review onClose={onReview} />
+  );
+
   return (
     <>
+      {doubtNotice('top')}
       <Field label={t('amountPaid')}>
         <AmountField value={value} onChange={change(setValue)} className={FIELD_STYLE} />
       </Field>
@@ -100,6 +113,7 @@ export function PayNowView({ obligation, pay, saving, notice, clearNotice, gone 
         <PillSelector options={NON_CREDIT_METHODS} value={method} onSelect={change(setMethod)} />
       </Field>
       <FormFooter
+        doubt={doubtNotice('bottom')}
         notice={notice}
         saving={saving}
         saveText={t('savePayment')}

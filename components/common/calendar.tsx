@@ -3,7 +3,8 @@ import { Text } from '@/components/ui/text';
 import { toIsoDate, fromIsoDate, longDate, monthName, currentMonth } from '@/lib/utils/dates';
 import { cn } from '@/lib/utils/utils';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable } from '@/components/ui/lock';
+import { View } from 'react-native';
 
 type Props = {
   /** Fecha elegida, en formato YYYY-MM-DD; vacía si todavía no hay ninguna (no se resalta ningún día). */

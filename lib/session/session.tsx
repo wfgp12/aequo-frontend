@@ -12,6 +12,7 @@ import { registerSessionHandler } from '@/lib/api/authenticated';
 import { login, devLogin, type LoginResponse, type User } from '@/lib/api/auth';
 import { devSessionAvailable } from '@/lib/session/dev-session';
 import { clearDrafts } from '@/lib/session/draft-store';
+import { clearPendingSaves } from '@/lib/session/pending-saves';
 import { auth } from '@/lib/session/firebase';
 import { signInWithGoogle } from '@/lib/session/google-sign-in';
 import { sessionStorage } from '@/lib/session/session-storage';
@@ -108,7 +109,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   // Salir a propósito borra los borradores; si la sesión vence o el backend la rechaza, se conservan
   const signOut = useCallback(() => {
     const userId = currentSession.current?.user.id;
-    if (userId) clearDrafts(userId);
+    if (userId) {
+      clearDrafts(userId);
+      clearPendingSaves(userId);
+    }
     return endSession();
   }, [endSession]);
 

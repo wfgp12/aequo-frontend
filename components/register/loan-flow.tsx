@@ -1,5 +1,8 @@
 import { t } from '@/lib/domain/texts';
 import { Confirmation } from '@/components/register/confirmation';
+import { DoubtNotice, SeeTransactions } from '@/components/common/doubt-notice';
+import { ReplayedView } from '@/components/common/replayed-view';
+import { Lock } from '@/components/ui/lock';
 import { FlowHeader } from '@/components/register/flow-header';
 import { DescriptionStep } from '@/components/register/description-step';
 import { DateStep } from '@/components/register/date-step';
@@ -31,7 +34,9 @@ export function LoanFlow({ onClose }: { onClose: () => void }) {
     date: today(),
     description: '',
   });
-  const { saving, error, saved, save } = useSaveRecord<RegisteredLoan>();
+  const { saving, error, saved, doubt, replayed, save } = useSaveRecord<RegisteredLoan>({
+    form: 'loan',
+  });
 
   const change = (partial: Partial<LoanDraft>) => setData((d) => ({ ...d, ...partial }));
 
@@ -39,6 +44,8 @@ export function LoanFlow({ onClose }: { onClose: () => void }) {
     const loan = loanData(data);
     void save(loan, (idempotencyKey) => createLoan(loan, idempotencyKey), saveLoanErrorMessage);
   }
+
+  if (replayed) return <ReplayedView cross onClose={onClose} review={<SeeTransactions />} />;
 
   if (saved) {
     const { debtCreated, debt, loan } = saved;
@@ -56,18 +63,26 @@ export function LoanFlow({ onClose }: { onClose: () => void }) {
     );
   }
 
+  // Junto a «Guardar» si acaba de pasar; en cualquier otro caso, bajo el encabezado
+  const atSave = step === 'note' && doubt === 'bottom';
+  const notice = (show: boolean) => (
+    <DoubtNotice show={show} text={t('maybeSavedTransaction')} review />
+  );
+
   return (
-    <>
+    <Lock locked={saving}>
       <FlowHeader title={t('loanReceived')} step={ORDER.indexOf(step) + 1} onClose={onClose} />
+      {notice(doubt !== null && !atSave)}
       {STEPS[step]({
         data,
         saving,
         error,
+        doubt: notice(atSave),
         change,
         goTo: setStep,
         save: saveLoan,
       })}
-    </>
+    </Lock>
   );
 }
 
@@ -75,6 +90,7 @@ type StepProps = {
   data: LoanDraft;
   saving: boolean;
   error: string | null;
+  doubt: ReactNode;
   change: (partial: Partial<LoanDraft>) => void;
   goTo: (step: Step) => void;
   save: () => void;
@@ -117,7 +133,7 @@ const STEPS: Record<Step, (p: StepProps) => ReactNode> = {
       onBack={() => goTo(data.lender.debt ? 'lender' : 'interest')}
     />
   ),
-  note: ({ data, saving, error, change, goTo, save }) => (
+  note: ({ data, saving, error, doubt, change, goTo, save }) => (
     <DescriptionStep
       description={data.description}
       onChange={(description) => change({ description })}
@@ -130,6 +146,7 @@ const STEPS: Record<Step, (p: StepProps) => ReactNode> = {
       example={t('loanNoteExample')}
       saving={saving}
       error={error}
+      doubt={doubt}
       onBack={() => goTo('date')}
       onSave={save}
     />

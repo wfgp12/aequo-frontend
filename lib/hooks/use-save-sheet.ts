@@ -1,5 +1,5 @@
 import { isKeyReused, isApiStatus, isResourceGone } from '@/lib/domain/errors';
-import { randomUUID } from 'expo-crypto';
+import { useAttempt } from '@/lib/hooks/use-attempt';
 import { useRef, useState } from 'react';
 
 /** Lo que se lee del formulario: los datos completos o el aviso de por qué todavía no se pueden guardar. */
@@ -14,6 +14,10 @@ type Options<D> = {
   } | null;
   /** Solo al crear: la clave identifica la acción del usuario y se reutiliza al reintentar. */
   create: (data: D, key: string) => Promise<unknown>;
+  /** Solo al crear algo que se puede duplicar: con qué se recuerda un envío sin confirmar (ver `useAttempt`). */
+  form?: string;
+  /** Se salió tras un envío sin confirmar (solo si nada más lo avisa): lo de abajo debe volver a pedirse. */
+  onLeave?: () => void;
   /** Mensaje para un fallo del backend o de la red (el 401 no llega aquí: ya cerró la sesión). */
   errorMessage: (e: unknown, editing: boolean) => string;
   /** Algo cambió en el servidor (se guardó o se descubrió que ya no existe): la lista debe volver a cargarse. */
@@ -23,7 +27,7 @@ type Options<D> = {
 
 /**
  * Guardado de una hoja de formulario (crear o editar): valida antes de llamar, envía solo lo que cambió al editar,
- * protege el doble toque y conserva la clave de idempotencia mientras lo escrito no cambie.
+ * protege el doble toque y conserva la clave de idempotencia para que un reintento no cree otro (ver `useAttempt`).
  */
 export function useSaveSheet<D extends object>({
   parse,
@@ -32,28 +36,34 @@ export function useSaveSheet<D extends object>({
   errorMessage,
   onChanged,
   onClose,
+  form,
+  onLeave,
 }: Options<D>) {
   const [notice, setNotice] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   // Bandera síncrona: dos toques muy rápidos pueden entrar antes de que se repinte el botón
   const inFlight = useRef(false);
-  // Clave de la creación en curso: se reutiliza al reintentar y se renueva si cambia lo escrito
-  const attempt = useRef<{ fingerprint: string; key: string } | null>(null);
+  const remembered = edit ? null : (form ?? null);
+  const { doubt, replayed, send } = useAttempt(remembered, onLeave);
 
-  async function submit(submission: () => Promise<unknown>) {
+  /** `submission` dice si el backend contestó que eso ya estaba guardado. */
+  async function submit(submission: () => Promise<boolean>) {
     inFlight.current = true;
     setNotice(null);
     setSaving(true);
     try {
-      await submission();
-      onChanged();
-      onClose();
+      // Ya estaba: la hoja se queda diciéndolo y lo de abajo se pide al salir
+      if (!(await submission())) {
+        onChanged();
+        onClose();
+      }
     } catch (e) {
       // Si ya no existe, la lista debe dejar de mostrarlo aunque la hoja siga abierta con el aviso
       if (isResourceGone(e)) onChanged();
-      if (isKeyReused(e)) attempt.current = null;
+      // Con la clave ocupada no se cuenta un error: lo dice el aviso de posible guardado
+      const warned = remembered !== null && isKeyReused(e);
       // Un 401 ya cerró la sesión y la app vuelve al login; aquí solo se explican los demás fallos
-      if (!isApiStatus(e, 401)) setNotice(errorMessage(e, edit !== null));
+      if (!warned && !isApiStatus(e, 401)) setNotice(errorMessage(e, edit !== null));
     } finally {
       inFlight.current = false;
       setSaving(false);
@@ -68,14 +78,13 @@ export function useSaveSheet<D extends object>({
     if (edit) {
       const changes = edit.changes(data);
       if (Object.keys(changes).length === 0) return onClose();
-      return submit(() => edit.submit(changes));
+      return submit(async () => {
+        await edit.submit(changes);
+        return false;
+      });
     }
-    const fingerprint = JSON.stringify(data);
-    if (attempt.current?.fingerprint !== fingerprint)
-      attempt.current = { fingerprint, key: randomUUID() };
-    const { key } = attempt.current;
-    return submit(() => create(data, key));
+    return submit(async () => (await send(data, (key) => create(data, key))).replayed);
   }
 
-  return { notice, saving, clearNotice: () => setNotice(null), save };
+  return { notice, saving, doubt, replayed, clearNotice: () => setNotice(null), save };
 }

@@ -30,7 +30,13 @@ export function usePayObligation({
   onClose,
   onSettled,
 }: Options) {
-  const record = useSaveRecord<FixedObligation>();
+  const record = useSaveRecord<FixedObligation>({
+    form: obligationId && `obligation-payment:${obligationId}`,
+    onSaved: () => {
+      onChanged();
+      onClose();
+    },
+  });
 
   function pay(parsed: ParseResult<ObligationPayment>, onFailure?: (e: unknown) => void) {
     if (obligationId === null) return;
@@ -44,10 +50,7 @@ export function usePayObligation({
       async (key) => {
         markAttempt();
         try {
-          const paid = await payFixedObligation(obligationId, data, key);
-          onChanged();
-          onClose();
-          return paid;
+          return await payFixedObligation(obligationId, data, key);
         } catch (e) {
           if (isObligationSettled(e)) {
             onSettled();
@@ -58,6 +61,8 @@ export function usePayObligation({
         }
       },
       payErrorMessage,
+      // Elegir un egreso o una compra no crea dinero y el servidor impide pagar dos veces (criteria/16, D3)
+      'expense' in data,
     );
   }
 
@@ -65,6 +70,8 @@ export function usePayObligation({
     pay,
     saving: record.saving,
     notice: record.error,
+    doubt: record.doubt,
+    replayed: record.replayed,
     clearNotice: () => record.setNotice(null),
   };
 }

@@ -1,7 +1,7 @@
 import { ApiError, NetworkError } from '@/lib/api/client';
 import type { DebtPayment, RegisteredDebtPayment, DebtWithLoans } from '@/lib/api/debts';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { CODES_AND_JARGON, withCode } from './helpers/errors';
+import { CODES_AND_JARGON, ERROR_ALERT, expectNoDoubtAfter, withCode } from './helpers/errors';
 import {
   pay,
   paymentOf,
@@ -304,7 +304,9 @@ describe('Registrar un abono: errores al guardar', () => {
     pay().mockRejectedValueOnce(error);
     await sheetWithAmount(amount);
     await fireEvent.press(buttonSavePayment());
-    return screen.findByRole('alert');
+    const alert = await screen.findByRole('alert', ERROR_ALERT);
+    expectNoDoubtAfter(error);
+    return alert;
   }
 
   it.each([
@@ -321,16 +323,19 @@ describe('Registrar un abono: errores al guardar', () => {
     [
       '422 IDEMPOTENCIA_CLAVE_REUTILIZADA',
       failure(422, 'IDEMPOTENCY_KEY_REUSED'),
-      TEXT_PAYMENT.errorSave,
+      'Puede que ya se haya guardado. Revisa Movimientos antes de guardar.',
     ],
     ['500 ERROR_INTERNO', failure(500, 'INTERNAL_ERROR'), TEXT_PAYMENT.errorSave],
     ['500 sin code', new ApiError(500, 'Internal server error'), TEXT_PAYMENT.errorSave],
   ])(
     'CA-RF37-F17 %s: avisa como alerta dentro de la hoja, con lo escrito intacto y "Guardar abono" disponible',
     async (_case, error, message) => {
-      const alert = await fail(error);
+      pay().mockRejectedValueOnce(error);
+      await sheetWithAmount('100000');
+      await fireEvent.press(buttonSavePayment());
 
-      expect(alert).toHaveTextContent(message);
+      expect(await screen.findByRole('alert', { name: message })).toBeOnTheScreen();
+      expectNoDoubtAfter(error);
       expect(sheetOpen()).toBe(true);
       expect(fieldAmount()).toHaveDisplayValue('$ 100.000');
       expect(buttonSavePayment()).toBeEnabled();
@@ -384,7 +389,7 @@ describe('Registrar un abono: si la deuda ya está pagada o ya no existe', () =>
     await sheetWithAmount('100000');
     onChange();
     await fireEvent.press(buttonSavePayment());
-    await screen.findByRole('alert');
+    await screen.findAllByRole('alert');
     await fireEvent.press(backFromPaymentSheet());
     await waitSheetClosed();
   }
@@ -435,19 +440,17 @@ describe('Registrar un abono: si la deuda ya está pagada o ya no existe', () =>
     expect(hasButtonPay()).toBe(false);
   });
 
-  it.each([
-    ['DEBT_PAYMENT_EXCEEDS_BALANCE', withCode(409, 'DEBT_PAYMENT_EXCEEDS_BALANCE')],
-    ['IDEMPOTENCY_IN_PROGRESS', withCode(409, 'IDEMPOTENCY_IN_PROGRESS')],
-    ['un 500', new ApiError(500, 'x')],
-    ['sin conexión', new NetworkError()],
-  ])('CA-RF37-F18 con %s, cerrar la hoja no vuelve a pedir nada', async (_case, error) => {
-    await failThenReturn(error);
-    await act(async () => {});
+  it.each([['DEBT_PAYMENT_EXCEEDS_BALANCE', withCode(409, 'DEBT_PAYMENT_EXCEEDS_BALANCE')]])(
+    'CA-RF37-F18 con %s, cerrar la hoja no vuelve a pedir nada',
+    async (_case, error) => {
+      await failThenReturn(error);
+      await act(async () => {});
 
-    expect(listMock()).toHaveBeenCalledTimes(1);
-    expect(payments()).toHaveBeenCalledTimes(1);
-    expect(screen.getByLabelText('Saldo pendiente, $ 550.000')).toBeOnTheScreen();
-  });
+      expect(listMock()).toHaveBeenCalledTimes(1);
+      expect(payments()).toHaveBeenCalledTimes(1);
+      expect(screen.getByLabelText('Saldo pendiente, $ 550.000')).toBeOnTheScreen();
+    },
+  );
 });
 
 describe('Registrar un abono: reintentar no lo duplica', () => {
@@ -455,7 +458,7 @@ describe('Registrar un abono: reintentar no lo duplica', () => {
     pay().mockRejectedValueOnce(error);
     await sheetWithAmount('100000');
     await fireEvent.press(buttonSavePayment());
-    await screen.findByRole('alert');
+    await screen.findAllByRole('alert');
   }
 
   async function otherKey() {
@@ -490,9 +493,9 @@ describe('Registrar un abono: reintentar no lo duplica', () => {
     ['la fecha', () => tap('Ayer'), { date: '2026-11-27' }],
     ['la nota', () => writeNotePayment('Cuota'), { description: 'Cuota' }],
   ])(
-    'CA-RF37-F19 tras un fallo, cambiar %s es una acción nueva: otra clave y el cuerpo nuevo',
+    'CA-RF37-F19 tras un rechazo claro, cambiar %s es una acción nueva: otra clave y el cuerpo nuevo',
     async (_field, change, changed) => {
-      await withAFirstFailure();
+      await withAFirstFailure(withCode(400, 'VALIDATION_ERROR'));
 
       await change();
       await otherKey();
@@ -566,8 +569,8 @@ describe('Registrar un abono: reintentar no lo duplica', () => {
     expect(paymentSent(1)).toEqual(paymentSent(0));
   });
 
-  it('CA-RF37-F19 cerrar la hoja tras un fallo y abrirla de nuevo con los mismos datos lleva otra clave', async () => {
-    await withAFirstFailure(withCode(500, 'INTERNAL_ERROR'));
+  it('CA-RF37-F19 cerrar la hoja tras un rechazo claro y abrirla de nuevo con los mismos datos lleva otra clave', async () => {
+    await withAFirstFailure(withCode(400, 'VALIDATION_ERROR'));
     await fireEvent.press(backFromPaymentSheet());
     await waitSheetClosed();
 

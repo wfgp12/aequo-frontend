@@ -4,7 +4,8 @@ import { Text } from '@/components/ui/text';
 import { formatDdMmYyyy, today } from '@/lib/utils/dates';
 import { cn } from '@/lib/utils/utils';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable } from '@/components/ui/lock';
+import { View } from 'react-native';
 
 type Field = 'from' | 'to';
 

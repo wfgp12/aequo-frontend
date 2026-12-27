@@ -22,7 +22,13 @@ export function DeleteAccountDialog({ deleting, error, onCancel, onConfirm }: Pr
   const enabled = text === CONFIRMATION_WORD && !deleting;
 
   return (
-    <Modal transparent animationType="fade" onRequestClose={onCancel}>
+    <Modal
+      transparent
+      animationType="fade"
+      onRequestClose={() => {
+        if (!deleting) onCancel();
+      }}
+    >
       <KeyboardAvoider offset={0}>
         <View className="flex-1 items-center justify-center bg-black/50 px-6">
           <View

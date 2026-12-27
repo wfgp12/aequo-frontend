@@ -4,6 +4,7 @@ import {
   Field,
   FIELD_STYLE,
   FormFooter,
+  ReplayedSheet,
   SelectField,
   SheetFrame,
   SwitchField,
@@ -11,6 +12,7 @@ import {
 } from '@/components/cards/form-sheet';
 import { CategoryList } from '@/components/categories/category-list';
 import { AmountField } from '@/components/common/amount-field';
+import { DoubtNotice } from '@/components/common/doubt-notice';
 import { NoteBox } from '@/components/common/note-box';
 import { TodayDialog } from '@/components/recurring-incomes/today-dialog';
 import { Button } from '@/components/ui/button';
@@ -23,7 +25,8 @@ import { useLeaveSheet } from '@/lib/hooks/use-leave-sheet';
 import { useRecurringForm } from '@/lib/hooks/use-recurring-form';
 import { prepareChange } from '@/lib/session/recurring-generation';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable } from '@/components/ui/lock';
+import { View } from 'react-native';
 
 type Step = 'form' | 'category' | 'method';
 
@@ -81,8 +84,13 @@ type FieldsProps = {
 function IncomeFields({ form, income, gone, onStep, onSave, onDelete }: FieldsProps) {
   const method = NON_CREDIT_METHODS.find((option) => option.value === form.method);
 
+  const doubtNotice = (at: 'top' | 'bottom') => (
+    <DoubtNotice show={form.doubt === at} text={t('maybeSavedRecurringIncome')} />
+  );
+
   return (
     <>
+      {doubtNotice('top')}
       <TextField
         label={t('descriptionLabel')}
         value={form.description}
@@ -130,6 +138,7 @@ function IncomeFields({ form, income, gone, onStep, onSave, onDelete }: FieldsPr
       ) : null}
       <NoteBox title={t('howItWorks')}>{t('recurringHow')}</NoteBox>
       <FormFooter
+        doubt={doubtNotice('bottom')}
         notice={form.notice}
         saving={form.saving}
         saveText={t('saveRecurringIncome')}
@@ -162,11 +171,11 @@ export function IncomeSheet({ income, onClose, onChanged }: Props) {
   // El ingreso ya no existe: la única acción que queda es volver a la lista
   const [gone, setGone] = useState(false);
 
-  const { markAttempt, leave } = useLeaveSheet(onChanged, onClose);
+  const { markAttempt, changed, leave } = useLeaveSheet(onChanged, onClose);
   const form = useRecurringForm({
     income,
     markAttempt,
-    onChanged,
+    onChanged: changed,
     onClose,
     onSettled: () => setGone(true),
   });
@@ -183,9 +192,11 @@ export function IncomeSheet({ income, onClose, onChanged }: Props) {
     else void form.save();
   }
 
+  if (form.replayed) return <ReplayedSheet title={TITLE.form} onClose={leave} />;
+
   return (
     <>
-      <SheetFrame title={TITLE[step]} onClose={back}>
+      <SheetFrame title={TITLE[step]} onClose={back} locked={form.saving}>
         {step === 'category' ? (
           <View className="pt-4">
             <CategoryList
@@ -237,10 +248,9 @@ export function IncomeSheet({ income, onClose, onChanged }: Props) {
             await deleteRecurringIncome(income.id);
           }}
           errorMessage={deleteRecurringErrorMessage}
-          lockWhileDeleting
           onCancel={() => setDeleting(false)}
           onDeleted={() => {
-            onChanged();
+            changed();
             onClose();
           }}
         />

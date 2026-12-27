@@ -1,7 +1,8 @@
 import { t } from '@/lib/domain/texts';
 import { Text } from '@/components/ui/text';
 import { monthInWords, subtractMonths } from '@/lib/utils/dates';
-import { Pressable, View } from 'react-native';
+import { Pressable } from '@/components/ui/lock';
+import { View } from 'react-native';
 
 /** "‹ noviembre 2026 ›": cambia el mes (YYYY-MM) de uno en uno, sin tope hacia ningún lado. */
 export function MonthSelector({

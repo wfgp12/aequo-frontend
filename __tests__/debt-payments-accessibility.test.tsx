@@ -1,6 +1,6 @@
 import { NetworkError } from '@/lib/api/client';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { CODES_AND_JARGON, withCode } from './helpers/errors';
+import { expectNoDoubtAfter, CODES_AND_JARGON, withCode } from './helpers/errors';
 import {
   PAYMENT_YESTERDAY,
   PAYMENT_OCT,
@@ -219,7 +219,8 @@ describe('Abonos: lenguaje cotidiano', () => {
       await sheetWithAmount('100000');
 
       await fireEvent.press(buttonSavePayment());
-      await screen.findByRole('alert');
+      await screen.findAllByRole('alert');
+      expectNoDoubtAfter(withCode(status, code, message, action));
 
       expect(flat()).not.toContain(message);
       expect(flat()).not.toContain(action);

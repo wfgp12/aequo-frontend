@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { TransactionType } from '@/lib/api/categories';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Modal, Pressable, View } from 'react-native';
+import { Lock, Pressable } from '@/components/ui/lock';
+import { ActivityIndicator, Modal, View } from 'react-native';
 
 type Props = {
   title: string;
@@ -37,6 +38,9 @@ export function CategorySheet({
   children,
   variant = 'sheet',
 }: Props) {
+  const close = () => {
+    if (!saving) onClose();
+  };
   const content = (
     <>
       <View className="flex-row items-center justify-between">
@@ -85,23 +89,27 @@ export function CategorySheet({
 
   if (variant === 'panel') {
     return (
-      <View className="rounded-xl border border-border bg-card px-5 pb-6 pt-4">{content}</View>
+      <Lock locked={saving}>
+        <View className="rounded-xl border border-border bg-card px-5 pb-6 pt-4">{content}</View>
+      </Lock>
     );
   }
   return (
-    <Modal transparent animationType="fade" onRequestClose={onClose}>
-      <KeyboardAvoider offset={0}>
-        <View className="flex-1 justify-end bg-black/50">
-          <SlideUp onClose={onClose}>
-            <View
-              accessibilityViewIsModal
-              className="w-full max-w-[420px] self-center rounded-t-3xl bg-background px-5 pb-6 pt-4"
-            >
-              {content}
-            </View>
-          </SlideUp>
-        </View>
-      </KeyboardAvoider>
-    </Modal>
+    <Lock locked={saving}>
+      <Modal transparent animationType="fade" onRequestClose={close}>
+        <KeyboardAvoider offset={0}>
+          <View className="flex-1 justify-end bg-black/50">
+            <SlideUp onClose={close}>
+              <View
+                accessibilityViewIsModal
+                className="w-full max-w-[420px] self-center rounded-t-3xl bg-background px-5 pb-6 pt-4"
+              >
+                {content}
+              </View>
+            </SlideUp>
+          </View>
+        </KeyboardAvoider>
+      </Modal>
+    </Lock>
   );
 }

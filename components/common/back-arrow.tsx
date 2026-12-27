@@ -3,7 +3,7 @@ import type { SectionPath } from '@/lib/domain/navigation';
 import { t } from '@/lib/domain/texts';
 import { useShowBack } from '@/lib/hooks/use-show-back';
 import { useRouter } from 'expo-router';
-import { Pressable } from 'react-native';
+import { Pressable } from '@/components/ui/lock';
 
 /** La flecha «Volver» de la cabecera, con un objetivo táctil de al menos 44 × 44 px; `section` es la ruta de la pantalla si la barra de navegación ya la enlaza. */
 export function BackArrow({ section, disabled }: { section?: SectionPath; disabled?: boolean }) {

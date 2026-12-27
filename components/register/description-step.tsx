@@ -6,6 +6,7 @@ import { Text } from '@/components/ui/text';
 import { formatPesos } from '@/lib/utils/money';
 import { shortDate } from '@/lib/utils/dates';
 import { MAX_DESCRIPTION } from '@/lib/api/transactions';
+import type { ReactNode } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 
 export type FlowSummary = {
@@ -28,6 +29,8 @@ type Props = {
   example?: string;
   saving: boolean;
   error: string | null;
+  /** El aviso de posible guardado que va junto a «Guardar». */
+  doubt?: ReactNode;
   /** Con false, "Guardar" espera (por ejemplo, a que llegue la cuota recalculada). */
   canSave?: boolean;
   /** Con él, las filas propias del resumen llevan a corregir ese dato. */
@@ -46,6 +49,7 @@ export function DescriptionStep({
   example = t('noteExample'),
   saving,
   error,
+  doubt,
   canSave = true,
   onEdit,
   onBack,
@@ -98,12 +102,13 @@ export function DescriptionStep({
         ))}
       </ScrollView>
 
-      <View className="mt-3">
+      <View className="mt-3 gap-3">
         {error ? (
-          <Text variant="muted" role="alert" className="mb-3 text-center text-xs text-destructive">
+          <Text variant="muted" role="alert" className="text-center text-xs text-destructive">
             {error}
           </Text>
         ) : null}
+        {doubt}
         <View className="flex-row gap-3">
           <Button variant="outline" className="h-[50px] flex-1" onPress={onBack} disabled={saving}>
             <Text className="font-semibold">{t('back')}</Text>

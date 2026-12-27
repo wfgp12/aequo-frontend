@@ -78,7 +78,7 @@ describe('La marca de éxito de «¡Listo!»', () => {
     await sheetWithAmount('100000');
 
     await fireEvent.press(buttonSavePayment());
-    await screen.findByRole('alert');
+    await screen.findAllByRole('alert');
 
     expect(check()).toBeNull();
   });

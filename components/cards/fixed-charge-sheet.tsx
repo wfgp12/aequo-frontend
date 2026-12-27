@@ -1,6 +1,7 @@
 import { signedPesos } from '@/lib/utils/money';
 import { t } from '@/lib/domain/texts';
 import { AmountField } from '@/components/common/amount-field';
+import { DoubtNotice } from '@/components/common/doubt-notice';
 import { DeleteDialog } from '@/components/cards/delete-dialog';
 import {
   Field,
@@ -8,6 +9,7 @@ import {
   TextField,
   FIELD_STYLE,
   FormSheet,
+  ReplayedSheet,
 } from '@/components/cards/form-sheet';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -48,7 +50,9 @@ export function FixedChargeSheet({ cardId, charge, onClose, onChanged }: Props) 
   const [active, setActive] = useState(initial.active);
   const [confirming, setConfirming] = useState(false);
 
-  const { notice, saving, clearNotice, save } = useSaveSheet<FixedChargeData>({
+  const { notice, saving, doubt, replayed, clearNotice, save } = useSaveSheet<FixedChargeData>({
+    form: `fixed-charge:${cardId}`,
+    onLeave: onChanged,
     parse: () => parseFixedCharge(description, value, active),
     edit: charge && {
       changes: (data) => onlyChanged<FixedChargeData>(charge, data),
@@ -68,9 +72,16 @@ export function FixedChargeSheet({ cardId, charge, onClose, onChanged }: Props) 
       clearNotice();
     };
 
+  const doubtNotice = (at: 'top' | 'bottom') => (
+    <DoubtNotice show={doubt === at} text={t('maybeSavedFixedCharge')} />
+  );
+
+  if (replayed) return <ReplayedSheet title={t('newFixedCharge')} onClose={onClose} />;
+
   return (
     <>
       <FormSheet
+        doubt={doubtNotice('bottom')}
         title={charge ? t('editFixedCharge') : t('newFixedCharge')}
         onClose={onClose}
         notice={notice}
@@ -92,6 +103,7 @@ export function FixedChargeSheet({ cardId, charge, onClose, onChanged }: Props) 
           ) : null
         }
       >
+        {doubtNotice('top')}
         <TextField
           label={t('chargeDescription')}
           value={description}

@@ -5,7 +5,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { gestureBack, NETWORK, pending } from './helpers/cards';
 import { SAVED_ZEROS, SETTINGS } from './helpers/contributions-data';
 import { flip, indicators, isOn } from './helpers/recurring';
-import {
+import { fields,
   activeSwitch,
   api,
   arl,
@@ -340,6 +340,20 @@ describe('Seguridad social: guardando', () => {
     expect(health()).toHaveDisplayValue('5');
     await act(async () => response.resolvePromise({ ...SETTINGS, healthPercentage: 5 }));
     expect(api.put).toHaveBeenCalledTimes(1);
+  });
+
+  it('CA-RF06-162 mientras guarda, los tres porcentajes y la base están deshabilitados, y al responder vuelven', async () => {
+    const response = pending<ContributionSettings>();
+    api.put.mockReturnValueOnce(response.promise);
+    await show();
+    await write(health, '5');
+
+    await save();
+
+    for (const field of fields()) expect(field).toBeDisabled();
+    expect(activeSwitch()).toBeDisabled();
+    await act(async () => response.rejectPromise(new NetworkError()));
+    for (const field of fields()) expect(field).toBeEnabled();
   });
 
   it('CA-RF45-F18 mientras guarda no se sale con "Volver" ni con el gesto atrás', async () => {
