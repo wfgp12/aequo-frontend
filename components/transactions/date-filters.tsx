@@ -5,7 +5,7 @@ import { formatDdMmYyyy, today } from '@/lib/utils/dates';
 import { cn } from '@/lib/utils/utils';
 import { useState } from 'react';
 import { Pressable } from '@/components/ui/lock';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 type Field = 'from' | 'to';
 
@@ -43,10 +43,16 @@ export function DateFilters({ from, to, onChange }: Props) {
                 open === field && 'border-foreground',
               )}
             >
-              <Text className={cn('text-sm', !values[field] && 'text-muted-foreground')}>
+              <Text
+                // En Android e iOS el control se lee entero por su nombre; en la web, también su texto
+                aria-hidden={Platform.OS === 'web' && !values[field]}
+                className={cn('text-sm', !values[field] && 'text-muted-foreground')}
+              >
                 {values[field] ? formatDdMmYyyy(values[field]) : t('emptyDate')}
               </Text>
-              <Text className="text-xs">📅</Text>
+              <Text aria-hidden className="text-xs">
+                📅
+              </Text>
             </Pressable>
           </View>
         ))}

@@ -18,7 +18,7 @@ export function IncomeExpensesPanel(period: Props) {
   const [, incomeColor, expensesColor] = useChartTheme().colors.series;
 
   return (
-    <View className="gap-3 rounded-xl border border-border bg-card p-4">
+    <View className="min-h-72 gap-3 rounded-xl border border-border bg-card p-4">
       <Text variant="large">{t('incomeVsExpenses')}</Text>
       {loading ? (
         <View className="items-center justify-center py-6">

@@ -1,6 +1,8 @@
 import { KeyboardAvoider } from '@/components/common/keyboard-avoider';
 import { TransactionFlow } from '@/components/register/transaction-flow';
 import { isDesktop } from '@/lib/domain/navigation';
+import { t } from '@/lib/domain/texts';
+import { useTabTitle } from '@/lib/hooks/use-tab-title';
 import { cn } from '@/lib/utils/utils';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -18,6 +20,8 @@ export default function NewTransaction() {
   const desktop = isDesktop(useWindowDimensions().width);
   // «Registrar otro» empieza un registro nuevo, con su propio estado y su propia clave de idempotencia
   const [round, setRound] = useState(0);
+
+  useTabTitle(t(type === 'INCOME' ? 'addIncome' : 'addExpense'));
 
   // Sin un tipo válido no se sabe si es ingreso o egreso: se vuelve al inicio en lugar de adivinar
   if (type !== 'INCOME' && type !== 'EXPENSE') return <Redirect href="/" />;

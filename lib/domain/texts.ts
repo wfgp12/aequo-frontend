@@ -144,6 +144,10 @@ const DICTIONARY = {
   notFoundMessage: { es: 'Esta pantalla no existe.', en: "This screen doesn't exist." },
   backToHome: { es: 'Volver al inicio', en: 'Back to home' },
 
+  // Título de la pestaña del navegador, donde la pantalla no muestra ya ese texto
+  signInPage: { es: 'Iniciar sesión', en: 'Sign in' },
+  newLoanPage: { es: 'Nuevo préstamo', en: 'New loan' },
+
   // Inicio de sesión
   tagline: {
     es: 'Tus finanzas claras, sin hojas de cálculo.',

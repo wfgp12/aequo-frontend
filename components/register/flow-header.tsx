@@ -27,7 +27,12 @@ export function FlowHeader({ title, step, onClose, disabled }: Props) {
           {t('stepCount')(step, TOTAL_STEPS)}
         </Text>
       </View>
-      <View className="mt-3 flex-row gap-1" accessibilityLabel={t('stepLabel')(step, TOTAL_STEPS)}>
+      <View
+        className="mt-3 flex-row gap-1"
+        accessibilityRole="progressbar"
+        accessibilityLabel={t('stepLabel')(step, TOTAL_STEPS)}
+        accessibilityValue={{ min: 0, max: TOTAL_STEPS, now: step }}
+      >
         {Array.from({ length: TOTAL_STEPS }, (_, i) => (
           <View
             key={i}

@@ -114,7 +114,7 @@ export function PeriodComparisonPanel({ month }: Props) {
   const { report, loading, error, retry } = useComparisonReport(type, { from, to });
 
   return (
-    <View className="gap-3 rounded-xl border border-border bg-card p-4">
+    <View className="min-h-52 gap-3 rounded-xl border border-border bg-card p-4">
       <Text variant="large">{t('compareMonths')}</Text>
       <Text variant="muted">{t('lastSixMonths')(monthName(Number(to.slice(5, 7)) - 1))}</Text>
       <View

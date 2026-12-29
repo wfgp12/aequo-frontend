@@ -64,7 +64,10 @@ export default function Login() {
             ) : (
               <>
                 {/* ponytail: la "G" reemplaza al icono de Google del wireframe hasta tener el icono oficial */}
-                <View className="size-5 items-center justify-center rounded-full bg-muted">
+                <View
+                  aria-hidden
+                  className="size-5 items-center justify-center rounded-full bg-muted"
+                >
                   <Text className="text-xs font-bold">G</Text>
                 </View>
                 <Text className="font-semibold">{t('continueWithGoogle')}</Text>

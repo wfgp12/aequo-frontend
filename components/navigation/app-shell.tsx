@@ -20,7 +20,9 @@ export function AppShell({ active, children }: { active: boolean; children: Reac
   return (
     <View className={cn('flex-1 bg-background', desktop && 'flex-row')}>
       {withNavigation && desktop ? <Sidebar /> : null}
-      <View className="flex-1">{children}</View>
+      <View role="main" className="flex-1">
+        {children}
+      </View>
       {withNavigation && !desktop && showBottomBar(pathname) ? <BottomBar /> : null}
     </View>
   );
