@@ -484,3 +484,61 @@ Hasta ahora las barras y la hoja «Más» solo llevaban etiquetas; el Figma pone
 - Foto o inicial del usuario en el encabezado (el Figma solo dibuja un círculo gris).
 - Presentación de la hoja (arrastre, fondo oscurecido, toque fuera, gesto de cerrar) y que la barra inferior vuelva a verse al cerrar el registro: no se puede observar sin falsos positivos con Testing Library; los revisa la puerta B.
 - El marco «Vacío» y los estados del Inicio: paquete 3.3.5.
+
+## Enlaces en la web (#155)
+
+Estado: Aprobado (2026-12-29, por el desarrollador). Issue #155, modo ligero.
+
+- **D1 — Decidido.** La entrada de la vista actual se queda como está (no es un `<a>` con dirección); las pruebas admiten las dos formas.
+- **D2 — Decidido.** Ctrl/Cmd+clic en una fila de «Más» no exige que la hoja se cierre ni que siga abierta.
+- **D3 — Decidido.** Se aprueba CA-RNF05-183: la barra lateral reemplaza la vista y desde «Más» se puede volver.
+
+En la web, tocar un enlace de la barra lateral, de la hoja «Más» o el nombre al pie de la barra hace que el navegador recargue toda la aplicación, y se pierde lo que está en memoria (por ejemplo el aviso de un envío sin confirmar). La barra inferior y los botones no recargan.
+
+Cómo se prueba: estos criterios solo se ven en el navegador, así que sus pruebas dibujan la barra lateral y la hoja «Más» con react-native-web. «Sin recargar» significa que el clic sobre el enlace (`<a>`) queda cancelado y la vista la cambia la propia app. «Los enlaces» son las diez secciones de la barra lateral, el usuario al pie, y el usuario y las filas de la hoja «Más».
+
+Estos criterios son de navegación: no hay llamada al backend, así que no tienen estado de carga, de error ni vacío.
+
+En Android e iOS nada cambia: lo siguen comprobando las pruebas que ya existen (CA-RNF05-16, 18, 27, 30 y 44, y CA-RF49-07 a 10).
+
+### CA-RNF05-177 — El clic navega sin recargar la app
+
+- **Dado** el usuario en la web, con la barra lateral o la hoja «Más» a la vista
+- **Cuando** hace clic en (o toca) un enlace a otra vista
+- **Entonces** se abre esa vista sin que el navegador recargue la página.
+
+### CA-RNF05-178 — Enter navega sin recargar la app
+
+- **Dado** el usuario en la web, con el foco en un enlace a otra vista
+- **Cuando** pulsa Enter
+- **Entonces** se abre esa vista sin que el navegador recargue la página.
+
+### CA-RNF05-179 — Siguen siendo enlaces reales con su dirección
+
+- **Dado** el usuario en la web
+- **Cuando** mira un enlace a otra vista (por ejemplo, con el cursor encima)
+- **Entonces** es un enlace del navegador (`<a>`) con la dirección de esa vista, por ejemplo «/cards».
+
+### CA-RNF05-180 — Abrir en otra pestaña o ventana sigue funcionando
+
+- **Dado** el usuario en la web
+- **Cuando** hace Ctrl+clic, Cmd+clic, Mayús+clic o clic con el botón central en un enlace
+- **Entonces** la app no lo intercepta (el navegador abre la pestaña o ventana) y la vista actual no cambia.
+
+### CA-RNF05-181 — El enlace de la vista actual no la vuelve a abrir
+
+- **Dado** el usuario en la vista a la que apunta el enlace (barra lateral, usuario al pie o fila de «Más»)
+- **Cuando** hace clic en él
+- **Entonces** no se recarga la página, se queda en la misma vista, no se apila otra en el historial y, si era la hoja «Más», se cierra (CA-RF49-08 y 09 en la web).
+
+### CA-RNF05-182 — La hoja «Más» se cierra al navegar
+
+- **Dado** la hoja «Más» abierta en una ventana angosta del navegador
+- **Cuando** el usuario elige su nombre o una fila
+- **Entonces** la hoja se cierra y se ve la vista elegida, sin recargar.
+
+### CA-RNF05-183 — El historial queda como en el teléfono
+
+- **Dado** el usuario en la web
+- **Cuando** navega con un enlace
+- **Entonces** desde la barra lateral la sección nueva reemplaza a la anterior (no se acumulan), y desde la hoja «Más» puede volver con un solo paso a la vista de la que salió.
