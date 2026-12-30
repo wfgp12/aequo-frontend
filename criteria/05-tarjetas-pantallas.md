@@ -416,9 +416,9 @@ Cubre RF-24 (registrar tarjetas), RF-25 (cambiar la tasa), RF-29 (cargos fijos d
 
 - **Dado** que el backend responde `409` ("No se puede eliminar una tarjeta que ya tiene compras registradas" o el mensaje que sea: la pantalla muestra el mismo texto)
 - **Cuando** el usuario ve el resultado
-- **Entonces** ve, dentro del diálogo, "Esta tarjeta ya tiene compras o pagos registrados y no se puede eliminar.", el diálogo sigue abierto ("Cancelar" lo cierra) y la tarjeta sigue en la lista.
+- **Entonces** ve, dentro del diálogo, "Esta tarjeta ya tiene compras o pagos registrados. Elimínalos primero para poder eliminarla.", el diálogo sigue abierto ("Cancelar" lo cierra) y la tarjeta sigue en la lista.
 
-> Decisión: texto propuesto (RNF-04). No dice cómo resolverlo: hoy desde Movimientos no se pueden eliminar los pagos de tarjeta (CA-RF08-24), así que no se le da al usuario una salida que no existe. Ver dudas en el reporte.
+> Cambiado por #163 (`19-compras-con-tarjeta.md`, D9, aprobado 2026-12-29): las compras y los pagos ya se pueden eliminar desde la tarjeta, así que el aviso dice cómo resolverlo.
 
 ### CA-RF24-F45 — La tarjeta ya estaba eliminada (404): se cumple lo que el usuario quería
 
