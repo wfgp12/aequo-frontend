@@ -20,6 +20,7 @@ import { AMEX, GYM, NETFLIX, VISA, VISA_ID } from './helpers/cards-data';
 import { NETWORK_EN, useSeptemberClock } from './helpers/english';
 import { expectNoDoubtAfter, unknown, withCode } from './helpers/errors';
 import { resetRouter, router, setRouteParams } from './helpers/router-mock';
+import { keys } from './helpers/amount';
 
 // Mis tarjetas, editar y eliminar una tarjeta y cargos fijos, en inglés (criteria/08-languages-part-2.md). Hoy es el
 // 17 de septiembre de 2026; el backend se simula en el borde del adaptador.
@@ -69,7 +70,10 @@ afterEach(() => {
 });
 
 const write = (label: string, value: string) =>
-  fireEvent.changeText(screen.getByLabelText(label), value);
+  fireEvent.changeText(
+    screen.getByLabelText(label),
+    label === 'Amount in pesos' ? keys(value) : value,
+  );
 const dialogButton = (name: string) => theSheet().getByRole('button', { name });
 const alertSays = async (notice: string) =>
   expect(await screen.findByRole('alert', { name: notice })).toBeOnTheScreen();

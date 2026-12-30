@@ -5,6 +5,7 @@ import Profile from '@/app/profile';
 import NewTransaction from '@/app/new-transaction';
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { MOBILE, setWidth, startRegister } from './helpers/navigation';
+import { keys } from './helpers/amount';
 
 // Crear una categoría desde el paso 2 del registro (criteria/02-categorias-crear.md) con el router, la sesión y los
 // Adapters reales. Se simulan solo los bordes del sistema: Firebase/Google, el backend (fetch) y el almacenamiento.
@@ -117,7 +118,7 @@ async function openHome() {
 async function goOnStepOfCategory(type: 'EXPENSE' | 'INCOME', amount = '45000') {
   await openHome();
   await startRegister(type);
-  await fireEvent.changeText(await screen.findByLabelText('Monto en pesos'), amount);
+  await fireEvent.changeText(await screen.findByLabelText('Monto en pesos'), keys(amount));
   await fireEvent.press(screen.getByText('Siguiente'));
   await screen.findByText('2 de 5');
 }
@@ -222,7 +223,7 @@ describe('Crear categoría desde el registro (integración)', () => {
     expect(creationsOfCategory()).toHaveLength(0);
 
     await fireEvent.press(screen.getByText('Atrás'));
-    expect(await screen.findByLabelText('Monto en pesos')).toHaveDisplayValue('$ 45.000');
+    expect(await screen.findByLabelText('Monto en pesos')).toHaveDisplayValue('$ 45.000,00');
   });
 
   it('CA-RF10-F15 en un egreso la categoría nueva queda elegida: avanza al paso 3, aparece en el resumen y se guarda con ella', async () => {

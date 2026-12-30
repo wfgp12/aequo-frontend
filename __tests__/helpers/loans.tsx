@@ -16,6 +16,7 @@ import {
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { router, setRouteParams } from './router-mock';
 import { button, textsInOrder, VIEW_ALL, backFromSheet } from './cards';
+import { keys } from './amount';
 
 // Ayudas de las pruebas de préstamos y abonos (criteria/06-prestamos.md y criteria/06-abonos.md). No son pruebas:
 // Jest solo corre los archivos *.test.ts(x). Cada archivo de prueba simula `expo-router` y `@/lib/api/debts` (los
@@ -314,7 +315,7 @@ export const advance = () => fireEvent.press(next());
 /** Escribe el valor y llega a "¿Quién te prestó?". */
 export async function toLender(value = '500000') {
   const screenView = await mountRegister();
-  await fireEvent.changeText(fieldValue(), value);
+  await fireEvent.changeText(fieldValue(), keys(value));
   await advance();
   await screen.findByText('¿Quién te prestó?');
   return screenView;
@@ -383,7 +384,7 @@ export const fieldAmount = () => screen.getByLabelText('Monto en pesos');
 export const fieldNotePayment = () => screen.getByLabelText('Nota');
 export const buttonSavePayment = () => button('Guardar abono');
 export const backFromPaymentSheet = () => backFromSheet('Pago de deuda');
-export const writeAmount = (amount: string) => fireEvent.changeText(fieldAmount(), amount);
+export const writeAmount = (amount: string) => fireEvent.changeText(fieldAmount(), keys(amount));
 export const writeNotePayment = (note: string) => fireEvent.changeText(fieldNotePayment(), note);
 
 /** La hoja sigue abierta: se ve el formulario ("Pago de deuda") o la confirmación ("¡Listo!"). */

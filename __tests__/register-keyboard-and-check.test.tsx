@@ -61,7 +61,7 @@ afterEach(() => jest.restoreAllMocks());
 describe('Registrar un movimiento en móvil', () => {
   it('CA-RF49-21 al guardar un movimiento la confirmación trae la marca de éxito; antes de guardar no', async () => {
     await openFirstStep();
-    await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '45000');
+    await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '4500000');
     await fireEvent.press(screen.getByText('Siguiente'));
     await fireEvent.press(await screen.findByLabelText('Alimentación'));
     await fireEvent.press(await screen.findByLabelText('Tarjeta débito'));
@@ -87,11 +87,11 @@ describe('Registrar un movimiento en móvil', () => {
 
   it('CA-RF49-22 tocar fuera del monto no cambia el paso ni borra lo escrito', async () => {
     const question = await openFirstStep();
-    await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '45000');
+    await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '4500000');
 
     await fireEvent.press(question);
 
     expect(screen.getByText('1 de 5')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Monto en pesos').props.value).toBe('$ 45.000');
+    expect(screen.getByLabelText('Monto en pesos').props.value).toBe('$ 45.000,00');
   });
 });

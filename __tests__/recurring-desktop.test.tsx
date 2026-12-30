@@ -51,7 +51,7 @@ async function fill() {
   await fireEvent.changeText(description(), 'Salario');
   await pick('Elegir categoría', 'Salario');
   await pick('Elegir método', 'Transferencia');
-  await fireEvent.changeText(screen.getByPlaceholderText('$ 0'), '3500000');
+  await fireEvent.changeText(screen.getByPlaceholderText('$ 0,00'), '350000000');
   await fireEvent.changeText(screen.getByPlaceholderText('Ej: 30'), '15');
 }
 

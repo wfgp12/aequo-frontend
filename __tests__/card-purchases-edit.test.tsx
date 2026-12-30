@@ -71,7 +71,7 @@ describe('Editar una compra: lo que se ve', () => {
     await openFridge();
 
     expect(field(DESCRIPTION)).toHaveDisplayValue('Nevera');
-    expect(field(AMOUNT)).toHaveDisplayValue('$ 1.254.700');
+    expect(field(AMOUNT)).toHaveDisplayValue('$ 1.254.700,00');
     expect(field(INSTALLMENTS)).toHaveDisplayValue('12');
     expect(sheet().getByText('diciembre 2026')).toBeOnTheScreen();
     expect(sheetButton('Mes anterior')).toBeOnTheScreen();
@@ -111,7 +111,7 @@ describe('Editar una compra: lo que se ve', () => {
     await openAdvance();
 
     expect(field(DESCRIPTION)).toHaveDisplayValue('Arreglo del carro');
-    expect(field(AMOUNT)).toHaveDisplayValue('$ 500.000');
+    expect(field(AMOUNT)).toHaveDisplayValue('$ 500.000,00');
     expect(field(INSTALLMENTS)).toHaveDisplayValue('6');
     expect(dateField('10/11/2026')).toBeOnTheScreen();
     expect(sheet().queryByText('Categoría')).toBeNull();
@@ -251,11 +251,11 @@ describe('Editar: guardar envía solo lo que cambió', () => {
     ]);
   });
 
-  it('CA-RF33-14 un valor con decimales se muestra redondeado y guardar sin tocar no envía nada', async () => {
+  it('CA-RF33-14 un valor con decimales se muestra con sus centavos y guardar sin tocar no envía nada', async () => {
     serve([purchaseOf({ value: 1254700.5 })]);
     await openFridge();
 
-    expect(field(AMOUNT)).toHaveDisplayValue('$ 1.254.701');
+    expect(field(AMOUNT)).toHaveDisplayValue('$ 1.254.700,50');
     await save();
 
     await closed();
@@ -266,7 +266,7 @@ describe('Editar: guardar envía solo lo que cambió', () => {
     serve([purchaseOf({ value: 1254700.5 })]);
     await openFridge();
 
-    await write(AMOUNT, '$ 1.254.701');
+    await write(AMOUNT, '$ 1.254.700,50');
     await write(DESCRIPTION, 'Nevera nueva');
     await save();
 
@@ -567,5 +567,63 @@ describe('Editar: no se pide nada más', () => {
     await fireEvent.press(await screen.findByRole('button', { name: /Nevera/ }));
 
     expect(listMock()).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Editar con centavos (issue #165)', () => {
+  const PURCHASES = [
+    ['la compra', {}, () => openFridge()],
+    ['el avance', { type: 'CASH_ADVANCE' as const, description: 'Arreglo del carro' }, openAdvance],
+  ] as const;
+
+  async function openSaved(changes: object, open: () => Promise<unknown>) {
+    serve([purchaseOf({ ...changes, value: 1500.75 })]);
+    await open();
+  }
+
+  it.each(PURCHASES)(
+    'CA-RF06-196 %s guardado en 1500.75 trae «$ 1.500,75»',
+    async (_n, changes, open) => {
+      await openSaved(changes, open);
+
+      expect(field(AMOUNT)).toHaveDisplayValue('$ 1.500,75');
+    },
+  );
+
+  it.each(PURCHASES)(
+    'CA-RF06-196 en %s, guardar sin tocar el valor no lo envía, con o sin otros cambios',
+    async (_n, changes, open) => {
+      await openSaved(changes, open);
+      await write(DESCRIPTION, 'Otra nota');
+
+      await save();
+
+      await closed();
+      expect(sent()).toEqual([{ description: 'Otra nota' }]);
+    },
+  );
+
+  it.each(PURCHASES)(
+    'CA-RF06-196 en %s, cambiar solo los centavos envía 1500.76',
+    async (_n, changes, open) => {
+      await openSaved(changes, open);
+
+      await fireEvent.changeText(field(AMOUNT), '$ 1.500,7');
+      await fireEvent.changeText(field(AMOUNT), '$ 150,076');
+      await save();
+
+      await closed();
+      expect(sent()).toEqual([{ value: 1500.76 }]);
+    },
+  );
+});
+
+describe('El teclado al editar una compra', () => {
+  it('CA-RF06-197 el valor y las cuotas son numéricos; la descripción, de texto', async () => {
+    await openFridge();
+
+    expect(field(AMOUNT).props.keyboardType).toBe('number-pad');
+    expect(field(INSTALLMENTS).props.keyboardType).toBe('number-pad');
+    expect([undefined, 'default']).toContain(field(DESCRIPTION).props.keyboardType);
   });
 });

@@ -133,8 +133,8 @@ describe('Corregir desde el resumen', () => {
     await toSummary();
 
     await press(/^Valor\b.*45\.000/);
-    expect(screen.getByLabelText('Monto en pesos').props.value).toBe('$ 45.000');
-    await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '60000');
+    expect(screen.getByLabelText('Monto en pesos').props.value).toBe('$ 45.000,00');
+    await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '6000000');
     await press('Siguiente');
 
     await summary();
@@ -228,7 +228,7 @@ describe('Corregir desde el resumen', () => {
     jest.mocked(getInstallmentPreview).mockResolvedValue(installmentOf(215000.7, '2027-11'));
 
     await press(/^Valor\b/);
-    await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '2500000');
+    await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '250000000');
     await press('Siguiente');
     await summary();
     await wait(400);
@@ -259,7 +259,7 @@ describe('Corregir desde el resumen', () => {
     jest.mocked(getInstallmentPreview).mockImplementation(answer);
 
     await press(/^Valor\b/);
-    await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '2500000');
+    await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '250000000');
     await press('Siguiente');
     await summary();
     await wait(400);

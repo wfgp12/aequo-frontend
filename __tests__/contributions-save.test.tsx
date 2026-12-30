@@ -307,7 +307,7 @@ describe('Seguridad social: al guardar bien', () => {
     expect(await screen.findByText(SAVED)).toBeOnTheScreen();
     expect(screen.getByRole('alert')).toHaveTextContent(SAVED);
     expect(health()).toHaveDisplayValue('4,5');
-    expect(base()).toHaveDisplayValue('$ 3.500.000');
+    expect(base()).toHaveDisplayValue('$ 3.500.000,00');
     expect(router.back).not.toHaveBeenCalled();
   });
 

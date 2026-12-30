@@ -158,7 +158,7 @@ describe('Detalle de la tarjeta en inglés', () => {
     await screen.findByText('Save card');
 
     for (const label of FIELDS) expect(theSheet().getByLabelText(label)).toBeOnTheScreen();
-    expect(screen.getByLabelText('Credit limit (optional)')).toHaveDisplayValue('$ 2.500.000');
+    expect(screen.getByLabelText('Credit limit (optional)')).toHaveDisplayValue('$ 2.500.000,00');
     expect(screen.getByLabelText('Statement day (optional)')).toHaveDisplayValue('15');
     expect(screen.getByLabelText('Payment day (optional)')).toHaveDisplayValue('28');
   });

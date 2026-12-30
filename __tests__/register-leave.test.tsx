@@ -173,7 +173,7 @@ describe('Salir del registro en móvil', () => {
     await fireEvent.press(screen.getByTestId('dialog-backdrop', { includeHiddenElements: true }));
 
     expect(screen.queryByText(TITLE)).toBeNull();
-    expect(amountField().props.value).toBe('$ 45.000');
+    expect(amountField().props.value).toBe('$ 45.000,00');
     expect(app.getPathname()).toBe('/new-transaction');
   });
 
@@ -211,7 +211,7 @@ describe('Salir del registro en móvil', () => {
     await pressBack();
 
     expect(screen.queryByText(TITLE)).toBeNull();
-    expect(amountField().props.value).toBe('$ 45.000');
+    expect(amountField().props.value).toBe('$ 45.000,00');
     expect(app.getPathname()).toBe('/new-transaction');
   });
 

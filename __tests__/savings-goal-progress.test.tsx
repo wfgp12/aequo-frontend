@@ -11,6 +11,7 @@ import {
 } from '@/lib/api/savings';
 import { ApiError, NetworkError } from '@/lib/api/client';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { keys } from './helpers/amount';
 
 // Tarjeta de progreso de la pantalla "Meta de ahorro" (criteria/04-ahorro-progreso.md, CA-RF22-F01 a F32).
 // El backend se simula en el borde del adaptador (lib/api/savings). Hoy es el 17 de septiembre de 2026 (reloj
@@ -188,7 +189,7 @@ async function waitLoad() {
   await waitFor(() => expect(screen.queryByLabelText(TEXT.loadingProgress)).toBeNull());
 }
 async function writeAmount(text: string) {
-  await fireEvent.changeText(fieldAmount(), text);
+  await fireEvent.changeText(fieldAmount(), keys(text));
 }
 async function writePercentage(text: string) {
   await fireEvent.changeText(fieldPercentage(), text);
@@ -1007,7 +1008,7 @@ describe('Progreso del ahorro: se actualiza al guardar, cambiar o quitar la meta
     // El formulario no espera: se puede seguir usando
     expect(button('Guardar meta')).toBeEnabled();
     await writeAmount('250000');
-    expect(fieldAmount()).toHaveDisplayValue('$ 250.000');
+    expect(fieldAmount()).toHaveDisplayValue('$ 250.000,00');
 
     await act(async () => newItem.resolvePromise(EXCEEDED));
 
@@ -1054,7 +1055,7 @@ describe('Progreso del ahorro: se actualiza al guardar, cambiar o quitar la meta
       expect(screen.getAllByText(notice)).toHaveLength(1);
       expect(hasText(TEXT.errorSave)).toBe(false);
       expect(hasText(TEXT.errorGoal)).toBe(false);
-      expect(fieldAmount()).toHaveDisplayValue('$ 200.000');
+      expect(fieldAmount()).toHaveDisplayValue('$ 200.000,00');
 
       await fireEvent.press(button(TEXT.retryProgress));
 

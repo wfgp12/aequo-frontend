@@ -384,7 +384,7 @@ describe('Registrar un pago: errores al guardar', () => {
     expect(await screen.findByText(NETWORK)).toBeOnTheScreen();
     expect(screen.getByRole('alert', { name: NETWORK })).toBeOnTheScreen();
     expect(sheetOpen()).toBe(true);
-    expect(fieldValue()).toHaveDisplayValue('$ 100.000');
+    expect(fieldValue()).toHaveDisplayValue('$ 100.000,00');
     expect(fieldNote()).toHaveDisplayValue('Cuota');
     expect(button('Efectivo')).toBeSelected();
     expect(buttonSavePayment()).toBeEnabled();
@@ -423,7 +423,7 @@ describe('Registrar un pago: errores al guardar', () => {
       expect(screen.queryByText(/mensaje del backend/)).toBeNull();
       expect(flat()).not.toMatch(/\b(400|422|500)\b|idempoten|payload/i);
       expect(sheetOpen()).toBe(true);
-      expect(fieldValue()).toHaveDisplayValue('$ 100.000');
+      expect(fieldValue()).toHaveDisplayValue('$ 100.000,00');
       expect(fieldNote()).toHaveDisplayValue('Cuota');
     },
   );
@@ -470,7 +470,7 @@ describe('Registrar un pago: errores al guardar', () => {
     expect(inTheSheet(TEXT.isResourceGone)).toBe(true);
     expect(screen.queryByText('Tarjeta no encontrada', VIEW_ALL)).toBeNull();
     expect(sheetOpen()).toBe(true);
-    expect(fieldValue()).toHaveDisplayValue('$ 100.000');
+    expect(fieldValue()).toHaveDisplayValue('$ 100.000,00');
     expect(fieldNote()).toHaveDisplayValue('Cuota');
   });
 
@@ -604,7 +604,7 @@ describe('Registrar un pago: códigos de error', () => {
       }),
     ).toBeOnTheScreen();
     expect(screen.queryByText(TEXT_PAYMENT.errorSave)).toBeNull();
-    expect(fieldValue()).toHaveDisplayValue('$ 100.000');
+    expect(fieldValue()).toHaveDisplayValue('$ 100.000,00');
     await retry();
     expect(keysOfPayment()[1]).toMatch(UUID);
     expect(keysOfPayment()[1]).not.toBe(keysOfPayment()[0]);
@@ -627,7 +627,7 @@ describe('Registrar un pago: códigos de error', () => {
 
     expect(alert).toHaveTextContent(TEXT_PAYMENT.errorSave);
     expect(screen.queryByText(TEXT.isResourceGone, VIEW_ALL)).toBeNull();
-    expect(fieldValue()).toHaveDisplayValue('$ 100.000');
+    expect(fieldValue()).toHaveDisplayValue('$ 100.000,00');
   });
 
   it.each(WITH_GENERAL_TEXT)(
@@ -644,7 +644,7 @@ describe('Registrar un pago: códigos de error', () => {
     const alert = await fail(unknown());
 
     expect(alert).toHaveTextContent(MESSAGE_AND_ACTION);
-    expect(fieldValue()).toHaveDisplayValue('$ 100.000');
+    expect(fieldValue()).toHaveDisplayValue('$ 100.000,00');
     await retry();
   });
 });

@@ -166,7 +166,7 @@ describe('Movimientos: editar y eliminar', () => {
       await openEdit();
 
       expect(screen.getByLabelText('Egreso')).toBeSelected();
-      expect(fieldValue().props.value).toBe('$ 45.000');
+      expect(fieldValue().props.value).toBe('$ 45.000,00');
       expect(screen.getByText('Alimentación')).toBeOnTheScreen();
       expect(screen.getByText('Tarjeta débito')).toBeOnTheScreen();
       expect(screen.getByText('17/09/2026')).toBeOnTheScreen();
@@ -192,7 +192,7 @@ describe('Movimientos: editar y eliminar', () => {
     it('CA-RF08-03 cerrar con la ✕ no guarda nada, ni con cambios escritos', async () => {
       await render(<Transactions />);
       await openEdit();
-      await fireEvent.changeText(fieldValue(), '99999');
+      await fireEvent.changeText(fieldValue(), '9999900');
 
       await fireEvent.press(screen.getByLabelText('Cerrar'));
 
@@ -208,7 +208,7 @@ describe('Movimientos: editar y eliminar', () => {
       await render(<Transactions />);
       await openEdit();
 
-      await fireEvent.changeText(fieldValue(), '50000');
+      await fireEvent.changeText(fieldValue(), '5000000');
       await fireEvent.press(screen.getByText('Guardar cambios'));
 
       await waitFor(() => expect(updateMock).toHaveBeenCalledTimes(1));
@@ -220,7 +220,7 @@ describe('Movimientos: editar y eliminar', () => {
       await render(<Transactions />);
       await openEdit();
 
-      await fireEvent.changeText(fieldValue(), '50000');
+      await fireEvent.changeText(fieldValue(), '5000000');
       await fireEvent.press(screen.getByText('Guardar cambios'));
 
       await sheetClosed();
@@ -375,7 +375,7 @@ describe('Movimientos: editar y eliminar', () => {
       updateMock.mockReturnValueOnce(response.promise);
       await render(<Transactions />);
       await openEdit();
-      await fireEvent.changeText(fieldValue(), '50000');
+      await fireEvent.changeText(fieldValue(), '5000000');
       const save = screen.getByText('Guardar cambios');
 
       await fireEvent.press(save);
@@ -390,13 +390,13 @@ describe('Movimientos: editar y eliminar', () => {
       updateMock.mockRejectedValueOnce(new NetworkError());
       await render(<Transactions />);
       await openEdit();
-      await fireEvent.changeText(fieldValue(), '50000');
+      await fireEvent.changeText(fieldValue(), '5000000');
 
       await fireEvent.press(screen.getByText('Guardar cambios'));
 
       expect(await screen.findByText(NETWORK)).toBeOnTheScreen();
       expect(screen.getByText('Editar movimiento')).toBeOnTheScreen();
-      expect(fieldValue().props.value).toBe('$ 50.000');
+      expect(fieldValue().props.value).toBe('$ 50.000,00');
 
       await fireEvent.press(screen.getByText('Guardar cambios'));
 
@@ -412,7 +412,7 @@ describe('Movimientos: editar y eliminar', () => {
         updateMock.mockRejectedValueOnce(new ApiError(status, 'x'));
         await render(<Transactions />);
         await openEdit();
-        await fireEvent.changeText(fieldValue(), '50000');
+        await fireEvent.changeText(fieldValue(), '5000000');
 
         await fireEvent.press(screen.getByText('Guardar cambios'));
 
@@ -422,7 +422,7 @@ describe('Movimientos: editar y eliminar', () => {
           ),
         ).toBeOnTheScreen();
         expect(screen.getByText('Editar movimiento')).toBeOnTheScreen();
-        expect(fieldValue().props.value).toBe('$ 50.000');
+        expect(fieldValue().props.value).toBe('$ 50.000,00');
       },
     );
 
@@ -433,7 +433,7 @@ describe('Movimientos: editar y eliminar', () => {
       });
       await render(<Transactions />);
       await openEdit();
-      await fireEvent.changeText(fieldValue(), '50000');
+      await fireEvent.changeText(fieldValue(), '5000000');
 
       await fireEvent.press(screen.getByText('Guardar cambios'));
 
@@ -448,7 +448,7 @@ describe('Movimientos: editar y eliminar', () => {
       updateMock.mockRejectedValueOnce(new ApiError(409, 'Esta transacción la genera otro módulo'));
       await render(<Transactions />);
       await openEdit();
-      await fireEvent.changeText(fieldValue(), '50000');
+      await fireEvent.changeText(fieldValue(), '5000000');
 
       await fireEvent.press(screen.getByText('Guardar cambios'));
 
@@ -487,7 +487,7 @@ describe('Movimientos: editar y eliminar', () => {
 
       await waitFor(() => expect(screen.queryByText('¿Eliminar este movimiento?')).toBeNull());
       expect(screen.getByText('Editar movimiento')).toBeOnTheScreen();
-      expect(fieldValue().props.value).toBe('$ 45.000');
+      expect(fieldValue().props.value).toBe('$ 45.000,00');
       expect(deleteMock).not.toHaveBeenCalled();
     });
 
@@ -588,7 +588,7 @@ describe('Movimientos: editar y eliminar', () => {
       updateMock.mockRejectedValueOnce(failure);
       await render(<Transactions />);
       await openEdit();
-      await fireEvent.changeText(fieldValue(), '50000');
+      await fireEvent.changeText(fieldValue(), '5000000');
       await fireEvent.press(screen.getByText('Guardar cambios'));
     }
     async function failOnDelete(failure: Error) {
@@ -637,7 +637,7 @@ describe('Movimientos: editar y eliminar', () => {
       await failOnSave(routeNotFound());
 
       await says(NO_SAVED);
-      expect(fieldValue().props.value).toBe('$ 50.000');
+      expect(fieldValue().props.value).toBe('$ 50.000,00');
     });
 
     it('CA-RNF04-15 una dirección que no existe al eliminar no lo da por eliminado', async () => {
@@ -654,7 +654,7 @@ describe('Movimientos: editar y eliminar', () => {
 
         await says(NO_SAVED);
         expect(screen.queryByText(failure.message)).toBeNull();
-        expect(fieldValue().props.value).toBe('$ 50.000');
+        expect(fieldValue().props.value).toBe('$ 50.000,00');
       },
     );
 
@@ -664,7 +664,7 @@ describe('Movimientos: editar y eliminar', () => {
       );
       await render(<Transactions />);
       await openEdit();
-      await fireEvent.changeText(fieldValue(), '50000');
+      await fireEvent.changeText(fieldValue(), '5000000');
       await fireEvent.press(fieldCategory());
       await fireEvent.press(await screen.findByLabelText('Transporte'));
 
@@ -674,11 +674,11 @@ describe('Movimientos: editar y eliminar', () => {
       expect(screen.queryByText('Este movimiento ya no existe.')).toBeNull();
       expect(screen.queryByText(/del servidor/)).toBeNull();
       expect(screen.getByText('Editar movimiento')).toBeOnTheScreen();
-      expect(fieldValue().props.value).toBe('$ 50.000');
+      expect(fieldValue().props.value).toBe('$ 50.000,00');
 
       await fireEvent.press(fieldCategory());
       await fireEvent.press(await screen.findByLabelText('Alimentación'));
-      await fireEvent.changeText(fieldValue(), '60000');
+      await fireEvent.changeText(fieldValue(), '6000000');
       await fireEvent.press(screen.getByText('Guardar cambios'));
 
       await sheetClosed();
@@ -696,7 +696,7 @@ describe('Movimientos: editar y eliminar', () => {
       await failOnSave(unknown());
 
       await says(MESSAGE_AND_ACTION);
-      expect(fieldValue().props.value).toBe('$ 50.000');
+      expect(fieldValue().props.value).toBe('$ 50.000,00');
     });
 
     it('CA-RNF04-18 con un 409 sin texto propio al eliminar muestra el message y el action', async () => {

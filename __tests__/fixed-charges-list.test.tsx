@@ -282,7 +282,7 @@ describe('Cargos fijos: lo que se ve según haya o no cargos', () => {
 
     expect(await screen.findByText('Editar cargo fijo')).toBeOnTheScreen();
     expect(fieldDescription()).toHaveDisplayValue('Gimnasio');
-    expect(fieldValue()).toHaveDisplayValue('$ 90.000');
+    expect(fieldValue()).toHaveDisplayValue('$ 90.000,00');
     expect(switchItem('Activo este mes')).not.toBeChecked();
     expect(listMock).toHaveBeenCalledTimes(1);
     expect(createMock).not.toHaveBeenCalled();
@@ -297,7 +297,7 @@ describe('Cargos fijos: lo que se ve según haya o no cargos', () => {
 
     await screen.findByText('Editar cargo fijo');
     expect(fieldDescription()).toHaveDisplayValue('Netflix');
-    expect(fieldValue()).toHaveDisplayValue('$ 45.000');
+    expect(fieldValue()).toHaveDisplayValue('$ 45.000,00');
     expect(switchItem('Activo este mes')).toBeChecked();
   });
 });

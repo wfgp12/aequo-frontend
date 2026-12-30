@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { FlowHeader } from '@/components/register/flow-header';
 import { CategoryStep } from '@/components/register/category-step';
 import { DescriptionStep } from '@/components/register/description-step';
@@ -9,6 +10,7 @@ import { listCategories } from '@/lib/api/categories';
 import { MAX_DESCRIPTION } from '@/lib/api/transactions';
 import { yesterday, today } from '@/lib/utils/dates';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { expectCap } from './helpers/amount';
 
 jest.mock('@/lib/api/categories', () => ({ listCategories: jest.fn() }));
 
@@ -81,21 +83,24 @@ describe('PasoValor', () => {
 
   it('muestra el monto con separador de miles', async () => {
     await open('45000');
-    expect(screen.getByLabelText('Monto en pesos').props.value).toBe('$ 45.000');
+    expect(screen.getByLabelText('Monto en pesos').props.value).toBe('$ 45.000,00');
   });
 
-  it('solo deja pasar dígitos, sin ceros a la izquierda y con tope de 12 dígitos', async () => {
-    await open('');
-    const field = screen.getByLabelText('Monto en pesos');
+  it('solo deja pasar dígitos, sin ceros a la izquierda y con tope de 999.999.999.999', async () => {
+    function Host() {
+      const [value, setValue] = useState('');
+      return <AmountStep type="EXPENSE" value={value} onChange={setValue} onNext={onNext} />;
+    }
+    await render(<Host />);
+    const field = () => screen.getByLabelText('Monto en pesos');
 
-    await fireEvent.changeText(field, '12a.3b');
-    expect(onChange).toHaveBeenLastCalledWith('123');
+    await fireEvent.changeText(field(), '12a.3b');
+    expect(field()).toHaveDisplayValue('$ 1,23');
 
-    await fireEvent.changeText(field, '000450');
-    expect(onChange).toHaveBeenLastCalledWith('450');
+    await fireEvent.changeText(field(), '000450');
+    expect(field()).toHaveDisplayValue('$ 4,50');
 
-    await fireEvent.changeText(field, '1234567890123456');
-    expect(onChange).toHaveBeenLastCalledWith('123456789012');
+    await expectCap(field);
   });
 
   it('con monto cero o vacío no deja avanzar', async () => {

@@ -11,6 +11,7 @@ import { gestureBack, theSheet } from './cards';
 import { say } from './language';
 import { CATEGORIES, INCOMES, SALARY } from './recurring-data';
 import { resetRouter } from './router-mock';
+import { keys } from './amount';
 
 // Ayudas de las pruebas de ingresos recurrentes (criteria/07-income-contributions.md). No son pruebas: Jest solo
 // corre los archivos *.test.ts(x). El archivo de prueba que las usa simula `@/lib/api/recurring-incomes` y
@@ -135,11 +136,12 @@ export const sheetSwitch = (name: string) => theSheet().getByRole('switch', { na
 // --- La hoja "Ingreso recurrente" ---
 // Los nombres se buscan en el idioma activo de la prueba (español, o inglés si el archivo simula `expo-localization`).
 
-export const descriptionField = () => theSheet().getByPlaceholderText(say('Ej: Salario', 'E.g. Salary'));
+export const descriptionField = () =>
+  theSheet().getByPlaceholderText(say('Ej: Salario', 'E.g. Salary'));
 export const dayField = () => theSheet().getByPlaceholderText(say('Ej: 30', 'E.g. 30'));
-export const amountField = () => theSheet().getByPlaceholderText('$ 0');
+export const amountField = () => theSheet().getByLabelText(say('Monto', 'Amount'));
 export const writeDescription = (value: string) => fireEvent.changeText(descriptionField(), value);
-export const writeAmount = (value: string) => fireEvent.changeText(amountField(), value);
+export const writeAmount = (value: string) => fireEvent.changeText(amountField(), keys(value));
 export const writeDay = (value: string) => fireEvent.changeText(dayField(), value);
 export const save = () => sheetButton(say('Guardar ingreso recurrente', 'Save recurring income'));
 export const back = () => sheetButton(say('Volver', 'Back'));

@@ -127,7 +127,7 @@ async function openHome() {
 async function toTheListOfCards() {
   await openHome();
   await startRegister('EXPENSE');
-  await fireEvent.changeText(await screen.findByLabelText('Monto en pesos'), '1254700');
+  await fireEvent.changeText(await screen.findByLabelText('Monto en pesos'), '125470000');
   await fireEvent.press(screen.getByText('Siguiente'));
   await fireEvent.press(await screen.findByLabelText('Alimentación'));
   await fireEvent.press(await screen.findByLabelText('Tarjeta crédito'));

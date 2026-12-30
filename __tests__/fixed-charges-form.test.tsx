@@ -28,6 +28,7 @@ import {
   UUID,
   backFromSheet,
 } from './helpers/cards';
+import { expectCap, keys } from './helpers/amount';
 
 // Formulario del cargo fijo (hoja "Nuevo cargo fijo" / "Editar cargo fijo"): contenido, validación, guardar,
 // activar o desactivar y errores al guardar (criteria/05-tarjetas-pantallas.md, CA-RF29-F13 a F31).
@@ -63,7 +64,7 @@ const fieldDescription = () => screen.getByLabelText('Descripción');
 const fieldValue = () => screen.getByLabelText('Monto en pesos');
 const save = () => button('Guardar cargo fijo');
 const writeDescription = (text: string) => fireEvent.changeText(fieldDescription(), text);
-const writeValue = (text: string) => fireEvent.changeText(fieldValue(), text);
+const writeValue = (text: string) => fireEvent.changeText(fieldValue(), keys(text));
 const row = (c: FixedCharge, value: string) => button(`${c.description}, $ ${value} al mes`);
 const sheetClosed = () =>
   waitFor(() => {
@@ -110,7 +111,7 @@ describe('Formulario de cargo: qué contiene', () => {
     expect(screen.getByText('Nuevo cargo fijo')).toBeOnTheScreen();
     expect(backFromSheet('Nuevo cargo fijo')).toBeOnTheScreen();
     expect(fieldDescription().props.placeholder).toBe('Ej: Netflix');
-    expect(fieldValue().props.placeholder).toBe('$ 0');
+    expect(fieldValue().props.placeholder).toBe('$ 0,00');
     expect(screen.getByText('Valor al mes')).toBeOnTheScreen();
     expect(switchItem(ACTIVE)).toBeOnTheScreen();
     expect(save()).toBeOnTheScreen();
@@ -123,7 +124,7 @@ describe('Formulario de cargo: qué contiene', () => {
     expect(screen.getByText('Editar cargo fijo')).toBeOnTheScreen();
     expect(backFromSheet('Editar cargo fijo')).toBeOnTheScreen();
     expect(fieldDescription().props.placeholder).toBe('Ej: Netflix');
-    expect(fieldValue().props.placeholder).toBe('$ 0');
+    expect(fieldValue().props.placeholder).toBe('$ 0,00');
     expect(screen.getByText('Valor al mes')).toBeOnTheScreen();
     expect(switchItem(ACTIVE)).toBeOnTheScreen();
     expect(save()).toBeOnTheScreen();
@@ -261,15 +262,14 @@ describe('Formulario de cargo: validación antes de llamar al backend', () => {
     expect(screen.queryByText(TEXT.valueEmpty)).toBeNull();
   });
 
-  it('CA-RF29-F13 el campo del valor escribe solo dígitos con puntos de miles y un tope de 12 dígitos', async () => {
+  it('CA-RF29-F13 el campo del valor escribe solo dígitos con puntos de miles y un tope de 999.999.999.999', async () => {
     await newFilled('Netflix', '');
 
     await writeValue('45000');
-    expect(fieldValue()).toHaveDisplayValue('$ 45.000');
-    await writeValue('abc-500');
-    expect(fieldValue()).toHaveDisplayValue('$ 500');
-    await writeValue('1234567890123');
-    expect(fieldValue()).toHaveDisplayValue('$ 123.456.789.012');
+    expect(fieldValue()).toHaveDisplayValue('$ 45.000,00');
+    await writeValue('abc-50000');
+    expect(fieldValue()).toHaveDisplayValue('$ 500,00');
+    await expectCap(fieldValue);
   });
 });
 
@@ -346,7 +346,7 @@ describe('Guardar un cargo nuevo', () => {
     expect(buttonSave).toBeDisabled();
     expect(screen.getByText('Nuevo cargo fijo')).toBeOnTheScreen();
     expect(fieldDescription()).toHaveDisplayValue('Netflix');
-    expect(fieldValue()).toHaveDisplayValue('$ 45.000');
+    expect(fieldValue()).toHaveDisplayValue('$ 45.000,00');
     await act(async () => response.resolvePromise({ ...NETFLIX }));
   });
 
@@ -469,7 +469,7 @@ describe('Errores al guardar un cargo', () => {
     expect(screen.queryByText('Tarjeta no encontrada')).toBeNull();
     expect(screen.getByText('Nuevo cargo fijo')).toBeOnTheScreen();
     expect(fieldDescription()).toHaveDisplayValue('Netflix');
-    expect(fieldValue()).toHaveDisplayValue('$ 45.000');
+    expect(fieldValue()).toHaveDisplayValue('$ 45.000,00');
   });
 
   it('CA-RF29-F27 si el cargo ya no existe (404 al editar) avisa y, al cerrar la hoja, la lista se vuelve a pedir y muestra lo que haya', async () => {
@@ -484,7 +484,7 @@ describe('Errores al guardar un cargo', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.chargeNoExists);
     expect(screen.queryByText('Cargo fijo no encontrado')).toBeNull();
-    expect(fieldValue()).toHaveDisplayValue('$ 49.900');
+    expect(fieldValue()).toHaveDisplayValue('$ 49.900,00');
 
     await fireEvent.press(backFromSheet('Editar cargo fijo'));
 
@@ -502,7 +502,7 @@ describe('Errores al guardar un cargo', () => {
 
     expect(await screen.findByText(NETWORK)).toBeOnTheScreen();
     expect(fieldDescription()).toHaveDisplayValue('Netflix');
-    expect(fieldValue()).toHaveDisplayValue('$ 45.000');
+    expect(fieldValue()).toHaveDisplayValue('$ 45.000,00');
     expect(save()).toBeEnabled();
 
     await fireEvent.press(save());
@@ -522,7 +522,7 @@ describe('Errores al guardar un cargo', () => {
     await fireEvent.press(save());
 
     expect(await screen.findByText(NETWORK)).toBeOnTheScreen();
-    expect(fieldValue()).toHaveDisplayValue('$ 49.900');
+    expect(fieldValue()).toHaveDisplayValue('$ 49.900,00');
 
     await fireEvent.press(save());
 
@@ -544,7 +544,7 @@ describe('Errores al guardar un cargo', () => {
       expectNoDoubtAfter(new ApiError(status, 'x'));
       expect(screen.queryByText(/valor debe ser/)).toBeNull();
       expect(fieldDescription()).toHaveDisplayValue('Netflix');
-      expect(fieldValue()).toHaveDisplayValue('$ 45.000');
+      expect(fieldValue()).toHaveDisplayValue('$ 45.000,00');
 
       await fireEvent.press(save());
 
@@ -564,7 +564,7 @@ describe('Errores al guardar un cargo', () => {
 
       expect(await screen.findByText(TEXT.errorSave)).toBeOnTheScreen();
       expect(screen.getByText('Editar cargo fijo')).toBeOnTheScreen();
-      expect(fieldValue()).toHaveDisplayValue('$ 49.900');
+      expect(fieldValue()).toHaveDisplayValue('$ 49.900,00');
       expect(save()).toBeEnabled();
     },
   );
@@ -707,7 +707,7 @@ describe('Guardar un cargo: códigos de error', () => {
     const alert = await failOnEdit(routeNotFound());
 
     expect(alert).toHaveTextContent(TEXT.errorSave);
-    expect(fieldValue()).toHaveDisplayValue('$ 49.900');
+    expect(fieldValue()).toHaveDisplayValue('$ 49.900,00');
   });
 
   it('CA-RNF04-15 una dirección que no existe al crear muestra el texto general', async () => {

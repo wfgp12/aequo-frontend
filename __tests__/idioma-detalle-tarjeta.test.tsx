@@ -22,6 +22,7 @@ import { VISA_ID } from './helpers/cards-data';
 import { NETWORK_EN, useSeptemberClock } from './helpers/english';
 import { expectNoDoubtAfter, unknown, withCode } from './helpers/errors';
 import { resetRouter } from './helpers/router-mock';
+import { keys } from './helpers/amount';
 
 // Detalle de una tarjeta y sus pagos, en inglés (criteria/08-languages-part-2.md). Hoy es el 17 de septiembre de
 // 2026; el backend se simula en el borde del adaptador.
@@ -321,7 +322,7 @@ describe('Nuevo pago', () => {
     await screen.findByText('New payment');
   }
   const writeValue = (value: string) =>
-    fireEvent.changeText(screen.getByLabelText('Amount in pesos'), value);
+    fireEvent.changeText(screen.getByLabelText('Amount in pesos'), keys(value));
   const saveButton = () => button('Save payment');
 
   it('CA-RF47-72 campos, métodos, nota y botón en inglés', async () => {

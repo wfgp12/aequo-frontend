@@ -140,7 +140,7 @@ describe('Registrar el pago ahora', () => {
     await openWay(NOW);
 
     expect(theSheet().getByText('Valor pagado')).toBeOnTheScreen();
-    expect(amountField()).toHaveDisplayValue('$ 120.000');
+    expect(amountField()).toHaveDisplayValue('$ 120.000,00');
     expect(sheetButton('Hoy')).toBeSelected();
     DATES.slice(1).forEach((name) => expect(sheetButton(name)).not.toBeSelected());
     METHODS.forEach((name) => expect(sheetButton(name)).not.toBeSelected());

@@ -8,6 +8,7 @@ import {
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AMEX_ID, NO_DEBT_DATA, VISA_ID } from './cards-data';
 import { button, textsInOrder } from './cards';
+import { keys } from './amount';
 
 // Ayudas compartidas por las pruebas de la compra con tarjeta y del avance en efectivo
 // (criteria/05-compra-con-tarjeta.md). No son pruebas: Jest solo corre los archivos *.test.ts(x).
@@ -130,7 +131,7 @@ export const isNumeric = (field: { props: Record<string, unknown> }) =>
 // --- Recorridos (la pantalla ya está dibujada con sus adaptadores simulados) ---
 
 export async function writeValue(value: string) {
-  await fireEvent.changeText(await screen.findByLabelText('Monto en pesos'), value);
+  await fireEvent.changeText(await screen.findByLabelText('Monto en pesos'), keys(value));
   await fireEvent.press(screen.getByText('Siguiente'));
 }
 

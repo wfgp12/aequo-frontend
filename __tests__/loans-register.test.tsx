@@ -82,8 +82,8 @@ describe('Paso 1 y encabezado', () => {
     await fireEvent.changeText(fieldValue(), '0');
     expect(next()).toBeDisabled();
 
-    await fireEvent.changeText(fieldValue(), '500000');
-    expect(fieldValue()).toHaveDisplayValue('$ 500.000');
+    await fireEvent.changeText(fieldValue(), '50000000');
+    expect(fieldValue()).toHaveDisplayValue('$ 500.000,00');
     expect(next()).not.toBeDisabled();
   });
 });
@@ -105,7 +105,7 @@ describe('Paso 2: quién te prestó', () => {
   async function staysTheValueOnReturn() {
     await fireEvent.press(back());
     expect(screen.getByText('¿Cuánto te prestaron?')).toBeOnTheScreen();
-    expect(fieldValue()).toHaveDisplayValue('$ 500.000');
+    expect(fieldValue()).toHaveDisplayValue('$ 500.000,00');
   }
 
   it('CA-RF34-F12 mientras carga ve el indicador, y "Atrás" conserva el valor', async () => {
@@ -309,7 +309,7 @@ describe('Paso 3: con o sin interés', () => {
     expect(next()).toBeDisabled();
     await fireEvent.changeText(fieldValue(), '0');
     expect(next()).toBeDisabled();
-    await fireEvent.changeText(fieldValue(), '50000');
+    await fireEvent.changeText(fieldValue(), '5000000');
     await aTheDate();
     await aTheNote();
 

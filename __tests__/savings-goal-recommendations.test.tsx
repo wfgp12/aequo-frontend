@@ -25,6 +25,7 @@ import {
   routeNotFound,
 } from './helpers/errors';
 import { theSheet, pending, textsInOrder, VIEW_ALL } from './helpers/cards';
+import { keys } from './helpers/amount';
 
 // Recomendaciones de la pantalla "Meta de ahorro" (criteria/04-recomendaciones.md, CA-RF46-F01 a F29).
 // El backend se simula en el borde del adaptador (lib/api/savings y lib/api/recommendations). Hoy es el 17 de
@@ -168,7 +169,7 @@ const hasTitle = () => hasText(TEXT.title);
 const hasIndicator = () => screen.queryByLabelText(TEXT.loading) !== null;
 const fieldAmount = () => screen.getByLabelText('Monto en pesos');
 const textOfTheScreen = () => textsInOrder().join(' | ');
-const writeAmount = (text: string) => fireEvent.changeText(fieldAmount(), text);
+const writeAmount = (text: string) => fireEvent.changeText(fieldAmount(), keys(text));
 const tapSave = () => fireEvent.press(button('Guardar meta'));
 const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -864,7 +865,7 @@ describe('Recomendaciones: se actualizan al guardar, cambiar o quitar la meta', 
           screen.getByRole('button', { name: 'Anotar el ahorro de agosto 2026' }),
         );
         await screen.findByRole('button', { name: 'Guardar ahorro' });
-        await fireEvent.changeText(theSheet().getByLabelText('Monto en pesos'), '320000');
+        await fireEvent.changeText(theSheet().getByLabelText('Monto en pesos'), '32000000');
         await fireEvent.press(inTheSheet('Guardar ahorro'));
         await waitFor(() => expect(saveRecorded).toHaveBeenCalledWith('meta-agosto', 320000));
       },
@@ -877,7 +878,7 @@ describe('Recomendaciones: se actualizan al guardar, cambiar o quitar la meta', 
           screen.getByRole('button', { name: 'Cambiar el ahorro de junio 2026' }),
         );
         await screen.findByRole('button', { name: 'Guardar ahorro' });
-        await fireEvent.changeText(theSheet().getByLabelText('Monto en pesos'), '300000');
+        await fireEvent.changeText(theSheet().getByLabelText('Monto en pesos'), '30000000');
         await fireEvent.press(inTheSheet('Guardar ahorro'));
         await waitFor(() => expect(saveRecorded).toHaveBeenCalledWith('meta-junio', 300000));
       },
@@ -923,7 +924,7 @@ describe('Recomendaciones: se actualizan al guardar, cambiar o quitar la meta', 
     // El formulario no espera: se puede seguir usando
     expect(button('Guardar meta')).toBeEnabled();
     await writeAmount('250000');
-    expect(fieldAmount()).toHaveDisplayValue('$ 250.000');
+    expect(fieldAmount()).toHaveDisplayValue('$ 250.000,00');
 
     await act(async () => newItem.resolvePromise(list(REC.GOAL_MET)));
 
@@ -970,7 +971,7 @@ describe('Recomendaciones: se actualizan al guardar, cambiar o quitar la meta', 
       expect(screen.getAllByText(notice)).toHaveLength(1);
       expect(hasText(TEXT.errorSave)).toBe(false);
       expect(hasText(TEXT.errorGoal)).toBe(false);
-      expect(fieldAmount()).toHaveDisplayValue('$ 200.000');
+      expect(fieldAmount()).toHaveDisplayValue('$ 200.000,00');
 
       await fireEvent.press(button(TEXT.retry));
 

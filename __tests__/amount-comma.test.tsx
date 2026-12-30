@@ -1,22 +1,24 @@
-import { AmountField } from '@/components/common/amount-field';
+import { createPurchase } from '@/lib/api/cards';
+import { NetworkError } from '@/lib/api/client';
 import { createTransaction } from '@/lib/api/transactions';
-import { fireEvent, render, screen } from '@testing-library/react-native';
-import { useState } from 'react';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { EMPTY_AMOUNT, typeKeys } from './helpers/amount';
 import { leaveClock, useClock } from './helpers/card-purchase';
-import { resetDevice } from './helpers/device-storage';
+import { disk, resetDevice } from './helpers/device-storage';
 import { inDialog, openRegister, press, settle } from './helpers/draft';
 import {
   amountField,
   chip,
+  chooseVisa,
   DESKTOP,
   MOBILE,
   save,
   serve,
   setWidth,
-  writeAmount,
 } from './helpers/register-desktop';
 
-// El monto no tiene centavos (criteria/14-borrador-registro.md, CA-RF06-123, 124 y 127, issue #147).
+// El valor con centavos en el registro, por pasos y en escritorio, y los borradores sin enviar
+// (criteria/20-amount-cents.md, issue #165). El punto y la coma ya no cuentan (sustituye a CA-RF06-123, 124 y 127).
 jest.mock('expo-secure-store', () => require('./helpers/device-storage').secureStoreMock());
 jest.mock('@/lib/session/session-storage', () =>
   require('./helpers/device-storage').sessionStorageMock(),
@@ -48,143 +50,295 @@ jest.mock('@/lib/api/transactions', () => ({
   createTransaction: jest.fn(),
 }));
 
-/** El campo con un dueño que guarda los dígitos, como en la app. */
-function Host({ onValue }: { onValue: (value: string) => void }) {
-  const [value, setValue] = useState('');
-  return (
-    <AmountField
-      value={value}
-      onChange={(next) => {
-        setValue(next);
-        onValue(next);
-      }}
-    />
-  );
+const create = jest.mocked(createTransaction);
+const sentAmount = () => create.mock.calls[0][0].amount;
+
+beforeEach(() => {
+  resetDevice();
+  useClock();
+  serve();
+});
+afterEach(() => leaveClock());
+
+/** Móvil: teclea el valor y, si se puede, recorre los pasos hasta el resumen. */
+async function mobile(typed: string) {
+  setWidth(MOBILE);
+  await openRegister();
+  await typeKeys(amountField, typed);
 }
-async function show() {
-  let value = '';
-  await render(<Host onValue={(next) => (value = next)} />);
-  return () => value;
+async function toSummary() {
+  await press('Siguiente');
+  await press('Alimentación');
+  await press('Tarjeta débito');
+  await press('Hoy');
+  await screen.findByText('5 de 5');
 }
-const shown = () => amountField().props.value as string;
-/** Tecla a tecla: cada una se agrega a lo que el campo está mostrando. */
-async function type(keys: string) {
-  for (const key of keys) await fireEvent.changeText(amountField(), shown() + key);
+
+/** Escritorio: el formulario con categoría y método elegidos y el valor tecleado. */
+async function desktop(typed: string, method = 'Tarjeta débito') {
+  setWidth(DESKTOP);
+  const view = await openRegister();
+  await screen.findByRole('button', { name: 'Alimentación' });
+  await fireEvent.press(chip('Alimentación'));
+  if (method) await fireEvent.press(chip(method));
+  await typeKeys(amountField, typed);
+  return view;
 }
-const erase = () => fireEvent.changeText(amountField(), shown().slice(0, -1));
 
-describe('La coma en un monto', () => {
-  it('CA-RF06-123 «12,50» tecla a tecla queda en $ 12: se ve «$ 12,» y al salir del campo «$ 12»', async () => {
-    const value = await show();
+async function confirm() {
+  await fireEvent.press(save());
+  await settle();
+}
 
-    await type('12,50');
+const SENT: [string, number][] = [
+  ['150075', 1500.75],
+  ['29', 0.29],
+  ['57', 0.57], // 57 * 0.01 daría 0.5700000000000001
+  ['4500000', 45000],
+  ['1500.75', 1500.75],
+];
 
-    expect(value()).toBe('12');
-    expect(shown()).toBe('$ 12,');
-    await fireEvent(amountField(), 'blur');
-    expect(shown()).toBe('$ 12');
-  });
+describe('El registro con centavos', () => {
+  it.each(SENT)(
+    'CA-RF06-182 por pasos: al teclear «%s» el backend recibe %d',
+    async (typed, sent) => {
+      await mobile(typed);
+      await toSummary();
 
-  it('CA-RF06-123 «12,50» pegado queda en $ 12', async () => {
-    const value = await show();
+      await confirm();
 
-    await fireEvent.changeText(amountField(), '12,50');
-
-    expect(value()).toBe('12');
-  });
-
-  it.each(['1.250', '1.250,50', '12.50'])(
-    'CA-RF06-124 «%s» queda en $ 1.250: el punto es de miles',
-    async (text) => {
-      const value = await show();
-
-      await fireEvent.changeText(amountField(), text);
-
-      expect(value()).toBe('1250');
+      expect(sentAmount()).toBe(sent);
     },
   );
 
-  it('CA-RF06-124 al borrar la coma se pueden seguir agregando dígitos', async () => {
-    const value = await show();
-    await type('12,');
-    expect(shown()).toBe('$ 12,');
+  it.each(SENT)(
+    'CA-RF06-182 en escritorio: al teclear «%s» el backend recibe %d',
+    async (typed, sent) => {
+      await desktop(typed);
 
-    await erase();
-    await type('5');
+      await confirm();
 
-    expect(value()).toBe('125');
-  });
+      expect(sentAmount()).toBe(sent);
+    },
+  );
 
-  it('CA-RF06-124 tras «12,», seleccionar todo y escribir «300» da $ 300', async () => {
-    const value = await show();
-    await type('12,');
+  it('CA-RF06-175 sin valor, «Siguiente» sigue deshabilitado y el campo se ve «$ 0,00»', async () => {
+    await mobile('');
 
-    await fireEvent.changeText(amountField(), '3');
-    await type('00');
-
-    expect(value()).toBe('300');
-    expect(shown()).toBe('$ 300');
-  });
-});
-
-describe('La coma en el registro', () => {
-  beforeEach(() => {
-    resetDevice();
-    useClock();
-    serve();
-  });
-  afterEach(() => leaveClock());
-
-  it('CA-RF06-123 así se envía: «12,50» guarda 12', async () => {
-    setWidth(DESKTOP);
-    await openRegister();
-    await screen.findByRole('button', { name: 'Alimentación' });
-    await type('12,50');
-    await fireEvent.press(chip('Alimentación'));
-    await fireEvent.press(chip('Tarjeta débito'));
-
-    await fireEvent.press(save());
-    await settle();
-
-    expect(jest.mocked(createTransaction).mock.calls[0][0].amount).toBe(12);
-  });
-
-  it('CA-RF06-127 «0,50» no habilita «Siguiente»', async () => {
-    setWidth(MOBILE);
-    await openRegister();
-
-    await type('0,50');
-
+    expect(amountField().props.placeholder).toBe(EMPTY_AMOUNT);
     expect(screen.getByRole('button', { name: 'Siguiente' })).toBeDisabled();
   });
 
-  it('CA-RF06-127 «0,50» no habilita «Guardar» en escritorio', async () => {
-    setWidth(DESKTOP);
-    await openRegister();
-    await screen.findByRole('button', { name: 'Alimentación' });
-    await fireEvent.press(chip('Alimentación'));
-    await fireEvent.press(chip('Tarjeta débito'));
+  it('CA-RF06-183 por pasos, «$ 0,01» habilita «Siguiente» y «$ 0,00» no', async () => {
+    await mobile('0');
+    expect(screen.getByRole('button', { name: 'Siguiente' })).toBeDisabled();
 
-    await type('0,50');
+    await typeKeys(amountField, '1');
 
-    expect(save()).toBeDisabled();
+    expect(amountField()).toHaveDisplayValue('$ 0,01');
+    expect(screen.getByRole('button', { name: 'Siguiente' })).toBeEnabled();
   });
 
-  it('CA-RF06-127 tras «Empezar de nuevo» el campo está vacío y la coma anterior no queda', async () => {
+  it('CA-RF06-183 en escritorio, «$ 0,01» habilita «Guardar» y «$ 0,00» no', async () => {
+    await desktop('0');
+    expect(save()).toBeDisabled();
+
+    await typeKeys(amountField, '1');
+
+    expect(amountField()).toHaveDisplayValue('$ 0,01');
+    expect(save()).toBeEnabled();
+  });
+
+  it.each([
+    ['150075', '$ 1.500,75'],
+    ['4500000', '$ 45.000'],
+  ])('CA-RF06-192 por pasos, con «%s» el resumen y el aviso dicen «%s»', async (typed, shown) => {
+    const exact = new RegExp(`\\${shown}(?![\\d,.]*\\d)`);
+    await mobile(typed);
+    await toSummary();
+
+    expect(screen.getAllByText(exact).length).toBeGreaterThan(0);
+
+    await confirm();
+    await screen.findByText('¡Listo!');
+    expect(
+      screen.getByText(new RegExp(`Registramos tu egreso de ${exact.source}`)),
+    ).toBeOnTheScreen();
+  });
+
+  it('CA-RF06-192 en escritorio, el resumen dice el valor con sus centavos', async () => {
+    await desktop('150075');
+
+    expect(screen.getAllByText(/\$ 1\.500,75/).length).toBeGreaterThan(0);
+
+    await confirm();
+    expect(await screen.findByText(/Registramos tu egreso de \$ 1\.500,75/)).toBeOnTheScreen();
+  });
+
+  it('CA-RF06-192 la compra con tarjeta dice el valor con sus centavos y envía lo que se ve', async () => {
+    await desktop('150075', '');
+    await chooseVisa();
+    await settle();
+
+    expect(screen.getAllByText(/\$ 1\.500,75/).length).toBeGreaterThan(0);
+
+    await confirm();
+
+    expect(jest.mocked(createPurchase).mock.calls[0][1]).toMatchObject({ value: 1500.75 });
+    // La cuota la calcula el backend y se redondea al peso
+    expect(
+      await screen.findByText(
+        /Registramos tu compra de \$ 1\.500,75 en Alimentación con Visa Bancolombia, .* de \$ 119\.802\./,
+      ),
+    ).toBeOnTheScreen();
+  });
+});
+
+describe('Borradores sin enviar', () => {
+  /** Un borrador como lo dejaba la versión anterior: el valor en pesos enteros, sin centavos. */
+  function oldDraft(value: string, unconfirmed = false) {
+    const category = {
+      id: 'cat-1',
+      name: 'Alimentación',
+      type: 'EXPENSE',
+      isDefault: true,
+      systemKey: 'FOOD',
+      entries: 0,
+      usageCount: 0,
+    };
+    disk.set(
+      'aequo.draft.u1.EXPENSE.form',
+      JSON.stringify({
+        data: {
+          value,
+          category,
+          method: 'DEBIT',
+          date: '2026-11-19',
+          description: '',
+          choice: {
+            card: null,
+            installments: '1',
+            custom: false,
+            firstPayment: '2026-11',
+            preview: null,
+          },
+        },
+        isToday: true,
+        done: [],
+      }),
+    );
+    if (!unconfirmed) return;
+    disk.set(
+      'aequo.draft.u1.EXPENSE.send',
+      JSON.stringify({
+        key: '24e2111e-e345-43f4-bf40-d4eb92e49404',
+        request: JSON.stringify({
+          transaction: {
+            type: 'EXPENSE',
+            amount: Number(value),
+            date: '2026-11-19',
+            categoryId: 'cat-1',
+            paymentMethod: 'DEBIT',
+          },
+        }),
+        firstSentAt: Date.now(),
+        unconfirmed: true,
+        purchase: false,
+        otherKeyDoubt: false,
+      }),
+    );
+  }
+
+  it('CA-RF06-190 un borrador de antes del cambio no se divide entre 100', async () => {
+    oldDraft('45000');
     setWidth(DESKTOP);
-    const view = await openRegister();
-    await screen.findByRole('button', { name: 'Alimentación' });
-    await writeAmount('45000');
+    await openRegister();
+
+    expect(amountField()).toHaveDisplayValue('$ 45.000,00');
+
+    await confirm();
+    expect(sentAmount()).toBe(45000);
+  });
+
+  it('CA-RF06-190 en el registro por pasos, lo mismo', async () => {
+    oldDraft('45000');
+    setWidth(MOBILE);
+    await openRegister();
+
+    expect(amountField()).toHaveDisplayValue('$ 45.000,00');
+
+    await toSummary();
+    await confirm();
+    expect(sentAmount()).toBe(45000);
+  });
+
+  it('CA-RF06-190 con un envío sin confirmar, reintentar sin cambios usa la misma clave', async () => {
+    oldDraft('45000', true);
+    create.mockRejectedValueOnce(new NetworkError());
+    setWidth(DESKTOP);
+    await openRegister();
+    expect(amountField()).toHaveDisplayValue('$ 45.000,00');
+
+    await confirm();
+
+    expect(create.mock.calls[0]).toEqual([
+      expect.objectContaining({ amount: 45000 }),
+      '24e2111e-e345-43f4-bf40-d4eb92e49404',
+    ]);
+  });
+
+  it('CA-RF06-191 un egreso con centavos a medio llenar se recupera igual', async () => {
+    const view = await desktop('150075');
+    await settle();
+    await view.close();
+
+    await openRegister();
+
+    expect(amountField()).toHaveDisplayValue('$ 1.500,75');
+    await confirm();
+    expect(sentAmount()).toBe(1500.75);
+  });
+
+  it('CA-RF06-191 tras «Empezar de nuevo» el campo vuelve a «$ 0,00»', async () => {
+    const view = await desktop('150075');
+    await settle();
     await view.close();
     await openRegister();
-    await type(',');
 
     await press('Empezar de nuevo');
     await fireEvent.press(inDialog('Empezar de nuevo'));
     await settle();
 
-    expect(shown()).toBe('');
-    await type('35');
-    expect(shown()).toBe('$ 35');
+    expect(amountField()).toHaveDisplayValue('');
+    expect(amountField().props.placeholder).toBe(EMPTY_AMOUNT);
+    await typeKeys(amountField, '35');
+    expect(amountField()).toHaveDisplayValue('$ 0,35');
+  });
+});
+
+describe('El teclado en el registro', () => {
+  const numeric = (field: ReturnType<typeof amountField>) =>
+    expect(field.props.keyboardType).toBe('number-pad');
+  const text = (field: ReturnType<typeof amountField>) => {
+    expect([undefined, 'default']).toContain(field.props.keyboardType);
+    expect([undefined, 'text']).toContain(field.props.inputMode);
+  };
+
+  it('CA-RF06-197 en el registro el valor y las cuotas son numéricos; la nota, de texto', async () => {
+    await desktop('45000', '');
+    await chooseVisa();
+    await fireEvent.press(chip('Otra'));
+
+    numeric(amountField());
+    numeric(screen.getByLabelText('Número de cuotas'));
+    text(screen.getByLabelText('Nota'));
+  });
+
+  it('CA-RF06-197 el buscador de categorías es de texto', async () => {
+    await mobile('45000');
+
+    await press('Siguiente');
+
+    text(await screen.findByLabelText('Buscar categoría'));
   });
 });

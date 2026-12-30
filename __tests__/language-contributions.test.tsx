@@ -74,7 +74,7 @@ describe('Seguridad social en inglés', () => {
     expect(screen.getByText(/How it applies/)).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Back' })).toBeOnTheScreen();
     expect(arl()).toHaveDisplayValue('0.522');
-    expect(base()).toHaveDisplayValue('$ 3.000.000');
+    expect(base()).toHaveDisplayValue('$ 3.000.000,00');
     noSpanish();
   });
 

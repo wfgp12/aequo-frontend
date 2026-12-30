@@ -16,6 +16,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { NETWORK_EN, useSeptemberClock } from './helpers/english';
 import { button, pending, theSheet, UUID } from './helpers/cards';
 import { unknown, withCode } from './helpers/errors';
+import { keys } from './helpers/amount';
 
 // Meta de ahorro en inglés: avance, meta y ahorro anotado (criteria/08-languages-part-2.md). Hoy es el 17 de
 // septiembre de 2026; el backend se simula en el borde de los adaptadores.
@@ -104,7 +105,7 @@ async function show() {
   await screen.findByText('July 2026');
 }
 const amountField = () => screen.getByLabelText('Amount in pesos');
-const writeAmount = (value: string) => fireEvent.changeText(amountField(), value);
+const writeAmount = (value: string) => fireEvent.changeText(amountField(), keys(value));
 const percentField = () => screen.getByLabelText('Percentage of your income');
 
 describe('Encabezado y avance del mes', () => {
@@ -475,7 +476,7 @@ describe('Hoja para anotar o borrar el ahorro', () => {
     const response = pending<SavingsGoal>();
     recordMock.mockReturnValue(response.promise);
     await openSheet();
-    await fireEvent.changeText(sheetAmount(), '250000');
+    await fireEvent.changeText(sheetAmount(), '25000000');
     const save = saveButton();
 
     await fireEvent.press(save);
@@ -497,7 +498,7 @@ describe('Hoja para anotar o borrar el ahorro', () => {
   ])('CA-RF47-58 si %s al guardar, avisa en inglés', async (_case, failure, notice) => {
     recordMock.mockRejectedValue(failure);
     await openSheet();
-    await fireEvent.changeText(sheetAmount(), '250000');
+    await fireEvent.changeText(sheetAmount(), '25000000');
 
     await fireEvent.press(saveButton());
 

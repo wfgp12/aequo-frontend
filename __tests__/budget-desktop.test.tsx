@@ -43,7 +43,7 @@ const SAVE_FAILED = 'No pudimos guardar tu gasto fijo. Revisa los datos e intén
 const rentRow = () => screen.queryByRole('button', { name: /^Arriendo, / });
 const panelTitle = () => screen.queryByText('Gasto fijo');
 const nameField = () => screen.getByPlaceholderText('Ej: Arriendo');
-const amountField = () => screen.getByPlaceholderText('$ 0');
+const amountField = () => screen.getByPlaceholderText('$ 0,00');
 
 async function show() {
   await render(<Budget />);
@@ -64,7 +64,7 @@ async function fill() {
   await fireEvent.changeText(nameField(), 'Internet');
   await fireEvent.press(screen.getByText('Elegir categoría'));
   await fireEvent.press(await screen.findByRole('button', { name: 'Servicios' }));
-  await fireEvent.changeText(amountField(), '80000');
+  await fireEvent.changeText(amountField(), '8000000');
 }
 
 beforeEach(() => {

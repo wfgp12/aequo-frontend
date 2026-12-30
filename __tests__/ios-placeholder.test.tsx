@@ -25,7 +25,7 @@ describe('Campos de texto de la app', () => {
   it('CA-RF49-23 el monto lleva «tail» y su placeholder gris', async () => {
     await render(<AmountField value="" onChange={jest.fn()} />);
 
-    expectIosField(screen.getByPlaceholderText('$ 0'));
+    expectIosField(screen.getByPlaceholderText('$ 0,00'));
   });
 
   it('CA-RF49-23 un campo de hoja de formulario lleva «tail» y su placeholder gris', async () => {

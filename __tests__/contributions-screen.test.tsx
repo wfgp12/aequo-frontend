@@ -19,6 +19,7 @@ import {
   write,
 } from './helpers/contributions';
 import { router } from './helpers/router-mock';
+import { expectCap } from './helpers/amount';
 
 // Pantalla "Seguridad social": entrar, estados y los campos (criteria/07-income-contributions.md, CA-RF45-F03 a
 // F12).
@@ -90,20 +91,23 @@ describe('Seguridad social: estados', () => {
     ['sin conexión', new NetworkError(), NETWORK],
     ['un 400', new ApiError(400, 'month inválido'), LOAD_FAILED],
     ['un 500', new ApiError(500, 'Internal server error'), LOAD_FAILED],
-  ])('CA-RF45-F06 ante %s ve el aviso con "Reintentar", sin campos ni "Guardar configuración"', async (_c, failure, message) => {
-    api.settings.mockRejectedValueOnce(failure);
-    await render(<Contributions />);
+  ])(
+    'CA-RF45-F06 ante %s ve el aviso con "Reintentar", sin campos ni "Guardar configuración"',
+    async (_c, failure, message) => {
+      api.settings.mockRejectedValueOnce(failure);
+      await render(<Contributions />);
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(message);
-    expect(screen.queryByText(failure.message)).toBeNull();
-    expect(screen.queryByRole('button', { name: SAVE })).toBeNull();
-    expect(screen.queryByLabelText('% Salud')).toBeNull();
+      expect(await screen.findByRole('alert')).toHaveTextContent(message);
+      expect(screen.queryByText(failure.message)).toBeNull();
+      expect(screen.queryByRole('button', { name: SAVE })).toBeNull();
+      expect(screen.queryByLabelText('% Salud')).toBeNull();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
 
-    expect(await screen.findByRole('button', { name: SAVE })).toBeOnTheScreen();
-    expect(api.settings).toHaveBeenCalledTimes(2);
-  });
+      expect(await screen.findByRole('button', { name: SAVE })).toBeOnTheScreen();
+      expect(api.settings).toHaveBeenCalledTimes(2);
+    },
+  );
 
   it('CA-RF45-F06 con un 401 no muestra un aviso propio', async () => {
     api.settings.mockRejectedValue(new ApiError(401, 'Sesión inválida'));
@@ -125,7 +129,7 @@ describe('Seguridad social: estados', () => {
     }
     expect(screen.getAllByPlaceholderText('0')).toHaveLength(2);
     expect(screen.getByPlaceholderText('Ej: 0,522')).toBeOnTheScreen();
-    expect(screen.getByPlaceholderText('$ 0')).toBeOnTheScreen();
+    expect(screen.getByPlaceholderText('$ 0,00')).toBeOnTheScreen();
     expect(saveButton()).toBeOnTheScreen();
   });
 
@@ -136,15 +140,15 @@ describe('Seguridad social: estados', () => {
     expect(health()).toHaveDisplayValue('4');
     expect(pension()).toHaveDisplayValue('4');
     expect(arl()).toHaveDisplayValue('0,522');
-    expect(base()).toHaveDisplayValue('$ 3.000.000');
+    expect(base()).toHaveDisplayValue('$ 3.000.000,00');
   });
 
-  it('CA-RF45-F08 los porcentajes se ven como llegan y solo el monto se redondea al peso', async () => {
+  it('CA-RF45-F08 los porcentajes se ven como llegan y el monto con sus centavos', async () => {
     withSettings({ ...SETTINGS, healthPercentage: 4.125, contributionBase: 3000000.6 });
     await show();
 
     expect(health()).toHaveDisplayValue('4,125');
-    expect(base()).toHaveDisplayValue('$ 3.000.001');
+    expect(base()).toHaveDisplayValue('$ 3.000.000,60');
   });
 
   it('CA-RF45-F08 una configuración ya guardada en ceros los muestra como valor, no como ayuda', async () => {
@@ -155,7 +159,7 @@ describe('Seguridad social: estados', () => {
     expect(health()).toHaveDisplayValue('0');
     expect(pension()).toHaveDisplayValue('0');
     expect(arl()).toHaveDisplayValue('0');
-    expect(base()).toHaveDisplayValue('$ 0');
+    expect(base()).toHaveDisplayValue('$ 0,00');
   });
 });
 
@@ -199,19 +203,19 @@ describe('Seguridad social: los campos', () => {
     expect(isOn(activeSwitch())).toBe(true);
   });
 
-  it.each([['activado', true], ['apagado', false]])(
-    'CA-RF45-F10 los campos se pueden escribir con el interruptor %s',
-    async (_state, on) => {
-      withSettings({ ...SETTINGS, active: on });
-      await show();
+  it.each([
+    ['activado', true],
+    ['apagado', false],
+  ])('CA-RF45-F10 los campos se pueden escribir con el interruptor %s', async (_state, on) => {
+    withSettings({ ...SETTINGS, active: on });
+    await show();
 
-      await write(health, '5');
-      await write(base, '4000000');
+    await write(health, '5');
+    await write(base, '4000000');
 
-      expect(health()).toHaveDisplayValue('5');
-      expect(base()).toHaveDisplayValue('$ 4.000.000');
-    },
-  );
+    expect(health()).toHaveDisplayValue('5');
+    expect(base()).toHaveDisplayValue('$ 4.000.000,00');
+  });
 
   it.each([
     ['0,522', '0,522'],
@@ -226,13 +230,16 @@ describe('Seguridad social: los campos', () => {
     expect(arl()).toHaveDisplayValue(shown);
   });
 
-  it.each([[','], ['5,']])('CA-RF45-F11 con "%s" el campo muestra lo escrito (un valor incompleto)', async (typed) => {
-    await show();
+  it.each([[','], ['5,']])(
+    'CA-RF45-F11 con "%s" el campo muestra lo escrito (un valor incompleto)',
+    async (typed) => {
+      await show();
 
-    await write(health, typed);
+      await write(health, typed);
 
-    expect(health()).toHaveDisplayValue(typed);
-  });
+      expect(health()).toHaveDisplayValue(typed);
+    },
+  );
 
   it.each([[','], ['5,'], ['5.']])(
     'CA-RF45-F11 con "%s" al guardar ve que escriba un porcentaje válido y no se llama al backend',
@@ -242,12 +249,17 @@ describe('Seguridad social: los campos', () => {
 
       await fireEvent.press(saveButton());
 
-      expect(await screen.findByText('Escribe un porcentaje válido, por ejemplo 0,522.')).toBeOnTheScreen();
+      expect(
+        await screen.findByText('Escribe un porcentaje válido, por ejemplo 0,522.'),
+      ).toBeOnTheScreen();
       expect(api.put).not.toHaveBeenCalled();
     },
   );
 
-  it.each([['5,5', 5.5], ['5.5', 5.5]])('CA-RF45-F11 con "%s" no hay aviso y se envía %s', async (typed, sent) => {
+  it.each([
+    ['5,5', 5.5],
+    ['5.5', 5.5],
+  ])('CA-RF45-F11 con "%s" no hay aviso y se envía %s', async (typed, sent) => {
     await show();
     await write(health, typed);
 
@@ -267,22 +279,20 @@ describe('Seguridad social: los campos', () => {
     }
   });
 
-  it.each([['3000000'], ['3.000.000'], ['abc3000000']])(
-    'CA-RF45-F12 escribir "%s" en la base deja "$ 3.000.000"',
+  it.each([['3000000'], ['3.000.000,00'], ['abc300000000']])(
+    'CA-RF45-F12 escribir "%s" en la base deja "$ 3.000.000,00"',
     async (typed) => {
       await show();
 
       await write(base, typed);
 
-      expect(base()).toHaveDisplayValue('$ 3.000.000');
+      expect(base()).toHaveDisplayValue('$ 3.000.000,00');
     },
   );
 
-  it('CA-RF45-F12 la base tiene tope de 12 dígitos', async () => {
+  it('CA-RF45-F12 la base tiene tope de 999.999.999.999', async () => {
     await show();
 
-    await write(base, '1234567890123456');
-
-    expect(base()).toHaveDisplayValue('$ 123.456.789.012');
+    await expectCap(base);
   });
 });

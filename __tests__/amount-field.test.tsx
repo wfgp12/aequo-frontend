@@ -1,99 +1,138 @@
 import { AmountField } from '@/components/common/amount-field';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { useState } from 'react';
+import { EMPTY_AMOUNT, eraseLast, expectCap, typeKeys } from './helpers/amount';
 
-// El campo de monto en pesos, directo (criteria/05-card-debt.md, CA-RF48-F09 y D10): cómo se ve, qué guarda al
-// escribir y cuándo muestra su ayuda «$ 0».
+// El campo de valor, directo (criteria/20-amount-cents.md, issue #165): cómo se ve y qué pasa al escribir, borrar y
+// pegar. Qué recibe el backend se comprueba en cada formulario.
 const LABEL = 'Monto en pesos';
 
-async function show(value: string, props: { placeholder?: string; label?: string } = {}) {
-  const onChange = jest.fn();
-  await render(<AmountField value={value} onChange={onChange} {...props} />);
-  return { onChange, input: () => screen.getByLabelText(props.label ?? LABEL) };
+/** El campo con un dueño que guarda lo que él le entrega, como en la app. */
+function Host(props: { placeholder?: string; label?: string; editable?: boolean }) {
+  const [value, setValue] = useState('');
+  return <AmountField value={value} onChange={setValue} {...props} />;
 }
 
-describe('AmountField', () => {
-  it('vacío muestra la ayuda «$ 0» y el texto en blanco', async () => {
-    const { input } = await show('');
+const field = () => screen.getByLabelText(LABEL);
+const show = () => render(<Host />);
 
-    expect(input()).toHaveDisplayValue('');
-    expect(screen.getByPlaceholderText('$ 0')).toBe(input());
-  });
+describe('El campo de valor con centavos', () => {
+  it('CA-RF06-175 vacío se ve «$ 0,00» y sigue contando como vacío', async () => {
+    await show();
 
-  it('un monto opcional (ayuda en blanco) vacío no muestra «$ 0»', async () => {
-    const { input } = await show('', { placeholder: '', label: 'Cupo (opcional)' });
-
-    expect(input()).toHaveDisplayValue('');
-    expect(screen.queryByPlaceholderText('$ 0')).toBeNull();
-    expect(input().props.placeholder).toBe('');
+    expect(field()).toHaveDisplayValue('');
+    expect(field().props.placeholder).toBe(EMPTY_AMOUNT);
   });
 
   it.each([
-    ['45000', '$ 45.000'],
-    ['1254700', '$ 1.254.700'],
-    ['999999999999', '$ 999.999.999.999'],
-    ['0', '$ 0'],
-  ])('el valor «%s» se ve «%s»', async (value, shown) => {
-    const { input } = await show(value);
+    ['5', '$ 0,05'],
+    ['50', '$ 0,50'],
+    ['150075', '$ 1.500,75'],
+    ['4500000', '$ 45.000,00'],
+  ])('CA-RF06-176 al teclear «%s» se ve «%s»', async (typed, shown) => {
+    await show();
 
-    expect(input()).toHaveDisplayValue(shown);
+    await typeKeys(field, typed);
+
+    expect(field()).toHaveDisplayValue(shown);
   });
 
-  it.each([
-    ['$ 45.0001', '450001'],
-    ['abc', ''],
-    ['', ''],
-    ['$ 007', '7'],
-    ['1234567890123', '123456789012'],
-  ])('al escribir «%s» sobre un campo vacío guarda «%s»', async (typed, saved) => {
-    const { onChange, input } = await show('');
+  it('CA-RF06-176 el valor cambia con cada tecla', async () => {
+    await show();
+    const seen: string[] = [];
 
-    await fireEvent.changeText(input(), typed);
+    for (const key of '150075') {
+      await typeKeys(field, key);
+      seen.push(field().props.value);
+    }
 
-    expect(onChange).toHaveBeenCalledWith(saved);
+    expect(seen).toEqual(['$ 0,01', '$ 0,15', '$ 1,50', '$ 15,00', '$ 150,07', '$ 1.500,75']);
   });
 
-  it('escribir ceros sobre un campo vacío no deja un cero (queda vacío)', async () => {
-    const { onChange, input } = await show('');
-
-    await fireEvent.changeText(input(), '0');
-    await fireEvent.changeText(input(), '000');
-
-    expect(onChange.mock.calls).toEqual([[''], ['']]);
-  });
-
-  it.each([['$ 0'], ['$ 00'], ['0'], ['$ 000']])(
-    'con un cero guardado, escribir «%s» sigue guardando «0» (no lo borra ni lo vuelve null)',
+  it.each(['1500.75', '1500,75', '1a5b0 0x7$5', '-150075'])(
+    'CA-RF06-177 al teclear «%s» solo cuentan las cifras: «$ 1.500,75»',
     async (typed) => {
-      const { onChange, input } = await show('0');
-      expect(input()).toHaveDisplayValue('$ 0');
+      await show();
 
-      await fireEvent.changeText(input(), typed);
+      await typeKeys(field, typed);
 
-      expect(onChange).toHaveBeenCalledTimes(1);
-      expect(onChange).toHaveBeenCalledWith('0');
+      expect(field()).toHaveDisplayValue('$ 1.500,75');
     },
   );
 
-  it('con un cero guardado, escribir otro dígito reemplaza el cero y vaciar el campo guarda vacío', async () => {
-    const { onChange, input } = await show('0');
+  it.each(['0', '000'])('CA-RF06-178 teclear «%s» deja el campo vacío', async (typed) => {
+    await show();
 
-    await fireEvent.changeText(input(), '$ 05');
-    await fireEvent.changeText(input(), '');
+    await typeKeys(field, typed);
 
-    expect(onChange.mock.calls).toEqual([['5'], ['']]);
+    expect(field()).toHaveDisplayValue('');
+    expect(field().props.placeholder).toBe(EMPTY_AMOUNT);
+    await typeKeys(field, '7');
+    expect(field()).toHaveDisplayValue('$ 0,07');
   });
 
-  it('con un monto distinto de cero, escribir ceros al final los agrega', async () => {
-    const { onChange, input } = await show('5');
+  it('CA-RF06-179 borrar va de derecha a izquierda hasta vaciar', async () => {
+    await show();
+    await typeKeys(field, '150075');
+    const seen: string[] = [];
 
-    await fireEvent.changeText(input(), '$ 50');
+    for (let i = 0; i < 6; i++) {
+      await eraseLast(field);
+      seen.push(field().props.value);
+    }
 
-    expect(onChange).toHaveBeenCalledWith('50');
+    expect(seen).toEqual(['$ 150,07', '$ 15,00', '$ 1,50', '$ 0,15', '$ 0,01', '']);
+    expect(field().props.placeholder).toBe(EMPTY_AMOUNT);
+  });
+
+  it('CA-RF06-179 seleccionar todo y escribir «300» deja «$ 3,00»', async () => {
+    await show();
+    await typeKeys(field, '150075');
+
+    await fireEvent.changeText(field(), '3');
+    await typeKeys(field, '00');
+
+    expect(field()).toHaveDisplayValue('$ 3,00');
+  });
+
+  it.each([
+    ['1500.75', '$ 1.500,75'],
+    ['$ 1.500,75', '$ 1.500,75'],
+    ['45000', '$ 450,00'],
+  ])('CA-RF06-180 pegar «%s» deja «%s»', async (pasted, shown) => {
+    await show();
+
+    await fireEvent.changeText(field(), pasted);
+
+    expect(field()).toHaveDisplayValue(shown);
+  });
+
+  it('CA-RF06-181 llega hasta «$ 999.999.999.999,00» y la cifra que pasa del tope no entra', async () => {
+    await show();
+
+    await expectCap(field);
+  });
+
+  it('CA-RF06-194 se anuncia con su nombre y lo que se ve, con teclado numérico sin punto ni coma', async () => {
+    await show();
+    await typeKeys(field, '150075');
+
+    expect(screen.getByLabelText(LABEL)).toHaveDisplayValue('$ 1.500,75');
+    expect(field().props.keyboardType).toBe('number-pad');
+    expect(field().props.inputMode).toBe('numeric');
+  });
+
+  it('CA-RF06-184 un valor opcional (ayuda en blanco) vacío no muestra «$ 0,00»', async () => {
+    await render(<Host placeholder="" label="Cupo (opcional)" />);
+    const limit = screen.getByLabelText('Cupo (opcional)');
+
+    expect(limit).toHaveDisplayValue('');
+    expect(limit.props.placeholder).toBe('');
   });
 
   it('deshabilitado no se puede editar', async () => {
-    await render(<AmountField value="5" onChange={jest.fn()} editable={false} />);
+    await render(<Host editable={false} />);
 
-    expect(screen.getByLabelText(LABEL).props.editable).toBe(false);
+    expect(field().props.editable).toBe(false);
   });
 });

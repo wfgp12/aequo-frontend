@@ -118,7 +118,7 @@ async function openTheCashAdvance() {
 
 async function toTheSummary() {
   await openTheCashAdvance();
-  await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '500000');
+  await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '50000000');
   await fireEvent.press(screen.getByText('Siguiente'));
   await fireEvent.press(
     await screen.findByRole('button', { name: 'Visa Bancolombia, Tasa 29,21 % E.A.' }),
@@ -156,7 +156,7 @@ describe('Avance en efectivo (integración)', () => {
   it('CA-RF28-F03 "Cerrar" vuelve a "Mis tarjetas" sin enviar nada', async () => {
     backend();
     await openTheCashAdvance();
-    await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '500000');
+    await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '50000000');
 
     await fireEvent.press(screen.getByLabelText('Cerrar'));
 

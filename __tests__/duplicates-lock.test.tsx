@@ -286,7 +286,7 @@ const OTHER_SHEETS: Sheet[] = [
     screen: screenOf(() => require('@/app/cards/[id]/charges')),
     open: async () => {
       await openEditCharge();
-      await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '49900');
+      await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '4990000');
     },
     mock: () => asMock(updateFixedCharge),
     send: () => button('Guardar cargo fijo'),
@@ -348,7 +348,7 @@ const OTHER_SHEETS: Sheet[] = [
     screen: savingsScreen,
     open: async () => {
       await press('Anotar el ahorro de agosto 2026');
-      await fireEvent.changeText(theSheet().getByLabelText('Monto en pesos'), '320000');
+      await fireEvent.changeText(theSheet().getByLabelText('Monto en pesos'), '32000000');
     },
     mock: () => asMock(saveActualSavings),
     send: () => budget.sheetButton('Guardar ahorro'),
@@ -360,7 +360,7 @@ const OTHER_SHEETS: Sheet[] = [
     screen: savingsScreen,
     open: async () => {
       await screen.findByRole('button', { name: 'Guardar meta' });
-      await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '1500000');
+      await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '150000000');
     },
     mock: () => asMock(createGoal),
     send: () => button('Guardar meta'),
@@ -410,7 +410,7 @@ const OTHER_SHEETS: Sheet[] = [
     screen: transactionsScreen,
     open: async () => {
       await openEditTransaction();
-      await fireEvent.changeText(screen.getByLabelText(/^(Valor|Monto en pesos)$/), '50000');
+      await fireEvent.changeText(screen.getByLabelText(/^(Valor|Monto en pesos)$/), '5000000');
     },
     mock: () => asMock(updateTransaction),
     send: () => screen.getByRole('button', { name: 'Guardar cambios' }),
@@ -766,7 +766,7 @@ describe('En escritorio, lo de atrás no reemplaza el panel', () => {
         await write('Ej: Arriendo', 'Internet');
         await fireEvent.press(screen.getByText('Elegir categoría'));
         await press('Servicios');
-        await write('$ 0', '80000');
+        await write('$ 0,00', '8000000');
       },
       mock: () => asMock(budget.api.create),
       send: () => button('Guardar'),
@@ -786,7 +786,7 @@ describe('En escritorio, lo de atrás no reemplaza el panel', () => {
         await press('Salario');
         await fireEvent.press(screen.getByText('Elegir método'));
         await press('Transferencia');
-        await write('$ 0', '3500000');
+        await write('$ 0,00', '350000000');
         await write('Ej: 30', '15');
       },
       mock: () => asMock(recurring.api.create),
@@ -840,11 +840,11 @@ describe('En escritorio, lo de atrás no reemplaza el panel', () => {
       open: async () => {
         await fireEvent.press(await screen.findByText('Almuerzo'));
         await screen.findByRole('button', { name: 'Guardar cambios' });
-        await fireEvent.changeText(screen.getByLabelText(/^(Valor|Monto en pesos)$/), '50000');
+        await fireEvent.changeText(screen.getByLabelText(/^(Valor|Monto en pesos)$/), '5000000');
       },
       mock: () => asMock(updateTransaction),
       send: () => button('Guardar cambios'),
-      field: '$ 50.000',
+      field: '$ 50.000,00',
       others: [],
       other: /Taxi/,
     },

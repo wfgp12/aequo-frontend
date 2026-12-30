@@ -6,6 +6,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Dimensions } from 'react-native';
 import { AMEX_T, FOOD, installmentOf, purchaseOf, VISA_T, wait } from './card-purchase';
 import { textsInOrder } from './cards';
+import { keys } from './amount';
 
 // Ayudas de las pruebas del registro de movimientos en escritorio (criteria/02-registro-escritorio.md). No son
 // pruebas: Jest solo corre los archivos *.test.ts(x). El archivo de prueba que las usa simula `expo-router` y
@@ -68,7 +69,7 @@ export const hasChip = (name: string | RegExp) => screen.queryByRole('button', {
 export const save = () => screen.getByRole('button', { name: 'Guardar' });
 export const amountField = () => screen.getByLabelText('Monto en pesos');
 export const noteField = () => screen.getByLabelText('Nota');
-export const writeAmount = (digits: string) => fireEvent.changeText(amountField(), digits);
+export const writeAmount = (pesos: string) => fireEvent.changeText(amountField(), keys(pesos));
 
 /** Los textos de la pantalla en una línea: sirve para comparar posiciones. */
 export const flat = () => textsInOrder().join(' | ');

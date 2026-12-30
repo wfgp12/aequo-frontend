@@ -55,7 +55,7 @@ const texts = (...list: string[]) => {
 
 async function toCards() {
   await render(<CashAdvance />);
-  await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '500000');
+  await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '50000000');
   await next();
   await screen.findByText('Amex');
 }

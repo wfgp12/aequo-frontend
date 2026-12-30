@@ -97,7 +97,7 @@ describe('Hoja de edición en inglés', () => {
       expect(sheet.getByText(label)).toBeOnTheScreen();
     }
     expect(sheet.getByText('Description (optional)')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Amount in pesos').props.value).toBe('$ 45.000');
+    expect(screen.getByLabelText('Amount in pesos').props.value).toBe('$ 45.000,00');
     expect(screen.getByPlaceholderText('Add a note')).toBeOnTheScreen();
     expect(sheet.getByRole('button', { name: 'Save changes' })).toBeOnTheScreen();
     expect(sheet.getByRole('button', { name: 'Delete transaction' })).toBeOnTheScreen();

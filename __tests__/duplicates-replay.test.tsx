@@ -280,7 +280,7 @@ describe('En escritorio, en el panel', () => {
         fill: async () => {
           await write('Ej: Arriendo', 'Internet');
           await choose('Elegir categoría', 'Servicios');
-          await write('$ 0', '80000');
+          await write('$ 0,00', '8000000');
         },
         saveButton: button('Guardar'),
       },
@@ -309,7 +309,7 @@ describe('En escritorio, en el panel', () => {
           await write('Ej: Salario', 'Salario');
           await choose('Elegir categoría', 'Salario');
           await choose('Elegir método', 'Transferencia');
-          await write('$ 0', '3500000');
+          await write('$ 0,00', '350000000');
           await write('Ej: 30', '15');
         },
         saveButton: button('Guardar ingreso recurrente'),

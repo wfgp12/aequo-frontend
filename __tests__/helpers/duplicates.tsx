@@ -189,7 +189,7 @@ export const loanForm: Form = {
   screen: screenOf(() => require('@/app/new-loan')),
   open: atStep,
   fill: async () => {
-    await fireEvent.changeText(loans.fieldValue(), '500000');
+    await fireEvent.changeText(loans.fieldValue(), '50000000');
     await loans.advance();
     await screen.findByText('¿Quién te prestó?');
     await loans.newLender('Juan');
@@ -399,7 +399,7 @@ export function chargeOf(cardId: string, name: string): Form {
     },
     fill: async () => {
       await fireEvent.changeText(screen.getByLabelText('Descripción'), 'Netflix');
-      await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '45000');
+      await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '4500000');
     },
     change: () => fireEvent.changeText(screen.getByLabelText('Descripción'), 'Disney'),
     saveButton: () => button('Guardar cargo fijo'),

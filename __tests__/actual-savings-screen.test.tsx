@@ -22,6 +22,7 @@ import {
   routeNotFound,
 } from './helpers/errors';
 import { button, theSheet, pending, NETWORK, textsInOrder, VIEW_ALL } from './helpers/cards';
+import { keys } from './helpers/amount';
 
 // Anotar el ahorro real y ver el acumulado en "Meta de ahorro" (criteria/04-ahorro-real.md, CA-RF23-F01 a F31).
 // El backend se simula en el borde del adaptador (lib/api/savings) con metas en memoria que se comportan como el
@@ -209,7 +210,7 @@ function inOrder(text: string, fragments: string[]) {
 // Dentro de la hoja o del diálogo que está encima (el formulario de la meta también tiene "Monto en pesos")
 const field = () => theSheet().getByLabelText('Monto en pesos');
 const inTheSheet = (name: string) => theSheet().getByRole('button', { name: name });
-const write = (text: string) => fireEvent.changeText(field(), text);
+const write = (text: string) => fireEvent.changeText(field(), keys(text));
 const tapSave = () => fireEvent.press(inTheSheet(TEXT.save));
 const alertAbove = (text: string) =>
   waitFor(() => expect(theSheet().getByRole('alert')).toHaveTextContent(text));
@@ -446,7 +447,7 @@ describe('Ahorro anotado: la hoja del mes', () => {
     expect(theSheet().getByText(TEXT.question)).toBeOnTheScreen();
     expect(theSheet().getByText(TEXT.help)).toBeOnTheScreen();
     expect(field()).toHaveDisplayValue('');
-    expect(field().props.placeholder).toBe('$ 0');
+    expect(field().props.placeholder).toBe('$ 0,00');
     expect(inTheSheet(TEXT.save)).toBeOnTheScreen();
     expect(inTheSheet('Volver')).toBeOnTheScreen();
     expect(hasButton(TEXT.deleteItem)).toBe(false);
@@ -456,8 +457,8 @@ describe('Ahorro anotado: la hoja del mes', () => {
   });
 
   it.each([
-    [CHANGE_SEPTEMBER, 'septiembre 2026', '$ 150.000'],
-    [CHANGE_JUNE, 'junio 2026', '$ 250.000'],
+    [CHANGE_SEPTEMBER, 'septiembre 2026', '$ 150.000,00'],
+    [CHANGE_JUNE, 'junio 2026', '$ 250.000,00'],
   ])(
     'CA-RF23-F12 el mes actual y los anteriores se abren igual: "%s"',
     async (name, month, value) => {
@@ -472,7 +473,7 @@ describe('Ahorro anotado: la hoja del mes', () => {
   it('CA-RF23-F13 con ahorro anotado el campo lo trae y se ve "Borrar lo anotado"', async () => {
     await showSheet(CHANGE_JUNE);
 
-    expect(field()).toHaveDisplayValue('$ 250.000');
+    expect(field()).toHaveDisplayValue('$ 250.000,00');
     expect(inTheSheet(TEXT.deleteItem)).toBeOnTheScreen();
   });
 
@@ -484,12 +485,12 @@ describe('Ahorro anotado: la hoja del mes', () => {
     expect(inTheSheet(TEXT.deleteItem)).toBeOnTheScreen();
   });
 
-  it('CA-RF23-F14 el campo solo deja pesos enteros, con puntos de miles', async () => {
+  it('CA-RF23-F14 el campo no deja signos ni letras, con puntos de miles', async () => {
     await showSheet();
 
-    await write('-abc1250000');
+    await write('-abc125000000');
 
-    expect(field()).toHaveDisplayValue('$ 1.250.000');
+    expect(field()).toHaveDisplayValue('$ 1.250.000,00');
   });
 
   it.each([
@@ -514,7 +515,7 @@ describe('Ahorro anotado: la hoja del mes', () => {
 
   it.each([
     [RECORD_AUGUST, 'agosto 2026', ''],
-    [CHANGE_JUNE, 'junio 2026', '$ 250.000'],
+    [CHANGE_JUNE, 'junio 2026', '$ 250.000,00'],
   ])(
     'CA-RF23-F16 "Volver" no guarda y al volver a abrir (%s) el campo trae lo guardado',
     async (name, month, saved) => {
@@ -669,7 +670,7 @@ describe('Ahorro anotado: guardar', () => {
 
       await alertAbove(notice);
       expect(sheetOpen('agosto 2026')).toBe(true);
-      expect(field()).toHaveDisplayValue('$ 320.000');
+      expect(field()).toHaveDisplayValue('$ 320.000,00');
       expect(hasText(error.message)).toBe(false);
 
       await tapSave();
@@ -743,7 +744,7 @@ describe('Ahorro anotado: borrar lo anotado', () => {
 
     await waitFor(() => expect(dialogOpen()).toBe(false));
     expect(sheetOpen('junio 2026')).toBe(true);
-    expect(field()).toHaveDisplayValue('$ 250.000');
+    expect(field()).toHaveDisplayValue('$ 250.000,00');
     expect(save).not.toHaveBeenCalled();
     expect(deleteMock).not.toHaveBeenCalled();
   });
@@ -850,7 +851,7 @@ describe('Ahorro anotado: relación con la meta del mes', () => {
     await show();
     await screen.findByText(TEXT.total);
     expect(hasText('septiembre 2026')).toBe(false);
-    await fireEvent.changeText(amountOfTheGoal(), '1500000');
+    await fireEvent.changeText(amountOfTheGoal(), '150000000');
 
     await saveGoal();
 
@@ -884,7 +885,7 @@ describe('Ahorro anotado: relación con la meta del mes', () => {
         createMock.mockRejectedValueOnce(
           cause === 'un 500' ? new ApiError(500, 'x') : new NetworkError(),
         );
-        await fireEvent.changeText(amountOfTheGoal(), '1500000');
+        await fireEvent.changeText(amountOfTheGoal(), '150000000');
       }
 
       await saveGoal();

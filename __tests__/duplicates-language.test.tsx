@@ -108,7 +108,7 @@ it('CA-RF06-164 un abono: el aviso manda a Transactions y el enlace dice «View 
   await screenOf(() => require('@/app/loans/[id]'));
   await screen.findByText('PAYMENT HISTORY');
   await press('Add payment');
-  await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '100000');
+  await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '10000000');
 
   await fail(createDebtPayment, () => screen.getByRole('button', { name: 'Save payment' }));
 
@@ -133,7 +133,7 @@ it('CA-RF06-164 un cargo fijo: manda a revisar los cargos fijos', async () => {
   await screenOf(() => require('@/app/cards/[id]/charges'));
   await press('+ Add fixed charge');
   await fireEvent.changeText(screen.getByLabelText('Description'), 'Netflix');
-  await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '45000');
+  await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '4500000');
 
   await fail(createFixedCharge, () => screen.getByRole('button', { name: 'Save fixed charge' }));
 
@@ -178,7 +178,7 @@ it('CA-RF06-172 un abono repetido: en inglés, con «View Transactions»', async
   await screenOf(() => require('@/app/loans/[id]'), signedIn());
   await screen.findByText('PAYMENT HISTORY');
   await press('Add payment');
-  await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '100000');
+  await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '10000000');
 
   await replay(loans.paymentRegistered(), () =>
     screen.getByRole('button', { name: 'Save payment' }),
@@ -208,7 +208,7 @@ it('CA-RF06-172 una compra con tarjeta repetida: en inglés, con «View card»',
   setRouteParams({ type: 'EXPENSE' });
   await openRegister();
   await screen.findByRole('button', { name: 'Food' });
-  await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '45000');
+  await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '4500000');
   await press('Food');
   await press('Credit card');
   await press(/^Visa Bancolombia/);

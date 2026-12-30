@@ -43,7 +43,7 @@ beforeEach(() => serve());
 describe('Mejoras del registro en inglés', () => {
   it('CA-RF06-39 el diálogo para cancelar está en inglés', async () => {
     await open(MOBILE);
-    await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '45000');
+    await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '4500000');
 
     await press('Close');
 
@@ -55,7 +55,7 @@ describe('Mejoras del registro en inglés', () => {
 
   it('CA-RF06-58 la confirmación ofrece "Add another"', async () => {
     await open(DESKTOP);
-    await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '45000');
+    await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '4500000');
     await press('Food');
     await press('Debit card');
 
