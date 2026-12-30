@@ -27,7 +27,7 @@ export function BalanceTrendPanel({ month }: Props) {
   const crossesYear = from.slice(0, 4) !== to.slice(0, 4);
 
   return (
-    <View className="gap-3 rounded-xl border border-border bg-card p-4">
+    <View className="min-h-80 gap-3 rounded-xl border border-border bg-card p-4">
       <Text variant="large">{t('balanceTrend')}</Text>
       <Text variant="muted">{t('lastSixMonths')(fullName(to, false))}</Text>
       {loading ? (

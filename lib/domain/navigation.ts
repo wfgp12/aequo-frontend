@@ -66,3 +66,34 @@ export const selectedTab = (pathname: string) =>
 /** La pantalla es una entrada de la barra visible: ya hay un enlace a ella, así que no lleva «Volver» (D2). */
 export const isInVisibleBar = (pathname: string, desktop: boolean) =>
   (desktop ? SECTIONS : TABS).some((entry) => entry.path === pathname);
+
+const PAGE_TITLES: Record<string, string> = {
+  '/': t('navHome'),
+  '/login': t('signInPage'),
+  '/transactions': t('transactions'),
+  '/reports': t('reports'),
+  '/categories': t('myCategories'),
+  '/savings-goal': t('savingsGoal'),
+  '/cards': t('myCards'),
+  '/loans': t('myLoans'),
+  '/new-loan': t('newLoanPage'),
+  '/cash-advance': t('cashAdvance'),
+  '/budget': t('budget'),
+  '/budget-limits': t('categoryLimits'),
+  '/recurring-incomes': t('recurringIncomes'),
+  '/contributions': t('socialSecurity'),
+  '/profile': t('profile'),
+};
+
+/**
+ * El título de la pantalla para la pestaña del navegador. Los detalles llevan el de su sección, sin datos del
+ * usuario (D1). El registro de un movimiento no devuelve ninguno: lo pone su pantalla, que sabe si es ingreso.
+ */
+export function pageTitle(pathname: string) {
+  if (pathname === '/new-transaction') return undefined;
+  if (pathname.startsWith('/cards/')) {
+    return t(pathname.endsWith('/charges') ? 'fixedCharges' : 'myCards');
+  }
+  if (pathname.startsWith('/loans/')) return t('loan');
+  return PAGE_TITLES[pathname] ?? t('notFoundTitle');
+}

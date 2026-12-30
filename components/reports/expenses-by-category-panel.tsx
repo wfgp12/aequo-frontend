@@ -72,7 +72,7 @@ export function ExpensesByCategoryPanel({ onSelectCategory, ...period }: Props) 
   const hasExpenses = report !== null && report.total !== 0 && report.categories.length > 0;
 
   return (
-    <View className="gap-3 rounded-xl border border-border bg-card p-4">
+    <View className="min-h-96 gap-3 rounded-xl border border-border bg-card p-4">
       <Text variant="large">{t('expensesByCategory')}</Text>
       {hasExpenses && onSelectCategory ? <Text variant="muted">{t('tapCategory')}</Text> : null}
       {loading ? (

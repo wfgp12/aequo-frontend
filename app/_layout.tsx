@@ -3,11 +3,14 @@ import '@/global.css';
 import { useRecurringGeneration } from '@/lib/hooks/use-recurring-generation';
 import { SharedMonthProvider } from '@/lib/hooks/use-shared-month';
 import { AppShell } from '@/components/navigation/app-shell';
+import { Text } from '@/components/ui/text';
+import { pageTitle } from '@/lib/domain/navigation';
+import { useTabTitle } from '@/lib/hooks/use-tab-title';
 import { LANGUAGE } from '@/lib/utils/language';
 import { NAV_THEME } from '@/lib/utils/theme';
 import { SessionProvider, useSession } from '@/lib/session/session';
 import { PortalHost } from '@rn-primitives/portal';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import { ThemeProvider } from 'expo-router/react-navigation';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'nativewind';
@@ -23,10 +26,15 @@ function Navigation() {
   // Los ingresos recurrentes los agrega la app: el servidor no tiene tareas programadas (RF-44)
   useRecurringGeneration(status === 'active');
 
-  // Mientras se lee la sesión guardada, un indicador de carga evita mostrar el login por un instante (RNF-02)
+  const pathname = usePathname();
+  useTabTitle(status === 'loading' ? '' : pageTitle(pathname));
+
+  // Mientras se lee la sesión guardada se evita mostrar el login por un instante. La marca va en el HTML
+  // exportado, así se pinta antes de que termine de bajar el JavaScript (RNF-02)
   if (status === 'loading') {
     return (
-      <View className="flex-1 items-center justify-center bg-background">
+      <View role="main" className="flex-1 items-center justify-center gap-4 bg-background">
+        <Text variant="h1">Aequo</Text>
         <ActivityIndicator />
       </View>
     );

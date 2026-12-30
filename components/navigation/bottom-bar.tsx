@@ -72,12 +72,13 @@ export function BottomBar() {
 
   return (
     <View
-      accessibilityRole="tablist"
       className="flex-row items-center border-t border-border bg-background px-2"
       style={{ paddingBottom: bottom }}
     >
-      {tab(home)}
-      {tab(activity)}
+      <View accessibilityRole="tablist" className="flex-[2] flex-row">
+        {tab(home)}
+        {tab(activity)}
+      </View>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('registerTransaction')}
@@ -86,13 +87,15 @@ export function BottomBar() {
       >
         <Icon name="plus" size={28} tone="inverse" />
       </Pressable>
-      {tab(reports)}
-      <Tab
-        label={t('navMore')}
-        icon="more"
-        selected={selected === 'more'}
-        onPress={() => setSheet('more')}
-      />
+      <View accessibilityRole="tablist" className="flex-[2] flex-row">
+        {tab(reports)}
+        <Tab
+          label={t('navMore')}
+          icon="more"
+          selected={selected === 'more'}
+          onPress={() => setSheet('more')}
+        />
+      </View>
 
       {sheet === 'plus' ? <PlusSheet onRegister={register} onClose={close} /> : null}
       {sheet === 'more' ? <MoreSheet onClose={close} /> : null}

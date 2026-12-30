@@ -10,7 +10,7 @@ export function DebtTotalPanel() {
   const debt = useDebtSummary();
 
   return (
-    <View className="gap-3 rounded-xl border border-border bg-card p-4">
+    <View className="min-h-48 gap-3 rounded-xl border border-border bg-card p-4">
       <View>
         <Text variant="large" accessibilityRole="header">
           {t('totalDebt')}

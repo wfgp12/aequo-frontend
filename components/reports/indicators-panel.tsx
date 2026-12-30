@@ -88,7 +88,7 @@ function IndicatorsCard({ source, range }: { source: Source; range: boolean }) {
   const words = wording(range);
 
   return (
-    <View className="gap-3 rounded-xl border border-border bg-card p-4">
+    <View className="min-h-96 gap-3 rounded-xl border border-border bg-card p-4">
       <Text variant="large" accessibilityRole="header">
         {words.title}
       </Text>
