@@ -162,3 +162,12 @@ Convenciones:
 
 - **Dado** las flechas «Volver», de mes y del calendario, los botones ✕, las filas que llevan «›» (tarjetas y préstamos, campos de formulario, «¿Cómo lo pagaste?», perfil en «Más»), la marca de fila elegida, los desplegables y los filtros de fecha
 - **Entonces** cada uno muestra un ícono de `components/ui/icon.tsx`, oculto al lector de pantalla, y no los caracteres `‹ › ✕ ˄ ˅ ▴ ▾ ✓ 📅`. Los nombres accesibles no cambian.
+
+### CA-RNF06-22 — El ícono decorativo queda oculto al lector de pantalla también en la web
+
+> Agregado por el issue #167 (modo ligero).
+
+- **Dado** cualquier ícono de `components/ui/icon.tsx`
+- **Cuando** se muestra en la web
+- **Entonces** el navegador lo recibe con `aria-hidden="true"` y la consola no avisa que una propiedad no se reconoce en un elemento del DOM
+- **Y** en iPhone y Android sigue oculto como antes (`accessibilityElementsHidden` e `importantForAccessibility="no-hide-descendants"`)
