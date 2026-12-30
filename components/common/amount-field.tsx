@@ -3,6 +3,7 @@ import { t } from '@/lib/domain/texts';
 import { formatCents, digitsOnly } from '@/lib/utils/money';
 import { cn } from '@/lib/utils/utils';
 import { useState } from 'react';
+import type { TextInputProps } from 'react-native';
 
 // Tope del backend: 999.999.999.999 pesos, contado en centavos
 const MAX_CENTS = 999_999_999_999_00;
@@ -12,6 +13,7 @@ type Props = {
   value: string;
   onChange: (value: string) => void;
   className?: string;
+  style?: TextInputProps['style'];
   autoFocus?: boolean;
   editable?: boolean;
   /** Lo que anuncia el lector de pantalla; por defecto, el monto en pesos. */
@@ -28,6 +30,7 @@ export function AmountField({
   value,
   onChange,
   className,
+  style,
   autoFocus,
   editable = true,
   label = t('amountInPesos'),
@@ -62,6 +65,7 @@ export function AmountField({
       editable={editable}
       accessibilityLabel={label}
       className={cn('text-foreground outline-none', className)}
+      style={style}
     />
   );
 }

@@ -2,6 +2,7 @@ import { t } from '@/lib/domain/texts';
 import { AmountField } from '@/components/common/amount-field';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
+import { formatCents } from '@/lib/utils/money';
 import { Keyboard, Pressable, View } from 'react-native';
 
 type Props = {
@@ -16,6 +17,9 @@ type Props = {
 
 /** Paso 1: "¿Cuánto gastaste?" con el monto grande y el teclado numérico del sistema. */
 export function AmountStep({ type, value, onChange, onNext, question }: Props) {
+  // A 36 px caben 15 caracteres en una pantalla de 320 px; con más, la letra baja en proporción (mínimo 27, con 20)
+  const length = `$ ${formatCents(Number(value))}`.length;
+  const fontSize = Math.min(36, Math.floor((36 * 15) / length));
   return (
     <View className="flex-1">
       {/* El teclado numérico de iOS no tiene tecla para cerrarlo: tocar fuera del monto lo cierra */}
@@ -32,7 +36,8 @@ export function AmountStep({ type, value, onChange, onNext, question }: Props) {
           onChange={onChange}
           autoFocus
           // Tamaño sin altura de línea: con ella iOS descuadra el siguiente campo
-          className="mt-4 w-full text-center text-[36px] font-bold"
+          className="mt-4 w-full text-center font-bold"
+          style={{ fontSize }}
         />
         <Text variant="muted" className="mt-2 text-xs">
           {t('colombianPesos')}
