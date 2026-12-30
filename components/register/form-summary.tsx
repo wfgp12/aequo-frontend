@@ -5,7 +5,7 @@ import { categoryName } from '@/lib/domain/categories';
 import { t } from '@/lib/domain/texts';
 import { PAYMENT_METHOD_LABEL } from '@/lib/domain/transactions';
 import { shortDate } from '@/lib/utils/dates';
-import { formatPesos } from '@/lib/utils/money';
+import { exactPesos } from '@/lib/utils/money';
 import type { Category } from '@/lib/api/categories';
 import type { PaymentMethodOption } from '@/lib/domain/payment-methods';
 import { View } from 'react-native';
@@ -32,7 +32,7 @@ export function FormSummary({ value, category, method, date, choice }: Props) {
         rows={[
           {
             label: t('amount'),
-            value: value === '' ? NOTHING_YET : `$ ${formatPesos(Number(value))}`,
+            value: value === '' ? NOTHING_YET : exactPesos(Number(value)),
           },
           { label: t('category'), value: category ? categoryName(category) : NOTHING_YET },
           { label: t('method'), value: method ? PAYMENT_METHOD_LABEL[method] : NOTHING_YET },

@@ -44,7 +44,7 @@ export function useContributionForm({ settings, onSaved, onSavingChange }: Optio
 
   async function save() {
     if (inFlight.current) return;
-    const parsed = parseSettings(fields, saved);
+    const parsed = parseSettings(fields);
     if ('error' in parsed) return setNotice({ text: parsed.error, isError: true });
     if (isUnchanged(parsed.data, saved)) {
       return setNotice({ text: t('noChangesToSave'), isError: false });

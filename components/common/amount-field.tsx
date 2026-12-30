@@ -1,16 +1,16 @@
 import { Input } from '@/components/ui/input';
 import { t } from '@/lib/domain/texts';
-import { formatPesos, digitsOnly } from '@/lib/utils/money';
+import { formatCents, digitsOnly } from '@/lib/utils/money';
 import { cn } from '@/lib/utils/utils';
 import { useState } from 'react';
 
-// Tope del backend: 999.999.999.999 pesos (12 dígitos)
-const MAX_DIGITS = 12;
+// Tope del backend: 999.999.999.999 pesos, contado en centavos
+const MAX_CENTS = 999_999_999_999_00;
 
 type Props = {
-  /** Monto en pesos, solo dígitos. */
+  /** Monto en pesos ("45000", "1500.75"); vacío si no hay nada escrito. */
   value: string;
-  onChange: (digits: string) => void;
+  onChange: (value: string) => void;
   className?: string;
   autoFocus?: boolean;
   editable?: boolean;
@@ -21,8 +21,8 @@ type Props = {
 };
 
 /**
- * Campo de monto en pesos: muestra "$ 45.000" y guarda solo los dígitos (sin ceros a la izquierda, con tope). Un
- * valor que llega como "0" (un cero guardado) se muestra como "$ 0"; vacío muestra la ayuda.
+ * Campo de monto en pesos: muestra "$ 45.000,00" y cada cifra entra por la derecha como centavo; el punto y la coma
+ * no cuentan. Un valor que llega como "0" (un cero guardado) se muestra como "$ 0,00"; vacío muestra la ayuda.
  */
 export function AmountField({
   value,
@@ -31,27 +31,30 @@ export function AmountField({
   autoFocus,
   editable = true,
   label = t('amountInPesos'),
-  placeholder = '$ 0',
+  placeholder = '$ 0,00',
 }: Props) {
-  // El valor sobre el que se tecleó una coma: se ve mientras siga siendo ese, para que lo que sigue no entre
-  const [commaAfter, setCommaAfter] = useState<string | null>(null);
-  const comma = commaAfter === value ? ',' : '';
+  const [caret, setCaret] = useState<{ start: number; end?: number }>();
+  const shown = value === '' ? '' : `$ ${formatCents(Number(value))}`;
+  // El cursor vuelve siempre al final para que las cifras entren por la derecha; seleccionar un tramo sí se puede
+  const selection =
+    caret && caret.start !== caret.end ? undefined : { start: shown.length, end: shown.length };
 
   const type = (text: string) => {
-    // No hay centavos: lo que va tras la coma se descarta en lugar de pegarse al monto
-    const digits = digitsOnly(text.split(',')[0]);
-    // Teclear otro cero sobre un cero guardado no lo borra
-    const keepsZero = value === '0' && /^0+$/.test(digits);
-    const next = keepsZero ? '0' : digits.replace(/^0+/, '').slice(0, MAX_DIGITS);
-    setCommaAfter(text.includes(',') ? next : null);
-    onChange(next);
+    const digits = digitsOnly(text);
+    const cents = Number(digits);
+    // La cifra que haría pasar del tope no entra
+    if (cents > MAX_CENTS) return;
+    // Teclear ceros sobre un cero guardado no lo borra; borrar uno ("$ 0,0") sí lo vacía
+    const zero = value === '0' && digits.length >= 3 ? '0' : '';
+    onChange(cents > 0 ? String(cents / 100) : zero);
   };
 
   return (
     <Input
-      value={value === '' && !comma ? '' : `$ ${formatPesos(Number(value))}${comma}`}
+      value={shown}
       onChangeText={type}
-      onBlur={() => setCommaAfter(null)}
+      selection={selection}
+      onSelectionChange={(e) => setCaret(e.nativeEvent.selection)}
       placeholder={placeholder}
       keyboardType="number-pad"
       inputMode="numeric"

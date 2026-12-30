@@ -79,17 +79,10 @@ export const undoErrorMessage = (e: unknown) => changeErrorMessage(e, t('undoPay
 export const isObligationSettled = (e: unknown) =>
   hasCode(e, 'OBLIGATION_ALREADY_PAID') || hasCode(e, 'OBLIGATION_NOT_FOUND');
 
-// --- Lo que se escribe: valores con decimales que el usuario no toca se envían tal como llegaron (D15) ---
+// --- Lo que se escribe: el campo lleva el valor exacto, así lo que no se toca se envía tal como llegó (D15) ---
 
-/** El valor como lo muestra un campo de pesos: entero y solo dígitos. */
-export const amountText = (amount: number) => String(Math.round(amount));
-
-/** Lo que se envía: si el campo no se tocó, el valor exacto que llegó (sin redondear); si no, lo escrito. */
-export const sentAmount = (text: string, original: number | null) =>
-  original !== null && text === amountText(original) ? original : Number(text);
-
-export function parseLimit(text: string, original: number | null): ParseResult<{ amount: number }> {
-  const amount = sentAmount(text, original);
+export function parseLimit(text: string): ParseResult<{ amount: number }> {
+  const amount = Number(text);
   return amount > 0 ? { data: { amount } } : { error: t('valueRequired') };
 }
 
@@ -102,15 +95,11 @@ export function categoryFieldText(category: Category | null, categoryId: string)
 export type ObligationForm = { description: string; categoryId: string; value: string };
 
 /** Lo escrito en la hoja del gasto fijo, con el primer aviso que corresponde si todavía falta algo. */
-export function parseObligation(
-  form: ObligationForm,
-  period: string,
-  original: FixedObligation | null,
-): ParseResult<ObligationData> {
+export function parseObligation(form: ObligationForm, period: string): ParseResult<ObligationData> {
   const description = form.description.trim();
   if (description === '') return { error: t('expenseNameRequired') };
   if (form.categoryId === '') return { error: t('categoryRequired') };
-  const budgetedAmount = sentAmount(form.value, original?.budgetedAmount ?? null);
+  const budgetedAmount = Number(form.value);
   if (!(budgetedAmount > 0)) return { error: t('valueRequired') };
   return { data: { categoryId: form.categoryId, period, description, budgetedAmount } };
 }
@@ -118,8 +107,8 @@ export function parseObligation(
 export type PayNowForm = { value: string; method: PaymentMethod | null; date: string };
 
 /** El pago nuevo: valor, medio y fecha, en ese orden de aviso. */
-export function parsePayNow(form: PayNowForm, estimated: number): ParseResult<ObligationPayment> {
-  const amount = sentAmount(form.value, estimated);
+export function parsePayNow(form: PayNowForm): ParseResult<ObligationPayment> {
+  const amount = Number(form.value);
   if (!(amount > 0)) return { error: t('valueRequired') };
   if (form.method === null) return { error: t('paymentMethodRequired') };
   if (form.date === '') return { error: t('dateRequired') };

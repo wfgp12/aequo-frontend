@@ -1,6 +1,6 @@
 import { t } from '@/lib/domain/texts';
 import type { DebtPaymentData, LoanData, Debt, DebtWithLoans, InterestType } from '@/lib/api/debts';
-import { formatPesos } from '@/lib/utils/money';
+import { exactPesos, formatPesos } from '@/lib/utils/money';
 import { longDate } from '@/lib/utils/dates';
 import {
   isCase,
@@ -37,9 +37,9 @@ export function balanceView(balance: number) {
 }
 
 /** "Sin interés", "Interés: 1,5 % al mes" o "Interés total: $ 50.000". */
-export function interestText(type: InterestType, value: number) {
+export function interestText(type: InterestType, value: number, label = pesosLabel) {
   if (type === 'RATE') return t('monthlyRate')(fractionToPercentage(value));
-  if (type === 'FIXED_AMOUNT') return t('totalInterest')(pesosLabel(value));
+  if (type === 'FIXED_AMOUNT') return t('totalInterest')(label(value));
   return t('noInterest');
 }
 
@@ -72,7 +72,7 @@ export function findLender(debts: DebtWithLoans[], name: string): Lender {
   return { creditor: debt?.creditor ?? name.trim(), debt };
 }
 
-/** Lo escrito en "¿Tiene interés?": el porcentaje mensual como texto y el valor total en pesos, solo dígitos. */
+/** Lo escrito en "¿Tiene interés?": el porcentaje mensual como texto y el valor total en pesos. */
 export type InterestInput = { type: InterestType; percentage: string; fixed: string };
 
 /** Lo que se envía del interés; null mientras falte el dato o se salga de lo que acepta el backend. */
@@ -108,7 +108,8 @@ export function loanData({ value, lender, interest, date, description }: LoanDra
 export function loanTerms({ lender, interest }: LoanDraft) {
   if (lender.debt) return interestText(lender.debt.interestType, lender.debt.interestValue);
   const selected = parseInterest(interest);
-  return interestText(interest.type, selected?.interestValue ?? 0);
+  // El interés recién escrito se muestra con sus centavos
+  return interestText(interest.type, selected?.interestValue ?? 0, exactPesos);
 }
 
 // --- Cómo se explica cada fallo ---
@@ -146,7 +147,7 @@ export const debtSummaryLoadFailure = (e: unknown): LoadFailure => ({
 
 // --- Abonos ---
 
-/** Lo escrito en la hoja "Pago de deuda": el monto en pesos enteros; la nota solo viaja si trae algo. */
+/** Lo escrito en la hoja "Pago de deuda"; la nota solo viaja si trae algo. */
 export function parseDebtPayment(
   amount: string,
   date: string,

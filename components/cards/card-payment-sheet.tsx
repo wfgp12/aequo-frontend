@@ -15,7 +15,7 @@ import {
 import { Text } from '@/components/ui/text';
 import { createCardPayment, type RegisteredCardPayment, type Card } from '@/lib/api/cards';
 import { MAX_DESCRIPTION, type PaymentMethod } from '@/lib/api/transactions';
-import { signedPesos } from '@/lib/utils/money';
+import { exactPesos, signedPesos } from '@/lib/utils/money';
 import { isResourceGone } from '@/lib/domain/errors';
 import { today, monthInWords } from '@/lib/utils/dates';
 import { NON_CREDIT_METHODS } from '@/lib/domain/payment-methods';
@@ -49,7 +49,7 @@ function PaymentConfirmation({
     <SheetFrame title={t('newPayment')} onClose={onClose}>
       <View className="py-6">
         <Confirmation
-          message={t('cardPaymentSaved')(signedPesos(payment.value), card.name)}
+          message={t('cardPaymentSaved')(exactPesos(payment.value), card.name)}
           onClose={onClose}
         >
           {/* Sin comparación el pago igual quedó guardado: no se pone nada en su lugar */}

@@ -53,25 +53,24 @@ export const cardDaysText = ({ cutoffDay, paymentDay }: Pick<Card, 'cutoffDay' |
     .filter(Boolean)
     .join(' · ');
 
-const wholeText = (value: number | null | undefined) =>
-  value == null ? '' : String(Math.round(value));
+const storedText = (value: number | null | undefined) => (value == null ? '' : String(value));
 
 /** Lo que el formulario de la tarjeta muestra al abrirse: vacío para una nueva, lo guardado para una existente. */
 export const cardFields = (card: Card | null) => ({
   alias: card?.name ?? '',
   rate: card ? fractionToPercentage(card.effectiveAnnualRate) : '',
   singleInstallment: card?.interestFreeSingleInstallment ?? false,
-  creditLimit: wholeText(card?.creditLimit),
-  cutoffDay: wholeText(card?.cutoffDay),
-  paymentDay: wholeText(card?.paymentDay),
+  creditLimit: storedText(card?.creditLimit),
+  cutoffDay: storedText(card?.cutoffDay),
+  paymentDay: storedText(card?.paymentDay),
 });
 
 export type CardFields = ReturnType<typeof cardFields>;
 
-/** Lo que el formulario del cargo muestra al abrirse: el valor en pesos enteros, solo dígitos; un cargo nuevo empieza activo. */
+/** Lo que el formulario del cargo muestra al abrirse: el valor tal como está guardado; un cargo nuevo empieza activo. */
 export const fixedChargeFields = (charge: FixedCharge | null) => ({
   description: charge?.description ?? '',
-  value: charge ? String(Math.round(charge.value)) : '',
+  value: storedText(charge?.value),
   active: charge?.active ?? true,
 });
 
@@ -79,8 +78,8 @@ const isDay = (text: string) => text === '' || (Number(text) >= 1 && Number(text
 
 /**
  * Lo escrito en el formulario de la tarjeta (la tasa como porcentaje) convertido a lo que recibe la API. El cupo y
- * los días solo viajan si difieren de como se abrió la hoja (`initial`): así un cupo guardado con decimales no se
- * reenvía redondeado; vaciar uno que tenía dato envía `null`.
+ * los días solo viajan si difieren de como se abrió la hoja (`initial`): lo que no se toca no se reenvía; vaciar uno
+ * que tenía dato envía `null`.
  */
 export function parseCard(written: CardFields, initial: CardFields): ParseResult<CardData> {
   const { alias, rate, singleInstallment } = written;
@@ -106,7 +105,7 @@ export function parseCard(written: CardFields, initial: CardFields): ParseResult
   };
 }
 
-/** Lo escrito en el formulario del cargo fijo (el valor, en pesos enteros) convertido a lo que recibe la API. */
+/** Lo escrito en el formulario del cargo fijo convertido a lo que recibe la API. */
 export function parseFixedCharge(
   description: string,
   value: string,
@@ -261,10 +260,10 @@ export const purchaseDescription = (description: string) =>
 export const purchaseDetailText = ({ installments, installment, date }: CreditPurchase) =>
   `${t('installmentsOf')(installmentsText(installments), signedPesos(installment))} · ${shortDate(date)}`;
 
-/** Lo que el formulario muestra al abrirse: el valor en pesos enteros y la descripción como se ve. */
+/** Lo que el formulario muestra al abrirse: el valor guardado y la descripción como se ve. */
 export const purchaseFields = (purchase: CreditPurchase) => ({
   description: purchaseDescription(purchase.description),
-  value: String(Math.round(purchase.value)),
+  value: String(purchase.value),
   installments: String(purchase.installments),
   firstPayment: purchase.firstPayment,
   date: purchase.date,
@@ -321,7 +320,7 @@ export const deletePurchaseErrorMessage = (e: unknown, advance: boolean) =>
 
 // --- Pagos de la tarjeta: lo que se escribe, se muestra y se explica ---
 
-/** Lo escrito en la hoja "Nuevo pago": el valor en pesos enteros; la nota solo viaja si trae algo (con `null` el backend da 400). */
+/** Lo escrito en la hoja "Nuevo pago"; la nota solo viaja si trae algo (con `null` el backend da 400). */
 export function parseCardPayment(
   value: string,
   date: string,

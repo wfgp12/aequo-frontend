@@ -3,7 +3,7 @@ import { t } from '@/lib/domain/texts';
 import { Button } from '@/components/ui/button';
 import { SummaryBox, type SummaryRow } from '@/components/register/summary-box';
 import { Text } from '@/components/ui/text';
-import { formatPesos } from '@/lib/utils/money';
+import { exactPesos } from '@/lib/utils/money';
 import { shortDate } from '@/lib/utils/dates';
 import { MAX_DESCRIPTION } from '@/lib/api/transactions';
 import type { ReactNode } from 'react';
@@ -81,7 +81,7 @@ export function DescriptionStep({
             rows={[
               {
                 label: t('amount'),
-                value: `$ ${formatPesos(summary.amount)}`,
+                value: exactPesos(summary.amount),
                 onPress: edit('amount'),
               },
               ...(summary.category === undefined

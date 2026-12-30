@@ -18,7 +18,7 @@ import type { TransactionType } from '@/lib/api/categories';
 import { takeReplayed } from '@/lib/api/client';
 import { createPurchase, type CreditPurchase } from '@/lib/api/cards';
 import { createTransaction } from '@/lib/api/transactions';
-import { formatPesos } from '@/lib/utils/money';
+import { formatAmount, formatPesos } from '@/lib/utils/money';
 import {
   isCase,
   isKeyReused,
@@ -242,7 +242,7 @@ function Register({ type, desktop, onAgain, onClose, draft, restored }: Register
     const expired = draft.expiredDoubt();
     if (expired && !doubt) return setDoubt(expired);
     const sent: SentSummary = {
-      amount: formatPesos(Number(data.value)),
+      amount: formatAmount(Number(data.value)),
       category: data.category ? categoryName(data.category) : '',
       card: data.choice.card?.name ?? '',
     };

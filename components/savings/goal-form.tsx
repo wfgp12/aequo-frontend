@@ -55,10 +55,10 @@ function parseValue(type: GoalType, text: string): ParseResult {
   return { value };
 }
 
-/** El valor de la meta como lo muestra el campo: pesos enteros, o porcentaje con coma decimal. */
+/** El valor de la meta como lo muestra el campo: pesos, o porcentaje con coma decimal. */
 function valueText(goal: SavingsGoal) {
   return goal.goalType === 'FIXED_AMOUNT'
-    ? String(Math.round(goal.targetValue))
+    ? String(goal.targetValue)
     : String(goal.targetValue).replace('.', ',');
 }
 
@@ -261,7 +261,7 @@ export function GoalForm({ initialGoal, month, longMonth, onGoalChanged }: Props
         {type === 'FIXED_AMOUNT' ? (
           <AmountField
             value={values.FIXED_AMOUNT}
-            onChange={(digits) => change(() => setValues((v) => ({ ...v, FIXED_AMOUNT: digits })))}
+            onChange={(value) => change(() => setValues((v) => ({ ...v, FIXED_AMOUNT: value })))}
             className="h-12 rounded-lg border border-border bg-card px-3"
           />
         ) : (

@@ -6,9 +6,9 @@ import { Keyboard, Pressable, View } from 'react-native';
 
 type Props = {
   type: 'INCOME' | 'EXPENSE';
-  /** Monto en pesos, solo dígitos. */
+  /** Monto en pesos; vacío si no hay nada escrito. */
   value: string;
-  onChange: (digits: string) => void;
+  onChange: (value: string) => void;
   onNext: () => void;
   /** Otra pregunta en lugar de la del tipo ("¿Cuánto dinero necesitas?" en el avance en efectivo). */
   question?: string;

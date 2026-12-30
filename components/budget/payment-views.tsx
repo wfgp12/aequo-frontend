@@ -12,7 +12,6 @@ import type { FixedObligation, ObligationPayment } from '@/lib/api/budgets';
 import { listCards, listPurchases, type Card } from '@/lib/api/cards';
 import type { PaymentMethod } from '@/lib/api/transactions';
 import {
-  amountText,
   choicesLoadFailure,
   expensesFrom,
   initialPaymentDate,
@@ -83,7 +82,7 @@ export function HowView({ onPick }: { onPick: (way: Way) => void }) {
 /** Un pago nuevo: valor (el estimado, que se puede cambiar), fecha y medio de pago. */
 export function PayNowView(controls: PayControls) {
   const { obligation, pay, saving, notice, clearNotice, gone, doubt, onReview } = controls;
-  const [value, setValue] = useState(amountText(obligation.budgetedAmount));
+  const [value, setValue] = useState(String(obligation.budgetedAmount));
   const [method, setMethod] = useState<PaymentMethod | null>(null);
   const [date, setDate] = useState(() => initialPaymentDate(obligation.period));
 
@@ -117,7 +116,7 @@ export function PayNowView(controls: PayControls) {
         saving={saving}
         saveText={t('savePayment')}
         saveDisabled={gone}
-        onSave={() => pay(parsePayNow({ value, method, date }, obligation.budgetedAmount))}
+        onSave={() => pay(parsePayNow({ value, method, date }))}
       />
     </>
   );

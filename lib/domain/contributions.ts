@@ -4,7 +4,6 @@ import type {
   ContributionSettingsData,
   ContributionsSummary,
 } from '@/lib/api/contributions';
-import { amountText, sentAmount } from '@/lib/domain/budgets';
 import { failureMessage } from '@/lib/domain/errors';
 import type { LoadFailure } from '@/lib/hooks/use-remote-list';
 import type { ParseResult } from '@/lib/hooks/use-save-sheet';
@@ -45,7 +44,7 @@ export type SettingsFields = {
   health: string;
   pension: string;
   arl: string;
-  /** Pesos, solo dígitos. */
+  /** Pesos; vacío si no hay nada escrito. */
   base: string;
 };
 
@@ -53,7 +52,7 @@ const percentageText = (percentage: number) => String(percentage).replace('.', S
 
 /**
  * Lo que muestran los campos: si nunca se guardó, vacíos (se ve su ayuda); si ya se guardó, cada valor, también un
- * cero. Los porcentajes se ven tal como llegan y solo el monto se redondea al peso.
+ * cero. Todo se ve tal como llega.
  */
 export function settingsFields(settings: ContributionSettings): SettingsFields {
   const saved = settings.updatedAt !== null;
@@ -62,7 +61,7 @@ export function settingsFields(settings: ContributionSettings): SettingsFields {
     health: saved ? percentageText(settings.healthPercentage) : '',
     pension: saved ? percentageText(settings.pensionPercentage) : '',
     arl: saved ? percentageText(settings.arlPercentage) : '',
-    base: saved ? amountText(settings.contributionBase) : '',
+    base: saved ? String(settings.contributionBase) : '',
   };
 }
 
@@ -71,10 +70,7 @@ const toNumber = (text: string) => Number(text.replace(',', '.'));
 const thousandths = (percentage: number) => Math.round(percentage * 10 ** DECIMALS);
 
 /** Lo escrito, con el primer aviso que corresponde: porcentaje incompleto, fuera de 0 a 100 y, al final, la suma. */
-export function parseSettings(
-  fields: SettingsFields,
-  saved: ContributionSettings,
-): ParseResult<ContributionSettingsData> {
+export function parseSettings(fields: SettingsFields): ParseResult<ContributionSettingsData> {
   const texts = [fields.health, fields.pension, fields.arl];
   // Vacío no es 0: se pide escribirlo (CA-RF45-F31). Una coma sola sigue siendo «no válido»
   if (texts.includes('')) return { error: t('emptyPercentage') };
@@ -87,7 +83,7 @@ export function parseSettings(
   return {
     data: {
       active: fields.active,
-      contributionBase: sentAmount(fields.base, saved.contributionBase),
+      contributionBase: Number(fields.base),
       healthPercentage,
       pensionPercentage,
       arlPercentage,
@@ -95,7 +91,7 @@ export function parseSettings(
   };
 }
 
-/** Nada cambió respecto de lo que trajo o guardó el backend (un valor con decimales sin tocar cuenta como sin cambio). */
+/** Nada cambió respecto de lo que trajo o guardó el backend (un valor sin tocar cuenta como sin cambio). */
 export const isUnchanged = (data: ContributionSettingsData, saved: ContributionSettings) =>
   (Object.keys(data) as (keyof ContributionSettingsData)[]).every(
     (key) => data[key] === saved[key],

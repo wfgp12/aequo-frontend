@@ -10,7 +10,7 @@ import { CardStep } from '@/components/register/card-step';
 import { DateStep } from '@/components/register/date-step';
 import { AmountStep } from '@/components/register/amount-step';
 import { createCashAdvance, type CashAdvanceData } from '@/lib/api/cards';
-import { signedPesos } from '@/lib/utils/money';
+import { exactPesos, signedPesos } from '@/lib/utils/money';
 import { today } from '@/lib/utils/dates';
 import {
   BORROWED_MONEY_NOTE,
@@ -79,7 +79,7 @@ export function CashAdvanceFlow({ onClose }: { onClose: () => void }) {
     return (
       <Confirmation
         message={t('cashAdvanceSaved')({
-          amount: signedPesos(Number(value)),
+          amount: exactPesos(Number(value)),
           card: choice.card?.name ?? '',
           count: saved.installments,
           installment: signedPesos(saved.installment),
