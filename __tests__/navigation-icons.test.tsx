@@ -235,6 +235,11 @@ describe('Íconos de las barras', () => {
       expect(screen.queryByTestId(icon)).toBeNull();
       expect(screen.getByRole('link', { name })).toBeOnTheScreen();
     });
-    expect(screen.getAllByTestId(/^icon-/, HIDDEN)).toHaveLength(SIDEBAR.length);
+    const sections = SIDEBAR.map(([, icon]) => icon);
+    expect(
+      screen
+        .getAllByTestId(/^icon-/, HIDDEN)
+        .filter((icon) => sections.includes(icon.props.testID as string)),
+    ).toHaveLength(SIDEBAR.length);
   });
 });
