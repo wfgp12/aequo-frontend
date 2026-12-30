@@ -857,8 +857,8 @@ const DICTIONARY = {
   cardDoesNotExist: { es: 'Esta tarjeta ya no existe.', en: 'This card no longer exists.' },
   deleteCardQuestion: { es: '¿Eliminar esta tarjeta?', en: 'Delete this card?' },
   cardHasRecords: {
-    es: 'Esta tarjeta ya tiene compras o pagos registrados y no se puede eliminar.',
-    en: "This card already has purchases or payments and can't be deleted.",
+    es: 'Esta tarjeta ya tiene compras o pagos registrados. Elimínalos primero para poder eliminarla.',
+    en: 'This card already has purchases or payments. Delete them first to delete the card.',
   },
   deleteCardFailed: {
     es: 'No pudimos eliminar tu tarjeta. Inténtalo de nuevo en unos minutos.',
@@ -905,6 +905,51 @@ const DICTIONARY = {
   deleteChargeFailed: {
     es: 'No pudimos eliminar el cargo fijo. Inténtalo de nuevo en unos minutos.',
     en: "We couldn't delete the fixed charge. Please try again in a few minutes.",
+  },
+
+  // Compras y avances de una tarjeta
+  viewPurchases: { es: 'Ver compras', en: 'View purchases' },
+  purchasesAndAdvances: { es: 'Compras y avances', en: 'Purchases and cash advances' },
+  noCardPurchases: {
+    es: 'Esta tarjeta no tiene compras ni avances.',
+    en: 'This card has no purchases or cash advances.',
+  },
+  purchasesLoadFailed: {
+    es: 'No pudimos cargar las compras. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't load the purchases. Please try again in a few minutes.",
+  },
+  installmentsOf: {
+    es: (installments: string, amount: string) => `${installments} de ${amount}`,
+    en: (installments: string, amount: string) => `${installments} of ${amount}`,
+  },
+  editPurchase: { es: 'Editar compra', en: 'Edit purchase' },
+  editAdvance: { es: 'Editar avance', en: 'Edit cash advance' },
+  firstPaymentMonth: { es: 'Mes del primer pago', en: 'First payment month' },
+  purchaseGone: { es: 'Esta compra ya no existe.', en: 'This purchase no longer exists.' },
+  advanceGone: { es: 'Este avance ya no existe.', en: 'This cash advance no longer exists.' },
+  deletePurchase: { es: 'Eliminar compra', en: 'Delete purchase' },
+  deleteAdvance: { es: 'Eliminar avance', en: 'Delete cash advance' },
+  deletePurchaseQuestion: { es: '¿Eliminar esta compra?', en: 'Delete this purchase?' },
+  deleteAdvanceQuestion: { es: '¿Eliminar este avance?', en: 'Delete this cash advance?' },
+  deletePurchaseDetail: {
+    es: (description: string, amount: string) =>
+      `${description} · ${amount}. Si con esta compra pagaste un gasto fijo, ese gasto volverá a quedar pendiente. Esta acción no se puede deshacer.`,
+    en: (description: string, amount: string) =>
+      `${description} · ${amount}. If you paid a fixed expense with this purchase, that expense will go back to pending. This can't be undone.`,
+  },
+  deleteAdvanceDetail: {
+    es: (description: string, amount: string) =>
+      `${description} · ${amount}. También se quita el dinero recibido de tus movimientos. Esta acción no se puede deshacer.`,
+    en: (description: string, amount: string) =>
+      `${description} · ${amount}. The money received is also removed from your transactions. This can't be undone.`,
+  },
+  deletePurchaseFailed: {
+    es: 'No pudimos eliminar la compra. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't delete the purchase. Please try again in a few minutes.",
+  },
+  deleteAdvanceFailed: {
+    es: 'No pudimos eliminar el avance. Inténtalo de nuevo en unos minutos.',
+    en: "We couldn't delete the cash advance. Please try again in a few minutes.",
   },
 
   // Detalle de tarjeta y pagos

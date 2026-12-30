@@ -245,12 +245,12 @@ export function ListRow({
         selected && 'border-foreground',
       )}
     >
-      <View className="flex-1">
+      <View className="min-w-0 flex-1">
         <Text className="font-semibold">{title}</Text>
         {detail === undefined ? null : <Text variant="muted">{detail}</Text>}
         {note ? <Text variant="muted">{note}</Text> : null}
       </View>
-      {right ? <Text className="font-semibold">{right}</Text> : null}
+      {right ? <Text className="shrink-0 font-semibold">{right}</Text> : null}
       {selected ? <Icon name="check" size={20} /> : null}
       {withArrow ? <Icon name="chevron" size={20} tone="muted" /> : null}
     </Pressable>

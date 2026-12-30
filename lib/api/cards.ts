@@ -224,6 +224,27 @@ export async function listPurchases(cardId: string): Promise<CreditPurchase[]> {
   return items;
 }
 
+const purchasesPath = (cardId: string) => `/cards/${cardId}/purchases`;
+
+/** GET /cards/:cardId/purchases: compras y avances, en el orden del backend y sin paginación. */
+export async function listCardPurchases(cardId: string): Promise<CreditPurchase[]> {
+  const { items } = await authenticatedRequest<{ items: CreditPurchase[] }>(purchasesPath(cardId));
+  return items;
+}
+
+/** PATCH …/purchases/:id: solo los campos que cambian (un avance no admite `categoryId`). Sin clave. */
+export function updatePurchase(cardId: string, id: string, changes: Partial<PurchaseData>) {
+  return authenticatedRequest<CreditPurchase>(`${purchasesPath(cardId)}/${id}`, {
+    method: 'PATCH',
+    body: changes,
+  });
+}
+
+/** DELETE …/purchases/:id: responde 204 sin cuerpo; en un avance borra también el dinero recibido. */
+export async function deletePurchase(cardId: string, id: string) {
+  await authenticatedRequest<null>(`${purchasesPath(cardId)}/${id}`, { method: 'DELETE' });
+}
+
 /** POST /cards/:cardId/cash-advances, con clave de idempotencia. Además crea el dinero recibido en efectivo. */
 export function createCashAdvance(cardId: string, data: CashAdvanceData, idempotencyKey: string) {
   return authenticatedRequest<CreditPurchase>(`/cards/${cardId}/cash-advances`, {

@@ -3,9 +3,7 @@ import { Text } from '@/components/ui/text';
 import type { MonthInstallment, ProjectedMonth, CardProjection } from '@/lib/api/cards';
 import { formatPesos } from '@/lib/utils/money';
 import { currentMonth, monthInWords } from '@/lib/utils/dates';
-import { systemDescription } from '@/lib/domain/transactions';
-import { translatedGeneralName } from '@/lib/domain/categories';
-import { INSTALLMENT_NOTE, differenceText } from '@/lib/domain/cards';
+import { INSTALLMENT_NOTE, differenceText, purchaseDescription } from '@/lib/domain/cards';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
@@ -43,7 +41,7 @@ function Figure({
 function InstallmentRow({ item }: { item: MonthInstallment }) {
   const { installmentNumber, totalInstallments } = item;
   // Solo lo que puso el sistema (avance o nombre de una categoría general) se traduce
-  const description = translatedGeneralName(systemDescription(item.description));
+  const description = purchaseDescription(item.description);
   const single = totalInstallments === 1;
   const phrase = single
     ? t('singlePayment')
