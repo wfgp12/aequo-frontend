@@ -40,5 +40,6 @@
     "fileName": "reports/mutation/index.html"
   },
   "timeoutMS": 30000,
+  "dryRunTimeoutMinutes": 20,
   "concurrency": 4
 }
