@@ -250,3 +250,18 @@ Fuera: el formato de los campos de porcentaje, tasa, cuotas y días (de ellos so
 > Límite conocido (sin cambio en la app): los saldos de deuda y de presupuesto se muestran redondeados, así que un saldo de `100,50` se ve `$ 101` y uno de `0,25` se ve `$ 0`.
 
 > Nota sin prueba automática: el cursor queda al final del campo, así las cifras siempre entran por la derecha; Jest no mueve el cursor, se revisa usando la app en web, iPhone y Android.
+
+---
+
+## 7. El número grande del paso 1
+
+### CA-RNF05-194 — El valor se ve entero en una pantalla angosta
+
+> Agregado por hallazgo en el navegador (2026-12-30), aceptado por el desarrollador.
+
+- **Dado** el paso 1 del registro («Monto en pesos») en una pantalla de 320 px
+- **Cuando** tecleo, pego o recupero de un borrador un valor
+- **Entonces** hasta `$ 15.000.000,00` la letra queda como hoy (36 px).
+- **Y** con cifras más largas se reduce para que el valor se vea entero, hasta `$ 999.999.999.999,00` (como máximo 28 px), sin bajar de 24 px.
+- **Y** al borrar hasta `$ 15.000.000,00` o menos vuelve al tamaño normal.
+- **Y** los demás campos de valor no cambian.

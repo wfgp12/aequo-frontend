@@ -2,7 +2,8 @@ import { createPurchase } from '@/lib/api/cards';
 import { NetworkError } from '@/lib/api/client';
 import { createTransaction } from '@/lib/api/transactions';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { EMPTY_AMOUNT, typeKeys } from './helpers/amount';
+import { StyleSheet } from 'react-native';
+import { EMPTY_AMOUNT, eraseLast, typeKeys } from './helpers/amount';
 import { leaveClock, useClock } from './helpers/card-purchase';
 import { disk, resetDevice } from './helpers/device-storage';
 import { inDialog, openRegister, press, settle } from './helpers/draft';
@@ -340,5 +341,56 @@ describe('El teclado en el registro', () => {
     await press('Siguiente');
 
     text(await screen.findByLabelText('Buscar categoría'));
+  });
+});
+
+describe('El número grande del paso 1 cabe entero', () => {
+  /** El tamaño de letra del campo; sin tamaño en su estilo es el de siempre, 36. */
+  const size = () => StyleSheet.flatten(amountField().props.style)?.fontSize ?? 36;
+  const narrow = async () => {
+    setWidth(320);
+    return openRegister();
+  };
+  /** «$ 999.999.999.999,00», 20 caracteres: a 36 px mide 360 y el campo, 280. */
+  const expectLongest = () => {
+    expect(amountField()).toHaveDisplayValue('$ 999.999.999.999,00');
+    expect(size()).toBeLessThanOrEqual(28);
+    expect(size()).toBeGreaterThanOrEqual(24);
+  };
+
+  it('CA-RNF05-194 al teclear: hasta «$ 15.000.000,00» no cambia, después se reduce y al borrar vuelve', async () => {
+    await narrow();
+
+    await typeKeys(amountField, '1500000000');
+    expect(amountField()).toHaveDisplayValue('$ 15.000.000,00');
+    expect(size()).toBe(36);
+
+    // «$ 150.000.000,00», 16 caracteres: a 36 px mide 288 y ya no cabe en 280
+    await typeKeys(amountField, '0');
+    expect(amountField()).toHaveDisplayValue('$ 150.000.000,00');
+    expect(size()).toBeLessThanOrEqual(35);
+    expect(size()).toBeGreaterThanOrEqual(24);
+
+    await eraseLast(amountField);
+    expect(size()).toBe(36);
+  });
+
+  it('CA-RNF05-194 al pegar «$ 999.999.999.999,00» se reduce para verse entero', async () => {
+    await narrow();
+
+    await fireEvent.changeText(amountField(), '$ 999.999.999.999,00');
+
+    expectLongest();
+  });
+
+  it('CA-RNF05-194 al recuperar un borrador con ese valor se ve reducido', async () => {
+    const view = await narrow();
+    await fireEvent.changeText(amountField(), '99999999999900');
+    await settle();
+    await view.close();
+
+    await openRegister();
+
+    expectLongest();
   });
 });
