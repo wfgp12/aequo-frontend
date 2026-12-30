@@ -1,7 +1,5 @@
 // Tiene que ir primero: pone el DOM antes de que se cargue react-dom
 import './helpers/dom';
-import { existsSync } from 'fs';
-import { join } from 'path';
 import { act } from 'react';
 
 // El ícono en el navegador (criteria/18-qa-findings.md, CA-RNF06-22, issue #167): react-native-web y la versión web
@@ -24,8 +22,14 @@ jest.mock('nativewind', () => ({
 }));
 
 // Jest resuelve como iPhone: si hay una versión propia para la web, es la que ve el navegador
-const webIcon = join(__dirname, '../components/ui/icon.web.tsx');
-const { Icon } = existsSync(webIcon) ? require(webIcon) : require('@/components/ui/icon');
+function loadIcon() {
+  try {
+    return require('@/components/ui/icon.web');
+  } catch {
+    return require('@/components/ui/icon');
+  }
+}
+const { Icon } = loadIcon();
 
 const { createRoot } = require('react-dom/client');
 
