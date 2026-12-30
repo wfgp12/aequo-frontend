@@ -6,6 +6,9 @@
 
 export const drawn: Record<string, any>[] = ((globalThis as any).drawnProps ??= []);
 
+/** El componente que se escribió en cada elemento (NativeWind lo envuelve y `element.type` ya no lo dice). */
+export const typeOf: WeakMap<object, unknown> = ((globalThis as any).drawnTypes ??= new WeakMap());
+
 export function spy(real: Record<string, any>) {
   const wrapped: Record<string, any> = { ...real };
   for (const name of ['jsx', 'jsxs', 'jsxDEV']) {
@@ -13,7 +16,9 @@ export function spy(real: Record<string, any>) {
     if (!fn) continue;
     wrapped[name] = (type: unknown, props: any, ...rest: unknown[]) => {
       if (props) drawn.push(props);
-      return fn(type, props, ...rest);
+      const element = fn(type, props, ...rest) as object;
+      if (element) typeOf.set(element, type);
+      return element;
     };
   }
   return wrapped;

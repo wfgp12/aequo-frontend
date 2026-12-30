@@ -41,6 +41,14 @@ Convenciones:
 - **Cuando** se dibuja
 - **Entonces** queda al menos 20 px libres sobre la barra más alta para su valor.
 
+### CA-RF17-41 — El valor sobre la barra se lee entero en cualquier ancho
+
+> Agregado tras el recorrido de QA del #160.
+
+- **Dado** Reportes en móvil (375 px) o en escritorio (1280 px), con ingresos de $12.856.801 o de $1.000.000.356.800
+- **Cuando** se dibuja «Ingresos vs egresos»
+- **Entonces** el valor sobre la barra se ve completo, sin «…» ni partido, aunque sea más ancho que la barra.
+
 ## 2. Fechas invertidas en Movimientos
 
 ### CA-RF08-28 — «Desde» posterior a «Hasta» se explica
@@ -108,6 +116,14 @@ Convenciones:
 
 - **Dado** «Te falta pagar» en móvil con una tarjeta llamada «Visa Signature Bancolombia Puntos Oro»
 - **Entonces** el nombre ocupa el espacio que sobra (`flex-1` o `shrink`) y el monto no se encoge (`shrink-0`), así que no se parte en dos líneas.
+
+### CA-RNF05-193 — Un nombre largo sin espacios se parte y el monto se ve entero
+
+> Agregado tras el recorrido de QA del #160.
+
+- **Dado** Presupuesto a 375 o 1280 px con un nombre de 50 letras seguidas en una tarjeta de «Te falta pagar», en una categoría o en un gasto fijo
+- **Cuando** se muestra la fila
+- **Entonces** el nombre se parte en las líneas que necesite, dentro de la tarjeta, y el monto se ve completo en la misma fila.
 
 ## 6. Objetivos táctiles de 44 px
 
