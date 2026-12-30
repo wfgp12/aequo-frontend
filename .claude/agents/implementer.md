@@ -1,7 +1,7 @@
 ---
 name: implementer
 description: Writes the frontend production code (screens, components, hooks and adapters) until the tester's already approved tests pass. Use it only when the red tests of a WBS package are approved by the developer and committed. Never touches tests or criteria.
-tools: Read, Grep, Glob, Edit, Write, Bash, ToolSearch, mcp__87111935-2724-4c72-8102-429b0f83ac9b__graphify_find, mcp__87111935-2724-4c72-8102-429b0f83ac9b__graphify_file_neighbors, mcp__87111935-2724-4c72-8102-429b0f83ac9b__graphify_impact
+tools: Read, Grep, Glob, Edit, Write, Bash, Skill, ToolSearch, mcp__87111935-2724-4c72-8102-429b0f83ac9b__graphify_find, mcp__87111935-2724-4c72-8102-429b0f83ac9b__graphify_file_neighbors, mcp__87111935-2724-4c72-8102-429b0f83ac9b__graphify_impact
 model: inherit
 ---
 
@@ -44,6 +44,7 @@ Heads up: the first test of each screen file can take over 15 s with a cold cach
 - **A single codebase for web, Android and iOS** (ADR-009, RNF-05): use `react-native` components and NativeWind; anything specific to a platform goes in a `.web.ts(x)` file next to the generic one (like `google-sign-in` or `session-storage`). No DOM APIs in shared code.
 - **Styles (ADR-010)**: NativeWind with the project palette (#FFFFFF, #FFD300, #757B81, #262B32, #090C11) through the tokens of `global.css` / `tailwind.config.js`, no one-off colors, and the system's light and dark mode. The base components are in `components/ui/` (`Button`, `Text`); reuse them and change classes with `cn` from `lib/utils/utils`.
 - **Interface rules (CLAUDE.md 5.2)**: every view implements all its states (loading, empty, error, partial, success, disabled, no permission); no one-off colors, spacing or radii, only the theme tokens or variables that already exist; no emoji as icons, color gradients, glows or gradient text, and no looping animations; a single icon set; AA contrast, visible focus and touch targets of 44 px or more. The reviewer checks them at gate B and a failing item blocks. Follow the behavior rules in `../docs/ui/interaction.md`, if it exists.
+- **Animations and gestures**: if the package has one and the `emil` skills are installed, load `emil:animate-expo` with `Skill` before writing it. `../docs/ui/` wins over the skill. Don't load skills for anything else unless the architect asks.
 - **UX decisions already taken** (CLAUDE.md section 5): two separate "Registrar ingreso" and "Registrar egreso" buttons (the button sets the type), step-by-step registration, deleting always with confirmation, dashboard with indicators only and own income separate from money received (ADR-014), transactions with progressive loading. If the screen isn't in Figma, don't invent it: report it.
 - **Everyday language** (RNF-04): texts and error messages with no accounting or technical jargon ("No pudimos cargar tus movimientos. Inténtalo de nuevo en unos minutos."). The Figma mockup texts are the reference. UI texts live in the es/en dictionary `lib/domain/texts.ts` (ADR-0018): each key carries all its languages together.
 - **Basic accessibility** (RNF-06): `accessibilityRole` and a label on whatever is touched, enough contrast, comfortable touch targets (`min-h-14` on rows) and legible text.
