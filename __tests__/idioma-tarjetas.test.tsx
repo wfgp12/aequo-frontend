@@ -233,7 +233,8 @@ describe('Editar y eliminar una tarjeta', () => {
     expect(deleteCardMock).toHaveBeenCalledWith(VISA_ID);
   });
 
-  const HAS_RECORDS = "This card already has purchases or payments and can't be deleted.";
+  const HAS_RECORDS =
+    'This card already has purchases or payments. Delete them first to delete the card.';
   it.each([
     ['tiene compras', withCode(409, 'CARD_HAS_PURCHASES'), HAS_RECORDS],
     ['tiene pagos', withCode(409, 'CARD_HAS_PAYMENTS'), HAS_RECORDS],

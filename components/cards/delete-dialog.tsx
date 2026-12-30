@@ -73,12 +73,17 @@ export function DeleteDialog({
           </Text>
 
           <View className="mt-4 flex-row gap-3">
-            <Button variant="outline" className="flex-1" onPress={onCancel} disabled={deleting}>
+            <Button
+              variant="outline"
+              className="min-h-11 flex-1"
+              onPress={onCancel}
+              disabled={deleting}
+            >
               <Text>{t('cancel')}</Text>
             </Button>
             <Button
               variant="destructive"
-              className="flex-1"
+              className="min-h-11 flex-1"
               onPress={() => {
                 void confirm();
               }}
