@@ -208,8 +208,8 @@ const FIXED: Partial<Record<Key, [string, string]>> = {
   cardDoesNotExist: ['Esta tarjeta ya no existe.', 'This card no longer exists.'],
   deleteCardQuestion: ['¿Eliminar esta tarjeta?', 'Delete this card?'],
   cardHasRecords: [
-    'Esta tarjeta ya tiene compras o pagos registrados y no se puede eliminar.',
-    "This card already has purchases or payments and can't be deleted.",
+    'Esta tarjeta ya tiene compras o pagos registrados. Elimínalos primero para poder eliminarla.',
+    'This card already has purchases or payments. Delete them first to delete the card.',
   ],
   deleteCardFailed: [
     'No pudimos eliminar tu tarjeta. Inténtalo de nuevo en unos minutos.',

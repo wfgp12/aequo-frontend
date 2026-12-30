@@ -92,6 +92,7 @@ const PAGE_TITLES: Record<string, string> = {
 export function pageTitle(pathname: string) {
   if (pathname === '/new-transaction') return undefined;
   if (pathname.startsWith('/cards/')) {
+    if (pathname.endsWith('/purchases')) return t('purchasesAndAdvances');
     return t(pathname.endsWith('/charges') ? 'fixedCharges' : 'myCards');
   }
   if (pathname.startsWith('/loans/')) return t('loan');

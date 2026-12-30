@@ -13,7 +13,7 @@ type Options<D> = {
     submit: (changes: Partial<D>) => Promise<unknown>;
   } | null;
   /** Solo al crear: la clave identifica la acción del usuario y se reutiliza al reintentar. */
-  create: (data: D, key: string) => Promise<unknown>;
+  create?: (data: D, key: string) => Promise<unknown>;
   /** Solo al crear algo que se puede duplicar: con qué se recuerda un envío sin confirmar (ver `useAttempt`). */
   form?: string;
   /** Se salió tras un envío sin confirmar (solo si nada más lo avisa): lo de abajo debe volver a pedirse. */
@@ -32,7 +32,7 @@ type Options<D> = {
 export function useSaveSheet<D extends object>({
   parse,
   edit,
-  create,
+  create = async () => undefined,
   errorMessage,
   onChanged,
   onClose,

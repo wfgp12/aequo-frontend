@@ -44,6 +44,7 @@ export const expoRouterMock = () => ({
   useRouter: () => router,
   useLocalSearchParams: () => params,
   useFocusEffect: useFocusEffectMock,
+  usePathname: () => '/',
 });
 
 export function resetRouter() {

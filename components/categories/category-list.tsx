@@ -26,10 +26,12 @@ type Props = {
   onSelect: (category: Category) => void;
   /** En el registro, las más usadas primero. */
   byUsage?: boolean;
+  /** Se tocó «Reintentar»: quien también pide las categorías puede volver a pedirlas. */
+  onRetry?: () => void;
 };
 
 /** Selector de categorías: busca, lista las del backend para el tipo (generales y personales) y avisa al tocar una. */
-export function CategoryList({ type, selectedItem, onSelect, byUsage }: Props) {
+export function CategoryList({ type, selectedItem, onSelect, byUsage, onRetry }: Props) {
   const [categories, setCategories] = useState<Category[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -55,6 +57,7 @@ export function CategoryList({ type, selectedItem, onSelect, byUsage }: Props) {
     setError(null);
     setCategories(null);
     setAttempt((n) => n + 1);
+    onRetry?.();
   }
 
   if (error) {

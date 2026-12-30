@@ -61,7 +61,8 @@ const TEXT = {
   dialog: '¿Eliminar esta tarjeta?',
   details:
     'Visa Bancolombia. Se eliminarán también sus cargos fijos. Esta acción no se puede deshacer.',
-  withPayments: 'Esta tarjeta ya tiene compras o pagos registrados y no se puede eliminar.',
+  withPayments:
+    'Esta tarjeta ya tiene compras o pagos registrados. Elimínalos primero para poder eliminarla.',
   errorDelete: 'No pudimos eliminar tu tarjeta. Inténtalo de nuevo en unos minutos.',
 };
 

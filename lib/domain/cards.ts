@@ -8,6 +8,8 @@ import type {
   CardPayment,
   CardProjection,
   Card,
+  CreditPurchase,
+  PurchaseData,
 } from '@/lib/api/cards';
 import type { PaymentMethod } from '@/lib/api/transactions';
 import { formatPesos, signedPesos } from '@/lib/utils/money';
@@ -20,7 +22,8 @@ import {
   isResourceGone,
 } from '@/lib/domain/errors';
 import { shortDate, currentMonth, monthInWords } from '@/lib/utils/dates';
-import { PAYMENT_METHOD_LABEL } from '@/lib/domain/transactions';
+import { PAYMENT_METHOD_LABEL, systemDescription } from '@/lib/domain/transactions';
+import { translatedGeneralName } from '@/lib/domain/categories';
 import { fractionToPercentage, percentageToFraction } from '@/lib/domain/rate';
 import type { LoadFailure } from '@/lib/hooks/use-remote-list';
 import type { ParseResult } from '@/lib/hooks/use-save-sheet';
@@ -245,6 +248,76 @@ const singleCardLoadFailure =
 export const fixedChargesLoadFailure = singleCardLoadFailure(t('chargesLoadFailed'));
 
 export const cardDetailLoadFailure = singleCardLoadFailure(t('cardLoadFailed'));
+
+// --- Ver, editar y eliminar compras y avances ---
+
+export const purchasesLoadFailure = singleCardLoadFailure(t('purchasesLoadFailed'));
+
+/** La descripción como se ve: la que puso el sistema, traducida; la que escribió el usuario, tal cual. */
+export const purchaseDescription = (description: string) =>
+  translatedGeneralName(systemDescription(description));
+
+/** "12 cuotas de $ 119.802 · 15 de noviembre de 2026" */
+export const purchaseDetailText = ({ installments, installment, date }: CreditPurchase) =>
+  `${t('installmentsOf')(installmentsText(installments), signedPesos(installment))} · ${shortDate(date)}`;
+
+/** Lo que el formulario muestra al abrirse: el valor en pesos enteros y la descripción como se ve. */
+export const purchaseFields = (purchase: CreditPurchase) => ({
+  description: purchaseDescription(purchase.description),
+  value: String(Math.round(purchase.value)),
+  installments: String(purchase.installments),
+  firstPayment: purchase.firstPayment,
+  date: purchase.date,
+});
+
+export type PurchaseFields = ReturnType<typeof purchaseFields>;
+
+/** Contra qué se compara lo escrito: lo que se ve sin tocar nada no cuenta como cambio. */
+export const shownPurchase = (purchase: CreditPurchase): Partial<PurchaseData> => {
+  const shown = purchaseFields(purchase);
+  return {
+    ...shown,
+    value: Number(shown.value),
+    installments: purchase.installments,
+    categoryId: purchase.categoryId ?? undefined,
+  };
+};
+
+/** Lo escrito al editar. Sin categoría elegida no viaja `categoryId`: la compra conserva la suya. */
+export function parsePurchase(
+  written: PurchaseFields,
+  categoryId?: string,
+): ParseResult<Partial<PurchaseData>> {
+  const description = written.description.trim();
+  if (description === '') return { error: t('recurringDescriptionRequired') };
+  if (!(Number(written.value) > 0)) return { error: t('valueRequired') };
+  const installments = parseInstallments(written.installments);
+  if (installments === null) return { error: t('installmentsRange')(MAX_INSTALLMENTS) };
+  return {
+    data: {
+      description,
+      value: Number(written.value),
+      installments,
+      firstPayment: written.firstPayment,
+      date: written.date,
+      ...(categoryId ? { categoryId } : {}),
+    },
+  };
+}
+
+/** Ya no existe lo que se estaba editando (la compra o su tarjeta): no queda nada que guardar ni eliminar. */
+export const isPurchaseGone = (e: unknown) =>
+  isCase(e, 404, 'PURCHASE_NOT_FOUND') || hasCode(e, 'CARD_NOT_FOUND');
+
+export function savePurchaseChangesErrorMessage(e: unknown, advance: boolean) {
+  if (hasCode(e, 'CARD_NOT_FOUND')) return t('cardDoesNotExist');
+  if (hasCode(e, 'CATEGORY_NOT_FOUND')) return t('categoryGoneOnEdit');
+  if (isCase(e, 404, 'PURCHASE_NOT_FOUND')) return t(advance ? 'advanceGone' : 'purchaseGone');
+  return changeErrorMessage(e, t('saveChangesFailed'));
+}
+
+export const deletePurchaseErrorMessage = (e: unknown, advance: boolean) =>
+  changeErrorMessage(e, t(advance ? 'deleteAdvanceFailed' : 'deletePurchaseFailed'));
 
 // --- Pagos de la tarjeta: lo que se escribe, se muestra y se explica ---
 

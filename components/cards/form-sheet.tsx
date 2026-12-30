@@ -218,12 +218,15 @@ export function SelectField({
   label,
   value,
   isPlaceholder,
+  expanded,
   onPress,
 }: {
   label: string;
   value: string;
   /** Todavía no hay nada elegido: `value` es la ayuda. */
   isPlaceholder?: boolean;
+  /** Para el selector que se despliega debajo en vez de abrir otra vista. */
+  expanded?: boolean;
   onPress: () => void;
 }) {
   return (
@@ -231,11 +234,13 @@ export function SelectField({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${label}, ${value}`}
+        accessibilityState={{ expanded }}
+        aria-expanded={expanded}
         onPress={onPress}
         className="h-12 flex-row items-center justify-between rounded-lg border border-border bg-card px-3"
       >
         <Text className={cn(isPlaceholder && 'text-muted-foreground')}>{value}</Text>
-        <Icon name="chevron" size={20} tone="muted" />
+        <Icon name={expanded ? 'up' : 'chevron'} size={20} tone="muted" />
       </Pressable>
     </Field>
   );

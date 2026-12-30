@@ -11,10 +11,11 @@ import { Text } from '@/components/ui/text';
 import type { Card } from '@/lib/api/cards';
 import { cardHeader, suggestedPaymentValue } from '@/lib/domain/cards';
 import { useCardDetail } from '@/lib/hooks/use-card-detail';
+import { useTapLock } from '@/lib/hooks/use-single-tap';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 
-/** "Registrar un pago", "Editar tarjeta" y "Ver cargos fijos": solo cuando ya se tienen los datos de la tarjeta. */
+/** "Registrar un pago", "Editar tarjeta", "Ver compras" y "Ver cargos fijos": solo cuando ya se tienen los datos de la tarjeta. */
 function CardActions({
   card,
   onPay,
@@ -25,6 +26,8 @@ function CardActions({
   onEdit: (card: Card) => void;
 }) {
   const router = useRouter();
+  // Sin mirar la ruta: la bandera se suelta sola al segundo, cuando ya se está en la lista
+  const [once] = useTapLock();
   return (
     <>
       <Button className="min-h-14" onPress={() => onPay(card)}>
@@ -32,6 +35,20 @@ function CardActions({
       </Button>
       <Button variant="outline" className="min-h-14" onPress={() => onEdit(card)}>
         <Text className="font-semibold">{t('editCard')}</Text>
+      </Button>
+      <Button
+        variant="outline"
+        className="min-h-14"
+        onPress={() =>
+          once(() =>
+            router.push({
+              pathname: '/cards/[id]/purchases',
+              params: { id: card.id, name: card.name },
+            }),
+          )
+        }
+      >
+        <Text className="font-semibold">{t('viewPurchases')}</Text>
       </Button>
       <Button
         variant="outline"
@@ -52,7 +69,7 @@ function CardActions({
 /**
  * Detalle de una tarjeta (wireframe "Detalle de tarjeta" de Figma, solo con lo que da la API): su deuda, lo que paga este mes
  * con su desglose, lo que ya pagó (con la lista de sus pagos), lo que le queda por pagar y los meses siguientes, con
- * selector de mes. Desde aquí se registra un pago, se edita la tarjeta y se va a sus cargos fijos. El nombre llega
+ * selector de mes. Desde aquí se registra un pago, se edita la tarjeta y se va a sus compras y cargos fijos. El nombre llega
  * como parámetro de la ruta para verse al instante.
  */
 export default function CardDetail() {
