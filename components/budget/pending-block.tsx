@@ -12,7 +12,7 @@ function Line({ label, value, indented }: { label: string; value: string; indent
         indented ? 'flex-row justify-between gap-3 pl-4' : 'flex-row justify-between gap-3'
       }
     >
-      <Text variant="muted" className="flex-1">
+      <Text variant="muted" className="min-w-0 flex-1">
         {label}
       </Text>
       <Text className="shrink-0 font-semibold">{value}</Text>

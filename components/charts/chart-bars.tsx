@@ -34,7 +34,8 @@ export function ChartBars({ data, description, marginExtra }: Props) {
             <Text
               numberOfLines={1}
               className="mb-1 text-center text-xs font-semibold"
-              style={{ width: slot }}
+              // En la web el texto de una línea trae un máximo del ancho de la barra: se sube al del hueco
+              style={{ width: slot, maxWidth: slot }}
             >
               {pesosLabel(d.value)}
             </Text>
