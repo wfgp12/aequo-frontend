@@ -47,8 +47,8 @@ describe('cardFields', () => {
   });
 
   it.each([
-    [1500000.5, '1500001'],
-    [1500000.4, '1500000'],
+    [1500000.5, '1500000.5'],
+    [1500000.4, '1500000.4'],
     [0, '0'],
     [null, ''],
   ])('CA-RF48-F09 un cupo guardado de %s se abre como «%s»', (creditLimit, expected) => {

@@ -803,19 +803,28 @@ describe('Centavos: valores sugeridos', () => {
 
 describe('Centavos: avisos', () => {
   it('CA-RF06-192 el aviso del pago de tarjeta dice el valor con sus centavos', async () => {
-    await send(cardPaymentForm, () => type(cardPayment.fieldValue, '150075'));
+    await send(cardPaymentForm, () => {
+      jest
+        .mocked(createCardPayment)
+        .mockResolvedValue(cardPayment.paymentRegisteredOf({ value: 1500.75 }, { paid: 1500.75 }));
+      return type(cardPayment.fieldValue, '150075');
+    });
 
     expect(await screen.findByText(/Registramos tu pago.*\$ 1\.500,75/)).toBeOnTheScreen();
   });
 
   it('CA-RF06-192 el aviso del abono dice el valor con sus centavos', async () => {
-    await send(debtPaymentForm, () => type(loans.fieldAmount, '150075'));
+    await send(debtPaymentForm, () => {
+      jest.mocked(createDebtPayment).mockResolvedValue(loans.paymentRegistered(1500.75));
+      return type(loans.fieldAmount, '150075');
+    });
 
     expect(await screen.findByText(/Registramos tu abono.*\$ 1\.500,75/)).toBeOnTheScreen();
   });
 
   it('CA-RF06-192 el préstamo dice el valor y el interés en pesos con sus centavos, antes y después', async () => {
     await show(loanForm);
+    jest.mocked(createLoan).mockResolvedValue(loans.registered('Juan', 1500.75));
     await type(loans.fieldValue, '150075');
     await loans.advance();
     await screen.findByText('¿Quién te prestó?');
