@@ -1,3 +1,5 @@
+import { pressedState } from '@/lib/utils/a11y';
+import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { SlideUp } from '@/components/common/slide-up';
 import { categoryName } from '@/lib/domain/categories';
@@ -73,11 +75,12 @@ function SelectorField({
         accessibilityRole="button"
         accessibilityLabel={`${label}, ${value}`}
         accessibilityState={{ expanded: open }}
+        aria-expanded={open}
         onPress={onPress}
         className="h-12 flex-row items-center justify-between rounded-lg border border-border bg-card px-3"
       >
         <Text className={cn(value === '' && 'text-muted-foreground')}>{value || t('choose')}</Text>
-        <Text variant="muted">{open ? '˄' : '˅'}</Text>
+        <Icon name={open ? 'up' : 'down'} size={20} tone="muted" />
       </Pressable>
       {open ? <View className="mt-2">{children}</View> : null}
     </Field>
@@ -100,7 +103,7 @@ function TypeSelector({
             key={value}
             accessibilityRole="button"
             accessibilityLabel={label}
-            accessibilityState={{ selected: type === value }}
+            {...pressedState(type === value)}
             onPress={() => onChange(value)}
             className={cn(
               'h-10 flex-1 items-center justify-center rounded-full',
@@ -136,7 +139,7 @@ function MethodOptions({
           onPress={() => onSelect(o.value)}
           className="h-12 flex-row items-center gap-3 rounded-lg border border-border bg-card px-3"
         >
-          <View className="size-5 rounded-full bg-muted" />
+          <View className="size-5 rounded-full bg-muted dark:bg-muted-foreground/25" />
           <Text>{o.label}</Text>
         </Pressable>
       ))}
@@ -228,12 +231,12 @@ export function EditTransactionSheet({ item, onClose, onChanged, variant = 'shee
         accessibilityRole="button"
         accessibilityLabel={t('close')}
         onPress={onClose}
-        hitSlop={12}
+        className="min-h-11 min-w-11 items-center justify-center"
       >
-        <Text className="text-xl">✕</Text>
+        <Icon name="close" size={20} />
       </Pressable>
       <Text className="text-lg font-semibold">{title}</Text>
-      <View className="w-5" />
+      <View className="w-11" />
     </View>
   );
 

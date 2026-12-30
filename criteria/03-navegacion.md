@@ -399,6 +399,8 @@ Numeración: la sección de íconos (#97) usa CA-RNF05-48 a 54; estos criterios 
 
 ### CA-RNF05-57 — Conserva su nombre, su rol y su glifo, y sigue llevando atrás
 
+> Ajustado por #160 (CA-RNF05-192): en lugar del glifo ‹ lleva un ícono del juego del proyecto.
+
 - **Dado** el usuario en «Mis tarjetas», a la que llegó desde el Inicio por la hoja «Más», en móvil
 - **Cuando** toca el botón «Volver»
 - **Entonces** el botón se encuentra por rol «botón» y nombre «Volver», muestra el glifo ‹, y al tocarlo se ve de nuevo el Inicio (la ruta `/`).
@@ -453,17 +455,23 @@ Hasta ahora las barras y la hoja «Más» solo llevaban etiquetas; el Figma pone
 
 ### CA-RNF05-52 — Escritorio: lo que no lleva ícono
 
+> Ajustado por #160 (CA-RNF05-192): el contenido de la pantalla puede tener sus propios íconos; cada ícono de sección sale una sola vez.
+
 - **Dado** el mismo caso
 - **Cuando** el usuario ve el resto de la barra lateral
 - **Entonces** los botones de la barra lateral (su nombre contiene «Ingreso» y «Egreso»), el enlace del usuario («Ver perfil») y «Cerrar sesión» no llevan ícono, y no hay ningún ícono de la barra inferior (`plus` ni `more`): en escritorio no existe esa barra.
 
 ### CA-RNF05-53 — Hoja «Más»: las siete filas de pantallas llevan su ícono y el perfil no
 
+> Ajustado por #160 (CA-RNF05-192): la fila del perfil lleva el ícono de su flecha en lugar de «›».
+
 - **Dado** una sesión activa, en móvil, con la hoja «Más» abierta
 - **Cuando** el usuario ve la hoja
 - **Entonces** «Mis tarjetas» contiene `cards`, «Mis préstamos» `loans`, «Presupuesto» `budget`, «Meta de ahorro» `savings`, «Mis categorías» `categories`, «Ingresos recurrentes» `recurring` y «Seguridad social» `contributions` (uno por fila); la fila del usuario («Ver perfil»), «Cerrar sesión» y «Cerrar» no llevan ícono; cada fila conserva su título y su subtítulo y sigue llevando a su pantalla.
 
 ### CA-RNF05-54 — Los íconos son decorativos: no se anuncian ni cambian los nombres accesibles
+
+> Ajustado por #160 (CA-RNF05-192): los 12 íconos se cuentan sin las flechas que reemplazan a los símbolos de texto.
 
 - **Dado** el Inicio con la barra inferior (móvil), la hoja «Más» abierta (móvil) y la barra lateral (escritorio)
 - **Cuando** se consultan por el lector de pantalla (rol y nombre)

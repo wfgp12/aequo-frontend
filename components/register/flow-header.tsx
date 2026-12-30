@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import { t } from '@/lib/domain/texts';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils/utils';
@@ -20,7 +21,7 @@ export function FlowHeader({ title, step, onClose, disabled }: Props) {
           disabled={disabled}
           className={cn('min-h-11 min-w-11 justify-center', disabled && 'opacity-50')}
         >
-          <Text className="text-xl">✕</Text>
+          <Icon name="close" size={20} />
         </Pressable>
         <Text className="font-semibold">{title}</Text>
         <Text variant="muted" className="text-xs">

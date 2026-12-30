@@ -16,6 +16,8 @@ export default function Root({ children }: PropsWithChildren) {
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
         <title>Aequo</title>
+        {/* El navegador pinta las barras de desplazamiento según el modo del sistema */}
+        <meta name="color-scheme" content="light dark" />
         <meta
           name="description"
           content="Aequo: registra tus ingresos y egresos y mira en qué se va tu dinero. El equilibrio de tus finanzas personales."

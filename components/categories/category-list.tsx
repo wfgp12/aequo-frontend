@@ -1,3 +1,4 @@
+import { pressedState } from '@/lib/utils/a11y';
 import { Input } from '@/components/ui/input';
 import { categoriesLoadFailure, categoryName } from '@/lib/domain/categories';
 import { t } from '@/lib/domain/texts';
@@ -105,14 +106,14 @@ export function CategoryList({ type, selectedItem, onSelect, byUsage }: Props) {
               key={c.id}
               accessibilityRole="button"
               accessibilityLabel={categoryName(c)}
-              accessibilityState={{ selected: c.id === selectedItem }}
+              {...pressedState(c.id === selectedItem)}
               onPress={() => onSelect(c)}
               className={cn(
                 'h-12 flex-row items-center gap-3 rounded-lg border border-border bg-card px-3',
                 c.id === selectedItem && 'border-foreground',
               )}
             >
-              <View className="size-5 rounded-full bg-muted" />
+              <View className="size-5 rounded-full bg-muted dark:bg-muted-foreground/25" />
               <Text className="flex-1">{categoryName(c)}</Text>
               {c.isDefault ? null : (
                 <Text variant="muted" className="rounded-full bg-muted px-2 py-0.5 text-[10px]">

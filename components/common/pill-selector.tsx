@@ -1,3 +1,4 @@
+import { pressedState } from '@/lib/utils/a11y';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils/utils';
 import { Pressable } from '@/components/ui/lock';
@@ -18,7 +19,7 @@ export function PillSelector<T extends string>({ options, value, onSelect }: Pro
         <Pressable
           key={option.value}
           accessibilityRole="button"
-          accessibilityState={{ selected: value === option.value }}
+          {...pressedState(value === option.value)}
           onPress={() => onSelect(option.value)}
           className={cn(
             'min-h-11 flex-1 items-center justify-center rounded-full border border-border',

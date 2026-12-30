@@ -24,7 +24,7 @@ export function LatestTransactions({
             <View
               className={cn(
                 'size-9 rounded-full',
-                item.type === 'INCOME' ? 'bg-primary' : 'bg-muted',
+                item.type === 'INCOME' ? 'bg-primary' : 'bg-muted dark:bg-muted-foreground/25',
               )}
             />
             <View className="flex-1">

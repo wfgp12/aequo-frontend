@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { ReplayedView } from '@/components/common/replayed-view';
 import { SlideUp } from '@/components/common/slide-up';
@@ -58,7 +59,7 @@ export function SheetFrame({ title, onClose, locked = false, children }: FramePr
               onPress={onClose}
               className="min-h-11 min-w-11 items-center justify-center"
             >
-              <Text className="text-xl">✕</Text>
+              <Icon name="close" size={20} />
             </Pressable>
           </View>
           {children}
@@ -83,7 +84,7 @@ export function SheetFrame({ title, onClose, locked = false, children }: FramePr
                     onPress={onClose}
                     className="min-h-11 min-w-11 items-center justify-center"
                   >
-                    <Text className="text-2xl">‹</Text>
+                    <Icon name="back" />
                   </Pressable>
                   <Text className="text-lg font-semibold">{title}</Text>
                   <View className="w-11" />
@@ -234,7 +235,7 @@ export function SelectField({
         className="h-12 flex-row items-center justify-between rounded-lg border border-border bg-card px-3"
       >
         <Text className={cn(isPlaceholder && 'text-muted-foreground')}>{value}</Text>
-        <Text variant="muted">›</Text>
+        <Icon name="chevron" size={20} tone="muted" />
       </Pressable>
     </Field>
   );

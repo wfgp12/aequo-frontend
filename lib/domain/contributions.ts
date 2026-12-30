@@ -66,8 +66,7 @@ export function settingsFields(settings: ContributionSettings): SettingsFields {
   };
 }
 
-// Un campo vacío vale 0: cualquier valor puede ser 0
-const toNumber = (text: string) => (text === '' ? 0 : Number(text.replace(',', '.')));
+const toNumber = (text: string) => Number(text.replace(',', '.'));
 // Los porcentajes se comparan en milésimas enteras: sumarlos como decimales fallaría por redondeo (33,333 × 3)
 const thousandths = (percentage: number) => Math.round(percentage * 10 ** DECIMALS);
 
@@ -77,6 +76,8 @@ export function parseSettings(
   saved: ContributionSettings,
 ): ParseResult<ContributionSettingsData> {
   const texts = [fields.health, fields.pension, fields.arl];
+  // Vacío no es 0: se pide escribirlo (CA-RF45-F31). Una coma sola sigue siendo «no válido»
+  if (texts.includes('')) return { error: t('emptyPercentage') };
   if (!texts.every((text) => VALID_PERCENTAGE.test(text))) return { error: t('invalidPercentage') };
   const [healthPercentage, pensionPercentage, arlPercentage] = texts.map(toNumber);
   const parts = [healthPercentage, pensionPercentage, arlPercentage].map(thousandths);

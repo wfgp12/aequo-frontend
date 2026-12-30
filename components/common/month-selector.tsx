@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import { t } from '@/lib/domain/texts';
 import { Text } from '@/components/ui/text';
 import { monthInWords, subtractMonths } from '@/lib/utils/dates';
@@ -21,7 +22,7 @@ export function MonthSelector({
         hitSlop={12}
         className="min-h-11 min-w-11 items-center justify-center"
       >
-        <Text className="text-2xl">‹</Text>
+        <Icon name="back" />
       </Pressable>
       <Text className="text-lg font-semibold">{monthInWords(month)}</Text>
       <Pressable
@@ -31,7 +32,7 @@ export function MonthSelector({
         hitSlop={12}
         className="min-h-11 min-w-11 items-center justify-center"
       >
-        <Text className="text-2xl">›</Text>
+        <Icon name="chevron" />
       </Pressable>
     </View>
   );

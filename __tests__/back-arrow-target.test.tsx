@@ -110,12 +110,15 @@ describe('Flecha de volver: objetivo táctil', () => {
     },
   );
 
-  it('CA-RNF05-57 conserva su nombre, su rol y su glifo, y al tocarlo vuelve al Inicio', async () => {
+  it('CA-RNF05-57 conserva su nombre y su rol, lleva un ícono, y al tocarlo vuelve al Inicio', async () => {
     await openApp('/', { width: MOBILE });
     await goToMoreRow('Mis tarjetas');
     const back = await screen.findByRole('button', { name: 'Volver' });
     expect(route.path()).toBe('/cards');
-    expect(within(back).getByText('‹')).toBeOnTheScreen();
+    expect(within(back).queryAllByTestId(/^icon-/, { includeHiddenElements: true })).toHaveLength(
+      1,
+    );
+    expect(within(back).queryByText('‹')).toBeNull();
 
     await fireEvent.press(back);
 

@@ -17,8 +17,8 @@ function CategoryRow({ row }: { row: CategoryBudget }) {
   return (
     <View accessible accessibilityLabel={categoryRowLabel(row)} className="gap-1">
       <View className="flex-row items-center justify-between gap-3">
-        <Text className="flex-1">{spendingName(row)}</Text>
-        <Text className="font-semibold">{spentText(row)}</Text>
+        <Text className="min-w-0 flex-1">{spendingName(row)}</Text>
+        <Text className="shrink-0 font-semibold">{spentText(row)}</Text>
       </View>
       {row.percentage === null ? (
         <Text variant="muted" className="text-xs">

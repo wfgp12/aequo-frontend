@@ -1,3 +1,4 @@
+import { pressedState } from '@/lib/utils/a11y';
 import { t } from '@/lib/domain/texts';
 import { DeleteDialog } from '@/components/cards/delete-dialog';
 import {
@@ -59,7 +60,7 @@ function MethodStep({
           key={option.value}
           accessibilityRole="button"
           accessibilityLabel={option.label}
-          accessibilityState={{ selected: selected === option.value }}
+          {...pressedState(selected === option.value)}
           onPress={() => onSelect(option.value)}
           className="min-h-12 flex-row items-center rounded-lg border border-border bg-card px-3"
         >

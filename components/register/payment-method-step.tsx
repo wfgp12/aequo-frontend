@@ -1,3 +1,4 @@
+import { pressedState } from '@/lib/utils/a11y';
 import { t } from '@/lib/domain/texts';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
@@ -29,14 +30,14 @@ export function PaymentMethodStep({ type, selected, onSelect, onBack }: Props) {
             key={o.value}
             accessibilityRole="button"
             accessibilityLabel={o.label}
-            accessibilityState={{ selected: o.value === selected }}
+            {...pressedState(o.value === selected)}
             onPress={() => onSelect(o.value)}
             className={cn(
               'h-12 flex-row items-center gap-3 rounded-lg border border-border bg-card px-3',
               o.value === selected && 'border-foreground',
             )}
           >
-            <View className="size-5 rounded-full bg-muted" />
+            <View className="size-5 rounded-full bg-muted dark:bg-muted-foreground/25" />
             <Text className="flex-1">{o.label}</Text>
             {o.value === selected ? (
               <View testID="selected-mark">

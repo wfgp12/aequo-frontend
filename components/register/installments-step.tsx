@@ -1,3 +1,4 @@
+import { pressedState } from '@/lib/utils/a11y';
 import { Input } from '@/components/ui/input';
 import { t } from '@/lib/domain/texts';
 import { MonthSelector } from '@/components/common/month-selector';
@@ -46,7 +47,7 @@ function InstallmentOption({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={name}
-      accessibilityState={{ selected: selectedDate }}
+      {...pressedState(selectedDate)}
       onPress={onPress}
       className={cn(
         'h-11 min-w-14 items-center justify-center rounded-full border border-border px-4',

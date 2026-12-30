@@ -66,9 +66,7 @@ export function MoreSheet({ onClose }: { onClose: () => void }) {
             </Text>
             <Text variant="muted">{t('viewProfile')}</Text>
           </View>
-          <Text variant="muted" className="text-xl">
-            ›
-          </Text>
+          <Icon name="chevron" size={20} tone="muted" />
         </Pressable>
       </NavLink>
 

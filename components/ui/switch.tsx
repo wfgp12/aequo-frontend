@@ -21,6 +21,7 @@ export function Switch({ value, onValueChange, disabled, accessibilityLabel }: P
       accessibilityRole="switch"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ checked: value, disabled: locked || !!disabled }}
+      aria-checked={value}
       disabled={disabled}
       onPress={() => onValueChange(!value)}
       className="min-h-11 min-w-12 items-center justify-center"

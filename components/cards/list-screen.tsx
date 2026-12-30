@@ -1,3 +1,5 @@
+import { pressedState } from '@/lib/utils/a11y';
+import { Icon } from '@/components/ui/icon';
 import { BackArrow } from '@/components/common/back-arrow';
 import { isDesktop, type SectionPath } from '@/lib/domain/navigation';
 import { t } from '@/lib/domain/texts';
@@ -226,7 +228,7 @@ export function ListRow({
   rightLabel?: string;
   /** Otra línea pequeña bajo el detalle; el lector de pantalla la dice al final, después del valor. */
   note?: string;
-  /** "›" a la derecha, para las listas que la llevan en el diseño. */
+  /** Flecha a la derecha, para las listas que la llevan en el diseño. */
   withArrow?: boolean;
   onPress: () => void;
 }) {
@@ -236,7 +238,7 @@ export function ListRow({
       accessibilityLabel={[title, detail, right ? (rightLabel ?? right) : undefined, note]
         .filter(Boolean)
         .join(', ')}
-      accessibilityState={selected === undefined ? undefined : { selected }}
+      {...(selected === undefined ? {} : pressedState(selected))}
       onPress={onPress}
       className={cn(
         'min-h-14 flex-row items-center gap-3 rounded-xl border border-border bg-card px-4 py-2',
@@ -249,16 +251,8 @@ export function ListRow({
         {note ? <Text variant="muted">{note}</Text> : null}
       </View>
       {right ? <Text className="font-semibold">{right}</Text> : null}
-      {selected ? (
-        <Text className="text-xl font-semibold" importantForAccessibility="no-hide-descendants">
-          ✓
-        </Text>
-      ) : null}
-      {withArrow ? (
-        <Text variant="muted" className="text-xl">
-          ›
-        </Text>
-      ) : null}
+      {selected ? <Icon name="check" size={20} /> : null}
+      {withArrow ? <Icon name="chevron" size={20} tone="muted" /> : null}
     </Pressable>
   );
 }
