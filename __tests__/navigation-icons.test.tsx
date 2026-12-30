@@ -165,10 +165,14 @@ describe('Íconos de las barras', () => {
     ].forEach((element) => expect(iconsIn(element)).toEqual([]));
     expect(screen.queryByTestId('icon-plus', HIDDEN)).toBeNull();
     expect(screen.queryByTestId('icon-more', HIDDEN)).toBeNull();
-    // Los íconos que hay en pantalla son solo los de las diez secciones
-    expect(screen.queryAllByTestId(/^icon-/, HIDDEN).map((icon) => icon.props.testID)).toEqual(
-      SIDEBAR.map(([, icon]) => icon),
-    );
+    // Cada ícono de sección sale una sola vez (el contenido puede tener los suyos, como las flechas del mes)
+    const sections = SIDEBAR.map(([, icon]) => icon);
+    expect(
+      screen
+        .queryAllByTestId(/^icon-/, HIDDEN)
+        .map((icon) => icon.props.testID as string)
+        .filter((id) => sections.includes(id)),
+    ).toEqual(sections);
   });
 
   it.each(SHEET_ROWS)(
@@ -184,12 +188,12 @@ describe('Íconos de las barras', () => {
     },
   );
 
-  it('CA-RNF05-53 en la hoja «Más» el perfil, «Cerrar sesión» y «Cerrar» no llevan ícono y la fila lleva a su pantalla', async () => {
+  it('CA-RNF05-53 en la hoja «Más» «Cerrar sesión» y «Cerrar» no llevan ícono, el perfil solo su flecha y la fila lleva a su pantalla', async () => {
     await openApp('/', { width: MOBILE });
     await openMoreSheet();
 
+    expect(iconsIn(screen.getByRole('link', { name: /Ver perfil/ }))).toHaveLength(1);
     [
-      screen.getByRole('link', { name: /Ver perfil/ }),
       screen.getByRole('button', { name: 'Cerrar sesión' }),
       screen.getByRole('button', { name: 'Cerrar' }),
     ].forEach((element) => expect(iconsIn(element)).toEqual([]));
@@ -209,7 +213,12 @@ describe('Íconos de las barras', () => {
       expect(screen.queryByTestId(icon)).toBeNull();
     });
     // 4 pestañas con ícono, el «+» central y las 7 filas de la hoja
-    expect(screen.getAllByTestId(/^icon-/, HIDDEN)).toHaveLength(12);
+    const own = ALL_ICONS.map((name) => `icon-${name}`);
+    expect(
+      screen
+        .getAllByTestId(/^icon-/, HIDDEN)
+        .filter((icon) => own.includes(icon.props.testID as string)),
+    ).toHaveLength(12);
     expect(screen.getByRole('tab', { name: 'Inicio' })).toBeOnTheScreen();
     expect(screen.getByRole('tab', { name: 'Más' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Registrar movimiento' })).toBeOnTheScreen();

@@ -120,6 +120,17 @@ describe('Contraste del texto (AA, 4,5:1)', () => {
   );
 });
 
+// criteria/18-qa-findings.md, CA-RNF06-19 (#160): errores y «Eliminar» en rojo
+describe('Contraste del rojo (AA, 4,5:1)', () => {
+  it.each(
+    (['light', 'dark'] as const).flatMap((mode) =>
+      ['background', 'card', 'muted'].map((surface) => [mode, surface] as const),
+    ),
+  )('CA-RNF06-19 en modo %s, --destructive sobre --%s llega a 4,5:1', (mode, surface) => {
+    expect(ratio(mode, 'destructive', surface)).toBeGreaterThanOrEqual(MINIMUM);
+  });
+});
+
 describe('Calculadora de contraste de estas pruebas', () => {
   it('CA-RNF06-06 blanco contra negro da 21:1 y un color contra sí mismo 1:1', () => {
     expect(contrast([255, 255, 255], [0, 0, 0])).toBeCloseTo(21, 5);

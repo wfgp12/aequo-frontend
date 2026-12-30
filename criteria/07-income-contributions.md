@@ -628,6 +628,8 @@ La regla de cómo se ven los cinco campos es una sola: si la configuración **nu
 
 ### CA-RF45-F15 — Un campo vacío vale 0
 
+> Reemplazado para los porcentajes por CA-RF45-F31 (`18-qa-findings.md`, D1, #160): un porcentaje vacío ya no se guarda. La base vacía sigue valiendo 0.
+
 - **Dado** el formulario con "% Pensión" y "% ARL" vacíos, "% Salud" en "4" y base "$ 3.000.000"
 - **Cuando** toca "Guardar configuración"
 - **Entonces** se envía con `pensionPercentage` 0 y `arlPercentage` 0: no hay aviso de "campo obligatorio", porque cualquier valor puede ser 0.

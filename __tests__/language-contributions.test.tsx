@@ -145,7 +145,9 @@ describe('Seguridad social en inglés', () => {
     await fireEvent.press(screen.getByRole('button', { name: SAVE }));
 
     expect(
-      await screen.findByText('Settings saved. They also apply to months that have already passed.'),
+      await screen.findByText(
+        'Settings saved. They also apply to months that have already passed.',
+      ),
     ).toBeOnTheScreen();
     noSpanish();
 
@@ -172,5 +174,20 @@ describe('Seguridad social en inglés', () => {
     expect(await screen.findByText(NETWORK_EN)).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeOnTheScreen();
     noSpanish();
+  });
+});
+
+describe('Social security: empty percentage', () => {
+  it('CA-RF45-F32 el aviso de porcentaje vacío sale en inglés y no se guarda', async () => {
+    await render(<Contributions />);
+    await screen.findByRole('button', { name: 'Save settings' });
+    await write(health, '');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Save settings' }));
+
+    expect(
+      await screen.findByText('Enter a percentage in every field. If one does not apply, enter 0.'),
+    ).toBeOnTheScreen();
+    expect(api.put).not.toHaveBeenCalled();
   });
 });

@@ -5,7 +5,8 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { gestureBack, NETWORK, pending } from './helpers/cards';
 import { SAVED_ZEROS, SETTINGS } from './helpers/contributions-data';
 import { flip, indicators, isOn } from './helpers/recurring';
-import { fields,
+import {
+  fields,
   activeSwitch,
   api,
   arl,
@@ -33,6 +34,7 @@ const SUM = 'Salud, pensión y ARL no pueden sumar más de 100 %.';
 const INCOMPLETE = 'Escribe un porcentaje válido, por ejemplo 0,522.';
 const SAVED = 'Configuración guardada. Se aplica también a los meses que ya pasaron.';
 const NO_CHANGES = 'No hay cambios por guardar.';
+const EMPTY = 'Escribe un porcentaje en cada campo. Si alguno no aplica, escribe 0.';
 const SAVE_FAILED = 'No pudimos guardar tu configuración. Revisa los datos e inténtalo de nuevo.';
 
 beforeEach(() => {
@@ -62,16 +64,19 @@ describe('Seguridad social: validar antes de guardar', () => {
     },
   );
 
-  it.each([['100'], ['0'], ['0,001']])('CA-RF45-F13 con "% Salud" en "%s" sí se envía', async (typed) => {
-    await show();
-    await writeAll([typed, '0', '0', '3000000']);
+  it.each([['100'], ['0'], ['0,001']])(
+    'CA-RF45-F13 con "% Salud" en "%s" sí se envía',
+    async (typed) => {
+      await show();
+      await writeAll([typed, '0', '0', '3000000']);
 
-    await save();
+      await save();
 
-    await waitFor(() => expect(api.put).toHaveBeenCalledTimes(1));
-    expect(screen.queryByText(RANGE)).toBeNull();
-    expect(sent().healthPercentage).toBe(Number(typed.replace(',', '.')));
-  });
+      await waitFor(() => expect(api.put).toHaveBeenCalledTimes(1));
+      expect(screen.queryByText(RANGE)).toBeNull();
+      expect(sent().healthPercentage).toBe(Number(typed.replace(',', '.')));
+    },
+  );
 
   it('CA-RF45-F13 el aviso sale igual con el interruptor apagado', async () => {
     await show();
@@ -133,23 +138,42 @@ describe('Seguridad social: validar antes de guardar', () => {
     await save();
 
     expect(await screen.findByText(message)).toBeOnTheScreen();
-    expect(screen.queryAllByText(/^(Escribe un porcentaje|Cada porcentaje|Salud, pensión)/)).toHaveLength(1);
+    expect(
+      screen.queryAllByText(/^(Escribe un porcentaje|Cada porcentaje|Salud, pensión)/),
+    ).toHaveLength(1);
     expect(api.put).not.toHaveBeenCalled();
   });
 
-  it('CA-RF45-F15 con "% Pensión" y "% ARL" vacíos se envían en 0, sin avisar que son obligatorios', async () => {
+  it.each([
+    ['salud', ['', '4', '1', '3000000']],
+    ['pensión', ['4', '', '1', '3000000']],
+    ['ARL', ['4', '4', '', '3000000']],
+  ])('CA-RF45-F31 con %s vacío avisa y no guarda, sin borrar lo escrito', async (_case, values) => {
     await show();
-    await writeAll(['4', '', '', '3000000']);
+    await writeAll(values as [string, string, string, string]);
 
+    await save();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(EMPTY);
+    expect(api.put).not.toHaveBeenCalled();
+    fields()
+      .slice(0, 3)
+      .forEach((field, i) => expect(field).toHaveDisplayValue(values[i]));
+  });
+
+  it('CA-RF45-F31 el aviso va antes que los demás, vale con el interruptor apagado y desaparece al escribir 0', async () => {
+    await show();
+    await flip(activeSwitch);
+    await writeAll(['150', '', '5,', '3000000']);
+    await save();
+    expect(await screen.findByRole('alert')).toHaveTextContent(EMPTY);
+
+    await writeAll(['4', '0', '0', '3000000']);
+    expect(screen.queryByText(EMPTY)).toBeNull();
     await save();
 
     await waitFor(() => expect(api.put).toHaveBeenCalledTimes(1));
     expect(sent()).toMatchObject({ healthPercentage: 4, pensionPercentage: 0, arlPercentage: 0 });
-    // Ningún aviso de validación (ni de "obligatorio"). El de "Configuración guardada" (CA-RF45-F17) sí puede salir,
-    // por eso no se descarta cualquier alerta, solo estos textos.
-    await act(async () => {});
-    expect(screen.queryByText(/obligatori|requerid|required/i)).toBeNull();
-    for (const warning of [INCOMPLETE, RANGE, SUM]) expect(screen.queryByText(warning)).toBeNull();
   });
 });
 
@@ -249,6 +273,8 @@ describe('Seguridad social: guardar', () => {
     api.settings.mockResolvedValue({ ...SAVED_ZEROS, updatedAt: null });
     await show();
     await write(health, '4');
+    await write(pension, '0');
+    await write(arl, '0');
 
     await save();
 
@@ -374,21 +400,28 @@ describe('Seguridad social: guardando', () => {
 describe('Seguridad social: errores al guardar', () => {
   it.each([
     ['sin conexión', new NetworkError(), NETWORK],
-    ['un 400 VALIDATION_ERROR', new ApiError(400, 'healthPercentage must not be greater than 100, x', 'VALIDATION_ERROR'), SAVE_FAILED],
+    [
+      'un 400 VALIDATION_ERROR',
+      new ApiError(400, 'healthPercentage must not be greater than 100, x', 'VALIDATION_ERROR'),
+      SAVE_FAILED,
+    ],
     ['un 500', new ApiError(500, 'Internal server error', 'INTERNAL_ERROR'), SAVE_FAILED],
-  ])('CA-RF45-F19 ante %s sigue con lo escrito y ve el texto de la app', async (_case, failure, message) => {
-    api.put.mockRejectedValueOnce(failure);
-    await show();
-    await write(health, '5');
+  ])(
+    'CA-RF45-F19 ante %s sigue con lo escrito y ve el texto de la app',
+    async (_case, failure, message) => {
+      api.put.mockRejectedValueOnce(failure);
+      await show();
+      await write(health, '5');
 
-    await save();
+      await save();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(message);
-    expect(screen.queryByText(failure.message)).toBeNull();
-    expect(screen.queryByText(/must not be greater/)).toBeNull();
-    expect(health()).toHaveDisplayValue('5');
-    expect(isOn(activeSwitch())).toBe(true);
-  });
+      expect(await screen.findByRole('alert')).toHaveTextContent(message);
+      expect(screen.queryByText(failure.message)).toBeNull();
+      expect(screen.queryByText(/must not be greater/)).toBeNull();
+      expect(health()).toHaveDisplayValue('5');
+      expect(isOn(activeSwitch())).toBe(true);
+    },
+  );
 
   it('CA-RF45-F19 el aviso desaparece al volver a editar y se puede reintentar', async () => {
     api.put.mockRejectedValueOnce(new NetworkError());
