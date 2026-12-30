@@ -12,12 +12,18 @@ type Props = {
 
 /** Barras de un valor por categoría o periodo (RF-17), con su valor en pesos encima. Los datos llegan calculados. */
 export function ChartBars({ data, description, marginExtra }: Props) {
-  const { colors, width } = useChartTheme(marginExtra);
+  const { colors, width, onLayout } = useChartTheme(marginExtra);
   const slot = (width - Y_AXIS_WIDTH) / Math.max(data.length, 1);
   const axisText = { color: colors.secondaryText, fontSize: 11 };
 
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={description}>
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={description}
+      className="self-stretch"
+      onLayout={onLayout}
+    >
       <BarChart
         data={data.map((d) => ({
           value: d.value,
@@ -41,6 +47,8 @@ export function ChartBars({ data, description, marginExtra }: Props) {
         endSpacing={0}
         barBorderRadius={4}
         noOfSections={4}
+        // Sitio para el valor encima de la barra más alta
+        overflowTop={24}
         yAxisLabelWidth={Y_AXIS_WIDTH}
         formatYLabel={(value) => pesosLabel(Number(value))}
         yAxisTextStyle={axisText}

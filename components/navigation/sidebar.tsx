@@ -38,6 +38,7 @@ export function Sidebar() {
                 accessibilityRole="link"
                 accessibilityLabel={label}
                 accessibilityState={{ selected }}
+                aria-current={selected ? 'page' : undefined}
                 className={cn(
                   'min-h-11 flex-row items-center gap-3 rounded-lg px-3',
                   selected && 'bg-muted',

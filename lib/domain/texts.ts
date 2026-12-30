@@ -1714,6 +1714,10 @@ const DICTIONARY = {
     en: 'Health, pension and ARL cannot add up to more than 100 %.',
   },
   noChangesToSave: { es: 'No hay cambios por guardar.', en: 'There are no changes to save.' },
+  emptyPercentage: {
+    es: 'Escribe un porcentaje en cada campo. Si alguno no aplica, escribe 0.',
+    en: 'Enter a percentage in every field. If one does not apply, enter 0.',
+  },
   settingsSaved: {
     es: 'Configuración guardada. Se aplica también a los meses que ya pasaron.',
     en: 'Settings saved. They also apply to months that have already passed.',

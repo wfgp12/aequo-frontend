@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import { t } from '@/lib/domain/texts';
 import { Calendar } from '@/components/common/calendar';
 import { Text } from '@/components/ui/text';
@@ -37,6 +38,7 @@ export function DateFilters({ from, to, onChange }: Props) {
                 values[field] ? formatDdMmYyyy(values[field]) : t('noDate')
               }`}
               accessibilityState={{ expanded: open === field }}
+              aria-expanded={open === field}
               onPress={() => toggle(field)}
               className={cn(
                 'mt-1 h-11 flex-row items-center justify-between rounded-lg border border-input bg-background px-3',
@@ -50,9 +52,7 @@ export function DateFilters({ from, to, onChange }: Props) {
               >
                 {values[field] ? formatDdMmYyyy(values[field]) : t('emptyDate')}
               </Text>
-              <Text aria-hidden className="text-xs">
-                📅
-              </Text>
+              <Icon name="calendar" size={16} tone="muted" />
             </Pressable>
           </View>
         ))}
@@ -74,7 +74,7 @@ export function DateFilters({ from, to, onChange }: Props) {
                 onChange(open, '');
                 setOpen(null);
               }}
-              hitSlop={8}
+              className="min-h-11 justify-center"
             >
               <Text variant="muted" className="text-center text-xs underline">
                 {t('clearDate')}

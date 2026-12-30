@@ -1,4 +1,4 @@
-import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
 import type { SectionPath } from '@/lib/domain/navigation';
 import { t } from '@/lib/domain/texts';
 import { useShowBack } from '@/lib/hooks/use-show-back';
@@ -19,7 +19,7 @@ export function BackArrow({ section, disabled }: { section?: SectionPath; disabl
       disabled={disabled}
       className="min-h-11 min-w-11 items-center justify-center"
     >
-      <Text className="text-2xl">‹</Text>
+      <Icon name="back" />
     </Pressable>
   );
 }

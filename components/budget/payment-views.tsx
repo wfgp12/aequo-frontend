@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import { t } from '@/lib/domain/texts';
 import { AmountField } from '@/components/common/amount-field';
 import { DateSelector } from '@/components/common/date-selector';
@@ -58,9 +59,7 @@ function Option({ text, onPress }: { text: string; onPress: () => void }) {
       className="min-h-14 flex-row items-center justify-between rounded-xl border border-border bg-card px-4"
     >
       <Text className="font-semibold">{text}</Text>
-      <Text variant="muted" className="text-xl">
-        ›
-      </Text>
+      <Icon name="chevron" size={20} tone="muted" />
     </Pressable>
   );
 }

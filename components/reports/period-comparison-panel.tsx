@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import { spendingName } from '@/lib/domain/categories';
 import { t } from '@/lib/domain/texts';
 import { pesosLabel } from '@/components/charts/use-chart-theme';
@@ -49,12 +50,13 @@ function CategoryRow({ p }: { p: ComparisonPeriod }) {
         accessibilityRole="button"
         accessibilityLabel={t('monthTotal')(month, pesosLabel(p.total ?? 0))}
         accessibilityState={{ expanded: open }}
+        aria-expanded={open}
         onPress={() => setOpen((a) => !a)}
         className="min-h-14 flex-row items-center justify-between gap-2"
       >
         <Text className="font-semibold">{month}</Text>
         <Text>{pesosLabel(p.total ?? 0)}</Text>
-        <Text variant="muted">{open ? '▴' : '▾'}</Text>
+        <Icon name={open ? 'up' : 'down'} size={20} tone="muted" />
       </Pressable>
       {open ? (
         categories.length === 0 ? (
@@ -128,6 +130,7 @@ export function PeriodComparisonPanel({ month }: Props) {
             accessibilityRole="tab"
             accessibilityLabel={name}
             accessibilityState={{ selected: type === value }}
+            aria-selected={type === value}
             onPress={() => setType(value)}
             className={cn(
               'min-h-11 flex-1 items-center justify-center rounded-lg border border-input px-1',

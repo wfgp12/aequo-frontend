@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import { t } from '@/lib/domain/texts';
 import { ProfilePhoto } from '@/components/profile/profile-photo';
 import type { ProfileViewProps } from '@/components/profile/profile-view';
@@ -28,7 +29,7 @@ export function ProfileMobile({
           onPress={() => router.back()}
           className="min-h-11 min-w-11 items-center justify-center"
         >
-          <Text className="text-2xl">‹</Text>
+          <Icon name="back" />
         </Pressable>
         <Text variant="large">{t('profile')}</Text>
       </View>

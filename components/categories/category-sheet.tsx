@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { SlideUp } from '@/components/common/slide-up';
 import { KeyboardAvoider } from '@/components/common/keyboard-avoider';
@@ -48,12 +49,12 @@ export function CategorySheet({
           accessibilityRole="button"
           accessibilityLabel={t('close')}
           onPress={onClose}
-          hitSlop={12}
+          className="min-h-11 min-w-11 items-center justify-center"
         >
-          <Text className="text-xl">✕</Text>
+          <Icon name="close" size={20} />
         </Pressable>
         <Text className="text-lg font-semibold">{title}</Text>
-        <View className="w-5" />
+        <View className="w-11" />
       </View>
 
       <Text variant="muted" className="mb-1 mt-4 text-xs font-semibold">

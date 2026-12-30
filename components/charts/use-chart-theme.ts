@@ -1,7 +1,8 @@
 import { formatPesos } from '@/lib/utils/money';
 import { chartColors } from '@/lib/utils/theme';
 import { useColorScheme } from 'nativewind';
-import { useWindowDimensions } from 'react-native';
+import { useState } from 'react';
+import { useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 
 /** Un punto ya calculado por el backend: solo se presenta. */
 export type ChartPoint = {
@@ -22,14 +23,16 @@ export const pesosLabel = (value: number) => {
 };
 
 /**
- * Colores reales según el modo del sistema y un ancho que cabe en pantalla (móvil y web).
- * `marginExtra` descuenta el relleno del contenedor (por ejemplo, una tarjeta) para que la gráfica no se desborde.
+ * Colores reales según el modo del sistema y el ancho de la gráfica: el de su contenedor, que se pasa a `onLayout`.
+ * Antes de medirlo se estima con la ventana menos `marginExtra` (el relleno de una tarjeta, por ejemplo).
  */
 export function useChartTheme(marginExtra = 0) {
   const { colorScheme } = useColorScheme();
-  const { width } = useWindowDimensions();
+  const window = useWindowDimensions();
+  const [measured, setMeasured] = useState(0);
   return {
     colors: chartColors(colorScheme),
-    width: Math.min(width - MARGIN - marginExtra, MAX_WIDTH),
+    width: measured || Math.min(window.width - MARGIN - marginExtra, MAX_WIDTH),
+    onLayout: (event: LayoutChangeEvent) => setMeasured(event.nativeEvent.layout.width),
   };
 }

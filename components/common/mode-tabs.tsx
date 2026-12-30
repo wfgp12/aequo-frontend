@@ -23,6 +23,7 @@ export function ModeTabs({
           accessibilityRole="tab"
           accessibilityLabel={value === 'month' ? t('month') : t('range')}
           accessibilityState={{ selected: mode === value }}
+          aria-selected={mode === value}
           onPress={() => onChange(value)}
           className={cn(
             'min-h-11 flex-1 items-center justify-center rounded-lg border border-input',

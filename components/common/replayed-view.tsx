@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import { Button } from '@/components/ui/button';
 import { Pressable } from '@/components/ui/lock';
 import { Text } from '@/components/ui/text';
@@ -35,7 +36,7 @@ export function ReplayedView({ onClose, review, cross }: Props) {
           onPress={close}
           className="min-h-11 min-w-11 justify-center self-start"
         >
-          <Text className="text-xl">✕</Text>
+          <Icon name="close" size={20} />
         </Pressable>
       ) : null}
       <View className="flex-1 items-center justify-center gap-3 py-6">

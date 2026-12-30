@@ -54,7 +54,7 @@ function InstallmentRow({ item }: { item: MonthInstallment }) {
       accessibilityLabel={`${description}, ${phrase}, ${pesosLabel(item.installment)}`}
       className="min-h-14 flex-row items-center gap-3 rounded-xl border border-border bg-card px-4 py-2"
     >
-      <View className="size-9 rounded-full bg-muted" />
+      <View className="size-9 rounded-full bg-muted dark:bg-muted-foreground/25" />
       <Text className="flex-1 font-semibold">
         {`${description} · ${single ? phrase : t('installmentShort')(installmentNumber, totalInstallments)}`}
       </Text>

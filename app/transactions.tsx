@@ -44,7 +44,7 @@ export default function Transactions() {
   const [editing, setEditing] = useState<ListedTransaction | null>(null);
   // El panel de edición está guardando: ni la lista ni los filtros pueden reemplazarlo (CA-RF06-163)
   const [busy, setBusy] = useState(false);
-  const { items, loading, error, hasMore, loadingMore, loadMoreError, loadMore, reload } =
+  const { items, loading, error, inverted, hasMore, loadingMore, loadMoreError, loadMore, reload } =
     useTransactions({ from: from || undefined, to: to || undefined });
   const sections = useMemo(() => groupByDay(items), [items]);
 
@@ -72,6 +72,7 @@ export default function Transactions() {
           <Lock locked={busy}>
             <View className={layout.list}>
               <TransactionList
+                notice={inverted ? t('fromAfterTo') : null}
                 sections={sections}
                 itemCount={items.length}
                 loading={loading}

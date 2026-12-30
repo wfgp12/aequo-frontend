@@ -8,6 +8,8 @@ import { dayHeading } from '@/lib/utils/dates';
 import { ActivityIndicator, SectionList, View } from 'react-native';
 
 type Props = {
+  /** Por qué no hay lista (filtros que no tienen sentido); reemplaza a todos los demás estados. */
+  notice: string | null;
   sections: DaySection[];
   itemCount: number;
   loading: boolean;
@@ -23,6 +25,7 @@ type Props = {
 
 /** La lista de movimientos con sus estados: cargando, error, vacía y la lista agrupada por día con carga progresiva. */
 export function TransactionList({
+  notice,
   sections,
   itemCount,
   loading,
@@ -37,7 +40,13 @@ export function TransactionList({
 }: Props) {
   return (
     <>
-      {loading ? (
+      {notice ? (
+        <View className="flex-1 items-center justify-center">
+          <Text variant="muted" role="alert" className="text-center">
+            {notice}
+          </Text>
+        </View>
+      ) : loading ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator accessibilityLabel={t('loadingTransactions')} />
         </View>

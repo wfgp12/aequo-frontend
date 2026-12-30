@@ -13,13 +13,19 @@ type Props = {
 
 /** Línea de tiempo de un valor a lo largo de los periodos (RF-19). Los datos llegan calculados. */
 export function ChartLine({ data, description, color, marginExtra }: Props) {
-  const { colors, width } = useChartTheme(marginExtra);
+  const { colors, width, onLayout } = useChartTheme(marginExtra);
   const lineColor = color ?? colors.accent;
   const slot = (width - Y_AXIS_WIDTH) / Math.max(data.length, 1);
   const axisText = { color: colors.secondaryText, fontSize: 11 };
 
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={description}>
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={description}
+      className="self-stretch"
+      onLayout={onLayout}
+    >
       <LineChart
         data={data.map((d) => ({ value: d.value, label: d.label }))}
         width={width - Y_AXIS_WIDTH}

@@ -45,6 +45,7 @@ export function PeriodBar({
                 accessibilityRole="radio"
                 accessibilityLabel={t('homeMonthsOption')(option)}
                 accessibilityState={{ checked: months === option }}
+                aria-checked={months === option}
                 onPress={() => onMonthsChange(option)}
                 className={cn(
                   'min-h-11 flex-1 items-center justify-center rounded-lg border border-input',

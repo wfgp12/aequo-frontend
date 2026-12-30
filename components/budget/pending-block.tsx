@@ -7,9 +7,15 @@ import { View } from 'react-native';
 
 function Line({ label, value, indented }: { label: string; value: string; indented?: boolean }) {
   return (
-    <View className={indented ? 'flex-row justify-between pl-4' : 'flex-row justify-between'}>
-      <Text variant="muted">{label}</Text>
-      <Text className="font-semibold">{value}</Text>
+    <View
+      className={
+        indented ? 'flex-row justify-between gap-3 pl-4' : 'flex-row justify-between gap-3'
+      }
+    >
+      <Text variant="muted" className="flex-1">
+        {label}
+      </Text>
+      <Text className="shrink-0 font-semibold">{value}</Text>
     </View>
   );
 }

@@ -40,10 +40,13 @@ export function useTransactions({ from, to }: Filters) {
   useEffect(() => onGenerated(() => setAttempt((n) => n + 1)), []);
 
   const key = `${from ?? ''}|${to ?? ''}|${attempt}`;
+  // Un rango al revés no se le pide al backend: la pantalla lo explica (CA-RF08-28)
+  const inverted = Boolean(from && to && from > to);
   // Los datos son de otra consulta (o aún no hay ninguno): se está cargando la primera página
   const current = data?.key === key ? data : null;
 
   useEffect(() => {
+    if (inverted) return;
     let active = true;
     listTransactions({ from, to })
       .then((page) => {
@@ -70,7 +73,7 @@ export function useTransactions({ from, to }: Filters) {
     return () => {
       active = false;
     };
-  }, [key, from, to]);
+  }, [key, from, to, inverted]);
 
   const loadMore = useCallback(async () => {
     if (!current?.nextCursor || loadingMoreInFlight.current) return;
@@ -99,6 +102,7 @@ export function useTransactions({ from, to }: Filters) {
 
   return {
     ...view(current),
+    inverted,
     loadingMore,
     loadMore,
     reload: () => setAttempt((n) => n + 1),

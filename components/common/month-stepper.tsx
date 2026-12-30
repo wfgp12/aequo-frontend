@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { t } from '@/lib/domain/texts';
 import { capitalizedMonth, currentMonth, subtractMonths } from '@/lib/utils/dates';
@@ -23,7 +24,7 @@ export function MonthStepper({
         hitSlop={12}
         className="min-h-11 min-w-11 items-center justify-center"
       >
-        <Text className="text-2xl">‹</Text>
+        <Icon name="back" />
       </Pressable>
       <Text className="text-lg font-semibold">{capitalizedMonth(month)}</Text>
       <Pressable
@@ -38,7 +39,7 @@ export function MonthStepper({
           isCurrentMonth && 'opacity-30',
         )}
       >
-        <Text className="text-2xl">›</Text>
+        <Icon name="chevron" />
       </Pressable>
     </View>
   );

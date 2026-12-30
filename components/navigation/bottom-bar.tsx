@@ -27,6 +27,7 @@ function Tab({
       accessibilityRole="tab"
       accessibilityLabel={label}
       accessibilityState={{ selected }}
+      aria-selected={selected}
       onPress={onPress}
       className="min-h-14 flex-1 items-center justify-center gap-0.5"
     >

@@ -9,6 +9,11 @@ const ICONS = {
   plus: <Path d="M12 5v14 M5 12h14" />,
   check: <Path d="M5 13l4 4L19 7" />,
   chevron: <Path d="M9 6l6 6-6 6" />,
+  back: <Path d="M15 6l-6 6 6 6" />,
+  up: <Path d="M6 15l6-6 6 6" />,
+  down: <Path d="M6 9l6 6 6-6" />,
+  close: <Path d="M6 6l12 12 M18 6L6 18" />,
+  calendar: <Path d="M4 6h16v15H4z M4 10h16 M8 3v4 M16 3v4" />,
   reports: <Path d="M5 20v-8 M12 20V5 M19 20v-5 M3 20h18" />,
   more: (
     <>

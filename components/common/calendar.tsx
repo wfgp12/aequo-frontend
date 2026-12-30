@@ -1,3 +1,5 @@
+import { pressedState } from '@/lib/utils/a11y';
+import { Icon } from '@/components/ui/icon';
 import { t } from '@/lib/domain/texts';
 import { Text } from '@/components/ui/text';
 import { toIsoDate, fromIsoDate, longDate, monthName, currentMonth } from '@/lib/utils/dates';
@@ -41,18 +43,18 @@ export function Calendar({ value, onSelect, initialMonth = currentMonth() }: Pro
           accessibilityRole="button"
           accessibilityLabel={t('previousMonth')}
           onPress={() => shiftMonth(-1)}
-          hitSlop={12}
+          className="min-h-11 min-w-11 items-center justify-center"
         >
-          <Text className="px-2 text-xl">‹</Text>
+          <Icon name="back" />
         </Pressable>
         <Text className="font-semibold">{t('calendarTitle')(monthName(month), year)}</Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('nextMonth')}
           onPress={() => shiftMonth(1)}
-          hitSlop={12}
+          className="min-h-11 min-w-11 items-center justify-center"
         >
-          <Text className="px-2 text-xl">›</Text>
+          <Icon name="chevron" />
         </Pressable>
       </View>
 
@@ -74,7 +76,7 @@ export function Calendar({ value, onSelect, initialMonth = currentMonth() }: Pro
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={longDate(iso)}
-                accessibilityState={{ selected: active }}
+                {...pressedState(active)}
                 onPress={() => onSelect(iso)}
                 className={cn(
                   'size-9 items-center justify-center rounded-full',

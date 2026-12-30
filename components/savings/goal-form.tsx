@@ -1,3 +1,4 @@
+import { pressedState } from '@/lib/utils/a11y';
 import { t } from '@/lib/domain/texts';
 import { PercentageField } from '@/components/savings/percentage-field';
 import { RemoveGoalDialog } from '@/components/savings/remove-goal-dialog';
@@ -69,7 +70,7 @@ function TypeSelector({ type, onSelect }: { type: GoalType; onSelect: (type: Goa
           key={value}
           accessibilityRole="button"
           accessibilityLabel={name}
-          accessibilityState={{ selected: type === value }}
+          {...pressedState(type === value)}
           onPress={() => onSelect(value)}
           className={cn(
             'min-h-11 flex-1 items-center justify-center rounded-lg border border-input',
