@@ -31,6 +31,7 @@ import {
   ZOE,
 } from './helpers/loans';
 import { resetRouter, setRouteParams } from './helpers/router-mock';
+import { keys } from './helpers/amount';
 
 // Préstamos en inglés: lista, detalle, abonos y registro (criteria/08-languages-part-2.md). Hoy es el 28 de noviembre
 // de 2026; el backend se simula en el borde del adaptador.
@@ -85,7 +86,10 @@ const labels = (...list: string[]) => {
   for (const label of list) expect(screen.getByLabelText(label)).toBeOnTheScreen();
 };
 const write = (label: string, value: string) =>
-  fireEvent.changeText(screen.getByLabelText(label), value);
+  fireEvent.changeText(
+    screen.getByLabelText(label),
+    label === 'Amount in pesos' ? keys(value) : value,
+  );
 const next = () => fireEvent.press(button('Next'));
 
 describe('Mis préstamos', () => {

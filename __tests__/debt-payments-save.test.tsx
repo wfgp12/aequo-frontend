@@ -337,7 +337,7 @@ describe('Registrar un abono: errores al guardar', () => {
       expect(await screen.findByRole('alert', { name: message })).toBeOnTheScreen();
       expectNoDoubtAfter(error);
       expect(sheetOpen()).toBe(true);
-      expect(fieldAmount()).toHaveDisplayValue('$ 100.000');
+      expect(fieldAmount()).toHaveDisplayValue('$ 100.000,00');
       expect(buttonSavePayment()).toBeEnabled();
       expect(flat()).not.toContain('mensaje del servidor');
       expect(flat()).not.toContain('acción del servidor');

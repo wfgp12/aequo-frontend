@@ -64,7 +64,7 @@ const open = (type: 'INCOME' | 'EXPENSE' = 'EXPENSE') => {
 /** Escribe el valor y pasa a "Which category?". */
 async function toCategory(type: 'INCOME' | 'EXPENSE' = 'EXPENSE') {
   await open(type);
-  await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '45000');
+  await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '4500000');
   await fireEvent.press(button('Next'));
   await screen.findByText('Which category?');
 }
@@ -119,9 +119,25 @@ describe('Encabezado y monto', () => {
     await open();
     const field = screen.getByLabelText('Amount in pesos');
 
-    await fireEvent.changeText(field, '$ 1.200.000');
+    await fireEvent.changeText(field, '$ 1.200.000,00');
 
-    expect(screen.getByLabelText('Amount in pesos').props.value).toBe('$ 1.200.000');
+    expect(screen.getByLabelText('Amount in pesos').props.value).toBe('$ 1.200.000,00');
+  });
+
+  it('CA-RF06-195 en inglés «150075» se ve «$ 1.500,75», se anuncia «Amount in pesos» y se envía 1500.75', async () => {
+    await open();
+    await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '150075');
+
+    expect(screen.getByLabelText('Amount in pesos')).toHaveDisplayValue('$ 1.500,75');
+
+    await fireEvent.press(button('Next'));
+    await fireEvent.press(await screen.findByLabelText('Food'));
+    await fireEvent.press(screen.getByLabelText('Debit card'));
+    await screen.findByText('When was it?');
+    await fromDateToSummary();
+    await fireEvent.press(button('Save'));
+
+    expect(saveMock.mock.calls[0][0].amount).toBe(1500.75);
   });
 });
 

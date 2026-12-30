@@ -190,7 +190,7 @@ describe('Gastos fijos: la hoja', () => {
     expect(screen.queryByLabelText('Buscar categoría')).toBeNull();
     expect(theSheet().getByText('Servicios')).toBeOnTheScreen();
     expect(nameField()).toHaveDisplayValue('Internet');
-    expect(amountField()).toHaveDisplayValue('$ 80.000');
+    expect(amountField()).toHaveDisplayValue('$ 80.000,00');
   });
 
   it.each([
@@ -375,7 +375,7 @@ describe('Gastos fijos: la hoja', () => {
       expect(await theSheet().findByText(message)).toBeOnTheScreen();
       expect(screen.queryByText('mensaje del servidor')).toBeNull();
       expect(nameField()).toHaveDisplayValue(' Internet ');
-      expect(amountField()).toHaveDisplayValue('$ 80.000');
+      expect(amountField()).toHaveDisplayValue('$ 80.000,00');
     },
   );
 
@@ -400,7 +400,7 @@ describe('Gastos fijos: la hoja', () => {
     await openObligation('Energía');
     expect(nameField()).toHaveDisplayValue('Energía');
     expect(await theSheet().findByText('Servicios')).toBeOnTheScreen();
-    expect(amountField()).toHaveDisplayValue('$ 120.000');
+    expect(amountField()).toHaveDisplayValue('$ 120.000,00');
 
     await writeAmount('130000');
     await fireEvent.press(save());

@@ -28,6 +28,7 @@ import {
 } from './helpers/navigation';
 import { amountField, fillIn, noteField, serve } from './helpers/register-desktop';
 import { openModals } from './helpers/sheets';
+import { keys } from './helpers/amount';
 
 // Salir, cancelar y la sesión con el borrador (criteria/14-borrador-registro.md, CA-RF06-74, 80 a 82, 89 a 91 y 93 a
 // 95, issue #145). App real: rutas, sesión y navegación; los Adapters del registro y `fetch` están simulados.
@@ -88,7 +89,7 @@ const toRegister = async (path = EXPENSE) => {
   await settle();
 };
 const write = async (digits = '45000') => {
-  await fireEvent.changeText(amountField(), digits);
+  await fireEvent.changeText(amountField(), keys(digits));
   await settle();
 };
 const expectEmpty = () => {
@@ -99,7 +100,7 @@ const expectRecovered = (value = '$ 45.000') => {
   expect(screen.getByText(RECOVERED)).toBeOnTheScreen();
   // Móvil abre donde faltaba: el monto se ve en el campo o en el resumen
   const field = screen.queryByLabelText('Monto en pesos');
-  if (field) expect(field.props.value).toBe(value);
+  if (field) expect(field.props.value).toBe(`${value},00`);
   else expect(screen.getByText(value)).toBeOnTheScreen();
 };
 async function desktopForm() {

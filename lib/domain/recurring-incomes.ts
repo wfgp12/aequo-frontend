@@ -1,7 +1,6 @@
 import { t } from '@/lib/domain/texts';
 import type { RecurringIncome, RecurringIncomeData } from '@/lib/api/recurring-incomes';
 import type { PaymentMethod } from '@/lib/api/transactions';
-import { sentAmount } from '@/lib/domain/budgets';
 import { changeErrorMessage, failureMessage, hasCode, inProgressText } from '@/lib/domain/errors';
 import { PAYMENT_METHOD_LABEL } from '@/lib/domain/transactions';
 import type { LoadFailure } from '@/lib/hooks/use-remote-list';
@@ -59,7 +58,7 @@ export type RecurringForm = {
   description: string;
   categoryId: string;
   method: PaymentMethod | null;
-  /** Pesos, solo dígitos. */
+  /** Pesos; vacío si no hay nada escrito. */
   amount: string;
   /** Solo dígitos, de uno o dos. */
   day: string;
@@ -76,7 +75,7 @@ export function parseRecurring(
 ): ParseResult<RecurringChange> {
   const description = form.description.trim();
   if (description === '') return { error: t('recurringDescriptionRequired') };
-  const amount = sentAmount(form.amount, original?.amount ?? null);
+  const amount = Number(form.amount);
   if (!(amount > 0)) return { error: t('valueRequired') };
   if (form.categoryId === '') return { error: t('categoryRequired') };
   if (form.method === null) return { error: t('recurringMethodRequired') };

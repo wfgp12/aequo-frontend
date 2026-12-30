@@ -43,6 +43,7 @@ import {
 } from './helpers/card-payment';
 import { resetRouter } from './helpers/router-mock';
 import { button, theSheet, pending, UUID, VIEW_ALL } from './helpers/cards';
+import { expectCap } from './helpers/amount';
 
 // Registrar un pago desde el detalle de la tarjeta: el botón, la hoja "Nuevo pago", la validación y lo que se envía
 // al guardar (criteria/05-pago-de-tarjeta.md, CA-RF32-F01 a F12). El backend se simula en el borde del adaptador
@@ -147,7 +148,7 @@ describe('Registrar un pago: la hoja "Nuevo pago"', () => {
     expect(screen.getByText('Nuevo pago')).toBeOnTheScreen();
     expect(screen.getByText('Valor del pago')).toBeOnTheScreen();
     expect(fieldValue()).toHaveDisplayValue('');
-    expect(screen.getByPlaceholderText('$ 0')).toBeOnTheScreen();
+    expect(screen.getByPlaceholderText('$ 0,00')).toBeOnTheScreen();
     expect(screen.getByText('Fecha del pago')).toBeOnTheScreen();
     expect(button('Hoy')).toBeSelected();
     expect(screen.getByText('jueves, 19 de noviembre de 2026')).toBeOnTheScreen();
@@ -212,23 +213,22 @@ describe('Registrar un pago: la hoja "Nuevo pago"', () => {
 
     await writeValue('346270');
 
-    expect(fieldValue()).toHaveDisplayValue('$ 346.270');
+    expect(fieldValue()).toHaveDisplayValue('$ 346.270,00');
   });
 
-  it('CA-RF32-F04 el campo solo admite dígitos, sin ceros a la izquierda y hasta 12 dígitos', async () => {
+  it('CA-RF32-F04 el campo solo admite dígitos, sin ceros a la izquierda y hasta 999.999.999.999', async () => {
     await showSheetEmpty();
 
     await writeValue('abc');
     expect(fieldValue()).toHaveDisplayValue('');
 
-    await writeValue('-3a4b5');
-    expect(fieldValue()).toHaveDisplayValue('$ 345');
+    await writeValue('-3a4b500');
+    expect(fieldValue()).toHaveDisplayValue('$ 345,00');
 
     await writeValue('0012');
-    expect(fieldValue()).toHaveDisplayValue('$ 12');
+    expect(fieldValue()).toHaveDisplayValue('$ 12,00');
 
-    await writeValue('1234567890123');
-    expect(fieldValue()).toHaveDisplayValue('$ 123.456.789.012');
+    await expectCap(fieldValue);
   });
 
   it('CA-RF32-F05 "Ayer" queda elegida y la fecha en letras pasa a ser la de ayer', async () => {
@@ -318,7 +318,7 @@ describe('Registrar un pago: el valor que empieza escrito', () => {
 
     await openSheet();
 
-    expect(fieldValue()).toHaveDisplayValue('$ 346.270');
+    expect(fieldValue()).toHaveDisplayValue('$ 346.270,00');
   });
 
   it('CA-RF32-F08 al guardar sin tocarlo viaja lo que se ve, 346270, y no el total con decimales', async () => {
@@ -338,7 +338,7 @@ describe('Registrar un pago: el valor que empieza escrito', () => {
     await openSheet();
 
     await writeValue('200000');
-    expect(fieldValue()).toHaveDisplayValue('$ 200.000');
+    expect(fieldValue()).toHaveDisplayValue('$ 200.000,00');
 
     await writeValue('');
     expect(fieldValue()).toHaveDisplayValue('');
@@ -508,7 +508,7 @@ describe('Registrar un pago: guardar', () => {
     expect(screen.queryByText('Guardar pago')).toBeNull();
     expect(save).toBeDisabled();
     expect(screen.getByText('Nuevo pago')).toBeOnTheScreen();
-    expect(fieldValue()).toHaveDisplayValue('$ 100.000');
+    expect(fieldValue()).toHaveDisplayValue('$ 100.000,00');
     expect(fieldNote()).toHaveDisplayValue('Cuota');
     await act(async () => response.resolvePromise(paymentRegisteredOf()));
   });

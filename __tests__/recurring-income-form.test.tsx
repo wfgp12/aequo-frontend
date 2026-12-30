@@ -45,6 +45,7 @@ import {
   writeDay,
   writeDescription,
 } from './helpers/recurring';
+import { expectCap } from './helpers/amount';
 
 // La hoja "Ingreso recurrente" para agregar uno (criteria/07-income-contributions.md, CA-RF44-F23 a F31).
 jest.mock('expo-router', () => require('./helpers/budget-router').budgetRouterMock());
@@ -146,7 +147,7 @@ describe('Agregar: categoría y método de pago', () => {
     expect(screen.queryByLabelText('Buscar categoría')).toBeNull();
     expect(theSheet().getByText('Otros ingresos')).toBeOnTheScreen();
     expect(descriptionField()).toHaveDisplayValue('Salario');
-    expect(amountField()).toHaveDisplayValue('$ 3.500.000');
+    expect(amountField()).toHaveDisplayValue('$ 3.500.000,00');
   });
 
   it('CA-RF44-F24 si crea una categoría desde ahí, vuelve a la hoja con ella elegida', async () => {
@@ -189,23 +190,21 @@ describe('Agregar: categoría y método de pago', () => {
 });
 
 describe('Agregar: lo que se puede escribir', () => {
-  it.each([['3500000'], ['3.500.000'], ['abc3500000']])(
-    'CA-RF44-F26 escribir "%s" en "Monto" deja "$ 3.500.000"',
+  it.each([['3500000'], ['3.500.000,00'], ['abc350000000']])(
+    'CA-RF44-F26 escribir "%s" en "Monto" deja "$ 3.500.000,00"',
     async (typed) => {
       await openNew();
 
       await writeAmount(typed);
 
-      expect(amountField()).toHaveDisplayValue('$ 3.500.000');
+      expect(amountField()).toHaveDisplayValue('$ 3.500.000,00');
     },
   );
 
-  it('CA-RF44-F26 "Monto" tiene tope de 12 dígitos', async () => {
+  it('CA-RF44-F26 "Monto" tiene tope de 999.999.999.999', async () => {
     await openNew();
 
-    await writeAmount('1234567890123456');
-
-    expect(amountField()).toHaveDisplayValue('$ 123.456.789.012');
+    await expectCap(amountField);
   });
 
   it.each([
@@ -610,7 +609,7 @@ describe('Agregar: errores al guardar', () => {
       expect(await theSheet().findByText(message)).toBeOnTheScreen();
       expect(screen.queryByText('mensaje del servidor')).toBeNull();
       expect(descriptionField()).toHaveDisplayValue('Salario');
-      expect(amountField()).toHaveDisplayValue('$ 3.500.000');
+      expect(amountField()).toHaveDisplayValue('$ 3.500.000,00');
       expect(dayField()).toHaveDisplayValue('15');
     },
   );

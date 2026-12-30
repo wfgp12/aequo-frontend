@@ -7,6 +7,7 @@ import {
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { showDetail, EMPTY, VISA_ID, type Options } from './card-detail';
 import { button, backFromSheet, VIEW_ALL } from './cards';
+import { keys } from './amount';
 
 // Ayudas compartidas por las pruebas del pago de una tarjeta (criteria/05-pago-de-tarjeta.md). No son pruebas: Jest
 // solo corre los archivos *.test.ts(x). Los `jest.mock` no se pueden compartir: cada archivo de prueba simula
@@ -58,7 +59,7 @@ export const sheetOpen = () =>
   ['Nuevo pago', '¡Listo!'].some((text) => screen.queryByText(text, VIEW_ALL) !== null);
 export const backFromPaymentSheet = () => backFromSheet('Nuevo pago');
 
-export const writeValue = (value: string) => fireEvent.changeText(fieldValue(), value);
+export const writeValue = (value: string) => fireEvent.changeText(fieldValue(), keys(value));
 export const writeNote = (note: string) => fireEvent.changeText(fieldNote(), note);
 
 /** Del detalle ya cargado a la hoja "Nuevo pago" abierta. */

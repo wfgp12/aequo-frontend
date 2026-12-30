@@ -204,7 +204,7 @@ describe('Movimientos: crear categoría desde la hoja de edición', () => {
   it('CA-RF10-F08 cerrar la hoja con la ✕ no crea nada y deja la edición sin cambios', async () => {
     await render(<Transactions />);
     await openEdit();
-    await fireEvent.changeText(fieldValue(), '50000');
+    await fireEvent.changeText(fieldValue(), '5000000');
     await openSheetOfCategoryNew();
     await fireEvent.changeText(screen.getByLabelText('Nombre'), 'Mascotas');
 
@@ -214,7 +214,7 @@ describe('Movimientos: crear categoría desde la hoja de edición', () => {
     await waitFor(() => expect(screen.queryByText('Nueva categoría')).toBeNull());
     expect(createMock).not.toHaveBeenCalled();
     expect(screen.getByText('Editar movimiento')).toBeOnTheScreen();
-    expect(fieldValue().props.value).toBe('$ 50.000');
+    expect(fieldValue().props.value).toBe('$ 50.000,00');
     expect(screen.getByLabelText('Categoría, Alimentación')).toBeOnTheScreen();
     expect(updateMock).not.toHaveBeenCalled();
   });

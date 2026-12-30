@@ -7,6 +7,7 @@ import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { MOBILE, setWidth, startRegister } from './helpers/navigation';
 import { CODES_AND_JARGON } from './helpers/errors';
 import { fetchWithGeneration } from './helpers/generation-fetch';
+import { keys } from './helpers/amount';
 
 // Clave de idempotencia del registro (criteria/02-registro-idempotencia.md) con el router, la sesión y los
 // Adapters reales. Se simulan solo los bordes del sistema: Firebase/Google, el backend (fetch) y el almacenamiento.
@@ -85,7 +86,7 @@ async function openHome() {
 /** Desde el inicio, recorre los pasos 1 a 4 de un egreso de $45.000 hasta quedar en el resumen. */
 async function goThroughExpense(amount = '45000') {
   await startRegister('EXPENSE');
-  await fireEvent.changeText(await screen.findByLabelText('Monto en pesos'), amount);
+  await fireEvent.changeText(await screen.findByLabelText('Monto en pesos'), keys(amount));
   await fireEvent.press(screen.getByText('Siguiente'));
   await fireEvent.press(await screen.findByLabelText('Alimentación'));
   await fireEvent.press(await screen.findByLabelText('Tarjeta débito'));
@@ -262,7 +263,7 @@ describe('Registro: clave de idempotencia (integración)', () => {
       await fireEvent.press(screen.getByText('Atrás'));
       await screen.findByText(step);
     }
-    await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '50000');
+    await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '5000000');
     await fireEvent.press(screen.getByText('Siguiente'));
     await fireEvent.press(await screen.findByLabelText('Alimentación'));
     await fireEvent.press(await screen.findByLabelText('Tarjeta débito'));

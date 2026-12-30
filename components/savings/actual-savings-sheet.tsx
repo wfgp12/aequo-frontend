@@ -40,9 +40,8 @@ type Props = {
 
 /** Hoja "Ahorro de <mes>": escribir cuánto se pudo ahorrar ese mes o borrar lo anotado (con confirmación). */
 export function ActualSavingsSheet({ period, actualSavings, onClose, onChanged }: Props) {
-  const saved = Math.round(actualSavings);
   // El campo solo escribe pesos positivos: un negativo guardado por otro medio empieza vacío
-  const [value, setValue] = useState(saved > 0 ? String(saved) : '');
+  const [value, setValue] = useState(actualSavings > 0 ? String(actualSavings) : '');
   const [confirming, setConfirming] = useState(false);
   const month = monthInWords(period);
 
@@ -50,7 +49,7 @@ export function ActualSavingsSheet({ period, actualSavings, onClose, onChanged }
     parse: () =>
       value ? { data: { actualSavings: Number(value) } } : { error: t('savedRequired') },
     edit: {
-      changes: (data) => (data.actualSavings === saved ? {} : data),
+      changes: (data) => (data.actualSavings === actualSavings ? {} : data),
       submit: () => recordSavings(period, Number(value)),
     },
     // La meta del mes ya existe: aquí siempre se edita, nunca se crea
@@ -87,8 +86,8 @@ export function ActualSavingsSheet({ period, actualSavings, onClose, onChanged }
         <Field label={t('howMuchSaved')}>
           <AmountField
             value={value}
-            onChange={(digits) => {
-              setValue(digits);
+            onChange={(value) => {
+              setValue(value);
               clearNotice();
             }}
             className={FIELD_STYLE}

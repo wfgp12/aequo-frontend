@@ -163,7 +163,7 @@ describe('Movimientos en escritorio: lista y panel de detalle', () => {
 
     await openDetail();
 
-    expect(fieldValue().props.value).toBe('$ 45.000');
+    expect(fieldValue().props.value).toBe('$ 45.000,00');
     expect(screen.getByLabelText(/^Categoría/)).toBeOnTheScreen();
     expect(screen.getByText('Alimentación')).toBeOnTheScreen();
     expect(
@@ -186,7 +186,7 @@ describe('Movimientos en escritorio: lista y panel de detalle', () => {
 
     await fireEvent.press(screen.getByText('Transporte'));
 
-    await waitFor(() => expect(fieldValue().props.value).toBe('$ 12.000'));
+    await waitFor(() => expect(fieldValue().props.value).toBe('$ 12.000,00'));
     // En escritorio la lista sigue a la vista (la fila «Transporte» también dice «Efectivo»): se mira el campo del panel
     expect(screen.getByRole('button', { name: 'Método de pago, Efectivo' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Método de pago, Tarjeta débito' })).toBeNull();
@@ -196,7 +196,7 @@ describe('Movimientos en escritorio: lista y panel de detalle', () => {
   it('CA-RNF05-62 «Cerrar» oculta el panel sin guardar ni eliminar nada', async () => {
     await render(<Transactions />);
     await openDetail();
-    await fireEvent.changeText(fieldValue(), '99999');
+    await fireEvent.changeText(fieldValue(), '9999900');
 
     await fireEvent.press(screen.getByRole('button', { name: 'Cerrar' }));
 
@@ -211,7 +211,7 @@ describe('Movimientos en escritorio: lista y panel de detalle', () => {
     await render(<Transactions />);
     await openDetail();
 
-    await fireEvent.changeText(fieldValue(), '50000');
+    await fireEvent.changeText(fieldValue(), '5000000');
     await fireEvent.press(screen.getByText('Guardar cambios'));
 
     await waitFor(() => expect(updateMock).toHaveBeenCalledTimes(1));
@@ -228,12 +228,12 @@ describe('Movimientos en escritorio: lista y panel de detalle', () => {
     await render(<Transactions />);
     await openDetail();
 
-    await fireEvent.changeText(fieldValue(), '50000');
+    await fireEvent.changeText(fieldValue(), '5000000');
     await fireEvent.press(screen.getByText('Guardar cambios'));
 
     expect(await screen.findByText(NETWORK)).toBeOnTheScreen();
     expect(screen.getByText('Detalle del movimiento')).toBeOnTheScreen();
-    expect(fieldValue().props.value).toBe('$ 50.000');
+    expect(fieldValue().props.value).toBe('$ 50.000,00');
   });
 
   it('CA-RNF05-65 eliminar pide confirmación; cancelar no elimina y confirmar cierra el panel y recarga', async () => {

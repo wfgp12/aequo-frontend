@@ -121,22 +121,22 @@ describe('Avance en efectivo: el valor', () => {
     expect(screen.getByText('1 de 5')).toBeOnTheScreen();
     expect(listMock).not.toHaveBeenCalled();
 
-    await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '500000');
-    expect(screen.getByLabelText('Monto en pesos').props.value).toBe('$ 500.000');
+    await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '50000000');
+    expect(screen.getByLabelText('Monto en pesos').props.value).toBe('$ 500.000,00');
     expect(next()).toBeEnabled();
   });
 
   it('CA-RF28-F03 el campo solo acepta dígitos', async () => {
     await render(<CashAdvance />);
 
-    await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '12a.3b');
+    await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '12a.3b00');
 
-    expect(screen.getByLabelText('Monto en pesos').props.value).toBe('$ 123');
+    expect(screen.getByLabelText('Monto en pesos').props.value).toBe('$ 123,00');
   });
 
   it('CA-RF28-F03 el botón "Cerrar" vuelve a la pantalla anterior sin enviar nada', async () => {
     await render(<CashAdvance />);
-    await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '500000');
+    await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '50000000');
 
     await fireEvent.press(screen.getByLabelText('Cerrar'));
 
@@ -169,7 +169,7 @@ describe('Avance en efectivo: elegir la tarjeta', () => {
     const load = pending<Card[]>();
     listMock.mockReturnValue(load.promise);
     await render(<CashAdvance />);
-    await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '500000');
+    await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '50000000');
     await fireEvent.press(next());
 
     expect(await screen.findByLabelText(TEXT.loadingCards)).toBeOnTheScreen();
@@ -191,7 +191,7 @@ describe('Avance en efectivo: elegir la tarjeta', () => {
     async (_case, failure, message) => {
       listMock.mockRejectedValueOnce(failure);
       await render(<CashAdvance />);
-      await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '500000');
+      await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '50000000');
       await fireEvent.press(next());
 
       expect(await screen.findByText(message)).toBeOnTheScreen();
@@ -245,7 +245,7 @@ describe('Avance en efectivo: elegir la tarjeta', () => {
     await fireEvent.press(button('Atrás'));
 
     expect(await screen.findByText('¿Cuánto dinero necesitas?')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Monto en pesos').props.value).toBe('$ 500.000');
+    expect(screen.getByLabelText('Monto en pesos').props.value).toBe('$ 500.000,00');
 
     await fireEvent.press(next());
     await screen.findByRole('button', { name: OPTION.visa });

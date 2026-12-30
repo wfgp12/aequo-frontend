@@ -27,6 +27,7 @@ import {
   isDebtPaymentRejected,
 } from '@/lib/domain/debts';
 import { today } from '@/lib/utils/dates';
+import { exactPesos } from '@/lib/utils/money';
 import { useSaveRecord } from '@/lib/hooks/use-save-record';
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
@@ -101,7 +102,7 @@ export function DebtPaymentSheet({ debt, onClose, onChanged }: Props) {
       <SheetFrame title={t('debtPaymentTitle')} onClose={finish}>
         <View className="py-6">
           <Confirmation
-            message={t('debtPaymentSaved')(pesosLabel(payment.amount), created.creditor)}
+            message={t('debtPaymentSaved')(exactPesos(payment.amount), created.creditor)}
             note={
               created.settled
                 ? t('debtSettled')(created.creditor)

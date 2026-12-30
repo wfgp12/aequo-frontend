@@ -256,7 +256,7 @@ describe('Guardar el préstamo: la clave de idempotencia', () => {
 
     await goBack(['¿Cuándo fue?', '¿Tiene interés?']);
     await fireEvent.press(button('Valor fijo'));
-    await fireEvent.changeText(fieldValue(), '50000');
+    await fireEvent.changeText(fieldValue(), '5000000');
     await aTheDate();
     await aTheNote();
 
@@ -278,7 +278,7 @@ describe('Guardar el préstamo: la clave de idempotencia', () => {
     await withAFirstFailure(rejection());
 
     await goBack(['¿Cuándo fue?', '¿Tiene interés?', '¿Quién te prestó?', '¿Cuánto te prestaron?']);
-    await fireEvent.changeText(fieldValue(), '750000');
+    await fireEvent.changeText(fieldValue(), '75000000');
     await fireEvent.press(next());
     await screen.findByText('¿Quién te prestó?');
     await newLender('Juan');

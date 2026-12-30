@@ -186,7 +186,7 @@ describe('Meta de ahorro en escritorio: la pantalla', () => {
     await show(null, false);
     createGoalMock.mockResolvedValue(GOAL);
     expect(screen.queryByRole('button', { name: 'Quitar meta' })).toBeNull();
-    await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '1500000');
+    await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '150000000');
 
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar meta' }));
 

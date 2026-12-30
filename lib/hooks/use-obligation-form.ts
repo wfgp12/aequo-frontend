@@ -6,7 +6,6 @@ import {
 } from '@/lib/api/budgets';
 import type { Category } from '@/lib/api/categories';
 import {
-  amountText,
   categoryFieldText,
   parseObligation,
   saveObligationErrorMessage,
@@ -31,7 +30,7 @@ type Options = {
 
 /**
  * El formulario del gasto fijo: nombre, categoría y valor estimado. Al editar trae lo guardado y envía solo lo que
- * cambió; un valor con decimales que no se toca se envía tal como llegó (D15).
+ * cambió; un valor que no se toca se envía tal como llegó (D15).
  */
 export function useObligationForm({
   obligation,
@@ -43,7 +42,7 @@ export function useObligationForm({
 }: Options) {
   const [description, setDescription] = useState(obligation?.description ?? '');
   const [category, setCategory] = useState<Category | null>(null);
-  const [value, setValue] = useState(obligation ? amountText(obligation.budgetedAmount) : '');
+  const [value, setValue] = useState(obligation ? String(obligation.budgetedAmount) : '');
   const categories = useCategories('EXPENSE');
   const categoryId = category?.id ?? obligation?.categoryId ?? '';
   const shown = category ?? categories.data?.find((c) => c.id === categoryId) ?? null;
@@ -61,7 +60,7 @@ export function useObligationForm({
 
   const { notice, saving, doubt, replayed, clearNotice, save } = useSaveSheet<ObligationData>({
     form: 'obligation',
-    parse: () => parseObligation({ description, categoryId, value }, period, obligation),
+    parse: () => parseObligation({ description, categoryId, value }, period),
     edit: obligation && {
       changes: (data) => onlyChanged<ObligationData>(obligation, data),
       submit: (changes) => track(updateFixedObligation(obligation.id, changes)),

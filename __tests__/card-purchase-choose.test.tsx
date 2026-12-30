@@ -286,7 +286,7 @@ describe('Elegir la tarjeta: la lista', () => {
     await fireEvent.press(button('Atrás'));
 
     expect(await screen.findByText('1 de 5')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Monto en pesos').props.value).toBe('$ 1.254.700');
+    expect(screen.getByLabelText('Monto en pesos').props.value).toBe('$ 1.254.700,00');
   });
 
   it('CA-RF26-F10 desde las cuotas "Atrás" vuelve a la lista de tarjetas', async () => {

@@ -11,7 +11,7 @@ import { LenderStep } from '@/components/register/lender-step';
 import { AmountStep } from '@/components/register/amount-step';
 import { createLoan, type RegisteredLoan } from '@/lib/api/debts';
 import { loanTerms, loanData, saveLoanErrorMessage, type LoanDraft } from '@/lib/domain/debts';
-import { signedPesos } from '@/lib/utils/money';
+import { exactPesos } from '@/lib/utils/money';
 import { today } from '@/lib/utils/dates';
 import { BORROWED_MONEY_NOTE } from '@/lib/domain/cards';
 import { useSaveRecord } from '@/lib/hooks/use-save-record';
@@ -49,7 +49,7 @@ export function LoanFlow({ onClose }: { onClose: () => void }) {
 
   if (saved) {
     const { debtCreated, debt, loan } = saved;
-    const amount = signedPesos(loan.amount);
+    const amount = exactPesos(loan.amount);
     return (
       <Confirmation
         message={

@@ -140,9 +140,9 @@ afterEach(() => jest.useRealTimers());
 const CHANGED: Record<string, string> = {
   Préstamo: 'Para el arriendo',
   Avance: 'Arreglo del carro',
-  Abono: '$ 120.000',
-  'Pago de tarjeta': '$ 120.000',
-  'Pago de gasto fijo': '$ 125.000',
+  Abono: '$ 120.000,00',
+  'Pago de tarjeta': '$ 120.000,00',
+  'Pago de gasto fijo': '$ 125.000,00',
   Recurrente: 'Sueldo',
   'Cargo fijo': 'Disney',
   'Gasto fijo nuevo': 'Internet hogar',
@@ -432,7 +432,7 @@ describe('En escritorio, cambiar de panel', () => {
     fill: async () => {
       await write('Ej: Arriendo', 'Internet');
       await choose('Elegir categoría', 'Servicios');
-      await write('$ 0', '80000');
+      await write('$ 0,00', '8000000');
     },
     saveButton: button('Guardar'),
   };
@@ -449,7 +449,7 @@ describe('En escritorio, cambiar de panel', () => {
       await write('Ej: Salario', 'Salario');
       await choose('Elegir categoría', 'Salario');
       await choose('Elegir método', 'Transferencia');
-      await write('$ 0', '3500000');
+      await write('$ 0,00', '350000000');
       await write('Ej: 30', '15');
     },
     saveButton: button('Guardar ingreso recurrente'),

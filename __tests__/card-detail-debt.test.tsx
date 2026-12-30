@@ -227,7 +227,7 @@ describe('Detalle de la tarjeta: se actualiza al cambiar', () => {
 
     await fireEvent.press(button('Editar tarjeta'));
     await screen.findByText('Guardar tarjeta');
-    await fireEvent.changeText(screen.getByLabelText('Cupo (opcional)'), '2500000');
+    await fireEvent.changeText(screen.getByLabelText('Cupo (opcional)'), '250000000');
     await fireEvent.changeText(screen.getByLabelText('Día de corte (opcional)'), '15');
     await fireEvent.changeText(screen.getByLabelText('Día de pago (opcional)'), '28');
     await fireEvent.press(button('Guardar tarjeta'));
@@ -433,6 +433,6 @@ describe('Otros campos de monto no cambian (D10)', () => {
     await showSheetEmpty();
 
     expect(fieldValue()).toHaveDisplayValue('');
-    expect(fieldValue().props.placeholder).toBe('$ 0');
+    expect(fieldValue().props.placeholder).toBe('$ 0,00');
   });
 });

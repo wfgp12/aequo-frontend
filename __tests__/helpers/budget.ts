@@ -17,6 +17,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { BUDGETS, CATEGORIES, movement, OBLIGATIONS, purchase, SUMMARY, VISA } from './budget-data';
 import { gestureBack, theSheet } from './cards';
 import { resetRouter } from './router-mock';
+import { keys } from './amount';
 
 // Ayudas de las pruebas de las pantallas de presupuesto (criteria/07-budgets.md). No son pruebas. El archivo de
 // prueba que las usa simula `@/lib/api/{budgets,cards,categories,transactions}`.
@@ -124,8 +125,8 @@ export const press = (name: string | RegExp) =>
   fireEvent.press(screen.getByRole('button', { name }));
 
 /** El campo de pesos de la hoja que está encima. */
-export const amountField = () => theSheet().getByPlaceholderText('$ 0');
-export const writeAmount = (value: string) => fireEvent.changeText(amountField(), value);
+export const amountField = () => theSheet().getByLabelText(/^(Monto en pesos|Amount in pesos)$/);
+export const writeAmount = (value: string) => fireEvent.changeText(amountField(), keys(value));
 
 /** Intenta salir de la hoja con "Volver" (si está) y con el gesto "atrás". */
 export async function tryToLeave() {

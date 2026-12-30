@@ -287,7 +287,7 @@ describe('La clave ocupada (422)', () => {
     expect(create).toHaveBeenCalledTimes(2);
     await reload(view);
     expect(screen.getByText(ACTIVITY)).toBeOnTheScreen();
-    expect(amountField().props.value).toBe('$ 99.000');
+    expect(amountField().props.value).toBe('$ 99.000,00');
   });
 
   it('CA-RF06-113 en el primer envío, sin haber cambiado nada, también avisa', async () => {
@@ -497,7 +497,7 @@ describe('El primer envío contesta tarde', () => {
 
       await reload(view);
 
-      expect(amountField().props.value).toBe('$ 99.000');
+      expect(amountField().props.value).toBe('$ 99.000,00');
       expect(screen.getByText(WARNING)).toBeOnTheScreen();
       expect(create).toHaveBeenCalledTimes(1);
     },

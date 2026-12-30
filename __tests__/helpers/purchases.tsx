@@ -8,6 +8,7 @@ import { GENERAL_EXPENSES } from './english';
 import { withCode } from './errors';
 import { setRouteParams } from './router-mock';
 import { openModals } from './sheets';
+import { keys } from './amount';
 
 // Ayudas de las pruebas de «Ver compras»: lista, edición y eliminación de compras y avances
 // (criteria/19-compras-con-tarjeta.md). No son pruebas. Cada archivo simula `expo-router` (./router-mock),
@@ -136,7 +137,11 @@ export const row = (name: RegExp) => screen.getByRole('button', { name });
 export const sheet = () => theSheet();
 export const field = (label: string) => sheet().getByLabelText(label);
 export const sheetButton = (name: string | RegExp) => sheet().getByRole('button', { name });
-export const write = (label: string, text: string) => fireEvent.changeText(field(label), text);
+export const write = (label: string, text: string) =>
+  fireEvent.changeText(
+    field(label),
+    /^(Monto en pesos|Amount in pesos)$/.test(label) ? keys(text) : text,
+  );
 export const save = () => fireEvent.press(sheetButton('Guardar cambios'));
 export const closed = () => waitFor(() => expect(openModals()).toHaveLength(0));
 export const flat = () => textsInOrder().join(' | ');

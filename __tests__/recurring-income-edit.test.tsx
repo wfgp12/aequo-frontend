@@ -79,7 +79,7 @@ describe('Editar: la hoja con los datos del ingreso', () => {
     await open('Salario');
 
     expect(descriptionField()).toHaveDisplayValue('Salario');
-    expect(amountField()).toHaveDisplayValue('$ 3.500.000');
+    expect(amountField()).toHaveDisplayValue('$ 3.500.000,00');
     expect(dayField()).toHaveDisplayValue('30');
     expect(await theSheet().findByText('Salario')).toBeOnTheScreen();
     expect(theSheet().getByText('Transferencia')).toBeOnTheScreen();
@@ -296,17 +296,20 @@ describe('Editar: errores', () => {
     ['sin conexión', new NetworkError(), NETWORK],
     ['un 500', withCode(500, 'INTERNAL_ERROR'), SAVE_FAILED],
     ['un 400', withCode(400, 'VALIDATION_ERROR'), SAVE_FAILED],
-  ])('CA-RF44-F31 ante %s la hoja sigue abierta con lo escrito', async (_case, failure, message) => {
-    await open('Salario');
-    await writeAmount('4000000');
-    api.update.mockRejectedValueOnce(failure);
+  ])(
+    'CA-RF44-F31 ante %s la hoja sigue abierta con lo escrito',
+    async (_case, failure, message) => {
+      await open('Salario');
+      await writeAmount('4000000');
+      api.update.mockRejectedValueOnce(failure);
 
-    await fireEvent.press(save());
+      await fireEvent.press(save());
 
-    expect(await theSheet().findByText(message)).toBeOnTheScreen();
-    expect(screen.queryByText('mensaje del servidor')).toBeNull();
-    expect(amountField()).toHaveDisplayValue('$ 4.000.000');
-  });
+      expect(await theSheet().findByText(message)).toBeOnTheScreen();
+      expect(screen.queryByText('mensaje del servidor')).toBeNull();
+      expect(amountField()).toHaveDisplayValue('$ 4.000.000,00');
+    },
+  );
 
   it('CA-RF44-F31 si el ingreso ya no existe solo se puede volver, con la lista pedida de nuevo', async () => {
     await open('Salario');
@@ -318,7 +321,9 @@ describe('Editar: errores', () => {
 
     expect(await theSheet().findByText(GONE)).toBeOnTheScreen();
     await reloaded();
-    expect(enabledActions(['Guardar ingreso recurrente', 'Eliminar ingreso recurrente'])).toHaveLength(0);
+    expect(
+      enabledActions(['Guardar ingreso recurrente', 'Eliminar ingreso recurrente']),
+    ).toHaveLength(0);
     await fireEvent.press(sheetButton('Volver'));
     expect(modals()).toBe(0);
     expect(screen.queryByRole('button', { name: /^Salario, / })).toBeNull();
@@ -333,7 +338,7 @@ describe('Editar: errores', () => {
 
     expect(await theSheet().findByText(NETWORK)).toBeOnTheScreen();
     expect(api.update).not.toHaveBeenCalled();
-    expect(amountField()).toHaveDisplayValue('$ 4.000.000');
+    expect(amountField()).toHaveDisplayValue('$ 4.000.000,00');
 
     await fireEvent.press(save());
 
@@ -358,7 +363,11 @@ describe('Editar: errores', () => {
 
 describe('Editar: reactivar avisa si hoy es su día; editar no', () => {
   async function reactivate(day?: number) {
-    await open('Clases particulares', [SALARY, RENT, day ? { ...CLASSES, dayOfMonth: day } : CLASSES]);
+    await open('Clases particulares', [
+      SALARY,
+      RENT,
+      day ? { ...CLASSES, dayOfMonth: day } : CLASSES,
+    ]);
     await flip(() => sheetSwitch('Activo'));
   }
 
@@ -573,7 +582,7 @@ describe('Editar: volver sin guardar', () => {
     await fireEvent.press(await screen.findByRole('button', { name: /^Salario, / }));
     await screen.findByText(SHEET_TITLE);
     expect(descriptionField()).toHaveDisplayValue('Salario');
-    expect(amountField()).toHaveDisplayValue('$ 3.500.000');
+    expect(amountField()).toHaveDisplayValue('$ 3.500.000,00');
   });
 
   it('CA-RF44-F37 el gesto "atrás" también descarta lo escrito sin preguntar', async () => {
@@ -667,18 +676,21 @@ describe('Eliminar', () => {
     ['sin conexión', new NetworkError(), NETWORK],
     ['un 500', new ApiError(500, 'x'), DELETE_FAILED],
     ['un 400', new ApiError(400, 'x'), DELETE_FAILED],
-  ])('CA-RF44-F40 ante %s el diálogo sigue abierto y "Eliminar" reintenta', async (_case, failure, message) => {
-    await openDelete();
-    api.remove.mockRejectedValueOnce(failure);
+  ])(
+    'CA-RF44-F40 ante %s el diálogo sigue abierto y "Eliminar" reintenta',
+    async (_case, failure, message) => {
+      await openDelete();
+      api.remove.mockRejectedValueOnce(failure);
 
-    await fireEvent.press(sheetButton('Eliminar'));
+      await fireEvent.press(sheetButton('Eliminar'));
 
-    expect(await theSheet().findByText(message)).toBeOnTheScreen();
-    expect(theSheet().getByText(DELETE_TITLE)).toBeOnTheScreen();
-    await fireEvent.press(sheetButton('Eliminar'));
-    await waitFor(() => expect(api.remove).toHaveBeenCalledTimes(2));
-    await waitFor(() => expect(modals()).toBe(0));
-  });
+      expect(await theSheet().findByText(message)).toBeOnTheScreen();
+      expect(theSheet().getByText(DELETE_TITLE)).toBeOnTheScreen();
+      await fireEvent.press(sheetButton('Eliminar'));
+      await waitFor(() => expect(api.remove).toHaveBeenCalledTimes(2));
+      await waitFor(() => expect(modals()).toBe(0));
+    },
+  );
 
   it('CA-RF44-F40 si falla la generación previa no se elimina nada y el mismo botón reintenta', async () => {
     await openDelete();

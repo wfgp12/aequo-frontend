@@ -13,6 +13,7 @@ import { FOOD, NETWORK_EN, SPANISH_MARKS, useSeptemberClock } from './helpers/en
 import { button, pending, textsInOrder, theSheet, toggle, UUID } from './helpers/cards';
 import { AMEX_T, installmentOf, purchaseOf, VISA_ID, VISA_T } from './helpers/card-purchase';
 import { unknown, withCode } from './helpers/errors';
+import { keys } from './helpers/amount';
 
 // Compra con tarjeta de crédito en inglés (criteria/08-idiomas.md). Hoy es el 17 de septiembre de 2026; el backend
 // se simula en el borde de los adaptadores.
@@ -63,7 +64,7 @@ afterEach(() => {
 
 async function toCards(value = '1254700') {
   await render(<NewTransaction />);
-  await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), value);
+  await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), keys(value));
   await fireEvent.press(button('Next'));
   await fireEvent.press(await screen.findByLabelText('Food'));
   await fireEvent.press(screen.getByLabelText('Credit card'));

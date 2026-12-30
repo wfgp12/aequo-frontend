@@ -457,7 +457,7 @@ describe('La propuesta y el borrador', () => {
     propose('TRANSFER');
     await open(DESKTOP);
 
-    expect(amountField().props.value).toBe('$ 45.000');
+    expect(amountField().props.value).toBe('$ 45.000,00');
     expect(marked()).toEqual(['Transferencia']);
   });
 

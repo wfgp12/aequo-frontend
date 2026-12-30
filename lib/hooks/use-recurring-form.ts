@@ -15,7 +15,6 @@ import {
   type RecurringChange,
   type RecurringForm,
 } from '@/lib/domain/recurring-incomes';
-import { amountText } from '@/lib/domain/budgets';
 import { t } from '@/lib/domain/texts';
 import { useCategories } from '@/lib/hooks/use-categories';
 import { useSaveSheet } from '@/lib/hooks/use-save-sheet';
@@ -38,11 +37,11 @@ type Choice = 'original' | Category | null;
 
 /**
  * El formulario del ingreso recurrente. Al editar trae lo guardado y envía solo lo que cambió, después de generar lo
- * pendiente; al crear, genera una vez al terminar. Un monto con decimales que no se toca se envía tal como llegó.
+ * pendiente; al crear, genera una vez al terminar. Un monto que no se toca se envía tal como llegó.
  */
 export function useRecurringForm({ income, markAttempt, onChanged, onClose, onSettled }: Options) {
   const [description, setDescription] = useState(income?.description ?? '');
-  const [amount, setAmount] = useState(income ? amountText(income.amount) : '');
+  const [amount, setAmount] = useState(income ? String(income.amount) : '');
   const [method, setMethod] = useState<PaymentMethod | null>(income?.paymentMethod ?? null);
   const [day, setDay] = useState(income ? String(income.dayOfMonth) : '');
   const [active, setActive] = useState(income?.active ?? true);

@@ -405,7 +405,7 @@ describe('Cuándo se borra el borrador', () => {
     await reload(view);
 
     expect(screen.getByText(RECOVERED)).toBeOnTheScreen();
-    expect(amountField().props.value).toBe('$ 45.000');
+    expect(amountField().props.value).toBe('$ 45.000,00');
   });
 });
 
@@ -449,7 +449,7 @@ describe('Huecos de la revisión del código', () => {
     const view = await openFilled();
     await tapSave();
     await reload(view);
-    expect(amountField().props.value).toBe('$ 45.000');
+    expect(amountField().props.value).toBe('$ 45.000,00');
 
     await act(async () => succeed());
     await settle();

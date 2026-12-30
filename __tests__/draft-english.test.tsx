@@ -54,7 +54,7 @@ it('CA-RF06-109 el borrador recuperado, «Start over» y el aviso están en ingl
   jest.mocked(createTransaction).mockRejectedValueOnce(new NetworkError());
   const view = await openRegister();
   await screen.findByRole('button', { name: 'Food' });
-  await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '45000');
+  await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '4500000');
   await press('Food');
   await press('Debit card');
   await press('Save');
@@ -75,7 +75,7 @@ it('CA-RF06-121 en una compra con tarjeta el enlace dice «View card»', async (
   jest.mocked(createPurchase).mockRejectedValueOnce(new NetworkError());
   const view = await openRegister();
   await screen.findByRole('button', { name: 'Food' });
-  await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '45000');
+  await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '4500000');
   await press('Food');
   await press('Credit card');
   await press(/^Visa Bancolombia/);

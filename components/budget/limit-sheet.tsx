@@ -6,12 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { deleteBudget, putBudget, type Budget } from '@/lib/api/budgets';
 import type { Category } from '@/lib/api/categories';
-import {
-  amountText,
-  parseLimit,
-  removeLimitErrorMessage,
-  saveLimitErrorMessage,
-} from '@/lib/domain/budgets';
+import { parseLimit, removeLimitErrorMessage, saveLimitErrorMessage } from '@/lib/domain/budgets';
 import { categoryName } from '@/lib/domain/categories';
 import { useLeaveSheet } from '@/lib/hooks/use-leave-sheet';
 import { useSaveSheet } from '@/lib/hooks/use-save-sheet';
@@ -31,7 +26,7 @@ type Props = {
 
 /** Hoja "Límite de <categoría>": el valor del mes, "Guardar" y, si ya hay un límite, "Quitar límite" (con confirmación). */
 export function LimitSheet({ category, budget, month, onClose, onChanged }: Props) {
-  const [value, setValue] = useState(budget ? amountText(budget.amount) : '');
+  const [value, setValue] = useState(budget ? String(budget.amount) : '');
   const [confirming, setConfirming] = useState(false);
   const { markAttempt, changed, leave } = useLeaveSheet(onChanged, onClose);
 
@@ -41,7 +36,7 @@ export function LimitSheet({ category, budget, month, onClose, onChanged }: Prop
   };
 
   const { notice, saving, clearNotice, save } = useSaveSheet<{ amount: number }>({
-    parse: () => parseLimit(value, budget?.amount ?? null),
+    parse: () => parseLimit(value),
     edit: budget && {
       changes: ({ amount }) => (amount === budget.amount ? {} : { amount }),
       // Sin cambios useSaveSheet no envía: aquí `amount` siempre viene

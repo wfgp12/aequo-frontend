@@ -81,7 +81,7 @@ export function transactionSubtitle(item: ListedTransaction) {
 /** Estado del formulario de la hoja "Editar movimiento". */
 export type TransactionForm = {
   type: TransactionType;
-  /** Monto en pesos, solo dígitos. */
+  /** Monto en pesos; vacío si no hay nada escrito. */
   value: string;
   /** null mientras el usuario no elige una del tipo nuevo. */
   category: Pick<Category, 'id' | 'name' | 'type' | 'isDefault' | 'systemKey'> | null;
@@ -94,7 +94,7 @@ export type TransactionForm = {
 export function formFromTransaction(item: ListedTransaction): TransactionForm {
   return {
     type: item.type,
-    value: String(Math.round(item.amount)),
+    value: String(item.amount),
     category: item.category ?? null,
     method: item.paymentMethod,
     date: item.date,
@@ -110,7 +110,7 @@ export function formChanges(original: ListedTransaction, f: TransactionForm): Tr
   const changes: TransactionChanges = {};
   const typeChanged = f.type !== original.type;
   if (typeChanged) changes.type = f.type;
-  if (Number(f.value) !== Math.round(original.amount)) changes.amount = Number(f.value);
+  if (Number(f.value) !== original.amount) changes.amount = Number(f.value);
   if (f.date !== original.date) changes.date = f.date;
   if (f.category && (typeChanged || f.category.id !== original.categoryId)) {
     changes.categoryId = f.category.id;

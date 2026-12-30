@@ -191,7 +191,7 @@ describe('Límites por categoría: poner o cambiar', () => {
 
   it('CA-RF39-F04 la hoja trae el límite actual y sin cambios cierra sin llamar al backend', async () => {
     await openLimit('Alimentación');
-    expect(amountField()).toHaveDisplayValue('$ 600.000');
+    expect(amountField()).toHaveDisplayValue('$ 600.000,00');
 
     await fireEvent.press(save());
 
@@ -250,7 +250,7 @@ describe('Límites por categoría: poner o cambiar', () => {
 
       expect(await theSheet().findByText(message)).toBeOnTheScreen();
       expect(screen.queryByText(failure.message)).toBeNull();
-      expect(amountField()).toHaveDisplayValue('$ 200.000');
+      expect(amountField()).toHaveDisplayValue('$ 200.000,00');
       expect(save()).toBeEnabled();
     },
   );
