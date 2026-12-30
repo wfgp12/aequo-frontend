@@ -1,5 +1,5 @@
 import { chartColors } from '@/lib/utils/theme';
-import { useColorScheme } from 'react-native';
+import { Platform, useColorScheme } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 /** Los íconos de línea de la app: un solo juego, de 24 × 24, con trazo de 2 y extremos redondeados. */
@@ -84,8 +84,13 @@ export function Icon({
       strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      // El ícono es decorativo. En la web el SVG pasa las propiedades tal cual al DOM
+      {...(Platform.OS === 'web'
+        ? { 'aria-hidden': true }
+        : {
+            accessibilityElementsHidden: true,
+            importantForAccessibility: 'no-hide-descendants' as const,
+          })}
     >
       {ICONS[name]}
     </Svg>
