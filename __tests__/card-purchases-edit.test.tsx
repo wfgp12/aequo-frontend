@@ -161,6 +161,18 @@ describe('Editar una compra: sin el nombre de la categoría', () => {
     expect(sent()).toEqual([{ description: 'Nevera nueva' }]);
   });
 
+  it('CA-RF33-13 si fallan y con "Reintentar" llegan, el campo dice el nombre de la categoría de la compra', async () => {
+    categoriesMock().mockRejectedValue(new NetworkError());
+    await openEdit();
+    await fireEvent.press(categoryField('Elegir'));
+    const retry = await screen.findByRole('button', { name: 'Reintentar' });
+
+    categoriesMock().mockResolvedValue(GENERAL_EXPENSES);
+    await fireEvent.press(retry);
+
+    expect(await screen.findByRole('button', { name: 'Categoría, Hogar' })).toBeOnTheScreen();
+  });
+
   it('CA-RF33-13 si la categoría de la compra no viene en la lista, el campo dice "Elegir"', async () => {
     categoriesMock().mockResolvedValue(GENERAL_EXPENSES.filter((c) => c.id !== 'c-home'));
 
