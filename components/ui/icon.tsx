@@ -45,8 +45,11 @@ const ICONS = {
 
 export type IconName = keyof typeof ICONS;
 
-/** `foreground` es el texto principal, `muted` el gris del tema y `inverse` el que contrasta con el fondo oscuro. */
-type Tone = 'foreground' | 'muted' | 'inverse';
+/**
+ * `foreground` es el texto principal, `muted` el gris del tema e `inverse` el que contrasta con el fondo oscuro.
+ * `white` e `ink` no cambian con el tema: van sobre fondos que son iguales en claro y en oscuro.
+ */
+type Tone = 'foreground' | 'muted' | 'inverse' | 'white' | 'ink';
 
 /**
  * Un ícono decorativo: no se anuncia (la etiqueta de texto o el nombre accesible del control ya dicen qué es) y
@@ -63,14 +66,13 @@ export function Icon({
 }) {
   const scheme = useColorScheme();
   const colors = chartColors(scheme === 'dark' ? 'dark' : 'light');
-  const color =
-    tone === 'muted'
-      ? colors.secondaryText
-      : tone === 'inverse'
-        ? colors.background
-        : scheme === 'dark'
-          ? '#FFFFFF'
-          : '#090C11';
+  const color = {
+    foreground: scheme === 'dark' ? '#FFFFFF' : '#090C11',
+    muted: colors.secondaryText,
+    inverse: colors.background,
+    white: '#FFFFFF',
+    ink: '#090C11',
+  }[tone];
 
   return (
     <Svg
