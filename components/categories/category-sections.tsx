@@ -1,8 +1,9 @@
 import { t } from '@/lib/domain/texts';
 import { AddButton, ListRow } from '@/components/cards/list-screen';
+import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import type { Category, TransactionType } from '@/lib/api/categories';
-import { categoryName } from '@/lib/domain/categories';
+import { categoryName, iconKey } from '@/lib/domain/categories';
 import { View } from 'react-native';
 
 type Props = {
@@ -14,6 +15,10 @@ type Props = {
   /** En escritorio el botón de la cabecera reemplaza al botón punteado del final de la lista. */
   showAdd?: boolean;
 };
+
+const CategoryIcon = ({ category }: { category: Category }) => (
+  <Icon name={`category-${iconKey(category.icon)}`} size={20} />
+);
 
 const Title = ({ children }: { children: string }) => (
   <Text variant="muted" role="heading" className="mt-2 text-xs font-semibold">
@@ -36,6 +41,7 @@ export function CategorySections({ type, categories, onEdit, onNew, showAdd = tr
         own.map((c) => (
           <ListRow
             key={c.id}
+            left={<CategoryIcon category={c} />}
             title={c.name}
             detail={t('transactionCount')(c.entries)}
             withArrow
@@ -56,8 +62,9 @@ export function CategorySections({ type, categories, onEdit, onNew, showAdd = tr
         .map((c) => (
           <View
             key={c.id}
-            className="min-h-14 justify-center rounded-xl border border-border bg-card px-4 py-2"
+            className="min-h-14 flex-row items-center gap-3 rounded-xl border border-border bg-card px-4 py-2"
           >
+            <CategoryIcon category={c} />
             <Text>{categoryName(c)}</Text>
           </View>
         ))}

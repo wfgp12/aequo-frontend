@@ -8,7 +8,7 @@ import { Text } from '@/components/ui/text';
 import type { TransactionType } from '@/lib/api/categories';
 import type { ReactNode } from 'react';
 import { Lock, Pressable } from '@/components/ui/lock';
-import { ActivityIndicator, Modal, View } from 'react-native';
+import { ActivityIndicator, Modal, ScrollView, View } from 'react-native';
 
 type Props = {
   title: string;
@@ -16,6 +16,8 @@ type Props = {
   type: TransactionType;
   name: string;
   onChangeName: (name: string) => void;
+  /** El selector de ícono, entre el nombre y el aviso. */
+  picker?: ReactNode;
   notice: string | null;
   saving: boolean;
   onSave: () => void;
@@ -32,6 +34,7 @@ export function CategorySheet({
   type,
   name,
   onChangeName,
+  picker,
   notice,
   saving,
   onSave,
@@ -75,6 +78,8 @@ export function CategorySheet({
         className="h-12 rounded-lg border border-border bg-card px-3 text-foreground"
       />
 
+      {picker}
+
       {notice ? (
         <Text variant="muted" role="alert" className="mt-4 text-center text-xs text-destructive">
           {notice}
@@ -103,9 +108,14 @@ export function CategorySheet({
             <SlideUp onClose={close}>
               <View
                 accessibilityViewIsModal
-                className="w-full max-w-[420px] self-center rounded-t-3xl bg-background px-5 pb-6 pt-4"
+                className="w-full max-w-[420px] shrink self-center rounded-t-3xl bg-background"
               >
-                {content}
+                <ScrollView
+                  contentContainerClassName="px-5 pb-6 pt-4"
+                  keyboardShouldPersistTaps="handled"
+                >
+                  {content}
+                </ScrollView>
               </View>
             </SlideUp>
           </View>

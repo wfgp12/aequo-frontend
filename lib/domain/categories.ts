@@ -1,6 +1,6 @@
 import { t } from '@/lib/domain/texts';
 import { LANGUAGE } from '@/lib/utils/language';
-import type { SystemKey, TransactionType } from '@/lib/api/categories';
+import type { CategoryIconKey, SystemKey, TransactionType } from '@/lib/api/categories';
 import type { CategorySpending } from '@/lib/api/reports';
 import {
   isCase,
@@ -15,6 +15,33 @@ import type { ParseResult } from '@/lib/hooks/use-save-sheet';
 // cosa al usuario en lenguaje cotidiano (RNF-04).
 
 const MAX_NAME = 40;
+
+// Las claves de ícono, en el orden en que se ofrecen, con el texto que las nombra
+const ICON_TEXTS = {
+  TAG: 'iconTag',
+  FOOD: 'iconFood',
+  TRANSPORT: 'iconTransport',
+  HOME: 'iconHome',
+  HEALTH: 'iconHealth',
+  SALARY: 'iconMoney',
+  OTHER_EXPENSES: 'iconDots',
+  OTHER_INCOME: 'iconPlus',
+  PET: 'iconPets',
+  GIFT: 'iconGift',
+  EDUCATION: 'iconStudy',
+  TRAVEL: 'iconTravel',
+  CLOTHING: 'iconClothing',
+  PHONE: 'iconPhone',
+  LEISURE: 'iconLeisure',
+} as const satisfies Record<CategoryIconKey, string>;
+
+export const ICON_KEYS = Object.keys(ICON_TEXTS) as CategoryIconKey[];
+
+export const iconName = (key: CategoryIconKey) => t(ICON_TEXTS[key]);
+
+/** La clave a dibujar: lo que no llegue o no se conozca (un backend sin actualizar) es la etiqueta. */
+export const iconKey = (icon: unknown): CategoryIconKey =>
+  ICON_KEYS.find((key) => key === icon) ?? 'TAG';
 
 // El español es el que manda el backend: sirve para reconocer una descripción que quedó guardada con él
 const GENERAL_NAMES: Record<SystemKey, { es: string; en: string }> = {
