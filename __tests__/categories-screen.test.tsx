@@ -272,7 +272,7 @@ describe('Mis categorías: crear', () => {
 
     await waitFor(() => expect(has('Nueva categoría')).toBe(false));
     expect(createMock).toHaveBeenCalledTimes(1);
-    expect(createMock.mock.calls[0][0]).toEqual({ name: 'Plantas', type: 'EXPENSE' });
+    expect(createMock.mock.calls[0][0]).toEqual({ name: 'Plantas', type: 'EXPENSE', icon: 'TAG' });
     expect(listMock).toHaveBeenCalledTimes(1);
     expect(listMock).toHaveBeenCalledWith('EXPENSE');
     // Mientras llega la nueva lista se sigue viendo la anterior

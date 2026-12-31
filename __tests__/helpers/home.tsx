@@ -200,6 +200,7 @@ const category = (id: string, name: string) => ({
   type: 'EXPENSE' as const,
   isDefault: false,
   systemKey: null,
+  icon: 'TAG' as const,
 });
 
 export const tx = (

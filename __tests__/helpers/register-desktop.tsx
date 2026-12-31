@@ -32,6 +32,7 @@ export const PET: Category = {
   type: 'EXPENSE',
   isDefault: false,
   systemKey: null,
+  icon: 'TAG' as const,
   entries: 12,
   usageCount: 0,
 };
@@ -41,6 +42,7 @@ export const SALARY: Category = {
   type: 'INCOME',
   isDefault: true,
   systemKey: 'SALARY',
+  icon: 'TAG' as const,
   entries: 0,
   usageCount: 0,
 };

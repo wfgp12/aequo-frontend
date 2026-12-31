@@ -39,12 +39,17 @@ export const CLASSES = income({
 });
 export const INCOMES = [SALARY, RENT, CLASSES];
 
-export const incomeCategory = (id: string, name: string, systemKey: SystemKey | null): Category => ({
+export const incomeCategory = (
+  id: string,
+  name: string,
+  systemKey: SystemKey | null,
+): Category => ({
   id,
   name,
   type: 'INCOME',
   isDefault: systemKey !== null,
   systemKey,
+  icon: 'TAG',
   entries: 0,
   usageCount: 0,
 });

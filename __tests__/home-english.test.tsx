@@ -43,6 +43,7 @@ const food = {
   type: 'EXPENSE' as const,
   isDefault: false,
   systemKey: null,
+  icon: 'TAG' as const,
 };
 
 describe('Inicio en inglés', () => {

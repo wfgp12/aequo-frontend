@@ -46,8 +46,10 @@ const category = (
   type: TransactionType,
   isDefault: boolean,
   entries = 0,
+  icon = (isDefault ? (SYSTEM_KEYS[name] ?? 'TAG') : 'TAG') as Category['icon'],
 ): Category => ({
   id,
+  icon,
   name,
   type,
   isDefault,
@@ -56,7 +58,7 @@ const category = (
   usageCount: 0,
 });
 
-export const PETS = category('c-mascotas', 'Mascotas', 'EXPENSE', false, 12);
+export const PETS = category('c-mascotas', 'Mascotas', 'EXPENSE', false, 12, 'PET');
 export const GYM = category('c-gimnasio', 'Gimnasio', 'EXPENSE', false, 4);
 export const FREELANCE = category('c-freelance', 'Freelance', 'INCOME', false, 3);
 
@@ -84,12 +86,12 @@ export function createServer(initials: Category[] = ALL) {
     .mocked(listCategories)
     .mockImplementation(async (type) => items.filter((c) => !type || c.type === type));
   jest.mocked(createCategory).mockImplementation(async (data) => {
-    const newItem = category('c-nueva', data.name, data.type, false);
+    const newItem = category('c-nueva', data.name, data.type, false, 0, data.icon);
     items = [...items, newItem];
     return newItem;
   });
-  jest.mocked(renameCategory).mockImplementation(async (id, name) => {
-    items = items.map((c) => (c.id === id ? { ...c, name } : c));
+  jest.mocked(renameCategory).mockImplementation(async (id, changes) => {
+    items = items.map((c) => (c.id === id ? { ...c, ...changes } : c));
     return items.find((c) => c.id === id)!;
   });
   jest.mocked(deleteCategory).mockImplementation(async (id) => removeMock(id));

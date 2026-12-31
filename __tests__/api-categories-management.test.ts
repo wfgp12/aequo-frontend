@@ -32,7 +32,7 @@ beforeEach(() => {
 afterAll(() => registerSessionHandler(null));
 
 describe.each([
-  ['CA-RF11-F21', 'renombrarCategoria', () => renameCategory(id, 'Animales')],
+  ['CA-RF11-F21', 'renombrarCategoria', () => renameCategory(id, { name: 'Animales' })],
   ['CA-RF12-F09', 'eliminarCategoria', () => deleteCategory(id)],
 ])('%s %s: errores', (criterion, _name, call) => {
   it.each([400, 403, 404, 409, 500])(
@@ -71,12 +71,13 @@ describe('Peticiones según el contrato', () => {
       type: 'EXPENSE',
       isDefault: false,
       systemKey: null,
+      icon: 'TAG' as const,
       entries: 12,
       usageCount: 0,
     };
     fetchMock.mockResolvedValue(response(200, saved));
 
-    await expect(renameCategory(id, 'Animales')).resolves.toEqual(saved);
+    await expect(renameCategory(id, { name: 'Animales' })).resolves.toEqual(saved);
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0];
@@ -87,6 +88,19 @@ describe('Peticiones según el contrato', () => {
     expect(init.headers).not.toHaveProperty('Idempotency-Key');
     expect(JSON.parse(init.body)).toEqual({ name: 'Animales' });
   });
+
+  it.each([{ icon: 'PET' as const }, { name: 'Animales', icon: 'PET' as const }])(
+    'CA-RF11-F27 envía en el PATCH solo lo que recibe: %j',
+    async (changes) => {
+      fetchMock.mockResolvedValue(response(200, { id, ...changes }));
+
+      await renameCategory(id, changes);
+
+      const [, init] = fetchMock.mock.calls[0];
+      expect(init.method).toBe('PATCH');
+      expect(JSON.parse(init.body)).toEqual(changes);
+    },
+  );
 
   it('CA-RF12-F09 envía DELETE /categorias/:id sin cuerpo y acepta el 204', async () => {
     fetchMock.mockResolvedValue(withoutContent());

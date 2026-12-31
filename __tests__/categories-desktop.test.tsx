@@ -145,7 +145,7 @@ describe('Categorías en escritorio: panel «Editar categoría»', () => {
     await fireEvent.press(button('Guardar'));
 
     await waitFor(() => expect(renameMock).toHaveBeenCalledTimes(1));
-    expect(renameMock).toHaveBeenCalledWith(PETS.id, 'Animales');
+    expect(renameMock).toHaveBeenCalledWith(PETS.id, { name: 'Animales' });
     await waitFor(() => expect(panelEdit()).toBeNull());
     expect(
       await screen.findByRole('button', { name: 'Animales, 12 movimientos' }),
@@ -252,7 +252,7 @@ describe('Categorías en escritorio: panel «Nueva categoría»', () => {
     await fireEvent.press(button('Guardar'));
 
     await waitFor(() => expect(createMock).toHaveBeenCalledTimes(1));
-    expect(createMock.mock.calls[0][0]).toEqual({ name: 'Plantas', type: 'EXPENSE' });
+    expect(createMock.mock.calls[0][0]).toEqual({ name: 'Plantas', type: 'EXPENSE', icon: 'TAG' });
     await waitFor(() => expect(panelNew()).toBeNull());
     expect(await screen.findByRole('button', { name: 'Plantas, 0 movimientos' })).toBeOnTheScreen();
     expect(listMock).toHaveBeenCalledWith('EXPENSE');

@@ -27,6 +27,7 @@ const category = (name: string, usageCount: number, isDefault = true) => ({
   type: 'EXPENSE' as const,
   isDefault,
   systemKey: null,
+  icon: 'TAG' as const,
   entries: usageCount,
   usageCount,
 });

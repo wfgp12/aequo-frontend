@@ -10,13 +10,14 @@ function response(status: number, body: unknown) {
 describe('crearCategoria (POST /categorias)', () => {
   const fetchMock = jest.fn();
   const onSessionRejected = jest.fn();
-  const data = { name: 'Mascotas', type: 'EXPENSE' as const };
+  const data = { name: 'Mascotas', type: 'EXPENSE' as const, icon: 'PET' as const };
   const key = '0b9d3c1e-6a52-4f7e-9d8e-2c4f1a7b5e60';
   const created = {
     id: 'c20',
     ...data,
     isDefault: false,
     systemKey: null,
+    icon: 'TAG' as const,
     entries: 0,
     usageCount: 0,
   };
@@ -32,7 +33,7 @@ describe('crearCategoria (POST /categorias)', () => {
   });
   afterAll(() => registerSessionHandler(null));
 
-  it('CA-RF10-F23 envía POST /categorias con el JWT, la clave en el header y solo nombre y tipo en el cuerpo', async () => {
+  it('CA-RF10-F23 envía POST /categorias con el JWT, la clave en el header y solo nombre, tipo e icono en el cuerpo', async () => {
     fetchMock.mockResolvedValue(response(201, created));
 
     await expect(createCategory(data, key)).resolves.toEqual(created);
@@ -51,9 +52,13 @@ describe('crearCategoria (POST /categorias)', () => {
   it('CA-RF10-F23 envía el tipo INGRESO tal como lo recibe', async () => {
     fetchMock.mockResolvedValue(response(201, { ...created, type: 'INCOME' }));
 
-    await createCategory({ name: 'Becas', type: 'INCOME' }, key);
+    await createCategory({ name: 'Becas', type: 'INCOME', icon: 'TAG' }, key);
 
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ name: 'Becas', type: 'INCOME' });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      name: 'Becas',
+      type: 'INCOME',
+      icon: 'TAG',
+    });
   });
 
   it('CA-RF10-F23 cada llamada lleva la clave que recibe: la misma en un reintento y otra en una acción nueva', async () => {

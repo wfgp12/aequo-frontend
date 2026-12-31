@@ -248,7 +248,7 @@ describe('Registro en escritorio: los campos', () => {
     expect(chip('Becas', true)).toBeOnTheScreen();
     expect(amountField()).toHaveDisplayValue('$ 45.000,00');
     expect(createCategory).toHaveBeenCalledWith(
-      { name: 'Becas', type: 'EXPENSE' },
+      { name: 'Becas', type: 'EXPENSE', icon: 'TAG' },
       expect.stringMatching(UUID),
     );
   });
