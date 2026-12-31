@@ -10,6 +10,17 @@ import { cn } from '@/lib/utils/utils';
 import { usePathname, useRouter } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 
+// La barra es grafito en claro y en oscuro. El borde de foco va por fuera, sobre el grafito, para que se vea
+// también alrededor de lo amarillo y lo blanco. «Ghost» trae fondos del tema: se pisan también en oscuro.
+const FOCUS = 'web:outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-primary';
+const HOVER = 'hover:bg-white/10 active:bg-white/20 dark:hover:bg-white/10 dark:active:bg-white/20';
+const INCOME =
+  'bg-white hover:bg-white/90 active:bg-white/90 dark:hover:bg-white/90 dark:active:bg-white/90';
+const EXPENSE =
+  'bg-primary hover:bg-primary/90 active:bg-primary/90 dark:hover:bg-primary/90 dark:active:bg-primary/90';
+const ON_GRAPHITE = 'text-secondary-foreground group-active:text-secondary-foreground';
+const ON_LIGHT = 'font-semibold text-primary-foreground group-active:text-primary-foreground';
+
 /** Barra lateral de escritorio: logo, las diez secciones, los botones de registro y el usuario al pie. */
 export function Sidebar() {
   const router = useRouter();
@@ -26,10 +37,11 @@ export function Sidebar() {
   }
 
   return (
-    <View className="w-64 border-r border-border bg-background px-3 py-6">
-      <Text className="mb-4 px-3 text-xl font-extrabold">Aequo</Text>
+    <View className="w-64 bg-secondary px-3 py-6">
+      <Text className="mb-4 px-3 text-xl font-extrabold text-secondary-foreground">Aequo</Text>
 
-      <ScrollView className="flex-1">
+      {/* El margen deja sitio al borde de foco, que si no se recorta */}
+      <ScrollView className="flex-1" contentContainerClassName="p-0.5">
         {SECTIONS.map(({ path, label, icon }) => {
           const selected = current === path;
           return (
@@ -41,11 +53,16 @@ export function Sidebar() {
                 aria-current={selected ? 'page' : undefined}
                 className={cn(
                   'min-h-11 flex-row items-center gap-3 rounded-lg px-3',
-                  selected && 'bg-muted',
+                  FOCUS,
+                  selected ? 'bg-primary focus-visible:ring-white' : HOVER,
                 )}
               >
-                <Icon name={icon} size={20} tone={selected ? 'foreground' : 'muted'} />
-                <Text className={selected ? 'font-semibold' : 'text-muted-foreground'}>
+                <Icon name={icon} size={20} tone={selected ? 'ink' : 'white'} />
+                <Text
+                  className={
+                    selected ? 'font-semibold text-primary-foreground' : 'text-secondary-foreground'
+                  }
+                >
                   {label}
                 </Text>
               </Pressable>
@@ -56,32 +73,34 @@ export function Sidebar() {
 
       <View className="gap-2">
         <Button
-          variant="outline"
-          className="h-12 w-full border-foreground"
+          variant="ghost"
+          className={cn('h-12 w-full', INCOME, FOCUS)}
           onPress={() => register('INCOME')}
         >
-          <Text className="font-semibold">{t('sidebarIncome')}</Text>
+          <Text className={ON_LIGHT}>{t('sidebarIncome')}</Text>
         </Button>
         <Button
           variant="ghost"
-          className="h-12 w-full bg-muted"
+          className={cn('h-12 w-full', EXPENSE, FOCUS, 'focus-visible:ring-white')}
           onPress={() => register('EXPENSE')}
         >
-          <Text className="font-semibold">{t('sidebarExpense')}</Text>
+          <Text className={ON_LIGHT}>{t('sidebarExpense')}</Text>
         </Button>
         <NavLink href="/profile">
-          <Pressable className="min-h-14 justify-center px-3">
-            <Text className="font-semibold" numberOfLines={1}>
+          <Pressable className={cn('min-h-14 justify-center rounded-lg px-3', HOVER, FOCUS)}>
+            <Text className="font-semibold text-secondary-foreground" numberOfLines={1}>
               {user?.name || user?.email}
             </Text>
-            <Text variant="muted" className="text-xs">
-              {t('viewProfile')}
-            </Text>
+            <Text className="text-xs text-secondary-foreground">{t('viewProfile')}</Text>
           </Pressable>
         </NavLink>
         {session?.test ? null : (
-          <Button variant="ghost" className="h-11 w-full" onPress={() => void signOut()}>
-            <Text className="text-muted-foreground">{t('signOut')}</Text>
+          <Button
+            variant="ghost"
+            className={cn('h-11 w-full', HOVER, FOCUS)}
+            onPress={() => void signOut()}
+          >
+            <Text className={ON_GRAPHITE}>{t('signOut')}</Text>
           </Button>
         )}
       </View>
