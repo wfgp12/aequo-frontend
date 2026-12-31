@@ -43,6 +43,7 @@ import {
 } from './helpers/debt-register';
 import { withCode } from './helpers/errors';
 import * as loans from './helpers/loans';
+import { DESKTOP, setWidth } from './helpers/register-desktop';
 import { fakeBackend, REPLAYED, realWrites } from './helpers/replay';
 import { router, setRouteParams } from './helpers/router-mock';
 import { openModals } from './helpers/sheets';
@@ -454,6 +455,77 @@ describe('El borrador al recargar', () => {
 
     await see(HOW_PAID);
     expect(screen.getByText(RECOVERED)).toBeOnTheScreen();
+  });
+
+  // > Agregado en refuerzo
+  describe('en escritorio, con un método de pago propuesto', () => {
+    const transactions =
+      jest.requireMock<typeof import('@/lib/api/transactions')>('@/lib/api/transactions');
+    let proposal: jest.SpyInstance;
+    beforeEach(() => {
+      setWidth(DESKTOP);
+      proposal = jest
+        .spyOn(transactions, 'getLastPaymentMethod')
+        .mockResolvedValue({ paymentMethod: 'TRANSFER', cardId: null });
+    });
+    afterEach(() => proposal.mockRestore());
+
+    const proposed = () => screen.findByRole('button', { name: 'Transferencia', selected: true });
+
+    /** Del formulario a la rama, envío sin confirmar y «Atrás» hasta el formulario. */
+    async function unconfirmedAndBack(send: Send) {
+      post(send).mockRejectedValueOnce(new NetworkError());
+      const view = await openRegister(TYPE[send]);
+      await writeValue('100000');
+      expect(await proposed()).toBeOnTheScreen();
+      if (send === 'payment') {
+        await tap(OPTION_PAYMENT);
+        await tap(/^Papá, /);
+      } else {
+        await tap(OPTION_LOAN);
+        await tap('Juan');
+        await tap('Siguiente');
+      }
+      await fromMethodToSummary();
+      await save();
+      const titles =
+        send === 'payment'
+          ? ['¿Cuándo fue?', HOW_PAID, '¿A quién le abonas?']
+          : ['¿Cuándo fue?', HOW_RECEIVED, '¿Tiene interés?', '¿Quién te prestó?'];
+      for (const title of titles) {
+        await back();
+        await see(title);
+      }
+      await back();
+      expect(button(send === 'payment' ? OPTION_PAYMENT : OPTION_LOAN)).toBeOnTheScreen();
+      return view;
+    }
+
+    it.each<Send>(['payment', 'loan'])(
+      'CA-RF05-R15 en escritorio (%s), la propuesta de método sola no revive el borrador descartado',
+      async (send) => {
+        const view = await unconfirmedAndBack(send);
+
+        await reload(view, TYPE[send]);
+
+        expect(await proposed()).toBeOnTheScreen();
+        expect(amountField()).toHaveDisplayValue('');
+        gone(RECOVERED);
+      },
+    );
+
+    it.each<Send>(['payment', 'loan'])(
+      'CA-RF05-R15 en escritorio (%s), lo que escriba al volver al formulario sí se conserva',
+      async (send) => {
+        const view = await unconfirmedAndBack(send);
+        await writeValue('70000');
+
+        await reload(view, TYPE[send]);
+
+        await see(RECOVERED);
+        expect(amountField()).toHaveDisplayValue('$ 70.000,00');
+      },
+    );
   });
 
   async function reenter(view: View, type: 'INCOME' | 'EXPENSE') {
