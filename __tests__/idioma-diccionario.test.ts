@@ -104,7 +104,6 @@ const FIXED: Partial<Record<Key, [string | string[], string | string[]]>> = {
   howMuchReceived: ['¿Cuánto recibiste?', 'How much did you receive?'],
   amountInPesos: ['Monto en pesos', 'Amount in pesos'],
   colombianPesos: ['Pesos colombianos (COP)', 'Colombian pesos (COP)'],
-  whichCategory: ['¿En qué categoría?', 'Which category?'],
   loadingCategories: ['Cargando categorías', 'Loading categories'],
   searchCategory: ['Buscar categoría', 'Search category'],
   noCategoriesFound: [

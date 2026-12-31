@@ -274,7 +274,7 @@ Estado: **Aprobado (2026-12-26)**, ampliación de #148 pedida tras la revisión 
 |---|---|
 | CA-RF06-149 (este archivo) | «veo lo mismo que en un guardado normal» cuando ya estaba guardado |
 | Éxito de cada formulario (CA-RF28, CA-RF32, CA-RF34, CA-RF37, CA-RF29, CA-RF40-F17, CA-RF44) | «¡Listo!», o que la hoja se cierre sola |
-| Éxito de compra con tarjeta (CA-RF26) y de ingreso y egreso (CA-RF06) | «¡Listo!» y «Registrar otro» |
+| Éxito de compra con tarjeta (CA-RF26) y de ingreso y egreso (CA-RF06) | «¡Listo!» («Registrar otro» se ofrece desde #176, D18) |
 | `02-registro-idempotencia.md`, CA-RF06-18 (D11) | «ve la misma confirmación "¡Listo!" … sin ningún aviso extra» |
 
 El tercer límite conocido de arriba pasa a ser: la primera vez no crea un segundo registro, pero lo dice, y el siguiente guardado sí lo crea.
@@ -347,7 +347,8 @@ Aplica a: Recurrente, toda creación repetida, con «Guardar igual» (CA-RF44-F2
 
 - **Dado** un ingreso, un egreso o una compra con tarjeta, en el móvil o en escritorio
 - **Cuando** guardo y llega una respuesta repetida
-- **Entonces** veo lo de CA-RF06-167, con «Ver Movimientos» (en la compra, «Ver la tarjeta») en lugar de «Registrar otro».
+- **Entonces** veo lo de CA-RF06-167, con «Ver Movimientos» (en la compra, «Ver la tarjeta») y «Registrar otro», que empieza un registro limpio del mismo tipo.
+  > Cambiado por #176 (`23-debts-from-register.md`, D18): antes «Ver Movimientos» o «Ver la tarjeta» iba en lugar de «Registrar otro».
 - **Y** el borrador y la clave se borran como al guardar (CA-RF06-88), y el siguiente guardado es una acción nueva.
 
 ### Decisiones de la ampliación

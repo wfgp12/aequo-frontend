@@ -33,6 +33,7 @@ import {
   TEXT_PAYMENT,
   backFromPaymentSheet,
   ZOE,
+  PAYMENTS_OF,
 } from './helpers/loans';
 import { resetRouter } from './helpers/router-mock';
 import { button, gestureBack, theSheet, pending, UUID, VIEW_ALL } from './helpers/cards';
@@ -257,6 +258,82 @@ describe('Registrar un abono: los campos', () => {
   });
 });
 
+// criteria/23-debts-from-register.md, issue #176
+describe('Registrar un abono: el medio de pago', () => {
+  const METHODS = ['Efectivo', 'Tarjeta débito', 'Transferencia'];
+
+  it('CA-RF37-R16 la hoja ofrece «Método de pago» con «Efectivo» elegido y sin «Tarjeta crédito»', async () => {
+    await sheetWithAmount('');
+
+    expect(screen.getByText('Método de pago')).toBeOnTheScreen();
+    expect(button('Efectivo')).toBeSelected();
+    expect(button('Tarjeta débito')).not.toBeSelected();
+    expect(button('Transferencia')).not.toBeSelected();
+    expect(screen.queryByRole('button', { name: 'Tarjeta crédito' })).toBeNull();
+  });
+
+  it.each([
+    ['Efectivo', 'CASH'],
+    ['Tarjeta débito', 'DEBIT'],
+    ['Transferencia', 'TRANSFER'],
+  ])('CA-RF37-R16 con %s se envía paymentMethod %s', async (method, paymentMethod) => {
+    await sheetWithAmount('100000');
+    await tap(method);
+
+    await fireEvent.press(buttonSavePayment());
+
+    await waitFor(() => expect(pay()).toHaveBeenCalledTimes(1));
+    expect(paymentSent().paymentMethod).toBe(paymentMethod);
+  });
+
+  it('CA-RF37-R16 cambiar el método quita el aviso de error', async () => {
+    await sheetWithAmount('');
+    await fireEvent.press(buttonSavePayment());
+    await screen.findByText(TEXT_PAYMENT.valueEmpty);
+
+    await tap('Transferencia');
+
+    expect(screen.queryByText(TEXT_PAYMENT.valueEmpty)).toBeNull();
+    expect(button('Transferencia')).toBeSelected();
+  });
+
+  it('CA-RF37-R16 mientras guarda no se puede cambiar', async () => {
+    const response = pending<RegisteredDebtPayment>();
+    await sheetWithAmount('100000');
+    pay().mockReturnValueOnce(response.promise);
+    await fireEvent.press(buttonSavePayment());
+
+    await tap('Transferencia');
+
+    expect(button('Efectivo')).toBeSelected();
+    expect(button('Transferencia')).not.toBeSelected();
+    await act(async () => response.resolvePromise(paymentRegistered()));
+  });
+
+  it('CA-RF37-R16 la confirmación de la hoja no ofrece «Registrar otro»', async () => {
+    await sheetWithAmount('100000');
+
+    await fireEvent.press(buttonSavePayment());
+
+    await screen.findByText('¡Listo!');
+    expect(screen.queryByRole('button', { name: 'Registrar otro' })).toBeNull();
+  });
+
+  it('CA-RF37-R16 las listas de préstamos y abonos no muestran el método', async () => {
+    listMock().mockResolvedValue([
+      { ...DAD, loans: DAD.loans.map((l) => ({ ...l, paymentMethod: 'TRANSFER' })) },
+    ]);
+    payments().mockResolvedValue(
+      PAYMENTS_OF['deuda-papa'].map((p) => ({ ...p, paymentMethod: 'TRANSFER' })),
+    );
+
+    await showDetailComplete(DAD);
+
+    expect(screen.getByText('Cuota de noviembre')).toBeOnTheScreen();
+    expect(screen.queryByText(/Transferencia|Método/)).toBeNull();
+  });
+});
+
 describe('Registrar un abono: validación antes de llamar al backend', () => {
   it.each([
     ['vacío', ''],
@@ -302,7 +379,7 @@ describe('Registrar un abono: validación antes de llamar al backend', () => {
 });
 
 describe('Registrar un abono: guardar', () => {
-  it('CA-RF37-F11 "Guardar abono" envía el abono una sola vez, con una clave UUID y solo el monto y la fecha', async () => {
+  it('CA-RF37-F11 "Guardar abono" envía el abono una sola vez, con una clave UUID y solo el monto, la fecha y el método', async () => {
     await sheetWithAmount('100000');
 
     await fireEvent.press(buttonSavePayment());
@@ -310,12 +387,12 @@ describe('Registrar un abono: guardar', () => {
     await waitFor(() => expect(pay()).toHaveBeenCalledTimes(1));
     expect(pay()).toHaveBeenCalledWith(
       'deuda-papa',
-      { amount: 100000, date: '2026-11-28' },
+      { amount: 100000, date: '2026-11-28', paymentMethod: 'CASH' },
       expect.stringMatching(UUID),
     );
   });
 
-  it('CA-RF37-F11 el monto es un número y el cuerpo no lleva descripcion, metodoPago, tipo, categoriaId ni deudaId', async () => {
+  it('CA-RF37-F11 el monto es un número y el cuerpo no lleva descripcion, tipo, categoriaId ni deudaId', async () => {
     await sheetWithAmount('100000');
 
     await fireEvent.press(buttonSavePayment());
@@ -323,7 +400,7 @@ describe('Registrar un abono: guardar', () => {
     await waitFor(() => expect(pay()).toHaveBeenCalledTimes(1));
     const data = paymentSent();
     expect(typeof data.amount).toBe('number');
-    expect(Object.keys(data).sort()).toEqual(['amount', 'date']);
+    expect(Object.keys(data).sort()).toEqual(['amount', 'date', 'paymentMethod']);
   });
 
   it('CA-RF37-F11 se guarda en la deuda que se está mirando, no en otra de la misma persona', async () => {
@@ -345,7 +422,12 @@ describe('Registrar un abono: guardar', () => {
     await waitFor(() => expect(pay()).toHaveBeenCalledTimes(1));
     expect(pay()).toHaveBeenCalledWith(
       'deuda-papa',
-      { amount: 100000, date: '2026-11-27', description: 'Cuota de noviembre' },
+      {
+        amount: 100000,
+        date: '2026-11-27',
+        paymentMethod: 'CASH',
+        description: 'Cuota de noviembre',
+      },
       expect.stringMatching(UUID),
     );
   });
@@ -368,7 +450,7 @@ describe('Registrar un abono: guardar', () => {
     await fireEvent.press(buttonSavePayment());
 
     await waitFor(() => expect(pay()).toHaveBeenCalledTimes(1));
-    expect(Object.keys(paymentSent()).sort()).toEqual(['amount', 'date']);
+    expect(Object.keys(paymentSent()).sort()).toEqual(['amount', 'date', 'paymentMethod']);
   });
 
   it('CA-RF37-F13 mientras guarda, el botón muestra un indicador en lugar de su texto, no se puede tocar y la hoja sigue abierta con lo escrito', async () => {

@@ -1,4 +1,5 @@
 import { authenticatedRequest } from './authenticated';
+import type { PaymentMethod } from './transactions';
 
 export type InterestType = 'NO_INTEREST' | 'RATE' | 'FIXED_AMOUNT';
 
@@ -51,6 +52,8 @@ export type DebtPaymentData = {
   /** YYYY-MM-DD */
   date: string;
   description?: string;
+  /** Sin él, el backend pone CASH; nunca se envía null. */
+  paymentMethod?: PaymentMethod;
 };
 
 export type RegisteredDebtPayment = {
@@ -68,6 +71,8 @@ export type LoanData = {
   /** Se omiten al sumar a una deuda: conserva el interés que ya tiene. */
   interestType?: InterestType;
   interestValue?: number;
+  /** Sin él, el backend pone CASH; nunca se envía null. */
+  paymentMethod?: PaymentMethod;
 };
 
 export type RegisteredLoan = {

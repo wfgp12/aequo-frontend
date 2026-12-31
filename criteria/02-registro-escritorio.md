@@ -35,7 +35,7 @@ Decisiones agregadas tras la revisión de la puerta A (2026-12-23, también «Ap
 
 - **Dado** una sesión activa, en escritorio (1280 px), con categorías del backend
 - **Cuando** el usuario abre el registro de un egreso
-- **Entonces** ve, en este orden, «Registrar movimiento» (una sola vez), «Valor», «Categoría» con sus fichas, «Método de pago» con sus fichas, «Fecha» con «Hoy», «Nota» (opcional), «Resumen» y los botones «Guardar» y «Cancelar» (orden según la primera aparición de cada título; los textos que el resumen repite no cuentan); el campo del valor vacío, «Fecha seleccionada» con la fecha de hoy y la nota vacía.
+- **Entonces** ve, en este orden, «Registrar movimiento» (una sola vez), «Valor», «Tipo de egreso» con sus fichas (antes «Categoría»; cambiado por #176, `23-debts-from-register.md`, CA-RF05-R02), «Método de pago» con sus fichas, «Fecha» con «Hoy», «Nota» (opcional), «Resumen» y los botones «Guardar» y «Cancelar» (orden según la primera aparición de cada título; los textos que el resumen repite no cuentan); el campo del valor vacío, «Fecha seleccionada» con la fecha de hoy y la nota vacía.
 - **Y** no hay contador de pasos («1 de 5»), ni «Siguiente», ni «Atrás», ni ninguna ventana modal.
 
 ### CA-RNF05-136 — Las fichas de tipo y el tipo inválido

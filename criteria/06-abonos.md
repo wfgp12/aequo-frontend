@@ -257,6 +257,8 @@ Para probar "Hoy" y "Ayer" en el historial (CA-RF38-F14) se usan, aparte, `abono
 
 ### CA-RF37-F05 — "Registrar abono" abre la hoja con sus campos, sin llamar al backend
 
+> Cambiado por #176 (`23-debts-from-register.md`): la hoja tiene además «Método de pago», con «Efectivo» elegido (CA-RF37-R16).
+
 - **Dado** el detalle de Papá (`saldo` 550000, no pagada) ya cargado
 - **Cuando** el usuario toca "Registrar abono"
 - **Entonces** se abre la hoja "Pago de deuda" con la línea "Papá · Saldo $ 550.000", "Monto del abono" vacío (se ve "$ 0"), "Fecha" con "Hoy" elegida y debajo la fecha de hoy en letras ("sábado, 28 de noviembre de 2026"), "Nota (opcional)" vacía y el botón "Guardar abono".
@@ -308,6 +310,8 @@ Para probar "Hoy" y "Ayer" en el historial (CA-RF38-F14) se usan, aparte, `abono
 ## Guardar
 
 ### CA-RF37-F11 — Guardar envía el abono con una clave y solo lo necesario
+
+> Cambiado por #176 (`23-debts-from-register.md`): el cuerpo lleva siempre `paymentMethod` (`CASH` si no lo cambió); en CA-RF37-F12 también.
 
 - **Dado** la hoja de Papá (`deuda-papa`) abierta el 28 de noviembre de 2026, con 100000 en el monto, sin cambiar la fecha y con la nota vacía
 - **Cuando** el usuario toca "Guardar abono"

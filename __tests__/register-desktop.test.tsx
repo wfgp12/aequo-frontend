@@ -108,7 +108,8 @@ describe('Registro en escritorio: la pantalla', () => {
     const expected = [
       'Registrar movimiento',
       'Valor',
-      'Categoría',
+      // criteria/23, CA-RF05-R02: el campo se titula según el tipo
+      'Tipo de egreso',
       'Alimentación',
       'Método de pago',
       'Efectivo',

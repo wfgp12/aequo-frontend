@@ -1,4 +1,5 @@
 import { t } from '@/lib/domain/texts';
+import type { PaymentMethod } from '@/lib/api/transactions';
 import type { DebtPaymentData, LoanData, Debt, DebtWithLoans, InterestType } from '@/lib/api/debts';
 import { exactPesos, formatPesos } from '@/lib/utils/money';
 import { longDate } from '@/lib/utils/dates';
@@ -88,17 +89,20 @@ export type LoanDraft = {
   value: string;
   lender: Lender;
   interest: InterestInput;
+  method: PaymentMethod | null;
   date: string;
   description: string;
 };
 
 /** Lo que recibe la API: el interés solo viaja en una deuda nueva y la nota solo si se escribió. */
-export function loanData({ value, lender, interest, date, description }: LoanDraft): LoanData {
+export function loanData(draft: LoanDraft): LoanData {
+  const { value, lender, interest, method, date, description } = draft;
   const note = description.trim();
   return {
     creditor: lender.creditor,
     amount: Number(value),
     date,
+    ...(method ? { paymentMethod: method } : {}),
     ...(note ? { description: note } : {}),
     ...(lender.debt ? {} : parseInterest(interest)),
   };
@@ -147,19 +151,37 @@ export const debtSummaryLoadFailure = (e: unknown): LoadFailure => ({
 
 // --- Abonos ---
 
-/** Lo escrito en la hoja "Pago de deuda"; la nota solo viaja si trae algo. */
+type LoanDates = { date: string }[];
+
+/** La fecha del préstamo más antiguo; las fechas YYYY-MM-DD se comparan como texto. */
+const firstLoanDate = (loans: LoanDates): string | undefined =>
+  loans.map((loan) => loan.date).sort((a, b) => a.localeCompare(b))[0];
+
+/** Lo escrito en un abono; la nota solo viaja si trae algo. */
 export function parseDebtPayment(
-  amount: string,
-  date: string,
-  note: string,
-  loans: { date: string }[] = [],
+  {
+    amount,
+    date,
+    note,
+    method,
+  }: Record<'amount' | 'date' | 'note', string> & {
+    method: PaymentMethod;
+  },
+  loans: LoanDates = [],
 ): ParseResult<DebtPaymentData> {
   if (!(Number(amount) > 0)) return { error: t('valueRequired') };
-  // No se abona lo que todavía no se ha prestado; las fechas YYYY-MM-DD se comparan como texto
-  const firstLoan = loans.map((loan) => loan.date).sort((a, b) => a.localeCompare(b))[0];
+  // No se abona lo que todavía no se ha prestado
+  const firstLoan = firstLoanDate(loans);
   if (firstLoan && date < firstLoan) return { error: t('paymentBeforeLoan')(longDate(firstLoan)) };
   const description = note.trim();
-  return { data: { amount: Number(amount), date, ...(description ? { description } : {}) } };
+  return {
+    data: {
+      amount: Number(amount),
+      date,
+      paymentMethod: method,
+      ...(description ? { description } : {}),
+    },
+  };
 }
 
 /** El servidor ya decidió que ese abono no se guardó: el siguiente intento es una acción nueva y lleva otra clave. */
@@ -172,13 +194,16 @@ export const isDebtPaymentRejected = (e: unknown) =>
 /** La deuda cambió o se fue desde que se abrió el detalle: al cerrar la hoja debe volver a pedirse. */
 export const isDebtStale = (e: unknown) => hasCode(e, 'DEBT_SETTLED') || isResourceGone(e);
 
-export function saveDebtPaymentErrorMessage(e: unknown) {
+/** Con `loans`, un abono anterior al préstamo se explica con la fecha del más antiguo. */
+export function saveDebtPaymentErrorMessage(e: unknown, loans: LoanDates = []) {
   if (hasCode(e, 'IDEMPOTENCY_IN_PROGRESS')) return inProgressText('abono');
   if (hasCode(e, 'DEBT_PAYMENT_EXCEEDS_BALANCE')) {
     return t('paymentTooHigh');
   }
   if (hasCode(e, 'DEBT_SETTLED')) return DEBT_SETTLED_MESSAGE;
   if (isResourceGone(e)) return LOAN_GONE_MESSAGE;
+  const firstLoan = hasCode(e, 'DEBT_PAYMENT_BEFORE_LOAN') ? firstLoanDate(loans) : undefined;
+  if (firstLoan) return t('paymentBeforeLoan')(longDate(firstLoan));
   return changeErrorMessage(e, t('saveDebtPaymentFailed'));
 }
 

@@ -8,6 +8,8 @@ import { View } from 'react-native';
 
 type Props = {
   onClose: () => void;
+  /** Con él, se ofrece empezar otro registro del mismo tipo. */
+  onAgain?: () => void;
   /** El enlace para ir a ver lo guardado, donde se habría creado un movimiento o una compra. */
   review?: ReactNode;
   /** En una pantalla entera no hay marco que ponga cómo salir: lleva su «✕». */
@@ -18,7 +20,7 @@ type Props = {
  * El backend contestó que eso ya estaba guardado: se dice en lugar de «¡Listo!», sin marca de éxito ni cifras. Dos
  * toques seguidos cierran una sola vez.
  */
-export function ReplayedView({ onClose, review, cross }: Props) {
+export function ReplayedView({ onClose, onAgain, review, cross }: Props) {
   const closed = useRef(false);
 
   function close() {
@@ -51,6 +53,11 @@ export function ReplayedView({ onClose, review, cross }: Props) {
       <Button className="mt-6 h-[50px] w-full" onPress={close}>
         <Text className="font-semibold">{t('done')}</Text>
       </Button>
+      {onAgain ? (
+        <Button variant="outline" className="mt-3 h-[50px] w-full" onPress={onAgain}>
+          <Text className="font-semibold">{t('registerAnother')}</Text>
+        </Button>
+      ) : null}
     </View>
   );
 }

@@ -22,7 +22,7 @@ Cubre el paquete **2.3.3 — selector de categorías (frontend)**, RF-10: agrega
 
 ### CA-RF10-F01 — El paso de categoría de un egreso termina con "+ Agregar categoría"
 
-- **Dado** el paso 2 del registro de un egreso ("¿En qué categoría?"), con las categorías ya cargadas
+- **Dado** el paso 2 del registro de un egreso ("¿Qué tipo de egreso es?"), con las categorías ya cargadas
 - **Cuando** el usuario mira la lista
 - **Entonces** ve, después de la última categoría, un botón "+ Agregar categoría" (con nombre accesible "Agregar categoría"), y debajo sigue el botón "Atrás".
 

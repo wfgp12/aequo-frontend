@@ -61,12 +61,12 @@ const open = (type: 'INCOME' | 'EXPENSE' = 'EXPENSE') => {
   return render(<NewTransaction />);
 };
 
-/** Escribe el valor y pasa a "Which category?". */
+/** Escribe el valor y pasa a la pregunta del tipo (criteria/23, CA-RF05-R21). */
 async function toCategory(type: 'INCOME' | 'EXPENSE' = 'EXPENSE') {
   await open(type);
   await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '4500000');
   await fireEvent.press(button('Next'));
-  await screen.findByText('Which category?');
+  await screen.findByText(`What kind of ${type === 'EXPENSE' ? 'expense' : 'income'} is it?`);
 }
 
 async function toMethod(category = 'Food', type: 'INCOME' | 'EXPENSE' = 'EXPENSE') {

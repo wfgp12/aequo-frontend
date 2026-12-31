@@ -118,11 +118,17 @@ describe('La clave tras un envío sin confirmar', () => {
     await ready(loanForm);
     await failWith(loanForm, network());
 
-    for (const title of ['¿Cuándo fue?', '¿Tiene interés?', '¿Quién te prestó?']) {
+    for (const title of [
+      '¿Cuándo fue?',
+      '¿Cómo lo recibiste?',
+      '¿Tiene interés?',
+      '¿Quién te prestó?',
+    ]) {
       await fireEvent.press(screen.getByRole('button', { name: 'Atrás' }));
       await screen.findByText(title);
     }
     await fireEvent.press(screen.getByRole('button', { name: 'Papá' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Efectivo' }));
     await screen.findByText('¿Cuándo fue?');
     await fireEvent.press(screen.getByRole('button', { name: 'Siguiente' }));
     await screen.findByText('¿Quieres agregar una nota?');

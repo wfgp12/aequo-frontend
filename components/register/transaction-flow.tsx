@@ -9,6 +9,9 @@ import { CategoryStep } from '@/components/register/category-step';
 import { installmentCount, InstallmentsStep } from '@/components/register/installments-step';
 import { LeaveDialog } from '@/components/register/leave-dialog';
 import { DescriptionStep } from '@/components/register/description-step';
+import { DebtPaymentFlow } from '@/components/register/debt-payment-flow';
+import type { FromRegister } from '@/components/register/flow-frame';
+import { LoanFlow } from '@/components/register/loan-flow';
 import { CardStep } from '@/components/register/card-step';
 import { DateStep } from '@/components/register/date-step';
 import { TransactionForm } from '@/components/register/transaction-form';
@@ -48,6 +51,7 @@ import { useInstallmentPreview } from '@/lib/hooks/use-installment-preview';
 import { useLeaveGuard } from '@/lib/hooks/use-leave-guard';
 import { useProposedMethod } from '@/lib/hooks/use-proposed-method';
 import { useSaveRecord } from '@/lib/hooks/use-save-record';
+import { useSteps } from '@/lib/hooks/use-steps';
 import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, View } from 'react-native';
@@ -79,46 +83,6 @@ type Props = {
   onAgain: () => void;
   onClose: () => void;
 };
-
-/**
- * Los pasos del registro guiado. Desde el resumen se puede abrir uno para corregirlo: se guarda una copia de lo
- * registrado, confirmar vuelve al resumen y «Atrás» recupera la copia.
- */
-function useSteps(
-  data: TransactionData,
-  restore: (copy: TransactionData) => void,
-  confirmed: Step[],
-) {
-  const [step, setStep] = useState<Step>(() => resumeStep(data, confirmed));
-  // Los pasos ya confirmados: con un borrador se vuelve al primero que falte
-  const [done, setDone] = useState(confirmed);
-  const [beforeEdit, setBeforeEdit] = useState<TransactionData | null>(null);
-
-  function goTo(next: Step) {
-    if (next === 'note') setBeforeEdit(null);
-    setStep(next);
-  }
-
-  return {
-    step,
-    done,
-    editing: beforeEdit !== null,
-    goTo,
-    forward: (next: Step) => {
-      setDone((all) => (all.includes(step) ? all : [...all, step]));
-      goTo(beforeEdit ? 'note' : next);
-    },
-    back: (previous: Step) => {
-      if (!beforeEdit) return goTo(previous);
-      restore(beforeEdit);
-      goTo('note');
-    },
-    edit: (target: Step) => {
-      setBeforeEdit(data);
-      setStep(target);
-    },
-  };
-}
 
 const missingEstimate = ({ method, choice }: TransactionData) =>
   method === 'CREDIT_CARD' && choice.card !== null && choice.preview === null;
@@ -157,27 +121,44 @@ export function TransactionFlow(props: Props) {
   return <Register {...props} draft={draft} restored={draft.restored} />;
 }
 
+function flowTitle(type: TransactionType, step: Step) {
+  if (step === 'card' || step === 'installments') return t('creditCardTitle');
+  return t(type === 'EXPENSE' ? 'newExpense' : 'newIncome');
+}
+
+const emptyData = (date: string): TransactionData => ({
+  value: '',
+  category: null,
+  method: null,
+  date,
+  description: '',
+  choice: initialCardChoice(),
+});
+
 type RegisterProps = Props & { draft: Draft; restored: NonNullable<Draft['restored']> };
 
 function Register({ type, desktop, onAgain, onClose, draft, restored }: RegisterProps) {
   const [firstDate] = useState(today);
-  const [data, setData] = useState<TransactionData>(
-    () =>
-      restored.data ?? {
-        value: '',
-        category: null,
-        method: null,
-        date: firstDate,
-        description: '',
-        choice: initialCardChoice(),
-      },
-  );
-  const { step, done, editing, goTo, forward, back, edit } = useSteps(data, setData, restored.done);
-  const unsaved = useDraftWriter(draft.store, data, done, firstDate, restored.doubt);
+  const [data, setData] = useState<TransactionData>(() => restored.data ?? emptyData(firstDate));
+  const { step, done, editing, goTo, forward, back, edit, restart } = useSteps<
+    Step,
+    TransactionData
+  >(data, setData, () => resumeStep(data, restored.done), restored.done);
+  // Se eligió «Me prestaron» o «Abono a un préstamo»
+  const [inDebt, setInDebt] = useState(false);
+  const [kept, setKept] = useState<TransactionData | null>(null);
+  const unsaved = useDraftWriter(draft.store, data, done, firstDate, restored.doubt, inDebt);
   // El envío que puede haberse guardado ya: se avisa al recuperarlo o al caducar su clave
   const [doubt, setDoubt] = useState(restored.doubt);
   const estimate = useSummaryEstimate(data, !desktop && step === 'note');
-  const { proposal, shown } = useProposedMethod(type, desktop, data, setData, firstDate);
+  const { proposal, shown } = useProposedMethod(
+    type,
+    desktop && !inDebt,
+    data,
+    setData,
+    firstDate,
+    kept,
+  );
   // `purchase` es la respuesta del guardado de una compra con tarjeta; null si se guardó un movimiento. `sent` es lo
   // que se envió (no lo que haya en pantalla al terminar): es lo que dice la confirmación.
   const { saving, error, saved, save } = useSaveRecord<Saved>();
@@ -186,7 +167,7 @@ function Register({ type, desktop, onAgain, onClose, draft, restored }: Register
   const changeChoice = (partial: Partial<CardChoice>) =>
     setData((d) => ({ ...d, choice: { ...d.choice, ...partial } }));
   const withCard = data.method === 'CREDIT_CARD';
-  const guard = useLeaveGuard(!saved && unsaved, saving, onClose);
+  const guard = useLeaveGuard(!saved && !inDebt && unsaved, saving, onClose);
   const leaveDialog = guard.asking ? (
     <LeaveDialog
       onKeep={guard.keep}
@@ -267,6 +248,36 @@ function Register({ type, desktop, onAgain, onClose, draft, restored }: Register
     );
   }
 
+  /** Del ingreso o egreso queda solo el valor. */
+  function keepOnlyValue(value: string) {
+    const next = { ...emptyData(firstDate), value };
+    setData(next);
+    setKept(next);
+    if (Number(value) > 0) restart('category', ['amount']);
+    else restart('amount', []);
+  }
+  function openDebt() {
+    keepOnlyValue(data.value);
+    setInDebt(true);
+  }
+
+  if (inDebt) {
+    return (
+      <DebtBranch
+        type={type}
+        from={{
+          value: data.value,
+          onValue: keepOnlyValue,
+          send: draft.sendInstead,
+          onBack: () => setInDebt(false),
+          onDiscard: draft.discard,
+          onAgain,
+        }}
+        onClose={onClose}
+      />
+    );
+  }
+
   if (saved) {
     return <SavedResult type={type} saved={saved} onAgain={onAgain} onClose={onClose} />;
   }
@@ -281,6 +292,7 @@ function Register({ type, desktop, onAgain, onClose, draft, restored }: Register
           error={error}
           change={change}
           changeChoice={changeChoice}
+          onDebt={openDebt}
           onSave={() => {
             void saveRecord();
           }}
@@ -295,13 +307,7 @@ function Register({ type, desktop, onAgain, onClose, draft, restored }: Register
   return (
     <>
       <FlowHeader
-        title={
-          step === 'card' || step === 'installments'
-            ? t('creditCardTitle')
-            : type === 'EXPENSE'
-              ? t('newExpense')
-              : t('newIncome')
-        }
+        title={flowTitle(type, step)}
         step={STEP_NUMBER[step]}
         onClose={guard.requestClose}
         disabled={saving}
@@ -322,12 +328,31 @@ function Register({ type, desktop, onAgain, onClose, draft, restored }: Register
         forward,
         back,
         edit,
+        openDebt,
         save: () => {
           void saveRecord();
         },
       })}
       {leaveDialog}
     </>
+  );
+}
+
+/** El préstamo o el abono en lugar del movimiento: paso a paso también en escritorio, con el ancho de móvil. */
+function DebtBranch({
+  type,
+  from,
+  onClose,
+}: {
+  type: TransactionType;
+  from: FromRegister;
+  onClose: () => void;
+}) {
+  const Flow = type === 'EXPENSE' ? DebtPaymentFlow : LoanFlow;
+  return (
+    <View className="w-full max-w-[420px] flex-1 self-center">
+      <Flow from={from} onClose={onClose} />
+    </View>
   );
 }
 
@@ -372,7 +397,10 @@ function SavedResult({
   onAgain: () => void;
   onClose: () => void;
 }) {
-  if (replayed) return <ReplayedView onClose={onClose} review={<SeeSaved cardId={cardId} />} />;
+  if (replayed) {
+    const review = <SeeSaved cardId={cardId} />;
+    return <ReplayedView onClose={onClose} onAgain={onAgain} review={review} />;
+  }
   const { amount, category, card } = sent;
   return (
     <Confirmation
@@ -408,6 +436,7 @@ type StepProps = {
   forward: (next: Step) => void;
   back: (previous: Step) => void;
   edit: (step: Step) => void;
+  openDebt: () => void;
   save: () => void;
 };
 
@@ -435,7 +464,7 @@ const STEPS: Record<Step, (p: StepProps) => ReactNode> = {
       onNext={() => forward('category')}
     />
   ),
-  category: ({ type, data, change, forward, back }) => (
+  category: ({ type, data, change, forward, back, openDebt }) => (
     <CategoryStep
       type={type}
       selectedItem={data.category?.id}
@@ -443,6 +472,7 @@ const STEPS: Record<Step, (p: StepProps) => ReactNode> = {
         change({ category });
         forward('method');
       }}
+      onDebt={openDebt}
       onBack={() => back('amount')}
     />
   ),

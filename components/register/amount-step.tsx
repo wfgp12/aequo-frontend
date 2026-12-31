@@ -13,10 +13,12 @@ type Props = {
   onNext: () => void;
   /** Otra pregunta en lugar de la del tipo ("¿Cuánto dinero necesitas?" en el avance en efectivo). */
   question?: string;
+  /** Con él, se ofrece «Atrás». */
+  onBack?: () => void;
 };
 
 /** Paso 1: "¿Cuánto gastaste?" con el monto grande y el teclado numérico del sistema. */
-export function AmountStep({ type, value, onChange, onNext, question }: Props) {
+export function AmountStep({ type, value, onChange, onNext, question, onBack }: Props) {
   // A 36 px caben 15 caracteres en una pantalla de 320 px; con más, la letra baja en proporción (mínimo 27, con 20)
   const length = `$ ${formatCents(Number(value))}`.length;
   const fontSize = Math.min(36, Math.floor((36 * 15) / length));
@@ -43,9 +45,16 @@ export function AmountStep({ type, value, onChange, onNext, question }: Props) {
           {t('colombianPesos')}
         </Text>
       </Pressable>
-      <Button className="h-[50px] w-full" disabled={Number(value) <= 0} onPress={onNext}>
-        <Text className="font-semibold">{t('next')}</Text>
-      </Button>
+      <View className="flex-row gap-3">
+        {onBack ? (
+          <Button variant="outline" className="h-[50px] flex-1" onPress={onBack}>
+            <Text className="font-semibold">{t('back')}</Text>
+          </Button>
+        ) : null}
+        <Button className="h-[50px] flex-1" disabled={Number(value) <= 0} onPress={onNext}>
+          <Text className="font-semibold">{t('next')}</Text>
+        </Button>
+      </View>
     </View>
   );
 }

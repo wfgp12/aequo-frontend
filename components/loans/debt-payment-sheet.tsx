@@ -3,6 +3,7 @@ import { AmountField } from '@/components/common/amount-field';
 import { DoubtNotice, SeeTransactions } from '@/components/common/doubt-notice';
 import { Confirmation } from '@/components/register/confirmation';
 import { DateSelector } from '@/components/common/date-selector';
+import { PillSelector } from '@/components/common/pill-selector';
 import {
   Field,
   TextField,
@@ -18,7 +19,7 @@ import {
   type DebtWithFigures,
   type DebtWithLoans,
 } from '@/lib/api/debts';
-import { MAX_DESCRIPTION } from '@/lib/api/transactions';
+import { MAX_DESCRIPTION, type PaymentMethod } from '@/lib/api/transactions';
 import {
   isDebtStale,
   parseDebtPayment,
@@ -26,6 +27,7 @@ import {
   pesosLabel,
   isDebtPaymentRejected,
 } from '@/lib/domain/debts';
+import { NON_CREDIT_METHODS } from '@/lib/domain/payment-methods';
 import { today } from '@/lib/utils/dates';
 import { exactPesos } from '@/lib/utils/money';
 import { useSaveRecord } from '@/lib/hooks/use-save-record';
@@ -40,12 +42,13 @@ type Props = {
 };
 
 /**
- * Hoja "Pago de deuda": monto, fecha y una nota opcional. Al guardar muestra la confirmación con lo que todavía se
+ * Hoja "Pago de deuda": monto, fecha, método de pago y una nota opcional. Al guardar muestra la confirmación con lo que todavía se
  * debe (el saldo que dio el backend); al cerrarla, el detalle vuelve a pedir la deuda y sus abonos.
  */
 export function DebtPaymentSheet({ debt, onClose, onChanged }: Props) {
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState(today);
+  const [method, setMethod] = useState<PaymentMethod>('CASH');
   const [note, setNote] = useState('');
   const { saving, error, saved, doubt, replayed, save, setNotice } =
     useSaveRecord<RegisteredDebtPayment>({
@@ -65,7 +68,7 @@ export function DebtPaymentSheet({ debt, onClose, onChanged }: Props) {
     };
 
   function submit() {
-    const parsed = parseDebtPayment(amount, date, note, debt.loans);
+    const parsed = parseDebtPayment({ amount, date, note, method }, debt.loans);
     if ('error' in parsed) return setNotice(parsed.error);
     const { data } = parsed;
     return save(
@@ -141,6 +144,9 @@ export function DebtPaymentSheet({ debt, onClose, onChanged }: Props) {
       </Field>
       <Field label={t('date')}>
         <DateSelector date={date} onChange={change(setDate)} />
+      </Field>
+      <Field label={t('paymentMethod')}>
+        <PillSelector options={NON_CREDIT_METHODS} value={method} onSelect={change(setMethod)} />
       </Field>
       <TextField
         label={t('optionalNote')}

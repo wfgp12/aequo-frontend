@@ -461,7 +461,8 @@ Hoy en español se ve "From" y "To" en ambas: es un error que quedó del cambio 
 | ¿Cuánto recibiste? | How much did you receive? |
 | Monto en pesos | Amount in pesos |
 | Pesos colombianos (COP) | Colombian pesos (COP) |
-| ¿En qué categoría? | Which category? |
+| ¿Qué tipo de egreso es? | What kind of expense is it? |
+| ¿Qué tipo de ingreso es? | What kind of income is it? |
 | Cargando categorías | Loading categories |
 | Buscar categoría | Search category |
 | No encontramos categorías con ese nombre. | We couldn't find categories with that name. |
