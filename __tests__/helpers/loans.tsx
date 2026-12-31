@@ -336,16 +336,22 @@ export async function toInterest(name = 'Juan', value?: string) {
   return screenView;
 }
 
-/** Toca a una persona de la lista a la que ya se le debe y llega a la fecha. */
-export async function selectLender(name: string) {
-  await fireEvent.press(await screen.findByRole('button', { name: name }));
+/** En «¿Cómo lo recibiste?», toca el medio y llega a la fecha (criteria/23, CA-RF34-R07). */
+export async function chooseMethod(method = 'Efectivo') {
+  await fireEvent.press(await screen.findByRole('button', { name: method }));
   await screen.findByText('¿Cuándo fue?');
 }
 
-/** Desde el interés, a la fecha. */
+/** Toca a una persona de la lista a la que ya se le debe, elige «Efectivo» y llega a la fecha. */
+export async function selectLender(name: string) {
+  await fireEvent.press(await screen.findByRole('button', { name: name }));
+  await chooseMethod();
+}
+
+/** Desde el interés, con «Efectivo», a la fecha. */
 export async function aTheDate() {
   await advance();
-  await screen.findByText('¿Cuándo fue?');
+  await chooseMethod();
 }
 
 /** Desde la fecha, a la nota y el resumen. */

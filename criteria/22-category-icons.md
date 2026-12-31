@@ -14,7 +14,7 @@ Los estados de carga, error y vacío de estas listas y el doble toque en «Guard
 
 ### CA-RF10-F28 — Paso de categoría del registro (móvil)
 
-- **Dado** el paso «¿En qué categoría?», con categorías cuyo `icon` no coincide con su nombre ni con su clave de general
+- **Dado** el paso «¿Qué tipo de egreso es?», con categorías cuyo `icon` no coincide con su nombre ni con su clave de general
 - **Cuando** se cargan
 - **Entonces** cada fila muestra el icono de su `icon` en lugar del círculo gris
 

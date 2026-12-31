@@ -263,6 +263,8 @@ En todos, al confirmar el cambio vuelvo al resumen y se conserva todo lo demás,
 
 ### CA-RF06-70 — El avance y el préstamo no lo ofrecen
 
+> Cambiado por #176 (`23-debts-from-register.md`): vale para el avance y para el préstamo de `/new-loan`; el préstamo o abono registrado desde «Registrar ingreso» o «Registrar egreso» sí lo ofrece (CA-RF05-R23).
+
 - **Dado** la confirmación de un avance en efectivo o de un préstamo
 - **Cuando** la veo
 - **Entonces** está «Listo» y no está «Registrar otro».

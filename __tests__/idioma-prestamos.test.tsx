@@ -503,6 +503,7 @@ describe('Registrar un préstamo', () => {
     await screen.findByText('Is there interest?');
   }
   async function toNote() {
+    await fireEvent.press(await screen.findByRole('button', { name: 'Cash' }));
     await screen.findByText('When was it?');
     await next();
     await screen.findByText('Want to add a note?');
@@ -598,6 +599,7 @@ describe('Registrar un préstamo', () => {
       creditor: 'Juan',
       amount: 500000,
       date: '2026-11-28',
+      paymentMethod: 'CASH',
       interestType: 'NO_INTEREST',
     });
     expect(registerMock().mock.calls[0][1]).toMatch(UUID);

@@ -129,6 +129,8 @@ it.each(
     server.next('replayed');
     await fireEvent.press(form.saveButton());
     await screen.findByText(REPLAYED);
+    // /new-loan, el avance y las hojas no ofrecen «Registrar otro» (criteria/23, D18)
+    expect(screen.queryByRole('button', { name: 'Registrar otro' })).toBeNull();
     const before = jest.mocked(listTransactions).mock.calls.length;
 
     await fireEvent.press(screen.getByRole('link', { name: LINK }));
@@ -251,7 +253,8 @@ async function expectReplayed(kind: Kind) {
   expect(screen.getByRole('button', { name: 'Listo' })).toBeOnTheScreen();
   expect(screen.getByRole('link', { name: kind.link })).toBeOnTheScreen();
   expect(screen.queryByText('¡Listo!')).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Registrar otro' })).toBeNull();
+  // criteria/23, D18 (#176): además del enlace, se puede empezar otro registro
+  expect(screen.getByRole('button', { name: 'Registrar otro' })).toBeOnTheScreen();
   expect(screen.queryByText(WARNING)).toBeNull();
   // Los dos textos se anuncian a los lectores de pantalla
   const announced = screen.getAllByRole('alert').map(textOf).join(' ');
@@ -285,6 +288,31 @@ it.each(CASES)(
 
     expect(route.path()).toBe(kind.to);
     await waitFor(() => kind.reload().forEach((mock) => expect(mock).toHaveBeenCalled()));
+  },
+);
+
+it.each(CASES)(
+  'CA-RF06-174 (%s en %s) «Registrar otro» empieza uno limpio del mismo tipo, con otra clave',
+  async (name, _where, width) => {
+    const kind = KINDS[name];
+    const server = await ready(kind, width);
+    server.next('replayed');
+    await press('Guardar');
+    await expectReplayed(kind);
+
+    await press('Registrar otro');
+
+    expect(screen.queryByText(REPLAYED)).toBeNull();
+    expect(screen.queryByText(RECOVERED)).toBeNull();
+    expect(screen.queryByText(WARNING)).toBeNull();
+    expect(amount()?.props.value).toBe('');
+    // El mismo llenado sirve solo si es del mismo tipo (las categorías cambian con él)
+    await kind.fill(width);
+    await wait(400);
+    await press('Guardar');
+    await screen.findByText('¡Listo!');
+    expect(server.posts()).toHaveLength(2);
+    expect(server.keyOf(1)).not.toBe(server.keyOf(0));
   },
 );
 

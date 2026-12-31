@@ -45,7 +45,13 @@ jest.mock('@/lib/api/debts', () => ({
   deleteLoan: jest.fn(),
 }));
 
-const BASE = { creditor: 'Juan', amount: 500000, date: '2026-11-28', interestType: 'NO_INTEREST' };
+const BASE = {
+  creditor: 'Juan',
+  amount: 500000,
+  date: '2026-11-28',
+  paymentMethod: 'CASH',
+  interestType: 'NO_INTEREST',
+};
 const note = () => screen.getByLabelText('Nota');
 
 async function saved() {
@@ -85,6 +91,7 @@ describe('Guardar el préstamo: lo que se envía', () => {
       creditor: 'Marta',
       amount: 1250000,
       date: '2026-11-27',
+      paymentMethod: 'CASH',
       interestType: 'NO_INTEREST',
       description: 'Para el arriendo',
     });
@@ -254,7 +261,7 @@ describe('Guardar el préstamo: la clave de idempotencia', () => {
   it('CA-RF34-F21 si cambia el interés, la clave es nueva', async () => {
     await withAFirstFailure(rejection());
 
-    await goBack(['¿Cuándo fue?', '¿Tiene interés?']);
+    await goBack(['¿Cuándo fue?', '¿Cómo lo recibiste?', '¿Tiene interés?']);
     await fireEvent.press(button('Valor fijo'));
     await fireEvent.changeText(fieldValue(), '5000000');
     await aTheDate();
@@ -266,7 +273,7 @@ describe('Guardar el préstamo: la clave de idempotencia', () => {
   it('CA-RF34-F21 si cambia quién prestó, la clave es nueva', async () => {
     await withAFirstFailure(rejection());
 
-    await goBack(['¿Cuándo fue?', '¿Tiene interés?', '¿Quién te prestó?']);
+    await goBack(['¿Cuándo fue?', '¿Cómo lo recibiste?', '¿Tiene interés?', '¿Quién te prestó?']);
     await selectLender('Papá');
     await aTheNote();
 
@@ -277,7 +284,13 @@ describe('Guardar el préstamo: la clave de idempotencia', () => {
   it('CA-RF34-F21 si cambia el valor, la clave es nueva', async () => {
     await withAFirstFailure(rejection());
 
-    await goBack(['¿Cuándo fue?', '¿Tiene interés?', '¿Quién te prestó?', '¿Cuánto te prestaron?']);
+    await goBack([
+      '¿Cuándo fue?',
+      '¿Cómo lo recibiste?',
+      '¿Tiene interés?',
+      '¿Quién te prestó?',
+      '¿Cuánto te prestaron?',
+    ]);
     await fireEvent.changeText(fieldValue(), '75000000');
     await fireEvent.press(next());
     await screen.findByText('¿Quién te prestó?');

@@ -6,6 +6,7 @@ import {
   aTheNote,
   back,
   advance,
+  chooseMethod,
   BANCOLOMBIA,
   fieldValue,
   dataSent,
@@ -175,6 +176,8 @@ describe('Sumar a una deuda que ya existe', () => {
     expect(screen.queryByText('¿Tiene interés?')).toBeNull();
 
     await fireEvent.press(back());
+    expect(await screen.findByText('¿Cómo lo recibiste?')).toBeOnTheScreen();
+    await fireEvent.press(back());
 
     expect(await screen.findByText('¿Quién te prestó?')).toBeOnTheScreen();
   });
@@ -193,6 +196,7 @@ describe('Sumar a una deuda que ya existe', () => {
       creditor: 'Papá',
       amount: 500000,
       date: '2026-11-28',
+      paymentMethod: 'CASH',
     });
   });
 
@@ -201,7 +205,7 @@ describe('Sumar a una deuda que ya existe', () => {
     await screen.findByRole('button', { name: 'Papá' });
     await newLender(' papá ');
 
-    expect(await screen.findByText('¿Cuándo fue?')).toBeOnTheScreen();
+    await chooseMethod();
     expect(screen.getByText('4 de 5')).toBeOnTheScreen();
     await aTheNote();
     await save();
@@ -210,6 +214,7 @@ describe('Sumar a una deuda que ya existe', () => {
       creditor: 'Papá',
       amount: 500000,
       date: '2026-11-28',
+      paymentMethod: 'CASH',
     });
   });
 
@@ -295,6 +300,7 @@ describe('Paso 3: con o sin interés', () => {
         creditor: 'Juan',
         amount: 500000,
         date: '2026-11-28',
+        paymentMethod: 'CASH',
         interestType: 'RATE',
         interestValue,
       });
@@ -321,6 +327,7 @@ describe('Paso 3: con o sin interés', () => {
       creditor: 'Juan',
       amount: 500000,
       date: '2026-11-28',
+      paymentMethod: 'CASH',
       interestType: 'FIXED_AMOUNT',
       interestValue: 50000,
     });
@@ -338,13 +345,14 @@ describe('Paso 3: con o sin interés', () => {
       creditor: 'Juan',
       amount: 500000,
       date: '2026-11-28',
+      paymentMethod: 'CASH',
       interestType: 'NO_INTEREST',
     });
   });
 });
 
 describe('Pasos 4 y 5', () => {
-  it('CA-RF34-F14 la fecha ofrece "Hoy" elegida, "Ayer" y "Otra fecha", y "Atrás" vuelve al interés', async () => {
+  it('CA-RF34-F14 la fecha ofrece "Hoy" elegida, "Ayer" y "Otra fecha", y "Atrás" vuelve al medio de pago y al interés', async () => {
     await toInterest();
     await aTheDate();
 
@@ -353,6 +361,8 @@ describe('Pasos 4 y 5', () => {
     expect(button('Ayer')).toBeOnTheScreen();
     expect(button('Otra fecha')).toBeOnTheScreen();
 
+    await fireEvent.press(back());
+    expect(await screen.findByText('¿Cómo lo recibiste?')).toBeOnTheScreen();
     await fireEvent.press(back());
 
     expect(await screen.findByText('¿Tiene interés?')).toBeOnTheScreen();
@@ -367,11 +377,12 @@ describe('Pasos 4 y 5', () => {
     expect(flat()).toContain('Valor $ 500.000');
     expect(flat()).toContain('Te prestó Juan');
     expect(flat()).toContain('Condiciones Sin interés');
+    expect(flat()).toContain('Método Efectivo');
     expect(flat()).toContain('Fecha Hoy');
     expect(screen.getByText(TEXT.borrowedMoney)).toBeOnTheScreen();
     expect(back()).toBeOnTheScreen();
     expect(button('Guardar')).toBeOnTheScreen();
-    expect(flat()).not.toMatch(/Categoría|Método|cuota|total/i);
+    expect(flat()).not.toMatch(/Categoría|cuota|total/i);
     expect(registerMock()).not.toHaveBeenCalled();
   });
 });
@@ -381,6 +392,14 @@ describe('Cerrar sin guardar', () => {
     ['el valor', () => mountRegister()],
     ['quién te prestó', () => toLender()],
     ['el interés', () => toInterest()],
+    [
+      'el medio de pago',
+      async () => {
+        await toInterest();
+        await advance();
+        await screen.findByText('¿Cómo lo recibiste?');
+      },
+    ],
     [
       'la fecha',
       async () => {

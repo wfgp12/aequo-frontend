@@ -135,6 +135,8 @@ Encabezado de todos los pasos: "Cerrar", "Préstamo recibido" y "N de 5", como e
 
 ### CA-RF35-F01 — Elegir a quien ya le debes salta el interés
 
+> Cambiado por #176 (`23-debts-from-register.md`): ya no salta directo a la fecha; antes pide «¿Cómo lo recibiste?» (CA-RF34-R07) y «Atrás» pasa por ese paso.
+
 - **Dado** el paso 2 y "Papá" con una deuda no pagada
 - **Cuando** toca "Papá"
 - **Entonces** avanza directo a "¿Cuándo fue?" ("4 de 5"); "Atrás" regresa a "¿Quién te prestó?".
@@ -192,11 +194,15 @@ Encabezado de todos los pasos: "Cerrar", "Préstamo recibido" y "N de 5", como e
 
 ### CA-RF34-F14 — Paso 4: la fecha
 
+> Cambiado por #176 (`23-debts-from-register.md`): «Atrás» desde la fecha vuelve a «¿Cómo lo recibiste?» (CA-RF05-R12).
+
 - **Dado** el paso de la fecha
 - **Cuando** lo ve
 - **Entonces** ve "¿Cuándo fue?" con "Hoy" elegida, "Ayer" y "Otra fecha", como en el registro; "Atrás" vuelve al interés (o a "¿Quién te prestó?" si no hubo paso de interés).
 
 ### CA-RF34-F15 — Paso 5: nota opcional y resumen
+
+> Cambiado por #176 (`23-debts-from-register.md`): el resumen muestra además «Método» con lo elegido.
 
 - **Dado** un préstamo de 500000 de "Juan", sin interés, de hoy
 - **Cuando** llega al paso 5
@@ -204,6 +210,8 @@ Encabezado de todos los pasos: "Cerrar", "Préstamo recibido" y "N de 5", como e
 - **Y** no ve categoría, método de pago, cuotas ni totales.
 
 ### CA-RF34-F16 — Guardar envía lo elegido, con clave
+
+> Cambiado por #176 (`23-debts-from-register.md`): la solicitud lleva siempre `paymentMethod`.
 
 - **Dado** el resumen
 - **Cuando** toca "Guardar"
