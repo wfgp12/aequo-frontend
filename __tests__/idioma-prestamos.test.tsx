@@ -471,7 +471,11 @@ describe('Pagar una deuda', () => {
 
     expect(pay()).toHaveBeenCalledTimes(1);
     expect(pay().mock.calls[0][0]).toBe('deuda-papa');
-    expect(pay().mock.calls[0][1]).toStrictEqual({ amount: 100000, date: '2026-11-28' });
+    expect(pay().mock.calls[0][1]).toStrictEqual({
+      amount: 100000,
+      date: '2026-11-28',
+      paymentMethod: 'CASH',
+    });
     expect(pay().mock.calls[0][2]).toMatch(UUID);
     texts('All set!', 'We recorded your $ 100.000 payment to Papá.', 'You still owe $ 450.000.');
   });
