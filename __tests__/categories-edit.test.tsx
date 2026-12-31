@@ -95,7 +95,7 @@ describe('Editar categoría: guardar', () => {
     await save();
 
     expect(renameMock).toHaveBeenCalledTimes(1);
-    expect(renameMock).toHaveBeenCalledWith(PETS.id, 'Animales');
+    expect(renameMock).toHaveBeenCalledWith(PETS.id, { name: 'Animales' });
     await withoutSheet();
     expect(await screen.findByText('Animales')).toBeOnTheScreen();
     expect(row('Animales', 12)).toBeOnTheScreen();
@@ -110,7 +110,7 @@ describe('Editar categoría: guardar', () => {
 
     await save();
 
-    expect(renameMock).toHaveBeenCalledWith(PETS.id, 'mascotas');
+    expect(renameMock).toHaveBeenCalledWith(PETS.id, { name: 'mascotas' });
   });
 
   it.each(['Mascotas', '  Mascotas  '])(
@@ -153,7 +153,7 @@ describe('Editar categoría: guardar', () => {
 
     await save();
 
-    expect(renameMock).toHaveBeenCalledWith(PETS.id, 'a'.repeat(40));
+    expect(renameMock).toHaveBeenCalledWith(PETS.id, { name: 'a'.repeat(40) });
   });
 
   it('CA-RF11-F17 mientras guarda muestra un indicador, bloquea los botones y un doble toque no repite', async () => {

@@ -27,6 +27,7 @@ const FOOD = {
   type: 'EXPENSE',
   isDefault: true,
   systemKey: 'FOOD',
+  icon: 'TAG' as const,
   entries: 0,
   usageCount: 0,
 };

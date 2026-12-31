@@ -27,6 +27,7 @@ const CATEGORIES: Category[] = [
     type: 'EXPENSE',
     isDefault: true,
     systemKey: 'FOOD',
+    icon: 'TAG' as const,
     entries: 0,
     usageCount: 0,
   },
@@ -36,6 +37,7 @@ const CATEGORIES: Category[] = [
     type: 'EXPENSE',
     isDefault: true,
     systemKey: 'FOOD',
+    icon: 'TAG' as const,
     entries: 0,
     usageCount: 0,
   },
@@ -45,6 +47,7 @@ const CATEGORIES: Category[] = [
     type: 'EXPENSE',
     isDefault: false,
     systemKey: null,
+    icon: 'TAG' as const,
     entries: 12,
     usageCount: 0,
   },
@@ -55,6 +58,7 @@ const plants: Category = {
   type: 'EXPENSE',
   isDefault: false,
   systemKey: null,
+  icon: 'TAG' as const,
   entries: 0,
   usageCount: 0,
 };
@@ -218,7 +222,11 @@ describe('Crear categoría desde el selector (hoja "Nueva categoría")', () => {
       await writeAndSave('Plantas');
 
       await waitFor(() => expect(createMock).toHaveBeenCalledTimes(1));
-      expect(createMock.mock.calls[0][0]).toEqual({ name: 'Plantas', type: 'EXPENSE' });
+      expect(createMock.mock.calls[0][0]).toEqual({
+        name: 'Plantas',
+        type: 'EXPENSE',
+        icon: 'TAG',
+      });
     });
 
     it('CA-RF10-F06 en el selector de un ingreso crea la categoría con tipo INGRESO', async () => {
@@ -227,7 +235,7 @@ describe('Crear categoría desde el selector (hoja "Nueva categoría")', () => {
       await writeAndSave('Becas');
 
       await waitFor(() => expect(createMock).toHaveBeenCalledTimes(1));
-      expect(createMock.mock.calls[0][0]).toEqual({ name: 'Becas', type: 'INCOME' });
+      expect(createMock.mock.calls[0][0]).toEqual({ name: 'Becas', type: 'INCOME', icon: 'TAG' });
     });
 
     it('CA-RF10-F07 "Guardar" envía una sola solicitud con el nombre sin espacios sobrantes, el tipo y una clave UUID', async () => {
@@ -237,10 +245,10 @@ describe('Crear categoría desde el selector (hoja "Nueva categoría")', () => {
 
       await waitFor(() => expect(createMock).toHaveBeenCalledTimes(1));
       expect(createMock).toHaveBeenCalledWith(
-        { name: 'Plantas', type: 'EXPENSE' },
+        { name: 'Plantas', type: 'EXPENSE', icon: 'TAG' },
         expect.any(String),
       );
-      expect(Object.keys(createMock.mock.calls[0][0]).sort()).toEqual(['name', 'type']);
+      expect(Object.keys(createMock.mock.calls[0][0]).sort()).toEqual(['icon', 'name', 'type']);
       expect(createMock.mock.calls[0][1]).toMatch(UUID);
     });
 
@@ -297,7 +305,11 @@ describe('Crear categoría desde el selector (hoja "Nueva categoría")', () => {
       await writeAndSave(`  ${'a'.repeat(40)}  `);
 
       await waitFor(() => expect(createMock).toHaveBeenCalledTimes(1));
-      expect(createMock.mock.calls[0][0]).toEqual({ name: 'a'.repeat(40), type: 'EXPENSE' });
+      expect(createMock.mock.calls[0][0]).toEqual({
+        name: 'a'.repeat(40),
+        type: 'EXPENSE',
+        icon: 'TAG',
+      });
       expect(screen.queryByText(TEXT_VALIDATION_LONG)).toBeNull();
     });
 
@@ -307,7 +319,7 @@ describe('Crear categoría desde el selector (hoja "Nueva categoría")', () => {
       await writeAndSave('a');
 
       await waitFor(() => expect(createMock).toHaveBeenCalledTimes(1));
-      expect(createMock.mock.calls[0][0]).toEqual({ name: 'a', type: 'EXPENSE' });
+      expect(createMock.mock.calls[0][0]).toEqual({ name: 'a', type: 'EXPENSE', icon: 'TAG' });
     });
 
     it.each([
@@ -333,7 +345,11 @@ describe('Crear categoría desde el selector (hoja "Nueva categoría")', () => {
       await writeAndSave('Alimentación');
 
       await waitFor(() => expect(createMock).toHaveBeenCalledTimes(1));
-      expect(createMock.mock.calls[0][0]).toEqual({ name: 'Alimentación', type: 'EXPENSE' });
+      expect(createMock.mock.calls[0][0]).toEqual({
+        name: 'Alimentación',
+        type: 'EXPENSE',
+        icon: 'TAG',
+      });
       expect(screen.queryByRole('alert')).toBeNull();
     });
   });
@@ -497,7 +513,11 @@ describe('Crear categoría desde el selector (hoja "Nueva categoría")', () => {
         await writeAndSave('Jardín');
 
         await waitFor(() => expect(createMock).toHaveBeenCalledTimes(2));
-        expect(createMock.mock.calls[1][0]).toEqual({ name: 'Jardín', type: 'EXPENSE' });
+        expect(createMock.mock.calls[1][0]).toEqual({
+          name: 'Jardín',
+          type: 'EXPENSE',
+          icon: 'TAG',
+        });
         expect(createMock.mock.calls[1][1]).toMatch(UUID);
         expect(createMock.mock.calls[1][1]).not.toBe(createMock.mock.calls[0][1]);
       },

@@ -48,6 +48,7 @@ const category = (
   type,
   isDefault: systemKey !== null,
   systemKey,
+  icon: 'TAG',
   entries: 0,
   usageCount: 0,
 });

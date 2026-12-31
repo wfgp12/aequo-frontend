@@ -35,6 +35,7 @@ const FOOD = {
   type: 'EXPENSE' as const,
   isDefault: true,
   systemKey: 'FOOD' as const,
+  icon: 'TAG' as const,
 };
 
 function transaction(partial: Partial<ListedTransaction> = {}): ListedTransaction {

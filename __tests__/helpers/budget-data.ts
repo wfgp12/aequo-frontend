@@ -13,6 +13,7 @@ export const category = (id: string, name: string, systemKey: SystemKey | null):
   type: 'EXPENSE',
   isDefault: systemKey !== null,
   systemKey,
+  icon: 'TAG',
   entries: 0,
   usageCount: 0,
 });
@@ -155,6 +156,7 @@ export const movement = (changes: Partial<ListedTransaction> = {}): ListedTransa
     type: 'EXPENSE',
     isDefault: false,
     systemKey: null,
+    icon: 'TAG' as const,
   },
   ...changes,
 });

@@ -84,7 +84,7 @@ export type TransactionForm = {
   /** Monto en pesos; vacío si no hay nada escrito. */
   value: string;
   /** null mientras el usuario no elige una del tipo nuevo. */
-  category: Pick<Category, 'id' | 'name' | 'type' | 'isDefault' | 'systemKey'> | null;
+  category: Pick<Category, 'id' | 'name' | 'type' | 'isDefault' | 'systemKey' | 'icon'> | null;
   method: ListedPaymentMethod;
   /** YYYY-MM-DD */
   date: string;

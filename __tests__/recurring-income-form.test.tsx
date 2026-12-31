@@ -163,7 +163,7 @@ describe('Agregar: categoría y método de pago', () => {
 
     await waitFor(() => expect(api.createCategory).toHaveBeenCalledTimes(1));
     expect(api.createCategory).toHaveBeenCalledWith(
-      { name: 'Freelance', type: 'INCOME' },
+      { name: 'Freelance', type: 'INCOME', icon: 'TAG' },
       expect.stringMatching(UUID),
     );
     expect(await theSheet().findByText('Freelance')).toBeOnTheScreen();

@@ -208,6 +208,7 @@ const FOOD = {
   type: 'EXPENSE' as const,
   isDefault: true,
   systemKey: 'FOOD' as const,
+  icon: 'TAG' as const,
   entries: 1,
   usageCount: 0,
 };

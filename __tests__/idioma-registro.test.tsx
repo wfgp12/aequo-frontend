@@ -306,7 +306,7 @@ describe('Categoría nueva desde el selector', () => {
 
     await screen.findByText('How did you pay?');
     expect(createCategoryMock).toHaveBeenCalledWith(
-      { name: 'Mascotas', type: 'EXPENSE' },
+      { name: 'Mascotas', type: 'EXPENSE', icon: 'TAG' },
       expect.stringMatching(UUID),
     );
     await fireEvent.press(screen.getByLabelText('Cash'));

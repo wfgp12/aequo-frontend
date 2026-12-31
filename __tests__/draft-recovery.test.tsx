@@ -350,6 +350,7 @@ describe('Guardar y recuperar', () => {
       name: 'Ñ'.repeat(40),
       isDefault: false,
       systemKey: null,
+      icon: 'TAG' as const,
     } as never;
     const card = { ...VISA_T, name: 'É'.repeat(50) };
     jest.mocked(listCategories).mockResolvedValue([category]);

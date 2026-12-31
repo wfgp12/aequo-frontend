@@ -20,6 +20,7 @@ function transaction(partial: Partial<ListedTransaction> = {}): ListedTransactio
       type: 'EXPENSE',
       isDefault: true,
       systemKey: 'FOOD',
+      icon: 'TAG' as const,
     },
     paymentMethod: 'DEBIT',
     description: 'Almuerzo',

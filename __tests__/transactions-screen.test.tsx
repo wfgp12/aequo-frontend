@@ -26,6 +26,7 @@ function transaction(partial: Partial<ListedTransaction> = {}): ListedTransactio
       type: 'EXPENSE',
       isDefault: true,
       systemKey: 'FOOD',
+      icon: 'TAG' as const,
     },
     paymentMethod: 'DEBIT',
     description: 'Almuerzo',
@@ -49,6 +50,7 @@ const firstPage: TransactionPage = {
         type: 'EXPENSE',
         isDefault: true,
         systemKey: 'TRANSPORT',
+        icon: 'TAG' as const,
       },
     }),
     transaction({
@@ -64,6 +66,7 @@ const firstPage: TransactionPage = {
         type: 'INCOME',
         isDefault: true,
         systemKey: 'OTHER_INCOME',
+        icon: 'TAG' as const,
       },
     }),
     transaction({

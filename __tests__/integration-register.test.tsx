@@ -42,6 +42,7 @@ const food = {
   type: 'EXPENSE',
   isDefault: true,
   systemKey: 'FOOD',
+  icon: 'TAG' as const,
   entries: 0,
   usageCount: 0,
 };
@@ -51,6 +52,7 @@ const otherIncome = {
   type: 'INCOME',
   isDefault: true,
   systemKey: 'OTHER_INCOME',
+  icon: 'TAG' as const,
   entries: 0,
   usageCount: 0,
 };

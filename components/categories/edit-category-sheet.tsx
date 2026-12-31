@@ -1,11 +1,18 @@
 import { t } from '@/lib/domain/texts';
 import { CategorySheet } from '@/components/categories/category-sheet';
+import { IconPicker } from '@/components/categories/icon-picker';
 import { DeleteDialog } from '@/components/cards/delete-dialog';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { deleteCategory, renameCategory, type Category } from '@/lib/api/categories';
+import {
+  deleteCategory,
+  renameCategory,
+  type Category,
+  type CategoryIconKey,
+} from '@/lib/api/categories';
 import {
   deleteCategoryNotice,
+  iconKey,
   parseCategoryName,
   deleteCategoryErrorMessage,
   saveCategoryErrorMessage,
@@ -22,16 +29,27 @@ type Props = {
   onChanged: () => void;
 };
 
-/** Hoja "Editar categoría" de una categoría propia: cambia el nombre o la elimina, con confirmación. */
+/** Hoja "Editar categoría" de una categoría propia: cambia el nombre o el ícono, o la elimina, con confirmación. */
 export function EditCategorySheet({ category, onClose, onChanged, variant }: Props) {
   const [name, setName] = useState(category.name);
+  const [icon, setIcon] = useState(() => iconKey(category.icon));
   const [confirming, setConfirming] = useState(false);
 
-  const { notice, saving, clearNotice, save } = useSaveSheet<{ name: string }>({
-    parse: () => parseCategoryName(name),
+  const { notice, saving, clearNotice, save } = useSaveSheet<{
+    name: string;
+    icon: CategoryIconKey;
+  }>({
+    parse: () => {
+      const parsed = parseCategoryName(name);
+      return 'error' in parsed ? parsed : { data: { name: parsed.data.name, icon } };
+    },
     edit: {
-      changes: (data) => (data.name === category.name ? {} : data),
-      submit: (changes) => renameCategory(category.id, changes.name!),
+      // Solo viaja lo que cambió
+      changes: (data) => ({
+        ...(data.name === category.name ? {} : { name: data.name }),
+        ...(data.icon === iconKey(category.icon) ? {} : { icon: data.icon }),
+      }),
+      submit: (changes) => renameCategory(category.id, changes),
     },
     // Esta hoja solo edita: para crear está "Nueva categoría"
     create: () => Promise.resolve(),
@@ -54,6 +72,15 @@ export function EditCategorySheet({ category, onClose, onChanged, variant }: Pro
           setName(text);
           clearNotice();
         }}
+        picker={
+          <IconPicker
+            value={icon}
+            onChange={(key) => {
+              setIcon(key);
+              clearNotice();
+            }}
+          />
+        }
         notice={notice}
         saving={saving}
         onSave={() => {

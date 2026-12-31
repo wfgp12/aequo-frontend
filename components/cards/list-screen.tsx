@@ -209,6 +209,7 @@ export function ListScreen({
 
 /** Fila tocable de la lista: título y detalle; el lector de pantalla los lee juntos ("Netflix, $ 45.000 al mes"). */
 export function ListRow({
+  left,
   title,
   detail,
   right,
@@ -218,6 +219,8 @@ export function ListRow({
   selected,
   onPress,
 }: {
+  /** Un dibujo antes del título. */
+  left?: ReactNode;
   title: string;
   /** Una línea pequeña bajo el título; sin ella, la fila lleva solo el título. */
   detail?: string;
@@ -245,6 +248,7 @@ export function ListRow({
         selected && 'border-foreground',
       )}
     >
+      {left}
       <View className="min-w-0 flex-1">
         <Text className="font-semibold">{title}</Text>
         {detail === undefined ? null : <Text variant="muted">{detail}</Text>}

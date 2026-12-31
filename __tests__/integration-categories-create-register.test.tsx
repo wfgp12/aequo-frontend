@@ -40,6 +40,7 @@ const food = {
   type: 'EXPENSE',
   isDefault: true,
   systemKey: 'FOOD',
+  icon: 'TAG' as const,
   entries: 0,
   usageCount: 0,
 };
@@ -49,6 +50,7 @@ const otherIncome = {
   type: 'INCOME',
   isDefault: true,
   systemKey: 'OTHER_INCOME',
+  icon: 'TAG' as const,
   entries: 0,
   usageCount: 0,
 };
@@ -58,6 +60,7 @@ const pets = {
   type: 'EXPENSE',
   isDefault: false,
   systemKey: null,
+  icon: 'TAG' as const,
   entries: 0,
   usageCount: 0,
 };
@@ -67,6 +70,7 @@ const grants = {
   type: 'INCOME',
   isDefault: false,
   systemKey: null,
+  icon: 'TAG' as const,
   entries: 0,
   usageCount: 0,
 };
@@ -177,6 +181,7 @@ describe('Crear categoría desde el registro (integración)', () => {
     expect(JSON.parse(creationsOfCategory()[0][1].body)).toEqual({
       name: 'Mascotas',
       type: 'EXPENSE',
+      icon: 'TAG',
     });
   });
 
@@ -190,6 +195,7 @@ describe('Crear categoría desde el registro (integración)', () => {
     expect(JSON.parse(creationsOfCategory()[0][1].body)).toEqual({
       name: 'Becas',
       type: 'INCOME',
+      icon: 'TAG',
     });
   });
 
@@ -204,7 +210,7 @@ describe('Crear categoría desde el registro (integración)', () => {
     const [, init] = creationsOfCategory()[0];
     expect(init.headers.Authorization).toBe('Bearer jwt-guardado');
     expect(init.headers['Idempotency-Key']).toMatch(UUID);
-    expect(JSON.parse(init.body)).toEqual({ name: 'Mascotas', type: 'EXPENSE' });
+    expect(JSON.parse(init.body)).toEqual({ name: 'Mascotas', type: 'EXPENSE', icon: 'TAG' });
   });
 
   it('CA-RF10-F08 cerrar la hoja con la ✕ no crea nada y deja el registro en el paso 2 sin perder lo capturado', async () => {

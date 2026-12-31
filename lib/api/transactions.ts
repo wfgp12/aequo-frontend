@@ -30,7 +30,7 @@ export type Transaction = Required<NewTransaction> & {
   flowType: FlowType;
   createdAt: string;
   /** null en el dinero recibido (el avance en efectivo), que no tiene categoría (y su `categoryId` llega null). */
-  category?: Pick<Category, 'id' | 'name' | 'type' | 'isDefault' | 'systemKey'> | null;
+  category?: Pick<Category, 'id' | 'name' | 'type' | 'isDefault' | 'systemKey' | 'icon'> | null;
 };
 
 export const MAX_DESCRIPTION = 200;

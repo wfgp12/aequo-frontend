@@ -58,6 +58,7 @@ const movement = {
     type: 'EXPENSE' as const,
     isDefault: true,
     systemKey: 'FOOD' as const,
+    icon: 'TAG' as const,
   },
   paymentMethod: 'CASH' as const,
   description: 'Almuerzo',

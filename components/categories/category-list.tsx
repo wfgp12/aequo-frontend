@@ -1,6 +1,6 @@
 import { pressedState } from '@/lib/utils/a11y';
 import { Input } from '@/components/ui/input';
-import { categoriesLoadFailure, categoryName } from '@/lib/domain/categories';
+import { categoriesLoadFailure, categoryName, iconKey } from '@/lib/domain/categories';
 import { t } from '@/lib/domain/texts';
 import { NewCategorySheet } from '@/components/categories/new-category-sheet';
 import { Button } from '@/components/ui/button';
@@ -116,7 +116,7 @@ export function CategoryList({ type, selectedItem, onSelect, byUsage, onRetry }:
                 c.id === selectedItem && 'border-foreground',
               )}
             >
-              <View className="size-5 rounded-full bg-muted dark:bg-muted-foreground/25" />
+              <Icon name={`category-${iconKey(c.icon)}`} size={20} />
               <Text className="flex-1">{categoryName(c)}</Text>
               {c.isDefault ? null : (
                 <Text variant="muted" className="rounded-full bg-muted px-2 py-0.5 text-[10px]">

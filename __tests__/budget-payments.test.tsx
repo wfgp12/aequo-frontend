@@ -320,6 +320,7 @@ describe('Elegir un movimiento ya anotado', () => {
             type: 'EXPENSE',
             isDefault: true,
             systemKey: 'TRANSPORT',
+            icon: 'TAG' as const,
           },
         }),
       ],

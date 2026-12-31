@@ -6,6 +6,10 @@ export type TransactionType = 'INCOME' | 'EXPENSE';
 export type SystemKey =
   'FOOD' | 'TRANSPORT' | 'HOME' | 'HEALTH' | 'SALARY' | 'OTHER_EXPENSES' | 'OTHER_INCOME';
 
+/** El dibujo de una categoría: el backend guarda la clave y la app la dibuja. */
+export type CategoryIconKey =
+  SystemKey | 'TAG' | 'PET' | 'GIFT' | 'EDUCATION' | 'TRAVEL' | 'CLOTHING' | 'PHONE' | 'LEISURE';
+
 export type Category = {
   id: string;
   name: string;
@@ -14,6 +18,7 @@ export type Category = {
   isDefault: boolean;
   /** Solo las generales del sistema traen clave; las del usuario, null. */
   systemKey: SystemKey | null;
+  icon: CategoryIconKey;
   /** Cantidad de movimientos del usuario con esta categoría. */
   entries: number;
   /** Movimientos más compras con tarjeta: con esto se ordenan en el registro. */
@@ -25,7 +30,7 @@ export type Category = {
  * La clave (UUID) identifica la acción del usuario: un reintento la reutiliza y el backend no crea una segunda categoría.
  */
 export function createCategory(
-  data: { name: string; type: TransactionType },
+  data: { name: string; type: TransactionType; icon: CategoryIconKey },
   idempotencyKey: string,
 ) {
   return authenticatedRequest<Category>('/categories', {
@@ -35,9 +40,9 @@ export function createCategory(
   });
 }
 
-/** PATCH /categories/:id: cambia el nombre de una categoría propia (un 409 si ya existe una con ese nombre). */
-export function renameCategory(id: string, name: string) {
-  return authenticatedRequest<Category>(`/categories/${id}`, { method: 'PATCH', body: { name } });
+/** PATCH /categories/:id: cambia el nombre o el ícono de una categoría propia (un 409 si el nombre ya existe). */
+export function renameCategory(id: string, changes: { name?: string; icon?: CategoryIconKey }) {
+  return authenticatedRequest<Category>(`/categories/${id}`, { method: 'PATCH', body: changes });
 }
 
 /** DELETE /categories/:id (204): sus movimientos pasan a la categoría "Otros" del mismo tipo. */

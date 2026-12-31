@@ -21,6 +21,7 @@ const food: Category = {
   type: 'EXPENSE',
   isDefault: false,
   systemKey: null,
+  icon: 'TAG' as const,
   entries: 0,
   usageCount: 0,
 };

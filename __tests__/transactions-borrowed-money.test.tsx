@@ -34,6 +34,7 @@ const FOOD = {
   type: 'EXPENSE' as const,
   isDefault: true,
   systemKey: 'FOOD' as const,
+  icon: 'TAG' as const,
 };
 
 function transaction(partial: Partial<ListedTransaction> = {}): ListedTransaction {
@@ -145,6 +146,7 @@ describe('Movimientos: dinero recibido', () => {
           type: 'INCOME',
           isDefault: true,
           systemKey: 'OTHER_INCOME',
+          icon: 'TAG' as const,
         },
       }),
     ]);

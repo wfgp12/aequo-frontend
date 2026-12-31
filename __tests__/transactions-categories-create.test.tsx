@@ -30,6 +30,7 @@ const CATEGORIES: Category[] = [
     type: 'EXPENSE',
     isDefault: true,
     systemKey: 'FOOD',
+    icon: 'TAG' as const,
     entries: 0,
     usageCount: 0,
   },
@@ -39,6 +40,7 @@ const CATEGORIES: Category[] = [
     type: 'EXPENSE',
     isDefault: true,
     systemKey: 'FOOD',
+    icon: 'TAG' as const,
     entries: 0,
     usageCount: 0,
   },
@@ -48,6 +50,7 @@ const CATEGORIES: Category[] = [
     type: 'INCOME',
     isDefault: true,
     systemKey: 'FOOD',
+    icon: 'TAG' as const,
     entries: 0,
     usageCount: 0,
   },
@@ -58,6 +61,7 @@ const pets: Category = {
   type: 'EXPENSE',
   isDefault: false,
   systemKey: null,
+  icon: 'TAG' as const,
   entries: 0,
   usageCount: 0,
 };
@@ -67,6 +71,7 @@ const grants: Category = {
   type: 'INCOME',
   isDefault: false,
   systemKey: null,
+  icon: 'TAG' as const,
   entries: 0,
   usageCount: 0,
 };
@@ -174,7 +179,7 @@ describe('Movimientos: crear categoría desde la hoja de edición', () => {
     await createAndSave('Mascotas');
 
     await waitFor(() => expect(createMock).toHaveBeenCalledTimes(1));
-    expect(createMock.mock.calls[0][0]).toEqual({ name: 'Mascotas', type: 'EXPENSE' });
+    expect(createMock.mock.calls[0][0]).toEqual({ name: 'Mascotas', type: 'EXPENSE', icon: 'TAG' });
     expect(createMock.mock.calls[0][1]).toMatch(UUID);
   });
 
@@ -186,7 +191,7 @@ describe('Movimientos: crear categoría desde la hoja de edición', () => {
     await createAndSave('Becas');
 
     await waitFor(() => expect(createMock).toHaveBeenCalledTimes(1));
-    expect(createMock.mock.calls[0][0]).toEqual({ name: 'Becas', type: 'INCOME' });
+    expect(createMock.mock.calls[0][0]).toEqual({ name: 'Becas', type: 'INCOME', icon: 'TAG' });
   });
 
   it('CA-RF10-F06 si el usuario cambió el tipo del movimiento, la categoría se crea con el tipo que muestra la hoja', async () => {
@@ -198,7 +203,7 @@ describe('Movimientos: crear categoría desde la hoja de edición', () => {
     await createAndSave('Becas');
 
     await waitFor(() => expect(createMock).toHaveBeenCalledTimes(1));
-    expect(createMock.mock.calls[0][0]).toEqual({ name: 'Becas', type: 'INCOME' });
+    expect(createMock.mock.calls[0][0]).toEqual({ name: 'Becas', type: 'INCOME', icon: 'TAG' });
   });
 
   it('CA-RF10-F08 cerrar la hoja con la ✕ no crea nada y deja la edición sin cambios', async () => {

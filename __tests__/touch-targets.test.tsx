@@ -90,6 +90,7 @@ describe('Objetivos táctiles de 44 px', () => {
             type: 'EXPENSE',
             isDefault: true,
             systemKey: 'FOOD',
+            icon: 'TAG' as const,
           },
           paymentMethod: 'CASH',
           description: 'Almuerzo',

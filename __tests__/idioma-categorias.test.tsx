@@ -137,6 +137,7 @@ describe('Lista de categorías', () => {
     expect(jest.mocked(createCategory).mock.calls[0][0]).toStrictEqual({
       name: 'Viajes',
       type: 'EXPENSE',
+      icon: 'TAG',
     });
     expect(jest.mocked(createCategory).mock.calls[0][1]).toMatch(UUID);
   });
@@ -177,7 +178,7 @@ describe('Editar y eliminar una categoría', () => {
     await act(async () => response.resolvePromise(PETS));
 
     expect(renameCategory).toHaveBeenCalledTimes(1);
-    expect(renameCategory).toHaveBeenCalledWith(PETS.id, 'Perros');
+    expect(renameCategory).toHaveBeenCalledWith(PETS.id, { name: 'Perros' });
   });
 
   it.each([
