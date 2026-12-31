@@ -80,6 +80,8 @@ The tests are the specification. One Claude Code session per repo is the **archi
 
 The hook `.claude/hooks/test-guard.mjs` blocks each agent outside its lane and the CI rejects commits that skip it. Subagents don't commit. Criteria are Given / When / Then written in Spanish (Dado / Cuando / Entonces).
 
+**Model per role:** each agent file sets its model (`tester` inherits the architect's). Launch the `implementer` with `model: opus` if the package touches money, security or concurrency, or if it failed twice. To locate something across many files or in a long document, use `Explore` (Haiku); whoever decides from requirements, ADRs, criteria or contracts reads them directly.
+
 **Working mode per package:** the architect proposes it in one line and waits for the developer to confirm. If unsure, isolated.
 
 | | Light | Isolated |
