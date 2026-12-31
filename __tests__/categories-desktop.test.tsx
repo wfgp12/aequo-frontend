@@ -182,7 +182,9 @@ describe('Categorías en escritorio: panel «Editar categoría»', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.isResourceGone);
     expect(panelEdit()).toBeOnTheScreen();
     expect(listMock).toHaveBeenCalledWith('EXPENSE');
-    await waitFor(() => expect(screen.queryByRole('button', { name: /^Mascotas/ })).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /^Mascotas, \d+ movimientos?$/ })).toBeNull(),
+    );
     expect(row('Gimnasio', 4)).toBeOnTheScreen();
   });
 
