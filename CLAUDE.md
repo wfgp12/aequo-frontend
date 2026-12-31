@@ -38,6 +38,7 @@ A screen is done when it looks right on the web, iPhone and Android, in light an
 - **Registration:** two separate, visually distinct buttons, "Registrar ingreso" and "Registrar egreso"; no single form with a type selector. The button fixes the type, sent in the body of `POST /transactions`.
 - **Registration step by step (mobile):** amount → category (general and custom, with the option to create one) → payment method (advances on tap) → date (today by default, yesterday or pick one) → optional description → summary before saving. Desktop uses a combined 2-column form.
 - **Credit card as payment method:** asks for card, installments and month of first payment, shows the estimated installment (from the backend) and saves a card purchase, not a transaction.
+- **Loans from registration:** the step asks «¿Qué tipo de egreso/ingreso es?» and offers, above the categories, «Abono a un préstamo» (egreso) or «Me prestaron» (ingreso). That branch saves a debt payment or a loan, not a transaction, and asks for the payment method (cash, debit or transfer).
 - **Editing:** form with all fields visible. Deleting always asks for confirmation.
 - **Dashboard:** indicators only, with a month or range selector shared with Reports. **Own income** and **money received** from loans or advances are shown separately (ADR-014).
 - **Movimientos:** progressive loading (most recent first) with From/To filters, independent of the dashboard period.
