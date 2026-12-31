@@ -4,6 +4,7 @@ import { AmountField } from '@/components/common/amount-field';
 import { DateSelector } from '@/components/common/date-selector';
 import { PillSelector } from '@/components/common/pill-selector';
 import { CardSection } from '@/components/register/card-section';
+import { DebtOption } from '@/components/register/debt-option';
 import { FormActions } from '@/components/register/form-actions';
 import { FormHeader } from '@/components/register/form-header';
 import { FormSummary } from '@/components/register/form-summary';
@@ -26,6 +27,8 @@ type Props = {
   error: string | null;
   change: (partial: Partial<TransactionData>) => void;
   changeChoice: (partial: Partial<CardChoice>) => void;
+  /** Registrar un abono o un préstamo en lugar de un movimiento con categoría. */
+  onDebt: () => void;
   onSave: () => void;
   onClose: () => void;
   /** Lo que va bajo el encabezado: el aviso del borrador recuperado. */
@@ -100,6 +103,7 @@ export function TransactionForm({
   error,
   change,
   changeChoice,
+  onDebt,
   onSave,
   onClose,
   notice,
@@ -144,7 +148,13 @@ export function TransactionForm({
               className="h-11 rounded-lg border border-input bg-background px-3"
             />
           </Field>
-          <Field title={t('category')}>
+          <Field title={t(type === 'EXPENSE' ? 'expenseType' : 'incomeType')}>
+            <DebtOption
+              type={type}
+              onPress={() => {
+                if (!saving) onDebt();
+              }}
+            />
             <CategoryList
               byUsage
               type={type}

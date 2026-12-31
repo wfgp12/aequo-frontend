@@ -13,6 +13,7 @@ import {
   type Step,
   type TransactionData,
 } from '@/lib/domain/drafts';
+import { mayBeSaved } from '@/lib/domain/pending-saves';
 import { discardDraft, draftStore, type DraftStore } from '@/lib/session/draft-store';
 import { useSessionUserId } from '@/lib/session/session-user';
 import { randomUUID } from 'expo-crypto';
@@ -72,6 +73,32 @@ async function send<R>(
   }
 }
 
+// Se lee como «sin borrador», pero no es lo mismo que uno borrado al salir de la cuenta: ese no puede volver
+const SET_ASIDE = 'null';
+
+/**
+ * Envía el préstamo o el abono que empezó en este registro. El borrador se descarta ANTES de enviar: la página puede
+ * recargarse sin conocer la respuesta y lo escrito quizá ya se guardó. Solo vuelve si seguro que no.
+ */
+async function sendInstead<R>(store: DraftStore, submit: () => Promise<R>, doubtful: boolean) {
+  const form = store.peek('form');
+  const attempt = store.peek('send');
+  const isSetAside = () => store.peek('form') === SET_ASIDE;
+  void store.write('send', null);
+  await store.write('form', SET_ASIDE);
+  try {
+    return await submit();
+  } catch (e) {
+    if (isSetAside() && !doubtful && !mayBeSaved(e)) {
+      void store.write('form', form);
+      void store.write('send', attempt);
+    }
+    throw e;
+  } finally {
+    if (isSetAside()) void store.write('form', null);
+  }
+}
+
 /** El borrador de este usuario y tipo. `restored` es null mientras se lee del dispositivo. */
 export function useDraft(type: TransactionType) {
   const userId = useSessionUserId();
@@ -100,6 +127,9 @@ export function useDraft(type: TransactionType) {
     restored,
     send: <R>(request: SaveRequest, submit: (key: string) => Promise<R>) =>
       send(store, type, request, submit, restored?.attempt ?? null),
+    /** Con `doubtful`, hay un envío anterior sin confirmar: el borrador no vuelve aunque este se rechace. */
+    sendInstead: <R>(submit: () => Promise<R>, doubtful: boolean) =>
+      sendInstead(store, submit, doubtful),
     pendingDoubt,
     /** El envío sin confirmar cuya clave ya caducó: hay que avisar antes de volver a enviar. */
     expiredDoubt: () => {
@@ -120,6 +150,8 @@ export function useDraftWriter(
   firstDate: string,
   /** El envío sin confirmar con el que se recuperó el borrador. */
   doubt: Attempt | null,
+  /** Se está registrando un préstamo o un abono en lugar del movimiento. */
+  inDebt: boolean,
 ) {
   const keep = hasInput(data, firstDate) || Boolean(decodeAttempt(store.peek('send'))?.unconfirmed);
   const text = keep ? encodeForm(data, done, firstDate) : null;
@@ -128,11 +160,14 @@ export function useDraftWriter(
 
   useEffect(() => {
     if (text === written.current) return;
+    // El borrador se descartó al enviar el préstamo o el abono: corregirlo no lo revive, solo lo que se escriba al volver
+    const discarded = inDebt && written.current !== null && store.peek('form') === null;
     written.current = text;
+    if (discarded) return;
     void store.write('form', text);
     // El envío anterior pudo confirmarse con esto ya reabierto: lo que se cambie ahora conserva su clave y su aviso
     if (text && doubt && !store.peek('send')) void store.write('send', JSON.stringify(doubt));
-  }, [store, text, doubt]);
+  }, [store, text, doubt, inDebt]);
 
   return keep;
 }

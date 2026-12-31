@@ -8,24 +8,47 @@ import { paymentMethodOptions, type PaymentMethodOption } from '@/lib/domain/pay
 import { cn } from '@/lib/utils/utils';
 import { Pressable, View } from 'react-native';
 
-type Props = {
-  type: TransactionType;
+type Method = PaymentMethodOption['value'];
+
+type Props<M extends Method> = {
+  question: string;
+  options: { value: M; label: string }[];
   /** El ya elegido, si se vuelve a este paso. */
-  selected?: PaymentMethodOption['value'] | null;
-  /** La tarjeta de crédito avanza como cualquier otra opción: el flujo pide después la tarjeta y las cuotas. */
-  onSelect: (method: PaymentMethodOption['value']) => void;
+  selected?: M | null;
+  onSelect: (method: M) => void;
   onBack: () => void;
 };
 
+/**
+ * Paso 3 de un ingreso o un egreso. La tarjeta de crédito avanza como cualquier otra opción: el flujo pide después la
+ * tarjeta y las cuotas.
+ */
+export function PaymentMethodStep({
+  type,
+  ...props
+}: { type: TransactionType } & Omit<Props<Method>, 'question' | 'options'>) {
+  return (
+    <MethodStep
+      question={t(type === 'EXPENSE' ? 'howDidYouPay' : 'howDidYouReceive')}
+      options={paymentMethodOptions(type)}
+      {...props}
+    />
+  );
+}
+
 /** Paso 3: "¿Cómo pagaste?". La lista avanza al tocar una opción. */
-export function PaymentMethodStep({ type, selected, onSelect, onBack }: Props) {
+export function MethodStep<M extends Method>({
+  question,
+  options,
+  selected,
+  onSelect,
+  onBack,
+}: Props<M>) {
   return (
     <View className="flex-1">
-      <Text className="mt-6 text-lg font-semibold">
-        {type === 'EXPENSE' ? t('howDidYouPay') : t('howDidYouReceive')}
-      </Text>
+      <Text className="mt-6 text-lg font-semibold">{question}</Text>
       <View className="mt-3 flex-1 gap-2">
-        {paymentMethodOptions(type).map((o) => (
+        {options.map((o) => (
           <Pressable
             key={o.value}
             accessibilityRole="button"

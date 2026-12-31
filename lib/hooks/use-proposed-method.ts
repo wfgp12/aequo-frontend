@@ -21,6 +21,8 @@ export function useProposedMethod(
   data: TransactionData,
   setData: (data: TransactionData) => void,
   firstDate: string,
+  /** Lo que quedó al volver de un préstamo o un abono: mientras no cambie, la propuesta solo se muestra. */
+  kept: TransactionData | null,
 ) {
   const [proposal, setProposal] = useState<Proposal | null>(null);
   // Con un método ya elegido, una respuesta que llegue después se descarta entera
@@ -44,6 +46,6 @@ export function useProposedMethod(
   }, [type]);
 
   const shown = desktop ? withProposal(data, proposal) : data;
-  if (shown !== data && hasInput(data, firstDate)) setData(shown);
+  if (shown !== data && data !== kept && hasInput(data, firstDate)) setData(shown);
   return { proposal, shown };
 }

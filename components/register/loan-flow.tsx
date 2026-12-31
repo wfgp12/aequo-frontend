@@ -1,9 +1,9 @@
 import { t } from '@/lib/domain/texts';
 import { Confirmation } from '@/components/register/confirmation';
-import { DoubtNotice, SeeTransactions } from '@/components/common/doubt-notice';
+import { SeeTransactions } from '@/components/common/doubt-notice';
 import { ReplayedView } from '@/components/common/replayed-view';
-import { Lock } from '@/components/ui/lock';
-import { FlowHeader } from '@/components/register/flow-header';
+import { FlowFrame, type FromRegister } from '@/components/register/flow-frame';
+import { MethodStep } from '@/components/register/payment-method-step';
 import { DescriptionStep } from '@/components/register/description-step';
 import { DateStep } from '@/components/register/date-step';
 import { InterestStep } from '@/components/register/interest-step';
@@ -14,26 +14,42 @@ import { loanTerms, loanData, saveLoanErrorMessage, type LoanDraft } from '@/lib
 import { exactPesos } from '@/lib/utils/money';
 import { today } from '@/lib/utils/dates';
 import { BORROWED_MONEY_NOTE } from '@/lib/domain/cards';
+import { NON_CREDIT_METHODS } from '@/lib/domain/payment-methods';
+import { PAYMENT_METHOD_LABEL } from '@/lib/domain/transactions';
 import { useSaveRecord } from '@/lib/hooks/use-save-record';
+import { useSteps } from '@/lib/hooks/use-steps';
 import { useState, type ReactNode } from 'react';
 
-type Step = 'amount' | 'lender' | 'interest' | 'date' | 'note';
+type Step = 'amount' | 'lender' | 'interest' | 'method' | 'date' | 'note';
 
-const ORDER: Step[] = ['amount', 'lender', 'interest', 'date', 'note'];
+// El interés y el medio de pago comparten el tercer tramo de la barra
+const STEP_NUMBER: Record<Step, number> = {
+  amount: 1,
+  lender: 2,
+  interest: 3,
+  method: 3,
+  date: 4,
+  note: 5,
+};
+
+type Steps = ReturnType<typeof useSteps<Step, LoanDraft>>;
 
 /**
- * Préstamo recibido, paso a paso: valor, quién prestó, interés, fecha, nota y resumen. Sin categoría ni método de
- * pago: el dinero entra como dinero recibido (ADR-014). Si ya se le debe a esa persona, el interés no se pregunta.
+ * Préstamo recibido, paso a paso: valor, quién prestó, interés, medio de pago, fecha, nota y resumen. Sin categoría: el
+ * dinero entra como dinero recibido (ADR-014). Si ya se le debe a esa persona, el interés no se pregunta. Con `from`
+ * empieza en «Registrar ingreso», con el valor ya escrito; sin él, en /new-loan.
  */
-export function LoanFlow({ onClose }: { onClose: () => void }) {
-  const [step, setStep] = useState<Step>('amount');
+export function LoanFlow({ from, onClose }: { from?: FromRegister; onClose: () => void }) {
+  const [asksValue] = useState(() => !(Number(from?.value) > 0));
   const [data, setData] = useState<LoanDraft>({
-    value: '',
+    value: from?.value ?? '',
     lender: { creditor: '', debt: null },
     interest: { type: 'NO_INTEREST', percentage: '', fixed: '' },
+    method: null,
     date: today(),
     description: '',
   });
+  const steps = useSteps<Step, LoanDraft>(data, setData, () => (asksValue ? 'amount' : 'lender'));
   const { saving, error, saved, doubt, replayed, save } = useSaveRecord<RegisteredLoan>({
     form: 'loan',
   });
@@ -42,10 +58,21 @@ export function LoanFlow({ onClose }: { onClose: () => void }) {
 
   function saveLoan() {
     const loan = loanData(data);
-    void save(loan, (idempotencyKey) => createLoan(loan, idempotencyKey), saveLoanErrorMessage);
+    void save(
+      loan,
+      (key) => {
+        const submit = () => createLoan(loan, key);
+        return from ? from.send(submit, doubt !== null) : submit();
+      },
+      saveLoanErrorMessage,
+    );
   }
 
-  if (replayed) return <ReplayedView cross onClose={onClose} review={<SeeTransactions />} />;
+  if (replayed) {
+    return (
+      <ReplayedView cross onClose={onClose} onAgain={from?.onAgain} review={<SeeTransactions />} />
+    );
+  }
 
   if (saved) {
     const { debtCreated, debt, loan } = saved;
@@ -58,82 +85,105 @@ export function LoanFlow({ onClose }: { onClose: () => void }) {
             : t('loanAdded')(amount, debt.creditor)
         }
         note={BORROWED_MONEY_NOTE}
+        onAgain={from?.onAgain}
         onClose={onClose}
       />
     );
   }
 
-  // Junto a «Guardar» si acaba de pasar; en cualquier otro caso, bajo el encabezado
-  const atSave = step === 'note' && doubt === 'bottom';
-  const notice = (show: boolean) => (
-    <DoubtNotice show={show} text={t('maybeSavedTransaction')} review />
-  );
-
   return (
-    <Lock locked={saving}>
-      <FlowHeader title={t('loanReceived')} step={ORDER.indexOf(step) + 1} onClose={onClose} />
-      {notice(doubt !== null && !atSave)}
-      {STEPS[step]({
-        data,
-        saving,
-        error,
-        doubt: notice(atSave),
-        change,
-        goTo: setStep,
-        save: saveLoan,
-      })}
-    </Lock>
+    <FlowFrame
+      title={t('loanReceived')}
+      step={STEP_NUMBER[steps.step]}
+      saving={saving}
+      doubt={doubt}
+      from={from}
+      onClose={onClose}
+    >
+      {(notice) =>
+        STEPS[steps.step]({
+          data,
+          steps,
+          asksValue,
+          from,
+          saving,
+          error,
+          doubt: notice,
+          change,
+          save: saveLoan,
+        })
+      }
+    </FlowFrame>
   );
 }
 
 type StepProps = {
   data: LoanDraft;
+  steps: Steps;
+  /** El valor se pide aquí: no venía escrito. */
+  asksValue: boolean;
+  from?: FromRegister;
   saving: boolean;
   error: string | null;
   doubt: ReactNode;
   change: (partial: Partial<LoanDraft>) => void;
-  goTo: (step: Step) => void;
   save: () => void;
 };
 
 // Cada paso dibuja su pantalla y dice a cuál se va hacia adelante y hacia atrás
 const STEPS: Record<Step, (p: StepProps) => ReactNode> = {
   // El préstamo no es un ingreso propio, pero el valor se pide como cualquier monto
-  amount: ({ data, change, goTo }) => (
+  amount: ({ data, steps, from, change }) => (
     <AmountStep
       type="INCOME"
       question={t('howMuchBorrowed')}
       value={data.value}
       onChange={(value) => change({ value })}
-      onNext={() => goTo('lender')}
+      onNext={() => {
+        from?.onValue(data.value);
+        steps.forward('lender');
+      }}
+      onBack={from?.onBack}
     />
   ),
-  lender: ({ change, goTo }) => (
+  lender: ({ steps, asksValue, from, change }) => (
     <LenderStep
       onSelect={(lender) => {
         change({ lender });
-        goTo(lender.debt ? 'date' : 'interest');
+        steps.forward(lender.debt ? 'method' : 'interest');
       }}
-      onBack={() => goTo('amount')}
+      onBack={from && !asksValue ? from.onBack : () => steps.back('amount')}
     />
   ),
-  interest: ({ data, change, goTo }) => (
+  interest: ({ data, steps, change }) => (
     <InterestStep
       interest={data.interest}
       onChange={(partial) => change({ interest: { ...data.interest, ...partial } })}
-      onNext={() => goTo('date')}
-      onBack={() => goTo('lender')}
+      onNext={() => steps.forward('method')}
+      onBack={() => steps.back('lender')}
     />
   ),
-  date: ({ data, change, goTo }) => (
+  method: ({ data, steps, change }) => (
+    <MethodStep
+      question={t('howDidYouReceive')}
+      options={NON_CREDIT_METHODS}
+      selected={data.method}
+      onSelect={(method) => {
+        change({ method });
+        steps.forward('date');
+      }}
+      onBack={() => steps.back(data.lender.debt ? 'lender' : 'interest')}
+    />
+  ),
+  date: ({ data, steps, change }) => (
     <DateStep
       date={data.date}
       onChange={(date) => change({ date })}
-      onNext={() => goTo('note')}
-      onBack={() => goTo(data.lender.debt ? 'lender' : 'interest')}
+      onNext={() => steps.forward('note')}
+      onBack={() => steps.back('method')}
     />
   ),
-  note: ({ data, saving, error, doubt, change, goTo, save }) => (
+  note: ({ data, steps, saving, error, doubt, change, save }) => (
     <DescriptionStep
       description={data.description}
       onChange={(description) => change({ description })}
@@ -141,13 +191,18 @@ const STEPS: Record<Step, (p: StepProps) => ReactNode> = {
       details={[
         { label: t('lentBy'), value: data.lender.creditor },
         { label: t('terms'), value: loanTerms(data) },
+        {
+          label: t('method'),
+          value: data.method ? PAYMENT_METHOD_LABEL[data.method] : '',
+          onPress: () => steps.edit('method'),
+        },
       ]}
       notices={[BORROWED_MONEY_NOTE]}
       example={t('loanNoteExample')}
       saving={saving}
       error={error}
       doubt={doubt}
-      onBack={() => goTo('date')}
+      onBack={() => steps.goTo('date')}
       onSave={save}
     />
   ),
