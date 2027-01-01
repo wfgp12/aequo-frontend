@@ -33,14 +33,16 @@ export function AmountStep({ type, value, onChange, onNext, question, onBack }: 
         <Text className="text-lg font-semibold">
           {question ?? (type === 'EXPENSE' ? t('howMuchSpent') : t('howMuchReceived'))}
         </Text>
-        <AmountField
-          value={value}
-          onChange={onChange}
-          autoFocus
-          // Tamaño sin altura de línea: con ella iOS descuadra el siguiente campo
-          className="mt-4 w-full text-center font-bold"
-          style={{ fontSize }}
-        />
+        <View className="mt-4 w-full">
+          <AmountField
+            value={value}
+            onChange={onChange}
+            autoFocus
+            // Tamaño sin altura de línea: con ella iOS descuadra el siguiente campo
+            className="w-full text-center font-bold"
+            style={{ fontSize }}
+          />
+        </View>
         <Text variant="muted" className="mt-2 text-xs">
           {t('colombianPesos')}
         </Text>
