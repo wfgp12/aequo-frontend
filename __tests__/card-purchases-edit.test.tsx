@@ -33,6 +33,7 @@ import {
   updateMock,
   write,
 } from './helpers/purchases';
+import { expectAmount, eraseLast, typeKeys } from './helpers/amount';
 
 // Editar una compra o un avance (criteria/19-compras-con-tarjeta.md). Hoy es el 19 de noviembre de 2026.
 jest.mock('expo-router', () => require('./helpers/router-mock').expoRouterMock());
@@ -71,7 +72,7 @@ describe('Editar una compra: lo que se ve', () => {
     await openFridge();
 
     expect(field(DESCRIPTION)).toHaveDisplayValue('Nevera');
-    expect(field(AMOUNT)).toHaveDisplayValue('$ 1.254.700,00');
+    expectAmount(field(AMOUNT), '$ 1.254.700,00');
     expect(field(INSTALLMENTS)).toHaveDisplayValue('12');
     expect(sheet().getByText('diciembre 2026')).toBeOnTheScreen();
     expect(sheetButton('Mes anterior')).toBeOnTheScreen();
@@ -111,7 +112,7 @@ describe('Editar una compra: lo que se ve', () => {
     await openAdvance();
 
     expect(field(DESCRIPTION)).toHaveDisplayValue('Arreglo del carro');
-    expect(field(AMOUNT)).toHaveDisplayValue('$ 500.000,00');
+    expectAmount(field(AMOUNT), '$ 500.000,00');
     expect(field(INSTALLMENTS)).toHaveDisplayValue('6');
     expect(dateField('10/11/2026')).toBeOnTheScreen();
     expect(sheet().queryByText('Categoría')).toBeNull();
@@ -255,7 +256,7 @@ describe('Editar: guardar envía solo lo que cambió', () => {
     serve([purchaseOf({ value: 1254700.5 })]);
     await openFridge();
 
-    expect(field(AMOUNT)).toHaveDisplayValue('$ 1.254.700,50');
+    expectAmount(field(AMOUNT), '$ 1.254.700,50');
     await save();
 
     await closed();
@@ -586,7 +587,7 @@ describe('Editar con centavos (issue #165)', () => {
     async (_n, changes, open) => {
       await openSaved(changes, open);
 
-      expect(field(AMOUNT)).toHaveDisplayValue('$ 1.500,75');
+      expectAmount(field(AMOUNT), '$ 1.500,75');
     },
   );
 
@@ -608,8 +609,8 @@ describe('Editar con centavos (issue #165)', () => {
     async (_n, changes, open) => {
       await openSaved(changes, open);
 
-      await fireEvent.changeText(field(AMOUNT), '$ 1.500,7');
-      await fireEvent.changeText(field(AMOUNT), '$ 150,076');
+      await eraseLast(() => field(AMOUNT));
+      await typeKeys(() => field(AMOUNT), '6');
       await save();
 
       await closed();

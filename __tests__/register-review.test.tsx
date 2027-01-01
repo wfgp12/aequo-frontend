@@ -18,6 +18,7 @@ import {
   writeValue,
 } from './helpers/card-purchase';
 import { MOBILE, serve, setWidth } from './helpers/register-desktop';
+import { expectAmount } from './helpers/amount';
 
 // Opción elegida a la vista y corrección desde el resumen (criteria/13-mejoras-registro.md, CA-RF06-40 a 49 y 66 a 68, issue
 // #143). Móvil; hoy es el 19 de noviembre de 2026 (reloj simulado).
@@ -133,7 +134,7 @@ describe('Corregir desde el resumen', () => {
     await toSummary();
 
     await press(/^Valor\b.*45\.000/);
-    expect(screen.getByLabelText('Monto en pesos').props.value).toBe('$ 45.000,00');
+    expectAmount(screen.getByLabelText('Monto en pesos'), '$ 45.000,00');
     await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '6000000');
     await press('Siguiente');
 

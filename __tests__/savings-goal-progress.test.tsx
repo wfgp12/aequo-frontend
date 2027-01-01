@@ -11,7 +11,7 @@ import {
 } from '@/lib/api/savings';
 import { ApiError, NetworkError } from '@/lib/api/client';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { keys } from './helpers/amount';
+import { keys, expectAmount, textsWithoutDrawnAmounts } from './helpers/amount';
 
 // Tarjeta de progreso de la pantalla "Meta de ahorro" (criteria/04-ahorro-progreso.md, CA-RF22-F01 a F32).
 // El backend se simula en el borde del adaptador (lib/api/savings). Hoy es el 17 de septiembre de 2026 (reloj
@@ -151,19 +151,10 @@ function pending<T>() {
   return { promise, resolvePromise, rejectPromise };
 }
 
-/** Todos los textos visibles, en el orden en que aparecen en pantalla. */
-function textsInOrder(node: unknown = screen.toJSON(), cumulative: string[] = []): string[] {
-  if (typeof node === 'string') cumulative.push(node);
-  else if (Array.isArray(node)) node.forEach((n) => textsInOrder(n, cumulative));
-  else if (node && typeof node === 'object' && 'children' in node) {
-    textsInOrder((node as { children: unknown }).children, cumulative);
-  }
-  return cumulative;
-}
-const textOfTheScreen = () => textsInOrder().join(' | ');
+const textOfTheScreen = () => textsWithoutDrawnAmounts().join(' | ');
 /** Lo que se lee en la tarjeta: todo el texto menos el encabezado y el formulario. */
 const textOfTheCard = () =>
-  textsInOrder()
+  textsWithoutDrawnAmounts()
     .filter((t) => !TEXTS_OF_FORM.includes(t))
     .join(' | ');
 
@@ -277,7 +268,7 @@ describe('Progreso del ahorro: consulta', () => {
   it('CA-RF22-F02 de arriba abajo se ve el título, la tarjeta con el mes y el formulario', async () => {
     await show(null, MISSING_250);
 
-    const texts = textsInOrder();
+    const texts = textsWithoutDrawnAmounts();
     const title = texts.indexOf('Meta de ahorro');
     const month = texts.indexOf(TEXT.month);
     const form = texts.indexOf('Meta mensual');
@@ -763,7 +754,7 @@ describe('Progreso del ahorro: cargando y errores', () => {
     expect(screen.getByText('Te faltan $ 250.000 para tu meta')).toBeOnTheScreen();
     expect(button('Reintentar')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Guardar meta' })).toBeNull();
-    const texts = textsInOrder();
+    const texts = textsWithoutDrawnAmounts();
     expect(texts.indexOf(TEXT.errorGoal)).toBeGreaterThan(texts.indexOf('83%'));
   });
 
@@ -1008,7 +999,7 @@ describe('Progreso del ahorro: se actualiza al guardar, cambiar o quitar la meta
     // El formulario no espera: se puede seguir usando
     expect(button('Guardar meta')).toBeEnabled();
     await writeAmount('250000');
-    expect(fieldAmount()).toHaveDisplayValue('$ 250.000,00');
+    expectAmount(fieldAmount(), '$ 250.000,00');
 
     await act(async () => newItem.resolvePromise(EXCEEDED));
 
@@ -1055,7 +1046,7 @@ describe('Progreso del ahorro: se actualiza al guardar, cambiar o quitar la meta
       expect(screen.getAllByText(notice)).toHaveLength(1);
       expect(hasText(TEXT.errorSave)).toBe(false);
       expect(hasText(TEXT.errorGoal)).toBe(false);
-      expect(fieldAmount()).toHaveDisplayValue('$ 200.000,00');
+      expectAmount(fieldAmount(), '$ 200.000,00');
 
       await fireEvent.press(button(TEXT.retryProgress));
 
@@ -1130,7 +1121,7 @@ describe('Progreso del ahorro: accesibilidad y lenguaje (RNF-04, RNF-06, RNF-11)
       expect(screen.getByText(text)).toBeOnTheScreen();
     }
     // El orden de lectura: mes, rótulo y ahorro, porcentaje y lo que falta
-    const texts = textsInOrder();
+    const texts = textsWithoutDrawnAmounts();
     const order = [
       TEXT.month,
       TEXT.captionSavings,

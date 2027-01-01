@@ -45,7 +45,7 @@ import {
   writeDay,
   writeDescription,
 } from './helpers/recurring';
-import { expectCap } from './helpers/amount';
+import { expectCap, expectAmount } from './helpers/amount';
 
 // La hoja "Ingreso recurrente" para agregar uno (criteria/07-income-contributions.md, CA-RF44-F23 a F31).
 jest.mock('expo-router', () => require('./helpers/budget-router').budgetRouterMock());
@@ -147,7 +147,7 @@ describe('Agregar: categoría y método de pago', () => {
     expect(screen.queryByLabelText('Buscar categoría')).toBeNull();
     expect(theSheet().getByText('Otros ingresos')).toBeOnTheScreen();
     expect(descriptionField()).toHaveDisplayValue('Salario');
-    expect(amountField()).toHaveDisplayValue('$ 3.500.000,00');
+    expectAmount(amountField(), '$ 3.500.000,00');
   });
 
   it('CA-RF44-F24 si crea una categoría desde ahí, vuelve a la hoja con ella elegida', async () => {
@@ -197,7 +197,7 @@ describe('Agregar: lo que se puede escribir', () => {
 
       await writeAmount(typed);
 
-      expect(amountField()).toHaveDisplayValue('$ 3.500.000,00');
+      expectAmount(amountField(), '$ 3.500.000,00');
     },
   );
 
@@ -609,7 +609,7 @@ describe('Agregar: errores al guardar', () => {
       expect(await theSheet().findByText(message)).toBeOnTheScreen();
       expect(screen.queryByText('mensaje del servidor')).toBeNull();
       expect(descriptionField()).toHaveDisplayValue('Salario');
-      expect(amountField()).toHaveDisplayValue('$ 3.500.000,00');
+      expectAmount(amountField(), '$ 3.500.000,00');
       expect(dayField()).toHaveDisplayValue('15');
     },
   );

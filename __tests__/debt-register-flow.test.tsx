@@ -47,6 +47,7 @@ import { DESKTOP, setWidth } from './helpers/register-desktop';
 import { fakeBackend, REPLAYED, realWrites } from './helpers/replay';
 import { router, setRouteParams } from './helpers/router-mock';
 import { openModals } from './helpers/sheets';
+import { expectAmount } from './helpers/amount';
 
 // Moverse, salir, borrador, envíos sin confirmar y respuesta repetida en la rama de préstamo o abono
 // (criteria/23-debts-from-register.md, CA-RF05-R09 a R17 y R22, issue #176). Hoy es el 31 de diciembre de 2026.
@@ -114,7 +115,7 @@ describe('«Atrás» y el encabezado', () => {
     await backThrough(['¿Cuándo fue?', HOW_PAID, '¿A quién le abonas?', QUESTION_EXPENSE]);
     await back();
 
-    expect(amountField()).toHaveDisplayValue('$ 100.000,00');
+    expectAmount(amountField(), '$ 100.000,00');
   });
 
   it('CA-RF05-R12 el préstamo nuevo pasa por el interés', async () => {
@@ -129,7 +130,7 @@ describe('«Atrás» y el encabezado', () => {
     ]);
     await back();
 
-    expect(amountField()).toHaveDisplayValue('$ 500.000,00');
+    expectAmount(amountField(), '$ 500.000,00');
   });
 
   it('CA-RF05-R12 a quien ya le debes, del medio de pago vuelve a la lista', async () => {
@@ -319,7 +320,7 @@ describe('El borrador al recargar', () => {
     await see(type === 'EXPENSE' ? QUESTION_EXPENSE : QUESTION_INCOME);
     expect(screen.getByText(RECOVERED)).toBeOnTheScreen();
     await back();
-    expect(amountField()).toHaveDisplayValue(value);
+    expectAmount(amountField(), value);
   }
 
   it.each([
@@ -523,7 +524,7 @@ describe('El borrador al recargar', () => {
         await reload(view, TYPE[send]);
 
         await see(RECOVERED);
-        expect(amountField()).toHaveDisplayValue('$ 70.000,00');
+        expectAmount(amountField(), '$ 70.000,00');
       },
     );
   });
@@ -582,7 +583,7 @@ describe('El borrador al recargar', () => {
 
     // Este registro nuevo nunca pasó de «Siguiente»: se retoma en el valor
     await see(RECOVERED);
-    expect(amountField()).toHaveDisplayValue('$ 70.000,00');
+    expectAmount(amountField(), '$ 70.000,00');
   });
 
   const rejected = () => withCode(400, 'VALIDATION_ERROR');

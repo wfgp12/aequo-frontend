@@ -44,6 +44,7 @@ import {
   writeAmount,
 } from './helpers/register-desktop';
 import { openModals } from './helpers/sheets';
+import { expectAmount } from './helpers/amount';
 
 // Recuperar el borrador y «Empezar de nuevo» (criteria/14-borrador-registro.md, CA-RF06-71 a 79, 83 a 87, 90, 96 y
 // 106 a 108, issue #145). Cerrar y volver a abrir simula una recarga. Hoy es el 19 de noviembre de 2026.
@@ -146,7 +147,7 @@ describe('Guardar y recuperar', () => {
     await reload(view);
 
     await step(1);
-    expect(screen.getByLabelText('Monto en pesos').props.value).toBe('$ 45.000,00');
+    expectAmount(screen.getByLabelText('Monto en pesos'), '$ 45.000,00');
     expect(screen.getByText(RECOVERED)).toBeOnTheScreen();
   });
 
@@ -211,7 +212,7 @@ describe('Guardar y recuperar', () => {
 
     await reload(view);
 
-    expect((await screen.findByLabelText('Monto en pesos')).props.value).toBe('$ 45.000,00');
+    expectAmount(await screen.findByLabelText('Monto en pesos'), '$ 45.000,00');
     expect(await screen.findByRole('button', { name: 'Alimentación' })).toBeSelected();
     expect(chip('Tarjeta débito', true)).toBeOnTheScreen();
     expect(save()).toBeEnabled();
@@ -227,7 +228,7 @@ describe('Guardar y recuperar', () => {
     mockType = 'EXPENSE';
     await reload(view);
 
-    expect(amountField().props.value).toBe('$ 45.000,00');
+    expectAmount(amountField(), '$ 45.000,00');
   });
 
   it.each([
@@ -243,7 +244,7 @@ describe('Guardar y recuperar', () => {
     await press('Efectivo');
     mockType = 'EXPENSE';
     view = await reload(view);
-    expect(amountField().props.value).toBe('$ 45.000,00');
+    expectAmount(amountField(), '$ 45.000,00');
 
     mockType = saved;
     view = await reload(view);
@@ -252,7 +253,7 @@ describe('Guardar y recuperar', () => {
     mockType = saved === 'EXPENSE' ? 'INCOME' : 'EXPENSE';
     await reload(view);
 
-    expect(amountField().props.value).toBe(other);
+    expectAmount(amountField(), other);
   });
 
   it('CA-RF06-75 otra persona no ve el borrador; la dueña lo sigue teniendo', async () => {
@@ -265,7 +266,7 @@ describe('Guardar y recuperar', () => {
     await other.close();
     await open();
 
-    expect(amountField().props.value).toBe('$ 45.000,00');
+    expectAmount(amountField(), '$ 45.000,00');
   });
 
   it('CA-RF06-75 lo que escribe la segunda persona no pisa lo de la primera', async () => {
@@ -278,11 +279,11 @@ describe('Guardar y recuperar', () => {
     await beto.close();
 
     const again = await open();
-    expect(amountField().props.value).toBe('$ 45.000,00');
+    expectAmount(amountField(), '$ 45.000,00');
     await again.close();
     await openRegister(BETO);
 
-    expect(amountField().props.value).toBe('$ 99.000,00');
+    expectAmount(amountField(), '$ 99.000,00');
   });
 
   it.each([
@@ -470,9 +471,9 @@ describe('Empezar de nuevo', () => {
     await settle();
 
     expect(modals()).toBe(0);
-    expect(amountField().props.value).toBe('$ 45.000,00');
+    expectAmount(amountField(), '$ 45.000,00');
     await reload(view);
-    expect(amountField().props.value).toBe('$ 45.000,00');
+    expectAmount(amountField(), '$ 45.000,00');
   });
 
   it('CA-RF06-87 dos toques seguidos abren una sola confirmación y no envían nada', async () => {
@@ -515,7 +516,7 @@ describe('Empezar de nuevo', () => {
     await settle();
     await reload(view);
 
-    expect(amountField().props.value).toBe('$ 1.000,00');
+    expectAmount(amountField(), '$ 1.000,00');
   });
 });
 

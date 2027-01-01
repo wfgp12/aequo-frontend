@@ -6,6 +6,7 @@ import { category, CATEGORIES } from './helpers/budget-data';
 import { api, inOrder, modals, press, resetApi, useDecemberClock, writes } from './helpers/budget';
 import { UUID } from './helpers/cards';
 import { router } from './helpers/router-mock';
+import { shownAmount } from './helpers/amount';
 
 // Escritorio de «Presupuesto»: dos paneles y formulario lateral (criteria/07-presupuesto-escritorio.md,
 // CA-RNF05-98 a 106, issue #116). El backend se simula en el borde de los adaptadores, como en budget-screen.test.tsx;
@@ -142,7 +143,7 @@ describe('Presupuesto en escritorio: formulario del gasto fijo como panel latera
     expect(await screen.findByText('Gasto fijo')).toBeOnTheScreen();
     expect(modals()).toBe(0);
     expect(nameField()).toHaveDisplayValue('Energía');
-    expect(amountField()).toHaveDisplayValue(/120/);
+    expect(shownAmount(amountField())).toMatch(/120/);
     expect(screen.getByRole('button', { name: 'Guardar' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Quitar de este mes' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Cerrar' })).toBeOnTheScreen();

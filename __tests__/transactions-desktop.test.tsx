@@ -10,6 +10,7 @@ import {
 } from '@/lib/api/transactions';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Dimensions } from 'react-native';
+import { expectAmount } from './helpers/amount';
 
 // Escritorio de Movimientos: lista + panel de detalle (criteria/03-movimientos-escritorio.md, CA-RNF05-59 a 68, issue
 // #108). Se simula el backend en el borde de los adaptadores, como en transactions-edit.test.tsx; el ancho de la
@@ -165,7 +166,7 @@ describe('Movimientos en escritorio: lista y panel de detalle', () => {
 
     await openDetail();
 
-    expect(fieldValue().props.value).toBe('$ 45.000,00');
+    expectAmount(fieldValue(), '$ 45.000,00');
     expect(screen.getByLabelText(/^Categoría/)).toBeOnTheScreen();
     expect(screen.getByText('Alimentación')).toBeOnTheScreen();
     expect(
@@ -188,7 +189,7 @@ describe('Movimientos en escritorio: lista y panel de detalle', () => {
 
     await fireEvent.press(screen.getByText('Transporte'));
 
-    await waitFor(() => expect(fieldValue().props.value).toBe('$ 12.000,00'));
+    await waitFor(() => expectAmount(fieldValue(), '$ 12.000,00'));
     // En escritorio la lista sigue a la vista (la fila «Transporte» también dice «Efectivo»): se mira el campo del panel
     expect(screen.getByRole('button', { name: 'Método de pago, Efectivo' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Método de pago, Tarjeta débito' })).toBeNull();
@@ -235,7 +236,7 @@ describe('Movimientos en escritorio: lista y panel de detalle', () => {
 
     expect(await screen.findByText(NETWORK)).toBeOnTheScreen();
     expect(screen.getByText('Detalle del movimiento')).toBeOnTheScreen();
-    expect(fieldValue().props.value).toBe('$ 50.000,00');
+    expectAmount(fieldValue(), '$ 50.000,00');
   });
 
   it('CA-RNF05-65 eliminar pide confirmación; cancelar no elimina y confirmar cierra el panel y recarga', async () => {

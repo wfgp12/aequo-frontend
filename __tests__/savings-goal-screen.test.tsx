@@ -19,7 +19,7 @@ import {
   MESSAGE_AND_ACTION,
   routeNotFound,
 } from './helpers/errors';
-import { expectCap, keys } from './helpers/amount';
+import { expectCap, keys, expectAmount, textsWithoutDrawnAmounts } from './helpers/amount';
 
 // Pantalla "Meta de ahorro" (criteria/04-ahorro-meta.md, CA-RF21-F03 a F45). El backend se simula en el borde del
 // adaptador (lib/api/savings). Hoy es el 17 de septiembre de 2026 (reloj simulado): el mes actual es 2026-09.
@@ -104,16 +104,6 @@ function pending<T>() {
   let resolvePromise!: (value: T) => void;
   const promise = new Promise<T>((r) => (resolvePromise = r));
   return { promise, resolvePromise };
-}
-
-/** Todos los textos visibles, en el orden en que aparecen en pantalla. */
-function textsInOrder(node: unknown = screen.toJSON(), cumulative: string[] = []): string[] {
-  if (typeof node === 'string') cumulative.push(node);
-  else if (Array.isArray(node)) node.forEach((n) => textsInOrder(n, cumulative));
-  else if (node && typeof node === 'object' && 'children' in node) {
-    textsInOrder((node as { children: unknown }).children, cumulative);
-  }
-  return cumulative;
 }
 
 const button = (name: string, options = {}) =>
@@ -304,7 +294,7 @@ describe('Meta de ahorro: lo que se ve según haya o no meta', () => {
 
     expect(button('Monto', { selected: true })).toBeOnTheScreen();
     expect(button('Porcentaje', { selected: false })).toBeOnTheScreen();
-    expect(fieldAmount()).toHaveDisplayValue('$ 1.500.000,00');
+    expectAmount(fieldAmount(), '$ 1.500.000,00');
     expect(save()).toBeOnTheScreen();
     expect(button('Quitar meta')).toBeOnTheScreen();
   });
@@ -330,7 +320,7 @@ describe('Meta de ahorro: lo que se ve según haya o no meta', () => {
     expect(screen.getByText(TEXT.helpAmount)).toBeOnTheScreen();
     expect(screen.getByText(TEXT.note)).toBeOnTheScreen();
     expect(screen.queryByText(TEXT.helpPercentage)).toBeNull();
-    const text = textsInOrder().join(' ');
+    const text = textsWithoutDrawnAmounts().join(' ');
     // La tarjeta de progreso sí aparece arriba (CA-RF22-F02 y F03); siguen sin verse estas otras cosas
     expect(text).not.toMatch(
       /Referencia|Ingresos recurrentes|El cambio aplica desde este mes|próximamente/i,
@@ -371,14 +361,14 @@ describe('Meta de ahorro: elegir el tipo y escribir el valor', () => {
   it('CA-RF21-F14 cada tipo recuerda su valor y el otro arranca vacío (el monto no se convierte en porcentaje)', async () => {
     await show(null);
     await writeAmount('1500000');
-    expect(fieldAmount()).toHaveDisplayValue('$ 1.500.000,00');
+    expectAmount(fieldAmount(), '$ 1.500.000,00');
 
     await selectPercentage();
     expect(fieldPercentage()).toHaveDisplayValue('');
     await writePercentage('20');
     await fireEvent.press(typeAmount());
 
-    expect(fieldAmount()).toHaveDisplayValue('$ 1.500.000,00');
+    expectAmount(fieldAmount(), '$ 1.500.000,00');
 
     await selectPercentage();
 
@@ -392,7 +382,7 @@ describe('Meta de ahorro: elegir el tipo y escribir el valor', () => {
 
       await writeAmount(text);
 
-      expect(fieldAmount()).toHaveDisplayValue('$ 1.500.000,00');
+      expectAmount(fieldAmount(), '$ 1.500.000,00');
     },
   );
 
@@ -400,7 +390,7 @@ describe('Meta de ahorro: elegir el tipo y escribir el valor', () => {
     await show(null);
 
     await writeAmount('-50000');
-    expect(fieldAmount()).toHaveDisplayValue('$ 500,00');
+    expectAmount(fieldAmount(), '$ 500,00');
 
     await writeAmount('0');
     expect(fieldAmount()).toHaveDisplayValue('');
@@ -585,7 +575,7 @@ describe('Meta de ahorro: guardar', () => {
     await tapSave();
 
     expect(await screen.findByText(TEXT.saved)).toBeOnTheScreen();
-    expect(fieldAmount()).toHaveDisplayValue('$ 1.234.000,00');
+    expectAmount(fieldAmount(), '$ 1.234.000,00');
     expect(button('Quitar meta')).toBeOnTheScreen();
     expect(screen.getByText('Meta de ahorro')).toBeOnTheScreen();
     expect(mockBack).not.toHaveBeenCalled();
@@ -614,7 +604,7 @@ describe('Meta de ahorro: guardar', () => {
     await tapSave();
 
     expect(await screen.findByText(TEXT.saved)).toBeOnTheScreen();
-    expect(fieldAmount()).toHaveDisplayValue('$ 1.800.500,00');
+    expectAmount(fieldAmount(), '$ 1.800.500,00');
     expect(button('Quitar meta')).toBeOnTheScreen();
     withoutNoticesOfError();
     expect(getMock).toHaveBeenCalledTimes(1);
@@ -729,7 +719,7 @@ describe('Meta de ahorro: guardar', () => {
 
     expect(screen.queryByText('Guardar meta')).toBeNull();
     expect(buttonSave).toBeDisabled();
-    expect(fieldAmount()).toHaveDisplayValue('$ 1.500.000,00');
+    expectAmount(fieldAmount(), '$ 1.500.000,00');
     expect(screen.getByText('Meta de ahorro')).toBeOnTheScreen();
     await act(async () => response.resolvePromise({ ...GOAL_AMOUNT }));
   });
@@ -779,7 +769,7 @@ describe('Meta de ahorro: errores al guardar', () => {
     expect(await screen.findByText(TEXT.alreadyExists)).toBeOnTheScreen();
     await waitFor(() => expect(getMock).toHaveBeenCalledTimes(2));
     expect(getMock).toHaveBeenLastCalledWith('2026-09');
-    expect(await screen.findByDisplayValue('$ 1.500.000,00')).toBeOnTheScreen();
+    await waitFor(() => expectAmount(fieldAmount(), '$ 1.500.000,00'));
     expect(button('Quitar meta')).toBeOnTheScreen();
     expect(screen.queryByText('Ya existe una meta de ahorro para ese mes')).toBeNull();
 
@@ -815,7 +805,7 @@ describe('Meta de ahorro: errores al guardar', () => {
     await tapSave();
 
     expect(await screen.findByText(TEXT.isResourceGone)).toBeOnTheScreen();
-    expect(fieldAmount()).toHaveDisplayValue('$ 1.800.000,00');
+    expectAmount(fieldAmount(), '$ 1.800.000,00');
     expect(hasRemove()).toBe(false);
 
     await tapSave();
@@ -836,7 +826,7 @@ describe('Meta de ahorro: errores al guardar', () => {
     await tapSave();
 
     expect(await screen.findByText(TEXT.network)).toBeOnTheScreen();
-    expect(fieldAmount()).toHaveDisplayValue('$ 1.500.000,00');
+    expectAmount(fieldAmount(), '$ 1.500.000,00');
     expect(save()).toBeEnabled();
 
     await tapSave();
@@ -855,7 +845,7 @@ describe('Meta de ahorro: errores al guardar', () => {
     await tapSave();
 
     expect(await screen.findByText(TEXT.network)).toBeOnTheScreen();
-    expect(fieldAmount()).toHaveDisplayValue('$ 1.800.000,00');
+    expectAmount(fieldAmount(), '$ 1.800.000,00');
 
     await tapSave();
 
@@ -876,7 +866,7 @@ describe('Meta de ahorro: errores al guardar', () => {
 
       expect(await screen.findByText(TEXT.errorSave)).toBeOnTheScreen();
       expect(screen.queryByText(/targetValue/)).toBeNull();
-      expect(fieldAmount()).toHaveDisplayValue('$ 1.500.000,00');
+      expectAmount(fieldAmount(), '$ 1.500.000,00');
 
       await tapSave();
 
@@ -895,7 +885,7 @@ describe('Meta de ahorro: errores al guardar', () => {
       await tapSave();
 
       expect(await screen.findByText(TEXT.errorSave)).toBeOnTheScreen();
-      expect(fieldAmount()).toHaveDisplayValue('$ 1.800.000,00');
+      expectAmount(fieldAmount(), '$ 1.800.000,00');
       expect(save()).toBeEnabled();
     },
   );
@@ -985,7 +975,7 @@ describe('Meta de ahorro: quitar la meta', () => {
     await waitFor(() => expect(dialogOpen()).toBe(false));
     expect(deleteMock).not.toHaveBeenCalled();
     expect(button('Quitar meta')).toBeOnTheScreen();
-    expect(fieldAmount()).toHaveDisplayValue('$ 1.500.000,00');
+    expectAmount(fieldAmount(), '$ 1.500.000,00');
   });
 
   it('CA-RF21-F37 confirmar quita la meta una sola vez, cierra el diálogo y deja el formulario como sin meta', async () => {
@@ -1055,7 +1045,7 @@ describe('Meta de ahorro: quitar la meta', () => {
 
     await waitFor(() => expect(dialogOpen()).toBe(false));
     expect(button('Quitar meta')).toBeOnTheScreen();
-    expect(fieldAmount()).toHaveDisplayValue('$ 1.500.000,00');
+    expectAmount(fieldAmount(), '$ 1.500.000,00');
   });
 
   it('CA-RF21-F40 si la meta ya estaba quitada (404) cierra el diálogo y deja el formulario sin meta, sin aviso de error', async () => {
@@ -1085,7 +1075,7 @@ describe('Meta de ahorro: quitar la meta', () => {
 
     await waitFor(() => expect(dialogOpen()).toBe(false));
     expect(button('Quitar meta')).toBeOnTheScreen();
-    expect(fieldAmount()).toHaveDisplayValue('$ 1.500.000,00');
+    expectAmount(fieldAmount(), '$ 1.500.000,00');
   });
 
   it.each([400, 500])(
@@ -1182,7 +1172,7 @@ describe('Meta de ahorro: accesibilidad y lenguaje (RNF-04, RNF-06, RNF-11)', ()
       await show(goal);
       await fireEvent.press(save());
 
-      const text = textsInOrder().join(' | ');
+      const text = textsWithoutDrawnAmounts().join(' | ');
       expect(text).not.toMatch(TECHNICAL_IN_UPPERCASE);
       expect(text.replace(/Porcentaje|porcentaje/g, '')).not.toMatch(TECHNICAL);
     },
@@ -1210,7 +1200,7 @@ describe('Meta de ahorro: accesibilidad y lenguaje (RNF-04, RNF-06, RNF-11)', ()
       await tapSave();
       await screen.findByText(notice);
 
-      const text = textsInOrder().join(' | ');
+      const text = textsWithoutDrawnAmounts().join(' | ');
       expect(text).not.toMatch(TECHNICAL_IN_UPPERCASE);
       expect(text.replace(/Porcentaje|porcentaje/g, '')).not.toMatch(TECHNICAL);
     },
@@ -1224,7 +1214,7 @@ describe('Meta de ahorro: accesibilidad y lenguaje (RNF-04, RNF-06, RNF-11)', ()
     await fireEvent.press(button('Quitar'));
     await screen.findByText(TEXT.withSavings);
 
-    const text = textsInOrder().join(' | ');
+    const text = textsWithoutDrawnAmounts().join(' | ');
     expect(text).not.toMatch(TECHNICAL_IN_UPPERCASE);
     expect(text.replace(/Porcentaje|porcentaje/g, '')).not.toMatch(TECHNICAL);
   });
@@ -1234,7 +1224,7 @@ describe('Meta de ahorro: accesibilidad y lenguaje (RNF-04, RNF-06, RNF-11)', ()
     await selectPercentage();
     await writePercentage('20');
 
-    expect(textsInOrder().join(' ')).not.toContain('$');
+    expect(textsWithoutDrawnAmounts().join(' ')).not.toContain('$');
     await tapSave();
 
     await waitFor(() => expect(createMock).toHaveBeenCalledTimes(1));
@@ -1244,12 +1234,12 @@ describe('Meta de ahorro: accesibilidad y lenguaje (RNF-04, RNF-06, RNF-11)', ()
       period: '2026-09',
     });
     await screen.findByText(TEXT.saved);
-    expect(textsInOrder().join(' ')).not.toContain('$');
+    expect(textsWithoutDrawnAmounts().join(' ')).not.toContain('$');
   });
 
   it('CA-RF21-F45 al editar un porcentaje va tal cual y una meta de porcentaje cargada no muestra pesos', async () => {
     await show(GOAL_PERCENTAGE);
-    expect(textsInOrder().join(' ')).not.toContain('$');
+    expect(textsWithoutDrawnAmounts().join(' ')).not.toContain('$');
     await writePercentage('20');
 
     await tapSave();
@@ -1306,7 +1296,7 @@ describe('Meta de ahorro: códigos de error', () => {
       'Tu meta todavía se está guardando. Espera unos segundos e inténtalo de nuevo.',
     );
     expect(getMock).toHaveBeenCalledTimes(1);
-    expect(fieldAmount()).toHaveDisplayValue('$ 900.000,00');
+    expectAmount(fieldAmount(), '$ 900.000,00');
     await retry();
     expect(keyOfCreate(1)).toBe(keyOfCreate(0));
   });
@@ -1315,7 +1305,7 @@ describe('Meta de ahorro: códigos de error', () => {
     const alert = await failOnCreate(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
 
     expect(alert).toHaveTextContent(TEXT.errorSave);
-    expect(fieldAmount()).toHaveDisplayValue('$ 900.000,00');
+    expectAmount(fieldAmount(), '$ 900.000,00');
     await retry();
     expect(keyOfCreate(1)).toMatch(UUID);
     expect(keyOfCreate(1)).not.toBe(keyOfCreate(0));
@@ -1331,7 +1321,7 @@ describe('Meta de ahorro: códigos de error', () => {
     await tapSave();
 
     expect(await screen.findByText(TEXT.alreadyExists)).toBeOnTheScreen();
-    expect(await screen.findByDisplayValue('$ 1.500.000,00')).toBeOnTheScreen();
+    await waitFor(() => expectAmount(fieldAmount(), '$ 1.500.000,00'));
   });
 
   it('CA-RNF04-10 con META_CON_AHORRO explica por qué no se puede quitar', async () => {
@@ -1399,7 +1389,7 @@ describe('Meta de ahorro: códigos de error', () => {
 
     expect(alert).toHaveTextContent(MESSAGE_AND_ACTION);
     expect(getMock).toHaveBeenCalledTimes(1);
-    expect(fieldAmount()).toHaveDisplayValue('$ 900.000,00');
+    expectAmount(fieldAmount(), '$ 900.000,00');
   });
 
   it('CA-RNF04-18 con un 409 sin texto propio al quitar muestra el message y el action', async () => {

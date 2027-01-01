@@ -38,6 +38,7 @@ import {
 import { classesOf, drawn } from './helpers/jsx-spy';
 import * as loans from './helpers/loans';
 import { chip, DESKTOP, MOBILE, setWidth } from './helpers/register-desktop';
+import { expectAmount } from './helpers/amount';
 
 // La pregunta por el tipo, la opción de préstamo o abono y el escritorio (criteria/23-debts-from-register.md,
 // CA-RF05-R01 a R08 y R18 a R20, issue #176). Hoy es el 31 de diciembre de 2026.
@@ -364,7 +365,7 @@ describe('Escritorio', () => {
 
     await back();
 
-    expect(amountField()).toHaveDisplayValue('$ 100.000,00');
+    expectAmount(amountField(), '$ 100.000,00');
     expect(await screen.findByRole('button', { name: 'Alimentación' })).not.toBeSelected();
     expect(button('Tarjeta débito')).not.toBeSelected();
     expect(button('Hoy')).toBeSelected();

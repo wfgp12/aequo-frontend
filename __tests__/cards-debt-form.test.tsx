@@ -14,7 +14,7 @@ import { Dimensions } from 'react-native';
 import { AMEX, createServerOfCards, VISA, VISA_ID, withDebtData } from './helpers/cards-data';
 import { showDetail } from './helpers/card-detail';
 import { button, pending, textsInOrder, theSheet, UUID } from './helpers/cards';
-import { keys } from './helpers/amount';
+import { keys, expectAmount } from './helpers/amount';
 
 // El formulario de la tarjeta con cupo, día de corte y día de pago (criteria/05-card-debt.md, CA-RF48-F06 a F13).
 // El backend se simula en el borde del adaptador de tarjetas, con un servidor en memoria. «Mis tarjetas» pide además
@@ -124,7 +124,7 @@ describe('«Nueva tarjeta» con cupo y días opcionales', () => {
     await write(LIMIT, '2500000');
     await write(CUTOFF, '15');
     await write(PAYMENT, '28');
-    expect(field(LIMIT)).toHaveDisplayValue('$ 2.500.000,00');
+    expectAmount(field(LIMIT), '$ 2.500.000,00');
 
     await fireEvent.press(save());
 
@@ -268,7 +268,7 @@ describe('«Nueva tarjeta» con cupo y días opcionales', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.errorSave);
     expect(screen.queryByText(/creditLimit|VALIDATION|999999999999/)).toBeNull();
     expect(screen.getByText('Nueva tarjeta')).toBeOnTheScreen();
-    expect(field(LIMIT)).toHaveDisplayValue('$ 2.500.000,00');
+    expectAmount(field(LIMIT), '$ 2.500.000,00');
     expect(save()).toBeEnabled();
   });
 
@@ -293,18 +293,18 @@ describe('«Editar tarjeta» con cupo y días', () => {
   it('CA-RF48-F09 muestra lo guardado: el cupo en pesos y los días', async () => {
     await openEdit(WITH_DATA);
 
-    expect(theSheet().getByLabelText(LIMIT)).toHaveDisplayValue('$ 2.500.000,00');
+    expectAmount(theSheet().getByLabelText(LIMIT), '$ 2.500.000,00');
     expect(theSheet().getByLabelText(CUTOFF)).toHaveDisplayValue('15');
     expect(theSheet().getByLabelText(PAYMENT)).toHaveDisplayValue('28');
   });
 
   it('CA-RF48-F09 un cupo con decimales se ve con sus centavos y un cupo 0 se ve «$ 0,00»', async () => {
     await openEdit(WITH_DECIMALS);
-    expect(theSheet().getByLabelText(LIMIT)).toHaveDisplayValue('$ 1.500.000,50');
+    expectAmount(theSheet().getByLabelText(LIMIT), '$ 1.500.000,50');
     await screen.unmount();
 
     await openEdit(withDebtData(AMEX, { creditLimit: 0 }));
-    expect(theSheet().getByLabelText(LIMIT)).toHaveDisplayValue('$ 0,00');
+    expectAmount(theSheet().getByLabelText(LIMIT), '$ 0,00');
   });
 
   it('CA-RF48-F09 una tarjeta sin cupo ni días los muestra vacíos', async () => {
@@ -317,7 +317,7 @@ describe('«Editar tarjeta» con cupo y días', () => {
 
   it('CA-RF48-F10 con el cupo guardado en 0, cambiar solo el alias envía solo el alias', async () => {
     await openEdit(withDebtData(VISA, { creditLimit: 0, cutoffDay: 15, paymentDay: 28 }));
-    expect(field(LIMIT)).toHaveDisplayValue('$ 0,00');
+    expectAmount(field(LIMIT), '$ 0,00');
     await write('Alias', 'Visa Oro');
 
     await fireEvent.press(save());
@@ -341,7 +341,7 @@ describe('«Editar tarjeta» con cupo y días', () => {
 
     await write(LIMIT, '$ 0,000');
 
-    expect(field(LIMIT)).toHaveDisplayValue('$ 0,00');
+    expectAmount(field(LIMIT), '$ 0,00');
     await fireEvent.press(save());
     await waitFor(() => expect(screen.queryByText('Guardar tarjeta')).toBeNull());
     expect(updateMock).not.toHaveBeenCalled();

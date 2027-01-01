@@ -18,6 +18,7 @@ import {
   MESSAGE_AND_ACTION,
   routeNotFound,
 } from './helpers/errors';
+import { expectAmount } from './helpers/amount';
 
 // Edición y eliminación de un movimiento (criteria/02-registro-edicion-eliminacion.md).
 // Se simula el backend en el borde de los adaptadores con un servidor en memoria: así las pruebas solo miran
@@ -169,7 +170,7 @@ describe('Movimientos: editar y eliminar', () => {
       await openEdit();
 
       expect(screen.getByLabelText('Egreso')).toBeSelected();
-      expect(fieldValue().props.value).toBe('$ 45.000,00');
+      expectAmount(fieldValue(), '$ 45.000,00');
       expect(screen.getByText('Alimentación')).toBeOnTheScreen();
       expect(screen.getByText('Tarjeta débito')).toBeOnTheScreen();
       expect(screen.getByText('17/09/2026')).toBeOnTheScreen();
@@ -399,7 +400,7 @@ describe('Movimientos: editar y eliminar', () => {
 
       expect(await screen.findByText(NETWORK)).toBeOnTheScreen();
       expect(screen.getByText('Editar movimiento')).toBeOnTheScreen();
-      expect(fieldValue().props.value).toBe('$ 50.000,00');
+      expectAmount(fieldValue(), '$ 50.000,00');
 
       await fireEvent.press(screen.getByText('Guardar cambios'));
 
@@ -425,7 +426,7 @@ describe('Movimientos: editar y eliminar', () => {
           ),
         ).toBeOnTheScreen();
         expect(screen.getByText('Editar movimiento')).toBeOnTheScreen();
-        expect(fieldValue().props.value).toBe('$ 50.000,00');
+        expectAmount(fieldValue(), '$ 50.000,00');
       },
     );
 
@@ -490,7 +491,7 @@ describe('Movimientos: editar y eliminar', () => {
 
       await waitFor(() => expect(screen.queryByText('¿Eliminar este movimiento?')).toBeNull());
       expect(screen.getByText('Editar movimiento')).toBeOnTheScreen();
-      expect(fieldValue().props.value).toBe('$ 45.000,00');
+      expectAmount(fieldValue(), '$ 45.000,00');
       expect(deleteMock).not.toHaveBeenCalled();
     });
 
@@ -640,7 +641,7 @@ describe('Movimientos: editar y eliminar', () => {
       await failOnSave(routeNotFound());
 
       await says(NO_SAVED);
-      expect(fieldValue().props.value).toBe('$ 50.000,00');
+      expectAmount(fieldValue(), '$ 50.000,00');
     });
 
     it('CA-RNF04-15 una dirección que no existe al eliminar no lo da por eliminado', async () => {
@@ -657,7 +658,7 @@ describe('Movimientos: editar y eliminar', () => {
 
         await says(NO_SAVED);
         expect(screen.queryByText(failure.message)).toBeNull();
-        expect(fieldValue().props.value).toBe('$ 50.000,00');
+        expectAmount(fieldValue(), '$ 50.000,00');
       },
     );
 
@@ -677,7 +678,7 @@ describe('Movimientos: editar y eliminar', () => {
       expect(screen.queryByText('Este movimiento ya no existe.')).toBeNull();
       expect(screen.queryByText(/del servidor/)).toBeNull();
       expect(screen.getByText('Editar movimiento')).toBeOnTheScreen();
-      expect(fieldValue().props.value).toBe('$ 50.000,00');
+      expectAmount(fieldValue(), '$ 50.000,00');
 
       await fireEvent.press(fieldCategory());
       await fireEvent.press(await screen.findByLabelText('Alimentación'));
@@ -699,7 +700,7 @@ describe('Movimientos: editar y eliminar', () => {
       await failOnSave(unknown());
 
       await says(MESSAGE_AND_ACTION);
-      expect(fieldValue().props.value).toBe('$ 50.000,00');
+      expectAmount(fieldValue(), '$ 50.000,00');
     });
 
     it('CA-RNF04-18 con un 409 sin texto propio al eliminar muestra el message y el action', async () => {

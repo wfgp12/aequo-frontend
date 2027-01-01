@@ -18,6 +18,7 @@ import {
 } from './helpers/english';
 import { button, pending, textsInOrder, theSheet } from './helpers/cards';
 import { unknown, withCode } from './helpers/errors';
+import { expectAmount } from './helpers/amount';
 
 // Edición y eliminación de un movimiento en inglés (criteria/08-idiomas.md). Hoy es el 17 de septiembre de 2026; el
 // backend se simula en el borde de los adaptadores.
@@ -97,7 +98,7 @@ describe('Hoja de edición en inglés', () => {
       expect(sheet.getByText(label)).toBeOnTheScreen();
     }
     expect(sheet.getByText('Description (optional)')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Amount in pesos').props.value).toBe('$ 45.000,00');
+    expectAmount(screen.getByLabelText('Amount in pesos'), '$ 45.000,00');
     expect(screen.getByPlaceholderText('Add a note')).toBeOnTheScreen();
     expect(sheet.getByRole('button', { name: 'Save changes' })).toBeOnTheScreen();
     expect(sheet.getByRole('button', { name: 'Delete transaction' })).toBeOnTheScreen();

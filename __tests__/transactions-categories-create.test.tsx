@@ -7,6 +7,7 @@ import {
   type ListedTransaction,
 } from '@/lib/api/transactions';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { expectAmount } from './helpers/amount';
 
 // Crear una categoría desde la hoja "Editar movimiento" (criteria/02-categorias-crear.md). Igual que
 // movimientos-edicion.test.tsx: el backend se simula en el borde de los adaptadores con un servidor en memoria.
@@ -219,7 +220,7 @@ describe('Movimientos: crear categoría desde la hoja de edición', () => {
     await waitFor(() => expect(screen.queryByText('Nueva categoría')).toBeNull());
     expect(createMock).not.toHaveBeenCalled();
     expect(screen.getByText('Editar movimiento')).toBeOnTheScreen();
-    expect(fieldValue().props.value).toBe('$ 50.000,00');
+    expectAmount(fieldValue(), '$ 50.000,00');
     expect(screen.getByLabelText('Categoría, Alimentación')).toBeOnTheScreen();
     expect(updateMock).not.toHaveBeenCalled();
   });

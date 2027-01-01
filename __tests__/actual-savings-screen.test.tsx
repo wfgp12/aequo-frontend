@@ -22,7 +22,7 @@ import {
   routeNotFound,
 } from './helpers/errors';
 import { button, theSheet, pending, NETWORK, textsInOrder, VIEW_ALL } from './helpers/cards';
-import { keys } from './helpers/amount';
+import { keys, expectAmount } from './helpers/amount';
 
 // Anotar el ahorro real y ver el acumulado en "Meta de ahorro" (criteria/04-ahorro-real.md, CA-RF23-F01 a F31).
 // El backend se simula en el borde del adaptador (lib/api/savings) con metas en memoria que se comportan como el
@@ -465,7 +465,7 @@ describe('Ahorro anotado: la hoja del mes', () => {
       await showSheet(name);
 
       expect(sheetOpen(month)).toBe(true);
-      expect(field()).toHaveDisplayValue(value);
+      expectAmount(field(), value);
       expect(getMock).toHaveBeenCalledTimes(1);
     },
   );
@@ -473,7 +473,7 @@ describe('Ahorro anotado: la hoja del mes', () => {
   it('CA-RF23-F13 con ahorro anotado el campo lo trae y se ve "Borrar lo anotado"', async () => {
     await showSheet(CHANGE_JUNE);
 
-    expect(field()).toHaveDisplayValue('$ 250.000,00');
+    expectAmount(field(), '$ 250.000,00');
     expect(inTheSheet(TEXT.deleteItem)).toBeOnTheScreen();
   });
 
@@ -490,7 +490,7 @@ describe('Ahorro anotado: la hoja del mes', () => {
 
     await write('-abc125000000');
 
-    expect(field()).toHaveDisplayValue('$ 1.250.000,00');
+    expectAmount(field(), '$ 1.250.000,00');
   });
 
   it.each([
@@ -532,7 +532,7 @@ describe('Ahorro anotado: la hoja del mes', () => {
 
       await openSheet(name);
 
-      expect(field()).toHaveDisplayValue(saved);
+      expectAmount(field(), saved);
     },
   );
 });
@@ -670,7 +670,7 @@ describe('Ahorro anotado: guardar', () => {
 
       await alertAbove(notice);
       expect(sheetOpen('agosto 2026')).toBe(true);
-      expect(field()).toHaveDisplayValue('$ 320.000,00');
+      expectAmount(field(), '$ 320.000,00');
       expect(hasText(error.message)).toBe(false);
 
       await tapSave();
@@ -744,7 +744,7 @@ describe('Ahorro anotado: borrar lo anotado', () => {
 
     await waitFor(() => expect(dialogOpen()).toBe(false));
     expect(sheetOpen('junio 2026')).toBe(true);
-    expect(field()).toHaveDisplayValue('$ 250.000,00');
+    expectAmount(field(), '$ 250.000,00');
     expect(save).not.toHaveBeenCalled();
     expect(deleteMock).not.toHaveBeenCalled();
   });

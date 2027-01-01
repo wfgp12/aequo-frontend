@@ -40,6 +40,7 @@ import {
 } from './helpers/loans';
 import { resetRouter } from './helpers/router-mock';
 import { button, theSheet, pending, NETWORK, UUID } from './helpers/cards';
+import { expectAmount } from './helpers/amount';
 
 // Registrar un abono: lo que se ve al guardar, los errores, la clave de idempotencia y la sesión vencida
 // (criteria/06-abonos.md, CA-RF37-F14 a F19). El backend se simula en el borde del adaptador (lib/api/debts). Hoy es
@@ -337,7 +338,7 @@ describe('Registrar un abono: errores al guardar', () => {
       expect(await screen.findByRole('alert', { name: message })).toBeOnTheScreen();
       expectNoDoubtAfter(error);
       expect(sheetOpen()).toBe(true);
-      expect(fieldAmount()).toHaveDisplayValue('$ 100.000,00');
+      expectAmount(fieldAmount(), '$ 100.000,00');
       expect(buttonSavePayment()).toBeEnabled();
       expect(flat()).not.toContain('mensaje del servidor');
       expect(flat()).not.toContain('acción del servidor');

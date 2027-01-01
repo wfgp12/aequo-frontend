@@ -42,6 +42,7 @@ import {
 } from './helpers/card-purchase';
 import { createServerOfCards } from './helpers/cards-data';
 import { button, pending, NETWORK, UUID, backFromSheet } from './helpers/cards';
+import { expectAmount } from './helpers/amount';
 
 // Pantalla del avance en efectivo, los pasos hasta el resumen (criteria/05-compra-con-tarjeta.md, CA-RF28-F03 a F07
 // y F16). El backend se simula en el borde de los adaptadores; hoy es el 19 de noviembre de 2026.
@@ -122,7 +123,7 @@ describe('Avance en efectivo: el valor', () => {
     expect(listMock).not.toHaveBeenCalled();
 
     await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '50000000');
-    expect(screen.getByLabelText('Monto en pesos').props.value).toBe('$ 500.000,00');
+    expectAmount(screen.getByLabelText('Monto en pesos'), '$ 500.000,00');
     expect(next()).toBeEnabled();
   });
 
@@ -131,7 +132,7 @@ describe('Avance en efectivo: el valor', () => {
 
     await fireEvent.changeText(screen.getByLabelText('Monto en pesos'), '12a.3b00');
 
-    expect(screen.getByLabelText('Monto en pesos').props.value).toBe('$ 123,00');
+    expectAmount(screen.getByLabelText('Monto en pesos'), '$ 123,00');
   });
 
   it('CA-RF28-F03 el botón "Cerrar" vuelve a la pantalla anterior sin enviar nada', async () => {
@@ -245,7 +246,7 @@ describe('Avance en efectivo: elegir la tarjeta', () => {
     await fireEvent.press(button('Atrás'));
 
     expect(await screen.findByText('¿Cuánto dinero necesitas?')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Monto en pesos').props.value).toBe('$ 500.000,00');
+    expectAmount(screen.getByLabelText('Monto en pesos'), '$ 500.000,00');
 
     await fireEvent.press(next());
     await screen.findByRole('button', { name: OPTION.visa });

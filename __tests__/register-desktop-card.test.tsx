@@ -42,6 +42,7 @@ import {
   writeAmount,
   MOBILE,
 } from './helpers/register-desktop';
+import { expectAmount } from './helpers/amount';
 
 // Registro en escritorio con tarjeta de crédito (criteria/02-registro-escritorio.md, CA-RNF05-148 a 158 y 160 a 169, issue #125).
 // El backend se simula en el borde de los adaptadores, como en card-purchase-save.test.tsx; el ancho de la ventana se
@@ -230,7 +231,7 @@ describe('Registro en escritorio con tarjeta: la sección de la tarjeta', () => 
     expect(save()).toBeDisabled();
     await wait(400);
     expect(preview).not.toHaveBeenCalled();
-    expect(amountField()).toHaveDisplayValue('$ 1.254.700,00');
+    expectAmount(amountField(), '$ 1.254.700,00');
   });
 
   it('CA-RNF05-149 «+ Agregar tarjeta» abre la hoja «Nueva tarjeta» sin perder lo escrito', async () => {
@@ -244,7 +245,7 @@ describe('Registro en escritorio con tarjeta: la sección de la tarjeta', () => 
     expect(modals()).toBe(1);
     expect(theSheet().getByLabelText('Alias')).toBeOnTheScreen();
     expect(createCard).not.toHaveBeenCalled();
-    expect(screen.getByLabelText('Monto en pesos')).toHaveDisplayValue('$ 1.254.700,00');
+    expectAmount(screen.getByLabelText('Monto en pesos'), '$ 1.254.700,00');
   });
 });
 
@@ -421,7 +422,7 @@ describe('Registro en escritorio con tarjeta: sin valor y con estimación vieja'
       await fireEvent.changeText(screen.getByLabelText('Número de cuotas'), digits);
       await wait(400);
 
-      expect(amountField()).toHaveDisplayValue('$ 1.254.700,00');
+      expectAmount(amountField(), '$ 1.254.700,00');
       expect(preview).not.toHaveBeenCalled();
       expect(save()).toBeDisabled();
       await fireEvent.press(save());
@@ -554,7 +555,7 @@ describe('Registro en escritorio con tarjeta: guardar la compra', () => {
     await fireEvent.press(chip('Otra'));
     await fireEvent.changeText(screen.getByLabelText('Número de cuotas'), '0');
     await wait(400);
-    expect(amountField()).toHaveDisplayValue('$ 1.254.700,00');
+    expectAmount(amountField(), '$ 1.254.700,00');
     expect(save()).toBeDisabled();
     await fireEvent.press(save());
     expect(buy).not.toHaveBeenCalled();
@@ -851,7 +852,7 @@ describe('Registro en escritorio con tarjeta: guardar la compra', () => {
     expect(chip(/^Visa Bancolombia/, true)).toBeOnTheScreen();
     expect(inSection('diciembre 2026')).toBe(1);
     expect(chip('Alimentación', true)).toBeOnTheScreen();
-    expect(amountField()).toHaveDisplayValue('$ 1.254.700,00');
+    expectAmount(amountField(), '$ 1.254.700,00');
     expect(save()).toBeDisabled();
     expect(button('Cancelar')).toBeDisabled();
     await act(async () => response.resolvePromise(purchaseOf()));
@@ -904,7 +905,7 @@ describe('Registro en escritorio con tarjeta: guardar es a prueba de cambios', (
     expect(chip('Alimentación', true)).toBeOnTheScreen();
     expect(chip('Hoy', true)).toBeOnTheScreen();
     expect(inSection('diciembre 2026')).toBe(1);
-    expect(amountField()).toHaveDisplayValue('$ 1.254.700,00');
+    expectAmount(amountField(), '$ 1.254.700,00');
     expect(noteField()).toHaveDisplayValue('');
     expect(preview).toHaveBeenCalledTimes(estimates);
     expect(mockRouter.replace).not.toHaveBeenCalled();

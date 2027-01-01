@@ -5,7 +5,7 @@ import Profile from '@/app/profile';
 import NewTransaction from '@/app/new-transaction';
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { MOBILE, setWidth, startRegister } from './helpers/navigation';
-import { keys } from './helpers/amount';
+import { keys, expectAmount } from './helpers/amount';
 
 // Crear una categoría desde el paso 2 del registro (criteria/02-categorias-crear.md) con el router, la sesión y los
 // Adapters reales. Se simulan solo los bordes del sistema: Firebase/Google, el backend (fetch) y el almacenamiento.
@@ -229,7 +229,7 @@ describe('Crear categoría desde el registro (integración)', () => {
     expect(creationsOfCategory()).toHaveLength(0);
 
     await fireEvent.press(screen.getByText('Atrás'));
-    expect(await screen.findByLabelText('Monto en pesos')).toHaveDisplayValue('$ 45.000,00');
+    expectAmount(await screen.findByLabelText('Monto en pesos'), '$ 45.000,00');
   });
 
   it('CA-RF10-F15 en un egreso la categoría nueva queda elegida: avanza al paso 3, aparece en el resumen y se guarda con ella', async () => {

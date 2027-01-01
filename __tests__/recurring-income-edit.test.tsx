@@ -42,6 +42,7 @@ import {
   writeDay,
   writeDescription,
 } from './helpers/recurring';
+import { expectAmount } from './helpers/amount';
 
 // Editar y eliminar un ingreso recurrente desde su hoja (criteria/07-income-contributions.md, CA-RF44-F07, F32 a
 // F40 y F35).
@@ -79,7 +80,7 @@ describe('Editar: la hoja con los datos del ingreso', () => {
     await open('Salario');
 
     expect(descriptionField()).toHaveDisplayValue('Salario');
-    expect(amountField()).toHaveDisplayValue('$ 3.500.000,00');
+    expectAmount(amountField(), '$ 3.500.000,00');
     expect(dayField()).toHaveDisplayValue('30');
     expect(await theSheet().findByText('Salario')).toBeOnTheScreen();
     expect(theSheet().getByText('Transferencia')).toBeOnTheScreen();
@@ -307,7 +308,7 @@ describe('Editar: errores', () => {
 
       expect(await theSheet().findByText(message)).toBeOnTheScreen();
       expect(screen.queryByText('mensaje del servidor')).toBeNull();
-      expect(amountField()).toHaveDisplayValue('$ 4.000.000,00');
+      expectAmount(amountField(), '$ 4.000.000,00');
     },
   );
 
@@ -338,7 +339,7 @@ describe('Editar: errores', () => {
 
     expect(await theSheet().findByText(NETWORK)).toBeOnTheScreen();
     expect(api.update).not.toHaveBeenCalled();
-    expect(amountField()).toHaveDisplayValue('$ 4.000.000,00');
+    expectAmount(amountField(), '$ 4.000.000,00');
 
     await fireEvent.press(save());
 
@@ -582,7 +583,7 @@ describe('Editar: volver sin guardar', () => {
     await fireEvent.press(await screen.findByRole('button', { name: /^Salario, / }));
     await screen.findByText(SHEET_TITLE);
     expect(descriptionField()).toHaveDisplayValue('Salario');
-    expect(amountField()).toHaveDisplayValue('$ 3.500.000,00');
+    expectAmount(amountField(), '$ 3.500.000,00');
   });
 
   it('CA-RF44-F37 el gesto "atrás" también descarta lo escrito sin preguntar', async () => {

@@ -12,6 +12,7 @@ import { VISA, withDebtData } from './helpers/cards-data';
 import { button, textOfScreen, textsInOrder, theSheet } from './helpers/cards';
 import { SPANISH_MARKS, useSeptemberClock } from './helpers/english';
 import { resetRouter } from './helpers/router-mock';
+import { expectAmount } from './helpers/amount';
 
 // Cupo, días y deuda de las tarjetas, en inglés y con lenguaje cotidiano (criteria/05-card-debt.md, CA-RF48-F29 y
 // F30). Hoy es el 17 de septiembre de 2026; el backend se simula en el borde del adaptador y el resumen de deuda por
@@ -158,7 +159,7 @@ describe('Detalle de la tarjeta en inglés', () => {
     await screen.findByText('Save card');
 
     for (const label of FIELDS) expect(theSheet().getByLabelText(label)).toBeOnTheScreen();
-    expect(screen.getByLabelText('Credit limit (optional)')).toHaveDisplayValue('$ 2.500.000,00');
+    expectAmount(screen.getByLabelText('Credit limit (optional)'), '$ 2.500.000,00');
     expect(screen.getByLabelText('Statement day (optional)')).toHaveDisplayValue('15');
     expect(screen.getByLabelText('Payment day (optional)')).toHaveDisplayValue('28');
   });

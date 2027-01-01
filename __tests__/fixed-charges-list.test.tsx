@@ -19,6 +19,7 @@ import {
   textOfScreen,
   textsInOrder,
 } from './helpers/cards';
+import { expectAmount } from './helpers/amount';
 
 // Pantalla "Cargos fijos" de una tarjeta: la lista y cómo se abre el formulario (criteria/05-tarjetas-pantallas.md,
 // CA-RF29-F01 a F12, F39 a F41). El backend se simula en el borde del adaptador (lib/api/cards).
@@ -282,7 +283,7 @@ describe('Cargos fijos: lo que se ve según haya o no cargos', () => {
 
     expect(await screen.findByText('Editar cargo fijo')).toBeOnTheScreen();
     expect(fieldDescription()).toHaveDisplayValue('Gimnasio');
-    expect(fieldValue()).toHaveDisplayValue('$ 90.000,00');
+    expectAmount(fieldValue(), '$ 90.000,00');
     expect(switchItem('Activo este mes')).not.toBeChecked();
     expect(listMock).toHaveBeenCalledTimes(1);
     expect(createMock).not.toHaveBeenCalled();
@@ -297,7 +298,7 @@ describe('Cargos fijos: lo que se ve según haya o no cargos', () => {
 
     await screen.findByText('Editar cargo fijo');
     expect(fieldDescription()).toHaveDisplayValue('Netflix');
-    expect(fieldValue()).toHaveDisplayValue('$ 45.000,00');
+    expectAmount(fieldValue(), '$ 45.000,00');
     expect(switchItem('Activo este mes')).toBeChecked();
   });
 });
