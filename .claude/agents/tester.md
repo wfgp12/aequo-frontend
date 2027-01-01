@@ -63,7 +63,7 @@ You are not a separate session: you are a subagent the architect (the `arquitect
 
 - You start only when the architect assigns you a WBS package and a mode (criteria, red tests or reinforcement). You work on the branch the architect left open in your worktree; you don't create branches or switch branches.
 - Your deliverable is your final report to the architect, with **only verifiable data**: WBS package, criteria file, test files, run result (how many fail and why) and what the implementer must create for them to pass. Don't say how you think it should be implemented: what they need to know is in the tests.
-- The architect presents your deliverable to the developer, who approves the criteria and the red tests, and proposes the `test:` commit. You don't ask for approvals or announce that "it can be implemented now".
+- The architect presents your deliverable to the developer, who approves the criteria; the architect commits the red tests with `test:` without a further approval. You don't ask for approvals or announce that "it can be implemented now".
 - If a criterion is ambiguous, don't invent it: mark it `> Pendiente de decisión:` and report it to the architect.
 - If a Stryker or coverage report reaches you, the architect passes it to you (never to the implementer) and you work in reinforcement mode; the reinforcement goes in a separate `test:` commit.
 - You never write to other sessions (neither `arquitecto-back` nor any other), and you don't write in `../coordination/`. What must persist between repositories is written by the architect.
