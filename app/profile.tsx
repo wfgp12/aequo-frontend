@@ -1,11 +1,11 @@
 import { t } from '@/lib/domain/texts';
+import { useFeedback } from '@/components/common/feedback';
 import { DeleteAccountDialog } from '@/components/profile/delete-account-dialog';
 import { ProfileDesktop } from '@/components/profile/profile-desktop';
 import { ProfileMobile } from '@/components/profile/profile-mobile';
-import { ApiError } from '@/lib/api/client';
 import type { User } from '@/lib/api/auth';
 import { deleteAccount, getProfile } from '@/lib/api/users';
-import { changeErrorMessage, failureMessage } from '@/lib/domain/errors';
+import { changeErrorMessage, failureMessage, isApiStatus } from '@/lib/domain/errors';
 import { isDesktop } from '@/lib/domain/navigation';
 import { useSession } from '@/lib/session/session';
 import { useEffect, useRef, useState } from 'react';
@@ -25,6 +25,7 @@ export default function Profile() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   // Bandera síncrona: evita que dos toques seguidos confirmen la eliminación dos veces
   const deletionInProgress = useRef(false);
+  const { toast, fail } = useFeedback(confirmDelete);
 
   useEffect(() => {
     let current = true;
@@ -58,16 +59,19 @@ export default function Profile() {
   async function confirmDelete() {
     if (deletionInProgress.current) return;
     deletionInProgress.current = true;
-    setDeleteError(null);
     setDeleting(true);
     try {
       await deleteAccount();
       // Cuenta eliminada: el JWT ya no sirve, así que se borra la sesión local y la app vuelve al login
       await signOut();
+      setDialogOpen(false);
+      toast(t('accountDeletedToast'), { afterSession: true });
     } catch (e) {
       // Un 401 ya cerró la sesión y la app vuelve al login; aquí solo se explican los demás fallos
-      if (e instanceof ApiError && e.status === 401) return;
-      setDeleteError(changeErrorMessage(e, t('deleteAccountFailed')));
+      if (isApiStatus(e, 401)) return;
+      const text = changeErrorMessage(e, t('deleteAccountFailed'));
+      setDeleteError(text);
+      fail(e, text, 'remove', { onClose: closeDialog });
       deletionInProgress.current = false;
       setDeleting(false);
     }

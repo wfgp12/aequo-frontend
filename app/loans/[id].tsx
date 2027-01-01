@@ -116,6 +116,7 @@ export default function DebtDetail() {
           title={t('deleteDebtPaymentQuestion')}
           detail={t('deleteDebtPaymentDetail')(pesosLabel(payment.amount), shortDate(payment.date))}
           deleteItem={() => deleteDebtPayment(debt.id, payment.id)}
+          doneText={t('debtPaymentDeletedToast')}
           errorMessage={deleteDebtPaymentErrorMessage}
           onCancel={close}
           onDeleted={() => {
@@ -137,6 +138,7 @@ export default function DebtDetail() {
             : t('deleteLoanDetail')(amount, date)
         }
         deleteItem={() => deleteLoan(debt.id, loan.id)}
+        doneText={t('loanDeletedToast')}
         errorMessage={deleteLoanErrorMessage}
         onCancel={close}
         onDeleted={onLoanDeleted}

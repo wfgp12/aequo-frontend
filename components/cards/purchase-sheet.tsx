@@ -35,6 +35,10 @@ import { digitsOnly, signedPesos } from '@/lib/utils/money';
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
 
+const savedText = (advance: boolean) => t(advance ? 'advanceSavedToast' : 'purchaseSavedToast');
+const deletedText = (advance: boolean) =>
+  t(advance ? 'advanceDeletedToast' : 'purchaseDeletedToast');
+
 type Selector = 'category' | 'date';
 
 /** La categoría de una compra: su nombre (o "Elegir" mientras no se sabe) y el selector, solo de egresos. */
@@ -123,18 +127,16 @@ export function PurchaseSheet({ cardId, purchase, onClose, onChanged }: Props) {
       changes: (data) => onlyChanged(shownPurchase(purchase), data),
       submit: (changes) => send(() => updatePurchase(cardId, purchase.id, changes)),
     },
+    savedText: savedText(advance),
     errorMessage: (e) => savePurchaseChangesErrorMessage(e, advance),
     onChanged,
     onClose: close,
   });
 
-  // Cualquier cambio quita el aviso anterior, salvo el de "ya no existe", que explica los botones deshabilitados
-  const edited = () => {
-    if (!gone) clearNotice();
-  };
+  // Cualquier cambio en el formulario deja de mostrar el aviso anterior
   const change = (partial: Partial<PurchaseFields>) => {
     setFields((current) => ({ ...current, ...partial }));
-    edited();
+    clearNotice();
   };
   const toggle = (selector: Selector) =>
     setOpen((current) => (current === selector ? null : selector));
@@ -178,7 +180,7 @@ export function PurchaseSheet({ cardId, purchase, onClose, onChanged }: Props) {
           onSelect={(next) => {
             setCategory(next);
             setOpen(null);
-            edited();
+            clearNotice();
           }}
         />
       )}
@@ -227,6 +229,7 @@ export function PurchaseSheet({ cardId, purchase, onClose, onChanged }: Props) {
             signedPesos(purchase.value),
           )}
           deleteItem={() => send(() => deletePurchase(cardId, purchase.id))}
+          doneText={deletedText(advance)}
           errorMessage={(e) => deletePurchaseErrorMessage(e, advance)}
           onCancel={() => setConfirming(false)}
           onDeleted={() => {

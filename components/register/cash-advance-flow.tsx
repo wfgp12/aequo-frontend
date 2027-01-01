@@ -44,7 +44,7 @@ export function CashAdvanceFlow({ onClose }: { onClose: () => void }) {
   const { saving, error, saved, doubt, replayed, save } = useSaveRecord<{
     installments: number;
     installment: number;
-  }>({ form: 'cash-advance' });
+  }>({ form: 'cash-advance', retry: saveCashAdvance });
 
   const change = (partial: Partial<Data>) => setData((d) => ({ ...d, ...partial }));
   const changeChoice = (partial: Partial<CardChoice>) =>

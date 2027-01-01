@@ -12,6 +12,7 @@ import {
 } from '@/lib/domain/budgets';
 import { onlyChanged } from '@/lib/domain/cards';
 import { hasCode } from '@/lib/domain/errors';
+import { t } from '@/lib/domain/texts';
 import { useCategories } from '@/lib/hooks/use-categories';
 import { useSaveSheet } from '@/lib/hooks/use-save-sheet';
 import { useState } from 'react';
@@ -66,6 +67,7 @@ export function useObligationForm({
       submit: (changes) => track(updateFixedObligation(obligation.id, changes)),
     },
     create: (data, key) => track(createFixedObligation(data, key)),
+    savedText: t('obligationSavedToast'),
     errorMessage: saveObligationErrorMessage,
     onChanged,
     onClose,

@@ -54,6 +54,7 @@ export function ActualSavingsSheet({ period, actualSavings, onClose, onChanged }
     },
     // La meta del mes ya existe: aquí siempre se edita, nunca se crea
     create: async () => {},
+    savedText: t('savingsSavedToast'),
     errorMessage: saveTransactionErrorMessage,
     onChanged,
     onClose,
@@ -100,6 +101,8 @@ export function ActualSavingsSheet({ period, actualSavings, onClose, onChanged }
           title={t('deleteRecordedQuestion')}
           detail={t('deleteRecordedDetail')(month)}
           deleteItem={() => recordSavings(period, 0)}
+          verb="erase"
+          doneText={t('recordedDeletedToast')}
           errorMessage={deleteErrorMessage}
           onCancel={() => setConfirming(false)}
           onDeleted={() => {

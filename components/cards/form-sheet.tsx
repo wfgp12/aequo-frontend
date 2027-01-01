@@ -1,5 +1,6 @@
 import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
+import { FeedbackModal } from '@/components/common/feedback';
 import { ReplayedView } from '@/components/common/replayed-view';
 import { SlideUp } from '@/components/common/slide-up';
 import { KeyboardAvoider } from '@/components/common/keyboard-avoider';
@@ -10,7 +11,7 @@ import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils/utils';
 import { createContext, useContext, type ReactNode } from 'react';
 import { Lock, Pressable } from '@/components/ui/lock';
-import { ActivityIndicator, Modal, ScrollView, View, type TextInputProps } from 'react-native';
+import { ActivityIndicator, ScrollView, View, type TextInputProps } from 'react-native';
 
 type FrameProps = {
   title: string;
@@ -23,14 +24,14 @@ type FrameProps = {
 type Props = Omit<FrameProps, 'children'> & {
   /** El aviso de posible guardado que va junto a «Guardar». */
   doubt?: ReactNode;
-  /** Aviso de validación o de error al guardar. */
+  /** Lo que falta o no es válido antes de enviar (un fallo al guardar sale en su ventana). */
   notice: string | null;
   saving: boolean;
   saveText: string;
   onSave: () => void;
   /** Deshabilita "Guardar" sin mostrar el indicador (por ejemplo, cuando lo que se edita ya no existe). */
   saveDisabled?: boolean;
-  /** El aviso no es un error (por ejemplo, "Configuración guardada"): se ve con el color del texto normal. */
+  /** El aviso no es un error (por ejemplo, "No hay cambios por guardar"): se ve con el color del texto normal. */
   noticeIsNeutral?: boolean;
   /** Los campos del formulario. */
   children: ReactNode;
@@ -69,7 +70,7 @@ export function SheetFrame({ title, onClose, locked = false, children }: FramePr
   }
   return (
     <Lock locked={locked}>
-      <Modal transparent animationType="fade" onRequestClose={close}>
+      <FeedbackModal onRequestClose={close}>
         <KeyboardAvoider offset={0}>
           <View className="flex-1 justify-end bg-black/50 pt-12">
             <SlideUp onClose={close}>
@@ -98,7 +99,7 @@ export function SheetFrame({ title, onClose, locked = false, children }: FramePr
             </SlideUp>
           </View>
         </KeyboardAvoider>
-      </Modal>
+      </FeedbackModal>
     </Lock>
   );
 }

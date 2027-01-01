@@ -53,6 +53,7 @@ export function EditCategorySheet({ category, onClose, onChanged, variant }: Pro
     },
     // Esta hoja solo edita: para crear está "Nueva categoría"
     create: () => Promise.resolve(),
+    savedText: t('categorySavedToast'),
     errorMessage: (e) =>
       isCase(e, 404, 'CATEGORY_NOT_FOUND')
         ? t('categoryDoesNotExist')
@@ -100,6 +101,7 @@ export function EditCategorySheet({ category, onClose, onChanged, variant }: Pro
           title={t('deleteCategoryQuestion')(category.name)}
           detail={deleteCategoryNotice(category.type, category.entries)}
           deleteItem={() => deleteCategory(category.id)}
+          doneText={t('categoryDeletedToast')}
           errorMessage={deleteCategoryErrorMessage}
           onCancel={() => setConfirming(false)}
           onDeleted={() => {

@@ -55,6 +55,7 @@ export function DebtPaymentSheet({ debt, onClose, onChanged }: Props) {
       form: `debt-payment:${debt.id}`,
       discardsKey: isDebtPaymentRejected,
       onLeave: onChanged,
+      retry: submit,
     });
   // El servidor dijo que la deuda ya está pagada o ya no existe: el detalle de atrás debe ponerse al día al cerrar
   const stale = useRef(false);

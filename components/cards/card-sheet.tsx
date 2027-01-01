@@ -53,6 +53,7 @@ export function CardSheet({ card, onClose, onChanged, onDeleted }: Props) {
       submit: (changes) => updateCard(card.id, changes),
     },
     create: createCard,
+    savedText: t('cardSavedToast'),
     errorMessage: saveCardErrorMessage,
     onChanged,
     onClose,
@@ -155,6 +156,8 @@ export function CardSheet({ card, onClose, onChanged, onDeleted }: Props) {
           title={t('deleteCardQuestion')}
           detail={t('deleteCardDetail')(card.name)}
           deleteItem={() => deleteCard(card.id)}
+          verb="removeCard"
+          doneText={t('cardDeletedToast')}
           errorMessage={deleteCardErrorMessage}
           onCancel={() => setConfirming(false)}
           onDeleted={() => {

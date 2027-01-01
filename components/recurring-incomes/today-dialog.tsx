@@ -1,7 +1,8 @@
 import { t } from '@/lib/domain/texts';
+import { FeedbackModal } from '@/components/common/feedback';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { Modal, View } from 'react-native';
+import { View } from 'react-native';
 
 type Props = {
   /** Qué dice según se crea o se reactiva el ingreso. */
@@ -13,7 +14,7 @@ type Props = {
 /** "Hoy es el día de este ingreso": se avisa antes de enviar, porque si ya lo anotó a mano quedaría dos veces. */
 export function TodayDialog({ detail, onBack, onConfirm }: Props) {
   return (
-    <Modal transparent animationType="fade" onRequestClose={onBack}>
+    <FeedbackModal onRequestClose={onBack}>
       <View className="flex-1 items-center justify-center bg-black/50 px-6">
         <View
           accessibilityViewIsModal
@@ -34,6 +35,6 @@ export function TodayDialog({ detail, onBack, onConfirm }: Props) {
           </View>
         </View>
       </View>
-    </Modal>
+    </FeedbackModal>
   );
 }

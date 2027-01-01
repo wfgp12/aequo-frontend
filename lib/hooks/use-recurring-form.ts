@@ -30,6 +30,8 @@ type Options = {
   onClose: () => void;
   /** El ingreso ya no existe: la única acción que queda es volver a la lista. */
   onSettled: () => void;
+  /** Lo que hace el botón «Guardar»: puede preguntar antes de enviar. */
+  retry: () => unknown;
 };
 
 // La categoría de la hoja: la del ingreso (mientras no se toque), una elegida, o ninguna
@@ -39,7 +41,14 @@ type Choice = 'original' | Category | null;
  * El formulario del ingreso recurrente. Al editar trae lo guardado y envía solo lo que cambió, después de generar lo
  * pendiente; al crear, genera una vez al terminar. Un monto que no se toca se envía tal como llegó.
  */
-export function useRecurringForm({ income, markAttempt, onChanged, onClose, onSettled }: Options) {
+export function useRecurringForm({
+  income,
+  markAttempt,
+  onChanged,
+  onClose,
+  onSettled,
+  retry,
+}: Options) {
   const [description, setDescription] = useState(income?.description ?? '');
   const [amount, setAmount] = useState(income ? String(income.amount) : '');
   const [method, setMethod] = useState<PaymentMethod | null>(income?.paymentMethod ?? null);
@@ -94,6 +103,8 @@ export function useRecurringForm({ income, markAttempt, onChanged, onClose, onSe
         await createRecurringIncome(data, key);
         generateAfterChange();
       }),
+    savedText: t('recurringSavedToast'),
+    retry,
     errorMessage: saveRecurringErrorMessage,
     onChanged,
     onClose,

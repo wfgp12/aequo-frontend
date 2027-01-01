@@ -86,6 +86,7 @@ export function CardPaymentSheet({ card, initialValue, onClose, onChanged }: Pro
     useSaveRecord<RegisteredCardPayment>({
       form: `card-payment:${card.id}`,
       onLeave: onChanged,
+      retry: submit,
     });
 
   // Cualquier cambio en el formulario deja de mostrar el aviso anterior

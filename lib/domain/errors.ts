@@ -47,6 +47,37 @@ export function serverMessage(e: unknown) {
   return [e.message, e.action].filter(Boolean).join('\n');
 }
 
+/** Lo que se estaba haciendo: con él empieza el título cuando el fallo tiene su propia explicación. */
+export type Verb = keyof ReturnType<typeof t<'couldNot'>>;
+
+/** Un fallo repartido como lo muestra la ventana: título, qué pasó y qué puede hacer la persona. */
+export type Failure = { title: string; cause?: string; action?: string; offline?: boolean };
+
+/** Así empiezan todos los textos generales del diccionario. */
+const GENERAL = /^(No pudimos|We couldn't) /;
+
+/**
+ * Reparte el texto de un fallo: en uno general la primera frase es el título; en los demás es qué pasó. Lo que sigue
+ * es qué puede hacer. Lo que explica el servidor ya viene repartido.
+ */
+export function explainFailure(e: unknown, text: string, verb: Verb): Failure {
+  const title = t('couldNot')[verb];
+  if (e instanceof NetworkError) {
+    return { title, cause: t('noConnection'), action: t('checkInternet'), offline: true };
+  }
+  if (e instanceof ApiError && text === serverMessage(e)) {
+    return { title, cause: e.message, action: e.action };
+  }
+  // Sus dos frases son «qué pasó»: la segunda no es algo que la persona pueda hacer
+  if (text === t('goalAlreadyExists')) return { title, cause: text };
+  const end = text.indexOf('. ');
+  const first = end < 0 ? text : text.slice(0, end + 1);
+  const action = end < 0 ? undefined : text.slice(end + 2);
+  if (!GENERAL.test(first)) return { title, cause: first, action };
+  // Al borrar una tarjeta el título es siempre el mismo
+  return { title: verb === 'removeCard' ? title : first.replace(/\.$/, ''), action };
+}
+
 /** Fallo al guardar o eliminar, cuando la pantalla ya descartó los casos que explica con su propio texto. */
 export const changeErrorMessage = (e: unknown, general: string) =>
   serverMessage(e) ?? failureMessage(e, general);

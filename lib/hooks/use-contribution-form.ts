@@ -1,3 +1,4 @@
+import { useFeedback } from '@/components/common/feedback';
 import { putContributionSettings, type ContributionSettings } from '@/lib/api/contributions';
 import {
   isUnchanged,
@@ -5,7 +6,7 @@ import {
   settingsFields,
   type SettingsFields,
 } from '@/lib/domain/contributions';
-import { failureMessage, isApiStatus } from '@/lib/domain/errors';
+import { changeErrorMessage } from '@/lib/domain/errors';
 import { t } from '@/lib/domain/texts';
 import { useRef, useState } from 'react';
 
@@ -18,7 +19,7 @@ type Options = {
   onSavingChange: (saving: boolean) => void;
 };
 
-/** Un aviso del formulario: un error, o algo que no lo es ("Configuración guardada"). */
+/** Un aviso del formulario: un error, o algo que no lo es ("No hay cambios por guardar"). */
 export type FormNotice = { text: string; isError: boolean };
 
 /**
@@ -32,6 +33,7 @@ export function useContributionForm({ settings, onSaved, onSavingChange }: Optio
   const [saving, setSaving] = useState(false);
   // Bandera síncrona: dos toques muy rápidos pueden entrar antes de que se repinte el botón
   const inFlight = useRef(false);
+  const { toast, fail } = useFeedback(save);
 
   /** Editar un campo; mientras guarda no se puede, y el aviso anterior deja de verse. */
   const edit =
@@ -57,13 +59,10 @@ export function useContributionForm({ settings, onSaved, onSavingChange }: Optio
       const response = await putContributionSettings(parsed.data);
       setSaved(response);
       setFields(settingsFields(response));
-      setNotice({ text: t('settingsSaved'), isError: false });
+      toast(t('settingsSaved'));
       onSaved();
     } catch (e) {
-      // Un 401 ya cerró la sesión y la app vuelve al login; aquí solo se explican los demás fallos
-      if (!isApiStatus(e, 401)) {
-        setNotice({ text: failureMessage(e, t('saveSettingsFailed')), isError: true });
-      }
+      fail(e, changeErrorMessage(e, t('saveSettingsFailed')), 'save', { written: true });
     } finally {
       inFlight.current = false;
       setSaving(false);

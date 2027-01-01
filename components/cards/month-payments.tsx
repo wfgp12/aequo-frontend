@@ -75,6 +75,7 @@ export function MonthPayments({ cardId, month, payments, onChanged }: Props) {
             shortDate(toDelete.date),
           )}
           deleteItem={() => deleteCardPayment(cardId, toDelete.id)}
+          doneText={t('cardPaymentDeletedToast')}
           errorMessage={deleteCardPaymentErrorMessage}
           onCancel={() => setToDelete(null)}
           onDeleted={() => {

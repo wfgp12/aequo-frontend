@@ -1,4 +1,5 @@
-import { isKeyReused, isApiStatus, isResourceGone } from '@/lib/domain/errors';
+import { useFeedback } from '@/components/common/feedback';
+import { isKeyReused, isResourceGone } from '@/lib/domain/errors';
 import { useAttempt } from '@/lib/hooks/use-attempt';
 import { useRef, useState } from 'react';
 
@@ -18,11 +19,15 @@ type Options<D> = {
   form?: string;
   /** Se salió tras un envío sin confirmar (solo si nada más lo avisa): lo de abajo debe volver a pedirse. */
   onLeave?: () => void;
+  /** El aviso breve al guardar: "Tarjeta guardada". */
+  savedText: string;
   /** Mensaje para un fallo del backend o de la red (el 401 no llega aquí: ya cerró la sesión). */
   errorMessage: (e: unknown, editing: boolean) => string;
   /** Algo cambió en el servidor (se guardó o se descubrió que ya no existe): la lista debe volver a cargarse. */
   onChanged: () => void;
   onClose: () => void;
+  /** «Reintentar», si tocar «Guardar» hace algo más que `save`. */
+  retry?: () => unknown;
 };
 
 /**
@@ -33,11 +38,13 @@ export function useSaveSheet<D extends object>({
   parse,
   edit,
   create = async () => undefined,
+  savedText,
   errorMessage,
   onChanged,
   onClose,
   form,
   onLeave,
+  retry,
 }: Options<D>) {
   const [notice, setNotice] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -45,6 +52,7 @@ export function useSaveSheet<D extends object>({
   const inFlight = useRef(false);
   const remembered = edit ? null : (form ?? null);
   const { doubt, replayed, send } = useAttempt(remembered, onLeave);
+  const { toast, fail } = useFeedback(retry ?? save);
 
   /** `submission` dice si el backend contestó que eso ya estaba guardado. */
   async function submit(submission: () => Promise<boolean>) {
@@ -54,16 +62,16 @@ export function useSaveSheet<D extends object>({
     try {
       // Ya estaba: la hoja se queda diciéndolo y lo de abajo se pide al salir
       if (!(await submission())) {
+        toast(savedText);
         onChanged();
         onClose();
       }
     } catch (e) {
-      // Si ya no existe, la lista debe dejar de mostrarlo aunque la hoja siga abierta con el aviso
+      // Si ya no existe, la lista debe dejar de mostrarlo aunque la hoja siga abierta
       if (isResourceGone(e)) onChanged();
       // Con la clave ocupada no se cuenta un error: lo dice el aviso de posible guardado
       const warned = remembered !== null && isKeyReused(e);
-      // Un 401 ya cerró la sesión y la app vuelve al login; aquí solo se explican los demás fallos
-      if (!warned && !isApiStatus(e, 401)) setNotice(errorMessage(e, edit !== null));
+      if (!warned) fail(e, errorMessage(e, edit !== null), 'save', { written: true });
     } finally {
       inFlight.current = false;
       setSaving(false);

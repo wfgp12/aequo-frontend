@@ -1,20 +1,28 @@
 import { pressedState } from '@/lib/utils/a11y';
 import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
+import { FeedbackModal } from '@/components/common/feedback';
 import { SlideUp } from '@/components/common/slide-up';
 import { categoryName } from '@/lib/domain/categories';
 import { KeyboardAvoider } from '@/components/common/keyboard-avoider';
 import { t } from '@/lib/domain/texts';
 import { Calendar } from '@/components/common/calendar';
 import { AmountField } from '@/components/common/amount-field';
+import { DeleteDialog } from '@/components/cards/delete-dialog';
 import { CategoryList } from '@/components/categories/category-list';
-import { DeleteTransactionDialog } from '@/components/transactions/delete-transaction-dialog';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { TransactionType } from '@/lib/api/categories';
-import { updateTransaction, MAX_DESCRIPTION, type ListedTransaction } from '@/lib/api/transactions';
-import { isApiStatus, isResourceGone } from '@/lib/domain/errors';
-import { formatDdMmYyyy } from '@/lib/utils/dates';
+import {
+  deleteTransaction,
+  updateTransaction,
+  MAX_DESCRIPTION,
+  type ListedTransaction,
+  type TransactionChanges,
+} from '@/lib/api/transactions';
+import { useSaveSheet } from '@/lib/hooks/use-save-sheet';
+import { dayAndShortMonth, formatDdMmYyyy } from '@/lib/utils/dates';
+import { formatPesos } from '@/lib/utils/money';
 import {
   CARD_NOTICE_ON_EDIT,
   paymentMethodOptions,
@@ -22,16 +30,18 @@ import {
 } from '@/lib/domain/payment-methods';
 import {
   categoryNotice,
+  deleteTransactionErrorMessage,
   formChanges,
   PAYMENT_METHOD_LABEL,
   formFromTransaction,
   saveTransactionErrorMessage,
+  transactionTitle,
   type TransactionForm,
 } from '@/lib/domain/transactions';
 import { cn } from '@/lib/utils/utils';
-import { useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Lock, Pressable } from '@/components/ui/lock';
-import { ActivityIndicator, Modal, ScrollView, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 
 type Selector = 'category' | 'method' | 'date' | null;
 
@@ -160,11 +170,20 @@ export function EditTransactionSheet({ item, onClose, onChanged, variant = 'shee
   const [form, setForm] = useState<TransactionForm>(() => formFromTransaction(item));
   const [open, setOpen] = useState<Selector>(null);
   const [methodNotice, setMethodNotice] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
-  // Bandera síncrona: dos toques muy rápidos pueden entrar antes de que se repinte el botón deshabilitado
-  const inFlight = useRef(false);
+  const { notice, saving, clearNotice, save } = useSaveSheet<TransactionChanges>({
+    parse: () =>
+      form.category ? { data: formChanges(item, form) } : { error: categoryNotice(form.type) },
+    edit: {
+      // `parse` ya trae solo lo que cambió
+      changes: (changes) => changes,
+      submit: (changes) => updateTransaction(item.id, changes),
+    },
+    savedText: t('transactionSavedToast'),
+    errorMessage: saveTransactionErrorMessage,
+    onChanged,
+    onClose,
+  });
 
   const change = (partial: Partial<TransactionForm>) => setForm((f) => ({ ...f, ...partial }));
   const toggle = (selector: Exclude<Selector, null>) => {
@@ -180,7 +199,7 @@ export function EditTransactionSheet({ item, onClose, onChanged, variant = 'shee
     change({ type, category: type === item.type ? formFromTransaction(item).category : null });
     setOpen(null);
     setMethodNotice(null);
-    setError(null);
+    clearNotice();
   }
 
   function selectMethod(value: PaymentMethodOption['value']) {
@@ -191,35 +210,6 @@ export function EditTransactionSheet({ item, onClose, onChanged, variant = 'shee
     setMethodNotice(null);
     change({ method: value });
     setOpen(null);
-  }
-
-  async function save() {
-    if (inFlight.current) return;
-    if (!form.category) {
-      setError(categoryNotice(form.type));
-      return;
-    }
-    const changes = formChanges(item, form);
-    if (Object.keys(changes).length === 0) {
-      onClose();
-      return;
-    }
-    inFlight.current = true;
-    setError(null);
-    setSaving(true);
-    try {
-      await updateTransaction(item.id, changes);
-      onChanged();
-      onClose();
-    } catch (e) {
-      // Si ya no existe, la lista debe dejar de mostrarlo aunque la hoja siga abierta con el aviso
-      if (isResourceGone(e)) onChanged();
-      // Un 401 ya cerró la sesión y la app vuelve al login; aquí solo se explican los demás fallos
-      if (!isApiStatus(e, 401)) setError(saveTransactionErrorMessage(e));
-    } finally {
-      inFlight.current = false;
-      setSaving(false);
-    }
   }
 
   const close = () => {
@@ -263,7 +253,7 @@ export function EditTransactionSheet({ item, onClose, onChanged, variant = 'shee
           selectedItem={form.category?.id}
           onSelect={(category) => {
             change({ category });
-            setError(null);
+            clearNotice();
             setOpen(null);
           }}
         />
@@ -304,9 +294,9 @@ export function EditTransactionSheet({ item, onClose, onChanged, variant = 'shee
         />
       </Field>
 
-      {error ? (
+      {notice ? (
         <Text variant="muted" role="alert" className="mt-4 text-center text-xs text-destructive">
-          {error}
+          {notice}
         </Text>
       ) : null}
 
@@ -332,8 +322,16 @@ export function EditTransactionSheet({ item, onClose, onChanged, variant = 'shee
 
   // Va dentro de la ventana de la hoja: iOS no presenta un segundo Modal al lado del primero
   const confirmation = confirming ? (
-    <DeleteTransactionDialog
-      item={item}
+    <DeleteDialog
+      title={t('deleteTransactionQuestion')}
+      detail={t('deleteTransactionDetail')(
+        transactionTitle(item),
+        formatPesos(item.amount),
+        dayAndShortMonth(item.date),
+      )}
+      deleteItem={() => deleteTransaction(item.id)}
+      doneText={t('transactionDeletedToast')}
+      errorMessage={deleteTransactionErrorMessage}
       onCancel={() => setConfirming(false)}
       onDeleted={() => {
         onChanged();
@@ -350,7 +348,7 @@ export function EditTransactionSheet({ item, onClose, onChanged, variant = 'shee
         {confirmation}
       </View>
     ) : (
-      <Modal transparent animationType="fade" onRequestClose={close}>
+      <FeedbackModal onRequestClose={close}>
         <KeyboardAvoider offset={0}>
           <View className="flex-1 justify-end bg-black/50 pt-12">
             <SlideUp onClose={close}>
@@ -365,7 +363,7 @@ export function EditTransactionSheet({ item, onClose, onChanged, variant = 'shee
             </SlideUp>
           </View>
         </KeyboardAvoider>
-      </Modal>
+      </FeedbackModal>
     );
 
   return <Lock locked={saving}>{panelOrSheet}</Lock>;

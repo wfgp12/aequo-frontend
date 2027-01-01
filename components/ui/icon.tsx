@@ -25,6 +25,12 @@ const ICONS = {
   back: <Path d="M15 6l-6 6 6 6" />,
   up: <Path d="M6 15l6-6 6 6" />,
   down: <Path d="M6 9l6 6 6-6" />,
+  alert: (
+    <>
+      <Circle cx={12} cy={12} r={10} />
+      <Path d="M12 7v6 M12 16.5h.01" />
+    </>
+  ),
   close: <Path d="M6 6l12 12 M18 6L6 18" />,
   calendar: <Path d="M4 6h16v15H4z M4 10h16 M8 3v4 M16 3v4" />,
   reports: <Path d="M5 20v-8 M12 20V5 M19 20v-5 M3 20h18" />,
@@ -91,9 +97,10 @@ export type IconName = keyof typeof ICONS;
 
 /**
  * `foreground` es el texto principal, `muted` el gris del tema e `inverse` el que contrasta con el fondo oscuro.
+ * `destructive` es el rojo de --destructive (global.css), que un SVG no puede leer.
  * `white` e `ink` no cambian con el tema: van sobre fondos que son iguales en claro y en oscuro.
  */
-type Tone = 'foreground' | 'muted' | 'inverse' | 'white' | 'ink';
+type Tone = 'foreground' | 'muted' | 'inverse' | 'white' | 'ink' | 'destructive';
 
 /**
  * Un ícono decorativo: no se anuncia (la etiqueta de texto o el nombre accesible del control ya dicen qué es) y
@@ -116,6 +123,7 @@ export function Icon({
     inverse: colors.background,
     white: '#FFFFFF',
     ink: '#090C11',
+    destructive: scheme === 'dark' ? '#F87171' : '#D32222',
   }[tone];
 
   return (
