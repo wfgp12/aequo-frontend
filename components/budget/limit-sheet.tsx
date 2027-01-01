@@ -51,39 +51,36 @@ export function LimitSheet({ category, budget, month, onClose, onChanged }: Prop
   const name = categoryName(category);
 
   return (
-    <>
-      <FormSheet
-        title={t('limitOf')(name)}
-        onClose={() => !saving && leave()}
-        notice={notice}
-        saving={saving}
-        saveText={t('save')}
-        onSave={() => void save()}
-        actions={
-          budget ? (
-            <Button
-              variant="outline"
-              className="mt-3 h-[50px] w-full"
-              disabled={saving}
-              onPress={() => setConfirming(true)}
-            >
-              <Text className="font-semibold text-destructive">{t('removeLimit')}</Text>
-            </Button>
-          ) : null
-        }
-      >
-        <Field label={t('monthLimit')}>
-          <AmountField
-            value={value}
-            onChange={(next) => {
-              setValue(next);
-              clearNotice();
-            }}
-            className={FIELD_STYLE}
-          />
-        </Field>
-      </FormSheet>
-
+    <FormSheet
+      title={t('limitOf')(name)}
+      onClose={() => !saving && leave()}
+      notice={notice}
+      saving={saving}
+      saveText={t('save')}
+      onSave={() => void save()}
+      actions={
+        budget ? (
+          <Button
+            variant="outline"
+            className="mt-3 h-[50px] w-full"
+            disabled={saving}
+            onPress={() => setConfirming(true)}
+          >
+            <Text className="font-semibold text-destructive">{t('removeLimit')}</Text>
+          </Button>
+        ) : null
+      }
+    >
+      <Field label={t('monthLimit')}>
+        <AmountField
+          value={value}
+          onChange={(next) => {
+            setValue(next);
+            clearNotice();
+          }}
+          className={FIELD_STYLE}
+        />
+      </Field>
       {budget && confirming ? (
         <DeleteDialog
           title={t('removeLimitQuestion')}
@@ -97,6 +94,6 @@ export function LimitSheet({ category, budget, month, onClose, onChanged }: Prop
           }}
         />
       ) : null}
-    </>
+    </FormSheet>
   );
 }

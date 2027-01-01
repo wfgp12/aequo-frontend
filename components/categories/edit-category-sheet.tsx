@@ -62,42 +62,39 @@ export function EditCategorySheet({ category, onClose, onChanged, variant }: Pro
   });
 
   return (
-    <>
-      <CategorySheet
-        variant={variant}
-        title={t('editCategory')}
-        type={category.type}
-        name={name}
-        onChangeName={(text) => {
-          setName(text);
-          clearNotice();
-        }}
-        picker={
-          <IconPicker
-            value={icon}
-            onChange={(key) => {
-              setIcon(key);
-              clearNotice();
-            }}
-          />
-        }
-        notice={notice}
-        saving={saving}
-        onSave={() => {
-          void save();
-        }}
-        onClose={onClose}
+    <CategorySheet
+      variant={variant}
+      title={t('editCategory')}
+      type={category.type}
+      name={name}
+      onChangeName={(text) => {
+        setName(text);
+        clearNotice();
+      }}
+      picker={
+        <IconPicker
+          value={icon}
+          onChange={(key) => {
+            setIcon(key);
+            clearNotice();
+          }}
+        />
+      }
+      notice={notice}
+      saving={saving}
+      onSave={() => {
+        void save();
+      }}
+      onClose={onClose}
+    >
+      <Button
+        variant="outline"
+        className="mt-3 h-[50px] w-full"
+        disabled={saving}
+        onPress={() => setConfirming(true)}
       >
-        <Button
-          variant="outline"
-          className="mt-3 h-[50px] w-full"
-          disabled={saving}
-          onPress={() => setConfirming(true)}
-        >
-          <Text className="font-semibold text-destructive">{t('deleteCategory')}</Text>
-        </Button>
-      </CategorySheet>
-
+        <Text className="font-semibold text-destructive">{t('deleteCategory')}</Text>
+      </Button>
       {confirming ? (
         <DeleteDialog
           title={t('deleteCategoryQuestion')(category.name)}
@@ -111,6 +108,6 @@ export function EditCategorySheet({ category, onClose, onChanged, variant }: Pro
           }}
         />
       ) : null}
-    </>
+    </CategorySheet>
   );
 }

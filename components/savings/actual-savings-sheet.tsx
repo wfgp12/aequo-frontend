@@ -60,44 +60,41 @@ export function ActualSavingsSheet({ period, actualSavings, onClose, onChanged }
   });
 
   return (
-    <>
-      <FormSheet
-        title={t('savingsFor')(month)}
-        onClose={onClose}
-        notice={notice}
-        saving={saving}
-        saveText={t('recordSavings')}
-        onSave={() => {
-          void save();
-        }}
-        actions={
-          actualSavings !== 0 ? (
-            <Button
-              variant="outline"
-              className="mt-3 h-[50px] w-full"
-              disabled={saving}
-              onPress={() => setConfirming(true)}
-            >
-              <Text className="font-semibold text-destructive">{t('deleteRecorded')}</Text>
-            </Button>
-          ) : null
-        }
-      >
-        <Field label={t('howMuchSaved')}>
-          <AmountField
-            value={value}
-            onChange={(value) => {
-              setValue(value);
-              clearNotice();
-            }}
-            className={FIELD_STYLE}
-          />
-        </Field>
-        <Text variant="muted" className="mt-2 text-xs">
-          {t('savedHelp')}
-        </Text>
-      </FormSheet>
-
+    <FormSheet
+      title={t('savingsFor')(month)}
+      onClose={onClose}
+      notice={notice}
+      saving={saving}
+      saveText={t('recordSavings')}
+      onSave={() => {
+        void save();
+      }}
+      actions={
+        actualSavings !== 0 ? (
+          <Button
+            variant="outline"
+            className="mt-3 h-[50px] w-full"
+            disabled={saving}
+            onPress={() => setConfirming(true)}
+          >
+            <Text className="font-semibold text-destructive">{t('deleteRecorded')}</Text>
+          </Button>
+        ) : null
+      }
+    >
+      <Field label={t('howMuchSaved')}>
+        <AmountField
+          value={value}
+          onChange={(value) => {
+            setValue(value);
+            clearNotice();
+          }}
+          className={FIELD_STYLE}
+        />
+      </Field>
+      <Text variant="muted" className="mt-2 text-xs">
+        {t('savedHelp')}
+      </Text>
       {confirming ? (
         <DeleteDialog
           title={t('deleteRecordedQuestion')}
@@ -111,6 +108,6 @@ export function ActualSavingsSheet({ period, actualSavings, onClose, onChanged }
           }}
         />
       ) : null}
-    </>
+    </FormSheet>
   );
 }
