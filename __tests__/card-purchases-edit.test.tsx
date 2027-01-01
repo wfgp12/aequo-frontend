@@ -34,6 +34,7 @@ import {
   write,
 } from './helpers/purchases';
 import { expectAmount, eraseLast, typeKeys } from './helpers/amount';
+import { expectInWindow, dismissWindow } from './helpers/feedback';
 
 // Editar una compra o un avance (criteria/19-compras-con-tarjeta.md). Hoy es el 19 de noviembre de 2026.
 jest.mock('expo-router', () => require('./helpers/router-mock').expoRouterMock());
@@ -448,7 +449,7 @@ describe('Editar: respuesta del servidor', () => {
 
       await save();
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(message);
+      await expectInWindow(message);
       expect(flat()).not.toMatch(/must not be|Internal server/);
       expect(field(DESCRIPTION)).toHaveDisplayValue('Nevera nueva');
       await save();
@@ -468,7 +469,8 @@ describe('Editar: respuesta del servidor', () => {
       await openFridge();
       await write(DESCRIPTION, 'Nevera nueva');
       await save();
-      await screen.findByRole('alert');
+      await screen.findAllByRole('alert');
+      await dismissWindow();
     }
 
     it('CA-RF33-19 al cerrar con "Volver" la lista se vuelve a pedir', async () => {
@@ -519,7 +521,7 @@ describe('Editar: ya no existe', () => {
 
       await save();
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(message);
+      await expectInWindow(message);
       await waitFor(() => expect(rows(name)).toHaveLength(0));
       expect(sheetButton('Guardar cambios')).toBeDisabled();
       expect(sheetButton(remove)).toBeDisabled();
@@ -537,7 +539,7 @@ describe('Editar: ya no existe', () => {
 
     await save();
 
-    await waitFor(() => expect(sheet().getByRole('alert')).toHaveTextContent(TEXT.cardGone));
+    await expectInWindow(TEXT.cardGone);
     expect(sheetButton('Guardar cambios')).toBeDisabled();
     expect(sheetButton('Eliminar compra')).toBeDisabled();
     expect(sheetButton('Volver')).toBeEnabled();
@@ -552,7 +554,7 @@ describe('Editar: ya no existe', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Alimentación' }));
     await save();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.categoryGone);
+    await expectInWindow(TEXT.categoryGone);
     await fireEvent.press(categoryField('Alimentación'));
     await fireEvent.press(await screen.findByRole('button', { name: 'Transporte' }));
     await save();

@@ -17,6 +17,7 @@ import {
   useSeptemberClock,
 } from './helpers/english';
 import { button, pending, textsInOrder } from './helpers/cards';
+import { expectInWindow } from './helpers/feedback';
 
 // Lista de movimientos y filtros de fecha en inglés (criteria/08-idiomas.md). Hoy es el jueves 17 de septiembre de
 // 2026; el backend se simula en el borde de los adaptadores.
@@ -144,7 +145,7 @@ describe('Estados de la lista', () => {
 
     await fireEvent(screen.getByTestId('transaction-list'), 'endReached');
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(text);
+    await expectInWindow(text);
     expect(screen.getByRole('button', { name: 'Try again' })).toBeOnTheScreen();
     expect(screen.getByText('Food')).toBeOnTheScreen();
   });

@@ -16,6 +16,7 @@ import {
 } from './helpers/register-desktop';
 import { openModals } from './helpers/sheets';
 import { expectAmount } from './helpers/amount';
+import { dismissWindow } from './helpers/feedback';
 
 // Cancelar el registro (criteria/13-mejoras-registro.md, CA-RF06-26 a 38 y 65, con los textos de #145). Se usa el router real para que
 // «salir» sea salir de verdad; el backend se simula en el borde de los adaptadores.
@@ -257,6 +258,7 @@ describe('Salir del registro en móvil', () => {
     await toSummary();
     await fireEvent.press(button('Guardar'));
     await screen.findByRole('alert');
+    await dismissWindow();
 
     await close();
 

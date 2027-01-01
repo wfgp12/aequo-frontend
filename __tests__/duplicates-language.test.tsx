@@ -16,6 +16,7 @@ import * as recurring from './helpers/recurring';
 import { DESKTOP, serve, setWidth } from './helpers/register-desktop';
 import { fakeBackend, realWrites } from './helpers/replay';
 import { resetRouter, setRouteParams } from './helpers/router-mock';
+import { expectInWindow } from './helpers/feedback';
 
 // El aviso de posible guardado en inglés (criteria/16-duplicados-formularios.md, CA-RF06-164, issue #148). Los cuatro
 // textos distintos, cada uno en un formulario que lo usa.
@@ -90,9 +91,9 @@ const textsOf = (node: any): string =>
   typeof node === 'string' ? node : (node?.children ?? []).map(textsOf).join(' ');
 
 /** El aviso y el error de siempre, en inglés y sin códigos. */
-function expectEnglish(notice: string) {
+async function expectEnglish(notice: string) {
+  await expectInWindow(NETWORK_EN);
   expect(screen.getByRole('alert', { name: notice })).toBeOnTheScreen();
-  expect(screen.getByText(NETWORK_EN)).toBeOnTheScreen();
   expect(notice).not.toMatch(SPANISH_MARKS);
   expect(screen.queryByText(/Puede que ya/)).toBeNull();
   // Los códigos se buscan en el aviso y el error: las cifras («$ 500.000») no cuentan
@@ -112,7 +113,7 @@ it('CA-RF06-164 un abono: el aviso manda a Transactions y el enlace dice «View 
 
   await fail(createDebtPayment, () => screen.getByRole('button', { name: 'Save payment' }));
 
-  expectEnglish('It may already be saved. Check Transactions before saving.');
+  await expectEnglish('It may already be saved. Check Transactions before saving.');
   expect(screen.getByRole('link', { name: 'View Transactions' })).toBeOnTheScreen();
 });
 
@@ -124,7 +125,7 @@ it('CA-RF06-164 un ingreso recurrente: manda a revisar los ingresos recurrentes'
 
   await fail(recurring.api.create, () => recurring.save());
 
-  expectEnglish('It may already be saved. Check your recurring income before saving.');
+  await expectEnglish('It may already be saved. Check your recurring income before saving.');
 });
 
 it('CA-RF06-164 un cargo fijo: manda a revisar los cargos fijos', async () => {
@@ -137,7 +138,7 @@ it('CA-RF06-164 un cargo fijo: manda a revisar los cargos fijos', async () => {
 
   await fail(createFixedCharge, () => screen.getByRole('button', { name: 'Save fixed charge' }));
 
-  expectEnglish('It may already be saved. Check your fixed charges before saving.');
+  await expectEnglish('It may already be saved. Check your fixed charges before saving.');
 });
 
 it('CA-RF06-164 un gasto fijo nuevo: manda a revisar los gastos fijos', async () => {
@@ -151,7 +152,7 @@ it('CA-RF06-164 un gasto fijo nuevo: manda a revisar los gastos fijos', async ()
 
   await fail(budget.api.create, () => budget.sheetButton('Save'));
 
-  expectEnglish('It may already be saved. Check your fixed expenses before saving.');
+  await expectEnglish('It may already be saved. Check your fixed expenses before saving.');
 });
 
 /** El servidor repite el guardado anterior. */

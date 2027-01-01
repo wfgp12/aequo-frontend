@@ -11,6 +11,7 @@ import {
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Dimensions } from 'react-native';
 import { expectAmount } from './helpers/amount';
+import { expectInWindow } from './helpers/feedback';
 
 // Escritorio de Movimientos: lista + panel de detalle (criteria/03-movimientos-escritorio.md, CA-RNF05-59 a 68, issue
 // #108). Se simula el backend en el borde de los adaptadores, como en transactions-edit.test.tsx; el ancho de la
@@ -234,7 +235,7 @@ describe('Movimientos en escritorio: lista y panel de detalle', () => {
     await fireEvent.changeText(fieldValue(), '5000000');
     await fireEvent.press(screen.getByText('Guardar cambios'));
 
-    expect(await screen.findByText(NETWORK)).toBeOnTheScreen();
+    await expectInWindow(NETWORK);
     expect(screen.getByText('Detalle del movimiento')).toBeOnTheScreen();
     expectAmount(fieldValue(), '$ 50.000,00');
   });

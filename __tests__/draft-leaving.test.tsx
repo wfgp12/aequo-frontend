@@ -29,6 +29,7 @@ import {
 import { amountField, fillIn, noteField, serve } from './helpers/register-desktop';
 import { openModals } from './helpers/sheets';
 import { keys, expectAmount } from './helpers/amount';
+import { dismissWindow } from './helpers/feedback';
 
 // Salir, cancelar y la sesión con el borrador (criteria/14-borrador-registro.md, CA-RF06-74, 80 a 82, 89 a 91 y 93 a
 // 95, issue #145). App real: rutas, sesión y navegación; los Adapters del registro y `fetch` están simulados.
@@ -159,6 +160,7 @@ describe('Cancelar pide confirmación y borra', () => {
         await fillIn();
       } else await toMobileSummary();
       await press('Guardar');
+      await dismissWindow();
 
       await cancel();
       expect(screen.getByText(CANCEL_TITLE)).toBeOnTheScreen();
@@ -465,6 +467,7 @@ describe('Mientras se guarda no se puede cerrar', () => {
 
     expect(screen.getByRole('button', { name: 'Cerrar' })).toBeEnabled();
     await press('Cerrar');
+    await dismissWindow();
     expect(screen.getByText(CANCEL_TITLE)).toBeOnTheScreen();
   });
 });

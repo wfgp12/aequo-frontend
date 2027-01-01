@@ -15,6 +15,7 @@ import {
 import { button, pending, textsInOrder, theSheet, UUID } from './helpers/cards';
 import { unknown, withCode } from './helpers/errors';
 import { expectAmount } from './helpers/amount';
+import { expectInWindow } from './helpers/feedback';
 
 // Registro de ingreso y egreso en inglés (criteria/08-idiomas.md). Hoy es el jueves 17 de septiembre de 2026; el
 // backend se simula en el borde de los adaptadores.
@@ -293,7 +294,7 @@ describe('Categoría nueva desde el selector', () => {
 
     await fireEvent.press(save());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(text, { exact: true });
+    await expectInWindow(text);
     expect(name().props.value).toBe('Mascotas');
     expect(save()).toBeEnabled();
   });
@@ -498,7 +499,7 @@ describe('Guardar', () => {
 
     await fireEvent.press(button('Save'));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(notice, { exact: true });
+    await expectInWindow(notice);
     expect(screen.getByLabelText('Note').props.value).toBe('almuerzo');
     await fireEvent.press(button('Save'));
     expect(await screen.findByText('All set!')).toBeOnTheScreen();

@@ -89,20 +89,23 @@ describe('Ingresos recurrentes: estados', () => {
     ['sin conexión', new NetworkError(), NETWORK],
     ['un 400', new ApiError(400, 'x'), LOAD_FAILED],
     ['un 500', new ApiError(500, 'Internal server error'), LOAD_FAILED],
-  ])('CA-RF44-F13 ante %s ve el aviso con "Reintentar", sin filas ni "+ Agregar"', async (_c, failure, message) => {
-    api.list.mockRejectedValueOnce(failure);
-    await render(<RecurringIncomes />);
+  ])(
+    'CA-RF44-F13 ante %s ve el aviso con "Reintentar", sin filas ni "+ Agregar"',
+    async (_c, failure, message) => {
+      api.list.mockRejectedValueOnce(failure);
+      await render(<RecurringIncomes />);
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(message);
-    expect(screen.queryByText(failure.message)).toBeNull();
-    expect(screen.queryByText(ADD_LABEL)).toBeNull();
-    expect(screen.queryByRole('switch')).toBeNull();
+      expect(await screen.findByRole('alert')).toHaveTextContent(message);
+      expect(screen.queryByText(failure.message)).toBeNull();
+      expect(screen.queryByText(ADD_LABEL)).toBeNull();
+      expect(screen.queryByRole('switch')).toBeNull();
 
-    await press('Reintentar');
+      await press('Reintentar');
 
-    expect(await screen.findByRole('button', { name: ADD_LABEL })).toBeOnTheScreen();
-    expect(api.list).toHaveBeenCalledTimes(2);
-  });
+      expect(await screen.findByRole('button', { name: ADD_LABEL })).toBeOnTheScreen();
+      expect(api.list).toHaveBeenCalledTimes(2);
+    },
+  );
 
   it('CA-RF44-F13 con un 401 no muestra un aviso propio', async () => {
     api.list.mockRejectedValue(new ApiError(401, 'Sesión inválida'));

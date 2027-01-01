@@ -31,6 +31,7 @@ import {
 } from './helpers/card-detail';
 import { resetRouter, returnOnFocus } from './helpers/router-mock';
 import { button, pending } from './helpers/cards';
+import { dismissWindow } from './helpers/feedback';
 
 // Detalle de la tarjeta: cambiar de mes, rótulos según el mes, meses siguientes de cada mes y volver a la
 // pantalla (criteria/05-detalle-de-tarjeta.md, CA-RF30-F07 a F10, F12 y F28, CA-RF31-F02 y F08). El backend se
@@ -223,6 +224,7 @@ describe('Detalle de la tarjeta: cambiar de mes', () => {
     await screen.findByText('$ 111.000');
 
     await act(async () => december.rejectPromise(new ApiError(500, 'x')));
+    await dismissWindow();
 
     expect(screen.getByText('$ 111.000')).toBeOnTheScreen();
     expect(screen.queryByRole('alert')).toBeNull();

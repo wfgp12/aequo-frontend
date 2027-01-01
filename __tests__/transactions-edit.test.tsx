@@ -19,6 +19,7 @@ import {
   routeNotFound,
 } from './helpers/errors';
 import { expectAmount } from './helpers/amount';
+import { expectInWindow, dismissWindow } from './helpers/feedback';
 
 // Edición y eliminación de un movimiento (criteria/02-registro-edicion-eliminacion.md).
 // Se simula el backend en el borde de los adaptadores con un servidor en memoria: así las pruebas solo miran
@@ -398,7 +399,7 @@ describe('Movimientos: editar y eliminar', () => {
 
       await fireEvent.press(screen.getByText('Guardar cambios'));
 
-      expect(await screen.findByText(NETWORK)).toBeOnTheScreen();
+      await expectInWindow(NETWORK);
       expect(screen.getByText('Editar movimiento')).toBeOnTheScreen();
       expectAmount(fieldValue(), '$ 50.000,00');
 
@@ -420,11 +421,9 @@ describe('Movimientos: editar y eliminar', () => {
 
         await fireEvent.press(screen.getByText('Guardar cambios'));
 
-        expect(
-          await screen.findByText(
-            'No pudimos guardar los cambios. Revisa los datos e inténtalo de nuevo.',
-          ),
-        ).toBeOnTheScreen();
+        await expectInWindow(
+          'No pudimos guardar los cambios. Revisa los datos e inténtalo de nuevo.',
+        );
         expect(screen.getByText('Editar movimiento')).toBeOnTheScreen();
         expectAmount(fieldValue(), '$ 50.000,00');
       },
@@ -441,7 +440,7 @@ describe('Movimientos: editar y eliminar', () => {
 
       await fireEvent.press(screen.getByText('Guardar cambios'));
 
-      expect(await screen.findByText('Este movimiento ya no existe.')).toBeOnTheScreen();
+      await expectInWindow('Este movimiento ya no existe.');
       await fireEvent.press(screen.getByLabelText('Cerrar'));
       await sheetClosed();
       await waitFor(() => expect(screen.queryByText('Almuerzo')).toBeNull());
@@ -455,6 +454,7 @@ describe('Movimientos: editar y eliminar', () => {
       await fireEvent.changeText(fieldValue(), '5000000');
 
       await fireEvent.press(screen.getByText('Guardar cambios'));
+      await dismissWindow();
 
       expect(
         await screen.findByText(
@@ -527,28 +527,27 @@ describe('Movimientos: editar y eliminar', () => {
 
       await fireEvent.press(screen.getByText('Eliminar'));
 
-      expect(await screen.findByText(NETWORK)).toBeOnTheScreen();
-      expect(screen.getByText('¿Eliminar este movimiento?')).toBeOnTheScreen();
+      await expectInWindow(NETWORK);
+      expect(screen.queryByText('¿Eliminar este movimiento?')).toBeNull();
       expect(screen.getByText('Almuerzo', VIEW_ALL)).toBeOnTheScreen();
 
+      await fireEvent.press(screen.getByText('Eliminar movimiento'));
       await fireEvent.press(screen.getByText('Eliminar'));
 
       await waitFor(() => expect(deleteMock).toHaveBeenCalledTimes(2));
       await waitFor(() => expect(screen.queryByText('Almuerzo')).toBeNull());
     });
 
-    it('CA-RF08-22 ante otro fallo muestra el mensaje general y deja el diálogo abierto', async () => {
+    it('CA-RF08-22 ante otro fallo muestra el mensaje general y cierra la confirmación', async () => {
       deleteMock.mockRejectedValueOnce(new ApiError(500, 'x'));
       await openConfirmation();
 
       await fireEvent.press(screen.getByText('Eliminar'));
 
-      expect(
-        await screen.findByText(
-          'No pudimos eliminar el movimiento. Inténtalo de nuevo en unos minutos.',
-        ),
-      ).toBeOnTheScreen();
-      expect(screen.getByText('¿Eliminar este movimiento?')).toBeOnTheScreen();
+      await expectInWindow(
+        'No pudimos eliminar el movimiento. Inténtalo de nuevo en unos minutos.',
+      );
+      expect(screen.queryByText('¿Eliminar este movimiento?')).toBeNull();
       expect(screen.getByText('Almuerzo', VIEW_ALL)).toBeOnTheScreen();
     });
 
@@ -572,6 +571,7 @@ describe('Movimientos: editar y eliminar', () => {
       await openConfirmation();
 
       await fireEvent.press(screen.getByText('Eliminar'));
+      await dismissWindow();
 
       expect(
         await screen.findByText(
@@ -594,6 +594,7 @@ describe('Movimientos: editar y eliminar', () => {
       await openEdit();
       await fireEvent.changeText(fieldValue(), '5000000');
       await fireEvent.press(screen.getByText('Guardar cambios'));
+      await dismissWindow();
     }
     async function failOnDelete(failure: Error) {
       deleteMock.mockRejectedValueOnce(failure);
@@ -603,10 +604,9 @@ describe('Movimientos: editar y eliminar', () => {
       await screen.findByText('¿Eliminar este movimiento?');
       await fireEvent.press(screen.getByText('Eliminar'));
     }
-    const says = async (text: string | RegExp) =>
-      expect(await screen.findByRole('alert')).toHaveTextContent(text);
+    const says = (text: string | RegExp) => expectInWindow(text);
     const staysInTheDialog = () => {
-      expect(screen.getByText('¿Eliminar este movimiento?')).toBeOnTheScreen();
+      expect(screen.queryByText('¿Eliminar este movimiento?')).toBeNull();
       expect(screen.getByText('Almuerzo', VIEW_ALL)).toBeOnTheScreen();
     };
 

@@ -6,6 +6,7 @@ import NewTransaction from '@/app/new-transaction';
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { MOBILE, setWidth, startRegister } from './helpers/navigation';
 import { keys, expectAmount } from './helpers/amount';
+import { expectInWindow } from './helpers/feedback';
 
 // Crear una categoría desde el paso 2 del registro (criteria/02-categorias-crear.md) con el router, la sesión y los
 // Adapters reales. Se simulan solo los bordes del sistema: Firebase/Google, el backend (fetch) y el almacenamiento.
@@ -313,11 +314,9 @@ describe('Crear categoría desde el registro (integración)', () => {
     await goOnStepOfCategory('EXPENSE');
 
     await createFromTheSelector('Mascotas');
-    expect(
-      await screen.findByText(
-        'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.',
-      ),
-    ).toBeOnTheScreen();
+    await expectInWindow(
+      'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.',
+    );
     await fireEvent.press(screen.getByText('Guardar'));
 
     expect(await screen.findByText('3 de 5')).toBeOnTheScreen();

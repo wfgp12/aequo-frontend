@@ -26,6 +26,7 @@ import {
 } from './helpers/categories';
 import { resetRouter, router } from './helpers/router-mock';
 import { button, theSheet, pending, NETWORK, textOfScreen } from './helpers/cards';
+import { expectInWindow } from './helpers/feedback';
 
 // Pantalla "Mis categorías": ver, cambiar de tipo, estados de carga y fallo, y crear
 // (criteria/02-categorias-gestion.md, CA-RF11-F02 a F11 y F20).
@@ -307,7 +308,7 @@ describe('Mis categorías: accesibilidad y lenguaje', () => {
     expect(fieldName()).toHaveDisplayValue('Animales');
     await fireEvent.press(button('Guardar'));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.errorSave);
+    await expectInWindow(TEXT.errorSave);
     expect(textOfScreen()).not.toMatch(TECHNICAL);
   });
 });

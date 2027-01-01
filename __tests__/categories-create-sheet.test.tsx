@@ -12,6 +12,7 @@ import {
   MESSAGE_AND_ACTION,
   ONLY_MESSAGE,
 } from './helpers/errors';
+import { dismissWindow, expectInWindow } from './helpers/feedback';
 
 // Crear una categoría desde el selector (criteria/02-categorias-crear.md): el botón "+ Agregar categoría" y la
 // hoja "Nueva categoría" en ListaDeCategorias, con el backend simulado en el borde del adaptador.
@@ -447,7 +448,7 @@ describe('Crear categoría desde el selector (hoja "Nueva categoría")', () => {
 
         await writeAndSave('Mascotas');
 
-        expect(await screen.findByText(TEXT_REPEATED)).toBeOnTheScreen();
+        await expectInWindow(TEXT_REPEATED);
         expect(screen.queryByText(message)).toBeNull();
         expect(sheetOpen()).toBe(true);
         expect(fieldName()).toHaveDisplayValue('Mascotas');
@@ -462,7 +463,7 @@ describe('Crear categoría desde el selector (hoja "Nueva categoría")', () => {
 
       await writeAndSave('Plantas');
 
-      expect(await screen.findByText(TEXT_NETWORK)).toBeOnTheScreen();
+      await expectInWindow(TEXT_NETWORK);
       expect(sheetOpen()).toBe(true);
       expect(fieldName()).toHaveDisplayValue('Plantas');
 
@@ -486,7 +487,7 @@ describe('Crear categoría desde el selector (hoja "Nueva categoría")', () => {
 
         await writeAndSave('Plantas');
 
-        expect(await screen.findByText(TEXT_GENERAL)).toBeOnTheScreen();
+        await expectInWindow(TEXT_GENERAL);
         expect(screen.queryByText(/máximo 40 caracteres/)).toBeNull();
         expect(sheetOpen()).toBe(true);
         expect(fieldName()).toHaveDisplayValue('Plantas');
@@ -508,7 +509,7 @@ describe('Crear categoría desde el selector (hoja "Nueva categoría")', () => {
         createMock.mockRejectedValueOnce(error());
         await openSheet();
         await writeAndSave('Plantas');
-        await screen.findByText(notice);
+        await expectInWindow(notice);
 
         await writeAndSave('Jardín');
 
@@ -563,11 +564,11 @@ describe('Crear categoría desde el selector (hoja "Nueva categoría")', () => {
 
         await writeAndSave(name);
 
-        const alert = await screen.findByRole('alert');
-        expect(alert).not.toHaveTextContent(
+        await screen.findAllByRole('alert');
+        expect(screen.getByTestId('failure-window')).not.toHaveTextContent(
           /409|422|500|400|idempotenc|payload|INCOME|EXPENSE|ApiError|NetworkError|internal server/i,
         );
-        expect(alert).toHaveTextContent(/categoría|nombre|internet|servidor/i);
+        await expectInWindow(/categoría|nombre|internet|servidor/i);
       },
     );
   });
@@ -578,18 +579,19 @@ describe('Crear categoría desde el selector (hoja "Nueva categoría")', () => {
       createMock.mockRejectedValueOnce(failure);
       await openSheet();
       await writeAndSave('Plantas');
-      return screen.findByRole('alert');
+      await screen.findAllByRole('alert');
     }
 
     async function retry() {
+      await dismissWindow();
       await fireEvent.press(save());
       await waitFor(() => expect(createMock).toHaveBeenCalledTimes(2));
     }
 
     it('CA-RNF04-07 si todavía se está guardando pide esperar, no dice que está repetida, y reintenta con la misma clave', async () => {
-      const alert = await fail(withCode(409, 'IDEMPOTENCY_IN_PROGRESS'));
+      await fail(withCode(409, 'IDEMPOTENCY_IN_PROGRESS'));
 
-      expect(alert).toHaveTextContent(
+      await expectInWindow(
         'Tu categoría todavía se está guardando. Espera unos segundos e inténtalo de nuevo.',
       );
       expect(fieldName()).toHaveDisplayValue('Plantas');
@@ -598,9 +600,9 @@ describe('Crear categoría desde el selector (hoja "Nueva categoría")', () => {
     });
 
     it('CA-RNF04-08 si la clave ya se usó muestra el texto general y el siguiente intento lleva otra clave', async () => {
-      const alert = await fail(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
+      await fail(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
 
-      expect(alert).toHaveTextContent(TEXT_GENERAL);
+      await expectInWindow(TEXT_GENERAL);
       expect(fieldName()).toHaveDisplayValue('Plantas');
       await retry();
       expect(keysUsed()[1]).toMatch(UUID);
@@ -608,7 +610,7 @@ describe('Crear categoría desde el selector (hoja "Nueva categoría")', () => {
     });
 
     it('CA-RNF04-09 con CATEGORIA_DUPLICADA dice que el nombre está repetido', async () => {
-      const alert = await fail(
+      await fail(
         withCode(
           409,
           'CATEGORY_ALREADY_EXISTS',
@@ -617,34 +619,34 @@ describe('Crear categoría desde el selector (hoja "Nueva categoría")', () => {
         ),
       );
 
-      expect(alert).toHaveTextContent(TEXT_REPEATED);
+      await expectInWindow(TEXT_REPEATED);
     });
 
     it.each(WITH_GENERAL_TEXT)(
       '%s con %s muestra el texto general, sin lo que manda el servidor, y reintenta con la misma clave',
       async (_id, _code, failure) => {
-        const alert = await fail(failure);
+        await fail(failure);
 
-        expect(alert).toHaveTextContent(TEXT_GENERAL);
-        expect(alert).not.toHaveTextContent(CODES_AND_JARGON);
+        expect(screen.getByTestId('failure-window')).not.toHaveTextContent(CODES_AND_JARGON);
+        await expectInWindow(TEXT_GENERAL);
         await retry();
         expect(keysUsed()[1]).toBe(keysUsed()[0]);
       },
     );
 
     it('CA-RNF04-18 con un 409 sin texto propio muestra el message y el action, no que está repetida', async () => {
-      const alert = await fail(unknown());
+      await fail(unknown());
 
-      expect(alert).toHaveTextContent(MESSAGE_AND_ACTION);
+      await expectInWindow(MESSAGE_AND_ACTION);
       expect(sheetOpen()).toBe(true);
       expect(fieldName()).toHaveDisplayValue('Plantas');
       await retry();
     });
 
     it('CA-RNF04-18 y CA-RNF04-19 sin action muestra solo el message, sin "undefined", "null" ni el code', async () => {
-      const alert = await fail(unknownWithoutAction());
+      await fail(unknownWithoutAction());
 
-      expect(alert).toHaveTextContent(ONLY_MESSAGE);
+      await expectInWindow(ONLY_MESSAGE);
       expect(textsInOrder().join(' ')).not.toMatch(CODES_AND_JARGON);
     });
 
@@ -657,9 +659,9 @@ describe('Crear categoría desde el selector (hoja "Nueva categoría")', () => {
     ])(
       'CA-RNF04-19 el aviso de %s es una alerta sin códigos ni términos técnicos',
       async (code, status) => {
-        const alert = await fail(withCode(status, code));
+        await fail(withCode(status, code));
 
-        expect(alert).not.toHaveTextContent(CODES_AND_JARGON);
+        expect(screen.getByTestId('failure-window')).not.toHaveTextContent(CODES_AND_JARGON);
         expect(textsInOrder().join(' ')).not.toMatch(CODES_AND_JARGON);
       },
     );

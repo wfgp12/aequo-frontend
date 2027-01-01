@@ -20,6 +20,7 @@ import {
 } from './helpers/loans';
 import { resetRouter } from './helpers/router-mock';
 import { button, theSheet, pending, NETWORK, VIEW_ALL } from './helpers/cards';
+import { expectInWindow, dismissWindow } from './helpers/feedback';
 
 // Eliminar un monto prestado (criteria/06-prestamos.md, CA-RF34-F22 a F26; criteria/06-abonos.md, CA-RF34-F30 y
 // F31). El backend se simula en el borde del adaptador con una lista en memoria. Para que el backend deje eliminar un
@@ -189,15 +190,15 @@ describe('Eliminar un monto: errores', () => {
     ['sin conexión', new NetworkError(), NETWORK],
     ['500', new ApiError(500, 'Internal server error'), TEXT.errorDelete],
   ])(
-    'CA-RF34-F26 %s: el diálogo sigue abierto, el monto sigue ahí y lo explica',
+    'CA-RF34-F26 %s: la confirmación se cierra, el monto sigue ahí y lo explica en la ventana',
     async (_case, failure, message) => {
       deleteMock().mockRejectedValue(failure);
       await openDialog();
 
       await confirm();
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(message);
-      expect(dialogOpen()).toBe(true);
+      await expectInWindow(message);
+      expect(dialogOpen()).toBe(false);
       expect(flat()).not.toContain(failure.message);
       expect(screen.getByText('Para el arriendo', VIEW_ALL)).toBeTruthy();
       expect(timesThatReturned()).toBe(0);
@@ -225,8 +226,8 @@ describe('Eliminar un monto: la deuda tiene abonos', () => {
 
       await confirm();
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.withPayments);
-      expect(dialogOpen()).toBe(true);
+      await expectInWindow(TEXT.withPayments);
+      expect(dialogOpen()).toBe(false);
       expect(flat()).not.toContain('No puedes eliminar un préstamo de una deuda con abonos');
       expect(
         screen.getByText(debt === DAD ? 'Para el arriendo' : 'Préstamo recibido', VIEW_ALL),
@@ -247,8 +248,7 @@ describe('Eliminar un monto: la deuda tiene abonos', () => {
     });
     await openDialog();
     await confirm();
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.withPayments);
-    await fireEvent.press(button('Cancelar'));
+    await expectInWindow(TEXT.withPayments);
     await waitFor(() => expect(dialogOpen()).toBe(false));
     // Los abonos se eliminan desde el mismo detalle
     for (const [paymentId, amount, date] of [
@@ -321,6 +321,7 @@ describe('Eliminar un monto: el detalle vuelve a pedir la deuda y sus abonos', (
     payments().mockRejectedValueOnce(new NetworkError());
 
     await confirm();
+    await dismissWindow();
 
     expect(await screen.findByText(NETWORK)).toBeOnTheScreen();
     expect(dialogOpen()).toBe(false);

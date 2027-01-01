@@ -469,6 +469,8 @@ Para probar "Hoy" y "Ayer" en el historial (CA-RF38-F14) se usan, aparte, `abono
 
 > Decisión D10 (textos).
 
+> Reemplazado en parte por CA-RF06-232 y 236 (criteria/26-save-feedback.md): el texto sale en la ventana de fallo y la confirmación de borrar se cierra.
+
 ---
 
 # Eliminar un préstamo de una deuda con abonos (`CA-RF34-F`)

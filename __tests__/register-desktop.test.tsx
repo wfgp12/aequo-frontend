@@ -31,6 +31,7 @@ import {
   writeAmount,
 } from './helpers/register-desktop';
 import { expectCap, expectAmount } from './helpers/amount';
+import { expectInWindow, dismissWindow } from './helpers/feedback';
 
 // Registro de movimientos en escritorio: un formulario combinado con todo a la vista
 // (criteria/02-registro-escritorio.md, CA-RNF05-135 a 147, 159, 162, 164, 165, 168 y 170, issue #125). El backend se simula en el borde de
@@ -84,7 +85,8 @@ async function failOnce(error: unknown) {
   create.mockRejectedValueOnce(error);
   await fillIn();
   await fireEvent.press(save());
-  return screen.findByRole('alert');
+  await screen.findAllByRole('alert');
+  await dismissWindow();
 }
 
 beforeEach(() => {
@@ -497,9 +499,9 @@ describe('Registro en escritorio: si guardar falla', () => {
     'CA-RNF05-146 con %s avisa sobre los botones y deja el formulario como estaba',
     async (_case, error, message) => {
       await showForm();
-      const alert = await failOnce(error);
+      await failOnce(error);
 
-      expect(alert).toHaveTextContent(message);
+      await expectInWindow(message);
       expect(flat().indexOf(message)).toBeLessThan(flat().lastIndexOf('Guardar'));
       expectAmount(amountField(), '$ 45.000,00');
       expect(chip('Alimentación', true)).toBeOnTheScreen();
@@ -512,9 +514,9 @@ describe('Registro en escritorio: si guardar falla', () => {
   it('CA-RNF05-146 si la categoría ya no existe avisa sin pedir volver atrás, borra la elección y no deja guardar', async () => {
     await showForm();
 
-    const alert = await failOnce(withCode(404, 'CATEGORY_NOT_FOUND'));
+    await failOnce(withCode(404, 'CATEGORY_NOT_FOUND'));
 
-    expect(alert).toHaveTextContent(CATEGORY_GONE);
+    await expectInWindow(CATEGORY_GONE);
     expect(flat()).not.toMatch(/Vuelve atrás/);
     expect(screen.queryByRole('button', { name: 'Alimentación', selected: true })).toBeNull();
     expect(chip('Tarjeta débito', true)).toBeOnTheScreen();
@@ -527,15 +529,16 @@ describe('Registro en escritorio: si guardar falla', () => {
   it('CA-RNF05-146 el aviso no muestra códigos ni jerga técnica', async () => {
     await showForm();
 
-    const alert = await failOnce(withCode(500, 'INTERNAL_ERROR', 'Internal server error'));
+    await failOnce(withCode(500, 'INTERNAL_ERROR', 'Internal server error'));
 
-    expect(alert).toHaveTextContent(SAVE_FAILED);
+    await expectInWindow(SAVE_FAILED);
     expect(flat()).not.toMatch(/INTERNAL_ERROR|Internal server error|\b500\b/);
   });
 
   it('CA-RNF05-146 reintentar sin cambiar nada usa la misma clave y los mismos datos', async () => {
     await showForm();
     await failOnce(new ApiError(500, 'x'));
+    await dismissWindow();
 
     await fireEvent.press(save());
 
@@ -556,6 +559,7 @@ describe('Registro en escritorio: si guardar falla', () => {
     async (_what, change) => {
       await showForm();
       await failOnce(new ApiError(400, 'x', 'VALIDATION_ERROR'));
+      await dismissWindow();
 
       await change();
       await fireEvent.press(save());
@@ -569,6 +573,7 @@ describe('Registro en escritorio: si guardar falla', () => {
   it('CA-RNF05-146 con una clave que el backend ya usó para otra cosa, el siguiente intento lleva otra', async () => {
     await showForm();
     await failOnce(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
+    await dismissWindow();
 
     await fireEvent.press(save());
 
@@ -702,6 +707,7 @@ describe('Registro en escritorio: bloqueo mientras guarda, categorías, resumen 
 
     await act(async () => response.rejectPromise(new ApiError(500, 'x')));
     expect(await screen.findByRole('alert')).toBeOnTheScreen();
+    await dismissWindow();
     expect(save()).not.toBeBusy();
     expect(save()).toBeEnabled();
   });

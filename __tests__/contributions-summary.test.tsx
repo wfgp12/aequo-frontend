@@ -15,7 +15,8 @@ jest.mock('@/lib/api/contributions', () => ({
 }));
 
 const SUMMARY_FAILED = 'No pudimos cargar tu resumen. Inténtalo de nuevo en unos minutos.';
-const SHORT = 'Este mes tus ingresos no alcanzan para todos los aportes: solo se descuenta lo que ingresó.';
+const SHORT =
+  'Este mes tus ingresos no alcanzan para todos los aportes: solo se descuenta lo que ingresó.';
 
 beforeEach(() => {
   jest.useFakeTimers({
@@ -44,7 +45,9 @@ function expectRow(label: string, figure: string) {
   while (row && within(row).queryAllByText(figure).length === 0) row = row.parent;
   expect(row).not.toBeNull();
   const inRow = within(row!);
-  LABELS.filter((other) => other !== label).forEach((other) => expect(inRow.queryByText(other)).toBeNull());
+  LABELS.filter((other) => other !== label).forEach((other) =>
+    expect(inRow.queryByText(other)).toBeNull(),
+  );
 }
 
 describe('Resumen del mes: el selector', () => {
@@ -202,15 +205,18 @@ describe('Resumen del mes: casos especiales', () => {
     ['deducido mayor', 255660, 255661, false],
     ['deducido menor por un peso', 255660, 255659, true],
     ['deducido menor por centavos', 255660.5, 255660.4, true],
-  ])('CA-RF45-F24 con total y descontado %s la frase aparece solo si descontado < total', async (_case, total, deducted, appears) => {
-    api.summary.mockResolvedValue({ ...SUMMARY, total, deducted });
-    await show();
-    await act(async () => {});
-    await screen.findByText('Ingreso neto');
+  ])(
+    'CA-RF45-F24 con total y descontado %s la frase aparece solo si descontado < total',
+    async (_case, total, deducted, appears) => {
+      api.summary.mockResolvedValue({ ...SUMMARY, total, deducted });
+      await show();
+      await act(async () => {});
+      await screen.findByText('Ingreso neto');
 
-    if (appears) expect(await screen.findByText(SHORT)).toBeOnTheScreen();
-    else expect(screen.queryByText(SHORT)).toBeNull();
-  });
+      if (appears) expect(await screen.findByText(SHORT)).toBeOnTheScreen();
+      else expect(screen.queryByText(SHORT)).toBeNull();
+    },
+  );
 });
 
 describe('Resumen del mes: cargando y fallos', () => {
@@ -227,21 +233,24 @@ describe('Resumen del mes: cargando y fallos', () => {
     ['sin conexión', new NetworkError(), NETWORK],
     ['un 500', new ApiError(500, 'Internal server error'), SUMMARY_FAILED],
     ['un 400', new ApiError(400, 'month must match'), SUMMARY_FAILED],
-  ])('CA-RF45-F25 ante %s ve el aviso con "Reintentar" y "Reintentar" pide solo el resumen', async (_case, failure, message) => {
-    api.summary.mockRejectedValueOnce(failure);
-    await show();
+  ])(
+    'CA-RF45-F25 ante %s ve el aviso con "Reintentar" y "Reintentar" pide solo el resumen',
+    async (_case, failure, message) => {
+      api.summary.mockRejectedValueOnce(failure);
+      await show();
 
-    expect(await screen.findByText(message)).toBeOnTheScreen();
-    expect(screen.queryByText(failure.message)).toBeNull();
-    expect(saveButton()).toBeOnTheScreen();
-    const settingsCalls = api.settings.mock.calls.length;
+      expect(await screen.findByText(message)).toBeOnTheScreen();
+      expect(screen.queryByText(failure.message)).toBeNull();
+      expect(saveButton()).toBeOnTheScreen();
+      const settingsCalls = api.settings.mock.calls.length;
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
 
-    expect(await screen.findByText('$ 3.244.340')).toBeOnTheScreen();
-    expect(api.settings).toHaveBeenCalledTimes(settingsCalls);
-    expect(api.summary).toHaveBeenCalledTimes(2);
-  });
+      expect(await screen.findByText('$ 3.244.340')).toBeOnTheScreen();
+      expect(api.settings).toHaveBeenCalledTimes(settingsCalls);
+      expect(api.summary).toHaveBeenCalledTimes(2);
+    },
+  );
 
   it('CA-RF45-F25 si falla la configuración y el resumen responde, ve el aviso y no el formulario', async () => {
     api.settings.mockRejectedValueOnce(new NetworkError());

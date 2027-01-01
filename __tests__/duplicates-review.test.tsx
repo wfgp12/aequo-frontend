@@ -35,6 +35,7 @@ import * as loans from './helpers/loans';
 import { DESKTOP, MOBILE, mockBackend, openApp, resetApp, route } from './helpers/navigation';
 import { chooseVisa, fillIn, serve } from './helpers/register-desktop';
 import { CREATED, fakeBackend, HINT, REPLAYED, realWrites } from './helpers/replay';
+import { dismissWindow } from './helpers/feedback';
 
 // «Ver Movimientos» pide la lista de nuevo, como CA-RF06-119 (criteria/16-duplicados-formularios.md, CA-RF06-156,
 // issue #148). App real: rutas y navegación; los Adapters y `fetch` están simulados.
@@ -91,6 +92,7 @@ it.each(
   await form.fill();
   await settle();
   await failWith(form, new NetworkError());
+  await dismissWindow();
   const before = jest.mocked(listTransactions).mock.calls.length;
 
   await fireEvent.press(screen.getByRole('link', { name: LINK }));

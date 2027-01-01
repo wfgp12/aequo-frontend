@@ -19,6 +19,7 @@ import {
 import { button, pending, textsInOrder, theSheet } from './helpers/cards';
 import { unknown, withCode } from './helpers/errors';
 import { expectAmount } from './helpers/amount';
+import { expectInWindow } from './helpers/feedback';
 
 // Edición y eliminación de un movimiento en inglés (criteria/08-idiomas.md). Hoy es el 17 de septiembre de 2026; el
 // backend se simula en el borde de los adaptadores.
@@ -214,7 +215,7 @@ describe('Avisos y errores al editar', () => {
 
     await fireEvent.press(button('Save changes'));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(notice, { exact: true });
+    await expectInWindow(notice);
     expect(screen.getByLabelText('Description (optional)').props.value).toBe('Cena');
     expect(button('Save changes')).toBeEnabled();
   });
@@ -280,7 +281,7 @@ describe('Eliminar en inglés', () => {
 
     await fireEvent.press(confirm());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(notice, { exact: true });
+    await expectInWindow(notice);
     expect(confirm()).toBeEnabled();
   });
 });

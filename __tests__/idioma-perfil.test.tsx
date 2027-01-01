@@ -5,6 +5,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { button, pending, theSheet } from './helpers/cards';
 import { NETWORK_EN } from './helpers/english';
 import { unknown } from './helpers/errors';
+import { expectInWindow } from './helpers/feedback';
 
 // Perfil y eliminación de la cuenta en inglés (criteria/08-languages-part-2.md).
 jest.mock('expo-localization', () => require('./helpers/english').ENGLISH);
@@ -87,7 +88,7 @@ describe('Pantalla de perfil', () => {
   ])('CA-RF47-84 si %s, lo dice en inglés con "Try again"', async (_case, failure, notice) => {
     profileMock.mockRejectedValue(failure);
     await render(<Profile />);
-    expect(await screen.findByRole('alert')).toHaveTextContent(notice, { exact: true });
+    await expectInWindow(notice);
 
     await fireEvent.press(button('Try again'));
 
@@ -161,7 +162,7 @@ describe('Eliminar la cuenta', () => {
 
       await fireEvent.press(confirm());
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(notice, { exact: true });
+      await expectInWindow(notice);
       expect(mockSignOut).not.toHaveBeenCalled();
     },
   );

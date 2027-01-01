@@ -23,6 +23,7 @@ import {
 } from './helpers/errors';
 import { button, theSheet, pending, NETWORK, textsInOrder, VIEW_ALL } from './helpers/cards';
 import { keys, expectAmount } from './helpers/amount';
+import { expectInWindow, dismissWindow } from './helpers/feedback';
 
 // Anotar el ahorro real y ver el acumulado en "Meta de ahorro" (criteria/04-ahorro-real.md, CA-RF23-F01 a F31).
 // El backend se simula en el borde del adaptador (lib/api/savings) con metas en memoria que se comportan como el
@@ -212,8 +213,11 @@ const field = () => theSheet().getByLabelText('Monto en pesos');
 const inTheSheet = (name: string) => theSheet().getByRole('button', { name: name });
 const write = (text: string) => fireEvent.changeText(field(), keys(text));
 const tapSave = () => fireEvent.press(inTheSheet(TEXT.save));
-const alertAbove = (text: string) =>
-  waitFor(() => expect(theSheet().getByRole('alert')).toHaveTextContent(text));
+// El campo vacío sigue avisando en la hoja; los fallos de guardar y borrar, en la ventana
+const alertAbove = async (text: string) => {
+  if (text !== TEXT.fieldEmpty) return expectInWindow(text);
+  await waitFor(() => expect(theSheet().getByRole('alert')).toHaveTextContent(text));
+};
 
 async function show() {
   await render(<SavingsGoalScreen />);
@@ -393,7 +397,7 @@ describe('Ahorro anotado: carga y errores', () => {
         .mockReturnValueOnce(second.promise);
       await show();
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.errorLoad);
+      await expectInWindow(TEXT.errorLoad);
       expect(button(TEXT.retry)).toBeOnTheScreen();
       expect(screen.getByText('Reintentar')).toBeOnTheScreen();
       expect(hasText(/formato|YYYY/)).toBe(false);
@@ -421,7 +425,7 @@ describe('Ahorro anotado: carga y errores', () => {
     cumulative.mockRejectedValue(new NetworkError());
     await show();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(NETWORK);
+    await expectInWindow(NETWORK);
     expect(button(TEXT.retry)).toBeOnTheScreen();
     expect(button('Guardar meta')).toBeOnTheScreen();
   });
@@ -660,7 +664,7 @@ describe('Ahorro anotado: guardar', () => {
       TEXT.errorSave,
     ],
   ] as const)(
-    '%s ante %s avisa en la hoja, conserva lo escrito y deja reintentar',
+    '%s ante %s avisa en la ventana, conserva lo escrito y deja reintentar',
     async (_id, _case, where, error, notice) => {
       await showSheet();
       await write('320000');
@@ -807,7 +811,7 @@ describe('Ahorro anotado: borrar lo anotado', () => {
     ['sin conexión al guardar', 'guardar', new NetworkError(), NETWORK],
     ['un 500 al guardar', 'guardar', new ApiError(500, 'x'), TEXT.errorDelete],
   ] as const)(
-    'CA-RF23-F27 ante %s avisa dentro del diálogo y deja intentarlo otra vez',
+    'CA-RF23-F27 ante %s avisa en la ventana y deja intentarlo otra vez',
     async (_case, where, error, notice) => {
       await showDialog();
       if (where === 'consultar') getMock.mockRejectedValueOnce(error);
@@ -816,8 +820,9 @@ describe('Ahorro anotado: borrar lo anotado', () => {
       await fireEvent.press(inTheSheet('Eliminar'));
 
       await alertAbove(notice);
-      expect(dialogOpen()).toBe(true);
+      expect(dialogOpen()).toBe(false);
 
+      await fireEvent.press(inTheSheet(TEXT.deleteItem));
       await fireEvent.press(inTheSheet('Eliminar'));
 
       await waitFor(() => expect(dialogOpen()).toBe(false));
@@ -891,6 +896,7 @@ describe('Ahorro anotado: relación con la meta del mes', () => {
       await saveGoal();
       await screen.findByRole('alert');
       await settle();
+      await dismissWindow();
 
       expect(cumulative).toHaveBeenCalledTimes(1);
     },
@@ -904,8 +910,7 @@ describe('Ahorro anotado: relación con la meta del mes', () => {
 
     await alertAbove(TEXT.withSavings);
     expect(deleteMock).toHaveBeenCalledWith('meta-septiembre');
-    await fireEvent.press(inTheSheet('Cancelar'));
-    await waitFor(() => expect(hasText('¿Quitar tu meta de ahorro?')).toBe(false));
+    expect(hasText('¿Quitar tu meta de ahorro?')).toBe(false);
     expect(button('Quitar meta')).toBeOnTheScreen();
     expect(screen.getByText('Anotaste $ 150.000')).toBeOnTheScreen();
   });
@@ -967,15 +972,17 @@ describe('Ahorro anotado: accesibilidad y lenguaje (RNF-04, RNF-06)', () => {
     await write('300000');
     save.mockRejectedValueOnce(new ApiError(500, 'Internal server error: actualSavings'));
     await tapSave();
-    await alertAbove(TEXT.errorSave);
+    await screen.findAllByRole('alert');
     withoutJargon();
+    await alertAbove(TEXT.errorSave);
 
     await fireEvent.press(inTheSheet(TEXT.deleteItem));
     await screen.findByText(TEXT.dialog);
     save.mockRejectedValueOnce(new ApiError(500, 'Internal server error: actualSavings'));
     await fireEvent.press(inTheSheet('Eliminar'));
-    await alertAbove(TEXT.errorDelete);
+    await screen.findAllByRole('alert');
     withoutJargon();
+    await alertAbove(TEXT.errorDelete);
   });
 
   it.each(['vacía', 'con error', 'con el mes sin meta'])(
@@ -1008,11 +1015,13 @@ describe('Ahorro anotado: códigos de error', () => {
     await write('320000');
     save.mockRejectedValueOnce(failure);
     await tapSave();
+    await dismissWindow();
   }
   async function failOnDelete(failure: Error) {
     await showDialog();
     save.mockRejectedValueOnce(failure);
     await fireEvent.press(inTheSheet('Eliminar'));
+    await dismissWindow();
   }
 
   it('CA-RNF04-11 con META_NO_ENCONTRADA al anotar dice que el mes ya no tiene meta', async () => {
@@ -1031,8 +1040,8 @@ describe('Ahorro anotado: códigos de error', () => {
   it('CA-RNF04-15 una dirección que no existe al borrar no lo da por borrado', async () => {
     await failOnDelete(routeNotFound());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.errorDelete);
-    expect(dialogOpen()).toBe(true);
+    await expectInWindow(TEXT.errorDelete);
+    expect(dialogOpen()).toBe(false);
   });
 
   it.each(WITH_GENERAL_TEXT)(
@@ -1058,9 +1067,7 @@ describe('Ahorro anotado: códigos de error', () => {
     async (_action, fail) => {
       await fail(unknown());
 
-      await waitFor(() =>
-        expect(theSheet().getByRole('alert')).toHaveTextContent(MESSAGE_AND_ACTION),
-      );
+      await expectInWindow(MESSAGE_AND_ACTION);
     },
   );
 });

@@ -434,6 +434,8 @@ Cubre RF-24 (registrar tarjetas), RF-25 (cambiar la tasa), RF-29 (cargos fijos d
 - **Cuando** el usuario ve el resultado
 - **Entonces** ve, dentro del diálogo, "No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo." (sin conexión) o "No pudimos eliminar tu tarjeta. Inténtalo de nuevo en unos minutos." (otro fallo); el diálogo sigue abierto, "Eliminar" vuelve a estar disponible y la tarjeta sigue en la lista.
 
+> Reemplazado en parte por CA-RF06-232 y 236 (criteria/26-save-feedback.md): el texto sale en la ventana de fallo y la confirmación de borrar se cierra.
+
 ### CA-RF24-F47 — Sesión vencida al eliminar (401)
 
 - **Dado** que el backend responde `401` a `eliminarTarjeta`
@@ -792,6 +794,8 @@ Se llega desde "Cargos fijos" en la hoja de editar tarjeta (CA-RF24-F48). Los ca
 - **Dado** que `eliminarCargo` falla por falta de conexión, o con `400` o `500`
 - **Cuando** el usuario ve el resultado
 - **Entonces** ve, dentro del diálogo, "No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo." (sin conexión) o "No pudimos eliminar el cargo fijo. Inténtalo de nuevo en unos minutos." (otro fallo); el diálogo sigue abierto, "Eliminar" vuelve a estar disponible y el cargo sigue en la lista.
+
+> Reemplazado en parte por CA-RF06-232 y 236 (criteria/26-save-feedback.md): el texto sale en la ventana de fallo y la confirmación de borrar se cierra.
 
 ### CA-RF29-F38 — Sesión vencida al eliminar (401)
 

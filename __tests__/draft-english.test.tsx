@@ -6,6 +6,7 @@ import { leaveClock, useClock, wait } from './helpers/card-purchase';
 import { resetDevice } from './helpers/device-storage';
 import { openRegister, press } from './helpers/draft';
 import { DESKTOP, serve, setWidth } from './helpers/register-desktop';
+import { dismissWindow } from './helpers/feedback';
 
 // Los textos del borrador en inglés (criteria/14-borrador-registro.md, CA-RF06-109 y 121, issues #145 y #147).
 jest.mock('expo-localization', () => ({
@@ -56,6 +57,7 @@ it('CA-RF06-109 el borrador recuperado, «Start over» y el aviso están en ingl
   await screen.findByRole('button', { name: 'Food' });
   await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '4500000');
   await press('Food');
+  await dismissWindow();
   await press('Debit card');
   await press('Save');
   await view.close();
@@ -77,6 +79,7 @@ it('CA-RF06-121 en una compra con tarjeta el enlace dice «View card»', async (
   await screen.findByRole('button', { name: 'Food' });
   await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '4500000');
   await press('Food');
+  await dismissWindow();
   await press('Credit card');
   await press(/^Visa Bancolombia/);
   await wait(400);

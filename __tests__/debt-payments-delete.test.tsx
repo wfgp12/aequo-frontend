@@ -26,6 +26,7 @@ import {
 } from './helpers/loans';
 import { resetRouter } from './helpers/router-mock';
 import { button, theSheet, pending, NETWORK } from './helpers/cards';
+import { expectInWindow } from './helpers/feedback';
 
 // Eliminar un abono desde el historial del detalle (criteria/06-abonos.md, CA-RF37-F20 a F23). El backend se
 // simula en el borde del adaptador con una deuda y sus abonos en memoria: al eliminar un abono, la siguiente consulta
@@ -291,15 +292,15 @@ describe('Eliminar un abono: errores', () => {
     ['500', failure(500, 'INTERNAL_ERROR'), TEXT_PAYMENT.errorDelete],
     ['500 sin code', new ApiError(500, 'Internal server error'), TEXT_PAYMENT.errorDelete],
   ])(
-    'CA-RF37-F23 %s: el diálogo sigue abierto, el abono sigue ahí y lo explica como alerta',
+    'CA-RF37-F23 %s: la confirmación se cierra, el abono sigue ahí y lo explica en la ventana',
     async (_case, error, message) => {
       removePayment().mockRejectedValueOnce(error);
       await openDialog();
 
       await confirm();
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(message);
-      expect(dialogOpen()).toBe(true);
+      await expectInWindow(message);
+      expect(dialogOpen()).toBe(false);
       expect(hasRow(OF_NOVEMBER)).toBe(true);
       expect(flat()).not.toContain('mensaje del servidor');
       expect(flat()).not.toContain('acción del servidor');
@@ -309,6 +310,7 @@ describe('Eliminar un abono: errores', () => {
       expect(payments()).toHaveBeenCalledTimes(1);
 
       // Puede volver a intentarlo
+      await fireEvent.press(screen.getByRole('button', { name: OF_NOVEMBER }));
       await confirm();
 
       await waitFor(() => expect(dialogOpen()).toBe(false));

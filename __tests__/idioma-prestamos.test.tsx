@@ -32,6 +32,7 @@ import {
 } from './helpers/loans';
 import { resetRouter, setRouteParams } from './helpers/router-mock';
 import { keys } from './helpers/amount';
+import { expectInWindow } from './helpers/feedback';
 
 // Préstamos en inglés: lista, detalle, abonos y registro (criteria/08-languages-part-2.md). Hoy es el 28 de noviembre
 // de 2026; el backend se simula en el borde del adaptador.
@@ -154,7 +155,7 @@ describe('Mis préstamos', () => {
     async (_c, failure, notice) => {
       fetchDebtsMock().mockRejectedValue(failure);
       await mountList();
-      await alertSays(notice);
+      await expectInWindow(notice);
 
       await fireEvent.press(button('Try again'));
 
@@ -233,7 +234,7 @@ describe('Detalle de una deuda', () => {
     listMock().mockRejectedValue(failure);
     await mountDetail(DAD);
 
-    await alertSays(notice);
+    await expectInWindow(notice);
   });
 
   it('CA-RF47-76 si la deuda ya no existe lo dice en inglés', async () => {
@@ -328,7 +329,7 @@ describe('Detalle de una deuda', () => {
 
     await fireEvent.press(dialogButton('Delete'));
 
-    await alertSays(notice);
+    await expectInWindow(notice);
   });
 
   it('CA-RF47-45 / CA-RF47-46 / CA-RF47-78 eliminar un préstamo: diálogo en inglés y una sola solicitud', async () => {
@@ -381,7 +382,7 @@ describe('Detalle de una deuda', () => {
 
       await fireEvent.press(dialogButton('Delete'));
 
-      await alertSays(notice);
+      await expectInWindow(notice);
     },
   );
 });
@@ -454,7 +455,7 @@ describe('Pagar una deuda', () => {
 
     await fireEvent.press(saveButton());
 
-    await alertSays(notice);
+    await expectInWindow(notice);
     expectNoDoubtAfter(failure);
   });
 
@@ -654,7 +655,7 @@ describe('Registrar un préstamo', () => {
 
     await save();
 
-    await alertSays(notice);
+    await expectInWindow(notice);
     expectNoDoubtAfter(failure);
   });
 });

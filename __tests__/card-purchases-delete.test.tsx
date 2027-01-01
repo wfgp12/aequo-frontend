@@ -25,6 +25,7 @@ import {
   updateMock,
   write,
 } from './helpers/purchases';
+import { expectInWindow } from './helpers/feedback';
 
 // Eliminar una compra o un avance (criteria/19-compras-con-tarjeta.md). Hoy es el 19 de noviembre de 2026.
 jest.mock('expo-router', () => require('./helpers/router-mock').expoRouterMock());
@@ -154,7 +155,7 @@ describe('Eliminar: respuesta del servidor', () => {
     ['la compra', 'sin conexión', new NetworkError(), NETWORK],
     ['el avance', '500', new ApiError(500, 'Internal server error'), TEXT.deleteAdvanceFailed],
   ])(
-    'CA-RF33-25 si falla al eliminar %s (%s) el diálogo lo explica y deja reintentar',
+    'CA-RF33-25 si falla al eliminar %s (%s) lo explica en la ventana y deja reintentar',
     async (thing, _case, failure, message) => {
       deleteMock().mockRejectedValueOnce(failure);
       if (thing === 'la compra') await openEdit();
@@ -163,8 +164,9 @@ describe('Eliminar: respuesta del servidor', () => {
 
       await confirm();
 
-      await waitFor(() => expect(sheet().getByRole('alert')).toHaveTextContent(message));
-      expect(openModals()).toHaveLength(2);
+      await expectInWindow(message);
+      expect(openModals()).toHaveLength(1);
+      await fireEvent.press(sheetButton(/^Eliminar (compra|avance)$/));
       await confirm();
       await closed();
       expect(deleteMock()).toHaveBeenCalledTimes(2);
@@ -184,9 +186,8 @@ describe('Eliminar: respuesta del servidor', () => {
       await openEdit();
       await openDialog();
       await confirm();
-      await screen.findByText(message);
+      await expectInWindow(message);
 
-      await cancel();
       await fireEvent.press(sheetButton('Volver'));
 
       await closed();

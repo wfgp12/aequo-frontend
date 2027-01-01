@@ -5,11 +5,7 @@ import { act, render, screen } from '@testing-library/react-native';
 import { NETWORK_EN, SPANISH_MARKS } from './helpers/english';
 import { pending, textsInOrder } from './helpers/cards';
 import { withCode } from './helpers/errors';
-import {
-  EMPTY_MONTH,
-  WITHOUT_CONTRIBUTIONS,
-  WITH_CONTRIBUTIONS,
-} from './helpers/indicators-data';
+import { EMPTY_MONTH, WITHOUT_CONTRIBUTIONS, WITH_CONTRIBUTIONS } from './helpers/indicators-data';
 
 // "Indicadores del mes" en inglés (criteria/07-indicators.md, CA-RF43-F22). El dispositivo está en inglés y el
 // backend se simula en el borde del adaptador.
@@ -83,7 +79,7 @@ describe('Indicadores del mes en inglés', () => {
       screen.getByText('Loans and advances. It does not count as your own income.'),
     ).toBeOnTheScreen();
     expect(
-      screen.getByText("Includes what you paid on cards and toward your debts."),
+      screen.getByText('Includes what you paid on cards and toward your debts.'),
     ).toBeOnTheScreen();
     noSpanish();
   });

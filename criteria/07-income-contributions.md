@@ -113,6 +113,8 @@ El servidor no tiene tareas programadas: si la app no pide la generación, el in
 
 > Decisión aprobada: D5 (el interruptor de la lista).
 
+> Reemplazado en parte por CA-RF06-232 y 236 (criteria/26-save-feedback.md): el texto sale en la ventana de fallo y la confirmación de borrar se cierra.
+
 ---
 
 ## RF-44 — Entrar a la lista y sus estados
@@ -241,6 +243,8 @@ El servidor no tiene tareas programadas: si la app no pide la generación, el in
 
 - **Y** este aviso no trae "Reintentar" (solo lo trae el de la generación previa, CA-RF44-F07): el usuario vuelve a tocar el interruptor.
 - **Y** la lista que se vuelve a pedir con `404` sigue la regla de que gana la última petición.
+
+> Reemplazado en parte por CA-RF06-236 y 244 (criteria/26-save-feedback.md): el texto sale en la ventana de fallo y sin conexión trae «Reintentar».
 
 ---
 
@@ -442,6 +446,8 @@ El backend no mueve el primer mes al cambiar el día (`PATCH`), y al reactivar l
 | `400`, `500` | "No pudimos eliminar el ingreso recurrente. Inténtalo de nuevo en unos minutos." |
 
 - **Y** con los dos últimos el diálogo sigue abierto, con "Eliminar" disponible para reintentar. Si falla la generación previa, ve el aviso de CA-RF44-F07 y tampoco se llama a `deleteRecurringIncome`.
+
+> Reemplazado en parte por CA-RF06-232 y 236 (criteria/26-save-feedback.md): el texto sale en la ventana de fallo y la confirmación de borrar se cierra.
 
 ---
 
@@ -658,6 +664,8 @@ La regla de cómo se ven los cinco campos es una sola: si la configuración **nu
 - **Y** el aviso desaparece en cuanto el usuario vuelve a editar un campo.
 
 > Decisión aprobada: D13.
+
+> Reemplazado en parte por CA-RF06-227 y 247 (criteria/26-save-feedback.md): «Configuración guardada. Se aplica también a los meses que ya pasaron.» sale solo en el aviso breve, que se quita solo.
 
 ### CA-RF45-F18 — Guardando y doble toque
 

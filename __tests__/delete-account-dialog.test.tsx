@@ -78,11 +78,4 @@ describe('DialogoEliminarCuenta', () => {
     expect(onCancel).not.toHaveBeenCalled();
     expect(onConfirm).not.toHaveBeenCalled();
   });
-
-  it('muestra el error cuando falla la eliminación', async () => {
-    await open({ error: 'No pudimos eliminar tu cuenta. Inténtalo de nuevo en unos minutos.' });
-
-    expect(screen.getByRole('alert')).toBeOnTheScreen();
-    expect(screen.getByText(/No pudimos eliminar tu cuenta/)).toBeOnTheScreen();
-  });
 });

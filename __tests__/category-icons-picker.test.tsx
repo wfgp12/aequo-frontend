@@ -13,6 +13,7 @@ import { button, NETWORK, pending } from './helpers/cards';
 import { openEdit, PETS, resetAdapter, row, show, write } from './helpers/categories';
 import { ICON_KEYS, iconId, strokeOf } from './helpers/category-icons';
 import { classesOf, drawn } from './helpers/jsx-spy';
+import { expectInWindow, dismissWindow } from './helpers/feedback';
 
 // Elegir el icono de una categoría propia (criteria/22-category-icons.md, #170).
 jest.mock('react-native-css-interop/jsx-runtime', () =>
@@ -159,10 +160,11 @@ describe('Nueva categoría: el selector de iconos', () => {
     await choose('TRAVEL');
 
     await save();
-    expect(await screen.findByRole('alert')).toHaveTextContent(NETWORK);
+    await expectInWindow(NETWORK);
     expect(selected()).toEqual(['TRAVEL']);
     await save();
-    await screen.findByRole('alert');
+    await screen.findAllByRole('alert');
+    await dismissWindow();
     await choose('HOME');
     await save();
 
@@ -274,7 +276,7 @@ describe('Editar categoría: el selector de iconos', () => {
 
     await save();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(NETWORK);
+    await expectInWindow(NETWORK);
     expect(selected()).toEqual(['TRAVEL']);
     await save();
     expect(renameMock).toHaveBeenCalledTimes(2);

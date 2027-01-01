@@ -21,6 +21,7 @@ import { gestureBack, NETWORK, pending, theSheet } from './helpers/cards';
 import { withCode } from './helpers/errors';
 import { setRouteParams } from './helpers/router-mock';
 import { expectAmount } from './helpers/amount';
+import { expectInWindow, dismissWindow } from './helpers/feedback';
 
 // Pantalla "Límites por categoría" (criteria/07-budgets.md, RF-39).
 jest.mock('expo-router', () => require('./helpers/budget-router').budgetRouterMock());
@@ -249,7 +250,7 @@ describe('Límites por categoría: poner o cambiar', () => {
 
       await fireEvent.press(save());
 
-      expect(await theSheet().findByText(message)).toBeOnTheScreen();
+      await expectInWindow(message);
       expect(screen.queryByText(failure.message)).toBeNull();
       expectAmount(amountField(), '$ 200.000,00');
       expect(save()).toBeEnabled();
@@ -262,7 +263,7 @@ describe('Límites por categoría: poner o cambiar', () => {
 
     await fireEvent.press(save());
 
-    expect(await theSheet().findByText('Esta categoría ya no existe.')).toBeOnTheScreen();
+    await expectInWindow('Esta categoría ya no existe.');
     await waitFor(() => expect(api.budgets.mock.calls.length).toBeGreaterThanOrEqual(2));
   });
 
@@ -273,7 +274,7 @@ describe('Límites por categoría: poner o cambiar', () => {
 
     await fireEvent.press(save());
 
-    await theSheet().findByText('Esta categoría ya no existe.');
+    await expectInWindow('Esta categoría ya no existe.');
     await waitFor(() => expect(api.categories.mock.calls.length).toBeGreaterThanOrEqual(2));
     await closeSheets();
     await waitFor(() => expect(screen.queryByText('Servicios')).toBeNull());
@@ -284,7 +285,7 @@ describe('Límites por categoría: poner o cambiar', () => {
     await newLimit();
     api.putBudget.mockRejectedValueOnce(new NetworkError());
     await fireEvent.press(save());
-    await theSheet().findByText(NETWORK);
+    await expectInWindow(NETWORK);
     api.budgets.mockClear();
 
     await closeSheets();
@@ -364,6 +365,7 @@ describe('Límites por categoría: quitar', () => {
     await fireEvent.press(sheetButton('Eliminar'));
 
     await waitFor(() => expect(modals()).toBe(0));
+    await dismissWindow();
     expect(screen.queryByRole('alert')).toBeNull();
     await waitFor(() => expect(api.budgets).toHaveBeenCalledTimes(2));
   });
@@ -372,13 +374,16 @@ describe('Límites por categoría: quitar', () => {
     ['sin conexión', new NetworkError(), NETWORK],
     ['500', new ApiError(500, 'x'), DELETE_FAILED],
     ['400', new ApiError(400, 'x'), DELETE_FAILED],
-  ])('CA-RF39-F08 ante %s el diálogo sigue abierto y avisa', async (_case, failure, message) => {
-    await openDelete();
-    api.deleteBudget.mockRejectedValueOnce(failure);
+  ])(
+    'CA-RF39-F08 ante %s la confirmación se cierra y avisa en la ventana',
+    async (_case, failure, message) => {
+      await openDelete();
+      api.deleteBudget.mockRejectedValueOnce(failure);
 
-    await fireEvent.press(sheetButton('Eliminar'));
+      await fireEvent.press(sheetButton('Eliminar'));
 
-    expect(await theSheet().findByText(message)).toBeOnTheScreen();
-    expect(theSheet().getByText('¿Quitar este límite?')).toBeOnTheScreen();
-  });
+      await expectInWindow(message);
+      expect(screen.queryByText('¿Quitar este límite?')).toBeNull();
+    },
+  );
 });

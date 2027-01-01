@@ -3,6 +3,7 @@ import { ApiError } from '@/lib/api/client';
 import { deleteAccount, getProfile } from '@/lib/api/users';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { withCode, unknown, httpError, MESSAGE_AND_ACTION } from './helpers/errors';
+import { expectInWindow } from './helpers/feedback';
 
 const mockCloseSession = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn() }) }));
@@ -64,14 +65,14 @@ describe('Perfil: eliminar la cuenta', () => {
     expect(mockCloseSession).toHaveBeenCalledTimes(1);
   });
 
-  it('si la eliminación falla avisa, deja abierto el diálogo y NO cierra la sesión', async () => {
+  it('si la eliminación falla avisa en la ventana, cierra la confirmación y NO cierra la sesión', async () => {
     jest.mocked(deleteAccount).mockRejectedValue(new ApiError(500, 'error'));
     await openDialog();
 
     await confirm();
 
-    expect(await screen.findByText(/No pudimos eliminar tu cuenta\./)).toBeOnTheScreen();
-    expect(screen.getByText('¿Eliminar tu cuenta?')).toBeOnTheScreen();
+    await expectInWindow('No pudimos eliminar tu cuenta. Inténtalo de nuevo en unos minutos.');
+    expect(screen.queryByText('¿Eliminar tu cuenta?')).toBeNull();
     expect(mockCloseSession).not.toHaveBeenCalled();
   });
 
@@ -80,9 +81,10 @@ describe('Perfil: eliminar la cuenta', () => {
     jest.mocked(deleteAccount).mockResolvedValueOnce(undefined);
     await openDialog();
     await confirm();
-    await screen.findByText(/No pudimos eliminar tu cuenta\./);
+    await expectInWindow('No pudimos eliminar tu cuenta. Inténtalo de nuevo en unos minutos.');
 
-    await fireEvent.press(screen.getByText('Eliminar cuenta'));
+    await fireEvent.press(screen.getByText('Eliminar mi cuenta'));
+    await confirm();
 
     expect(deleteAccount).toHaveBeenCalledTimes(2);
     expect(mockCloseSession).toHaveBeenCalledTimes(1);
@@ -106,7 +108,7 @@ describe('Perfil: eliminar la cuenta', () => {
 
     await confirm();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(/No pudimos eliminar tu cuenta\./);
+    await expectInWindow('No pudimos eliminar tu cuenta. Inténtalo de nuevo en unos minutos.');
     expect(screen.queryByText(/Internal server error|Reintenta/)).toBeNull();
   });
 
@@ -116,7 +118,7 @@ describe('Perfil: eliminar la cuenta', () => {
 
     await confirm();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(/No pudimos eliminar tu cuenta\./);
+    await expectInWindow('No pudimos eliminar tu cuenta. Inténtalo de nuevo en unos minutos.');
     expect(screen.queryByText(/Throttler/)).toBeNull();
   });
 
@@ -126,8 +128,8 @@ describe('Perfil: eliminar la cuenta', () => {
 
     await confirm();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(MESSAGE_AND_ACTION);
-    expect(screen.getByText('¿Eliminar tu cuenta?')).toBeOnTheScreen();
+    await expectInWindow(MESSAGE_AND_ACTION);
+    expect(screen.queryByText('¿Eliminar tu cuenta?')).toBeNull();
     expect(mockCloseSession).not.toHaveBeenCalled();
   });
 });

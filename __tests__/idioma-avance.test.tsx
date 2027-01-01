@@ -11,6 +11,7 @@ import { AMEX_T, installmentOf, purchaseOf, VISA_ID, VISA_T } from './helpers/ca
 import { button, pending, textsInOrder, UUID } from './helpers/cards';
 import { NETWORK_EN, SPANISH_MARKS, useSeptemberClock } from './helpers/english';
 import { expectNoDoubtAfter, unknown, withCode } from './helpers/errors';
+import { expectInWindow } from './helpers/feedback';
 
 // Avance en efectivo en inglés (criteria/08-languages-part-2.md). Hoy es el 17 de septiembre de 2026; el backend se
 // simula en el borde del adaptador.
@@ -169,7 +170,7 @@ describe('Confirmación y errores', () => {
 
     await save();
 
-    expect(await screen.findByRole('alert', { name: notice })).toBeOnTheScreen();
+    await expectInWindow(notice);
     expectNoDoubtAfter(failure);
   });
 });

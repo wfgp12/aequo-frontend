@@ -19,6 +19,7 @@ import {
   textOfScreen,
   VIEW_ALL,
 } from './helpers/cards';
+import { expectInWindow } from './helpers/feedback';
 
 // Eliminar un cargo fijo con confirmación (criteria/05-tarjetas-pantallas.md, CA-RF29-F32 a F38). Mientras el
 // diálogo está abierto, la hoja y la lista quedan detrás: se miran con VER_TODO.
@@ -169,34 +170,30 @@ describe('Eliminar un cargo fijo: cuando algo falla', () => {
     expect(screen.queryByText(TEXT.errorDelete)).toBeNull();
   });
 
-  it('CA-RF29-F37 sin conexión avisa dentro del diálogo, "Eliminar" vuelve a estar disponible y el cargo sigue', async () => {
+  it('CA-RF29-F37 sin conexión avisa en la ventana, la confirmación se cierra y el cargo sigue', async () => {
     await openDialog();
     deleteMock.mockRejectedValueOnce(new NetworkError());
 
     await fireEvent.press(button('Eliminar'));
 
-    expect(await screen.findByText(NETWORK)).toBeOnTheScreen();
-    expect(screen.getByRole('alert')).toHaveTextContent(NETWORK);
-    expect(screen.getByText(TEXT.dialog)).toBeOnTheScreen();
-    expect(button('Eliminar')).toBeEnabled();
-    expect(button('Cancelar')).toBeEnabled();
+    await expectInWindow(NETWORK);
+    expect(dialogOpen()).toBe(false);
     expect(hasNetflix()).toBe(true);
   });
 
   it.each([400, 500])(
-    'CA-RF29-F37 ante un %s avisa dentro del diálogo, deja reintentar y el cargo sigue',
+    'CA-RF29-F37 ante un %s avisa en la ventana, deja reintentar y el cargo sigue',
     async (status) => {
       await openDialog();
       deleteMock.mockRejectedValueOnce(new ApiError(status, 'x'));
 
       await fireEvent.press(button('Eliminar'));
 
-      expect(await screen.findByText(TEXT.errorDelete)).toBeOnTheScreen();
-      expect(screen.getByRole('alert')).toHaveTextContent(TEXT.errorDelete);
-      expect(screen.getByText(TEXT.dialog)).toBeOnTheScreen();
-      expect(button('Eliminar')).toBeEnabled();
+      await expectInWindow(TEXT.errorDelete);
+      expect(dialogOpen()).toBe(false);
       expect(hasNetflix()).toBe(true);
 
+      await fireEvent.press(button('Eliminar cargo fijo'));
       await fireEvent.press(button('Eliminar'));
 
       await waitFor(() => expect(deleteMock).toHaveBeenCalledTimes(2));
@@ -231,11 +228,12 @@ describe('Eliminar un cargo fijo: accesibilidad y lenguaje (RNF-04, RNF-06)', ()
     await openDialog();
     deleteMock.mockRejectedValueOnce(new ApiError(500, 'Internal server error'));
     await fireEvent.press(button('Eliminar'));
-    await screen.findByText(TEXT.errorDelete);
+    await screen.findAllByRole('alert');
 
     const text = textOfScreen();
     expect(text).not.toMatch(TECHNICAL);
     expect(text).not.toMatch(/recurrente/i);
+    await expectInWindow(TEXT.errorDelete);
   });
 });
 
@@ -265,8 +263,8 @@ describe('Eliminar un cargo fijo: códigos de error', () => {
 
     await fireEvent.press(button('Eliminar'));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.errorDelete);
-    expect(dialogOpen()).toBe(true);
+    await expectInWindow(TEXT.errorDelete);
+    expect(dialogOpen()).toBe(false);
     expect(hasNetflix()).toBe(true);
   });
 
@@ -276,7 +274,7 @@ describe('Eliminar un cargo fijo: códigos de error', () => {
 
     await fireEvent.press(button('Eliminar'));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.errorDelete);
+    await expectInWindow(TEXT.errorDelete);
     expect(hasNetflix()).toBe(true);
   });
 
@@ -286,8 +284,8 @@ describe('Eliminar un cargo fijo: códigos de error', () => {
 
     await fireEvent.press(button('Eliminar'));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(MESSAGE_AND_ACTION);
-    expect(dialogOpen()).toBe(true);
+    await expectInWindow(MESSAGE_AND_ACTION);
+    expect(dialogOpen()).toBe(false);
     expect(hasNetflix()).toBe(true);
   });
 });

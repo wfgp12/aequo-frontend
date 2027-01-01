@@ -119,7 +119,10 @@ describe('adaptador de aportes: errores', () => {
   it('CA-RF45-F30 un VALIDATION_ERROR trae su message de varios textos ya unido', async () => {
     fetchMock.mockResolvedValue(
       response(400, {
-        message: ['healthPercentage must not be greater than 100', 'arlPercentage must be a number'],
+        message: [
+          'healthPercentage must not be greater than 100',
+          'arlPercentage must be a number',
+        ],
         code: 'VALIDATION_ERROR',
         statusCode: 400,
       }),
@@ -129,7 +132,9 @@ describe('adaptador de aportes: errores', () => {
 
     expect(failure).toBeInstanceOf(ApiError);
     expect(failure).toMatchObject({ status: 400, code: 'VALIDATION_ERROR' });
-    expect((failure as ApiError).message).toContain('healthPercentage must not be greater than 100');
+    expect((failure as ApiError).message).toContain(
+      'healthPercentage must not be greater than 100',
+    );
     expect((failure as ApiError).message).toContain('arlPercentage must be a number');
   });
 

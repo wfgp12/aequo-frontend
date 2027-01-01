@@ -22,6 +22,7 @@ import {
   TITLE_RANGE,
   type RangeBody,
 } from './helpers/indicators-data';
+import { dismissWindow } from './helpers/feedback';
 
 // Los indicadores del rango en la pestaña «Rango» de Reportes (criteria/07-indicators-rango.md, CA-RF43-F37 a F45,
 // paquete #123). El backend se simula en el borde de los adaptadores y la librería de gráficas en el suyo, como en
@@ -367,6 +368,7 @@ describe('Indicadores del rango en Reportes: cambiar las fechas', () => {
     await pick('Desde', '10/12/2026', '2026-12-12');
     await rowOf('Ingreso propio', '$ 2.222.000');
     await act(async () => slow.rejectPromise(new NetworkError()));
+    await dismissWindow();
 
     expect(screen.getByLabelText('Ingreso propio, $ 2.222.000')).toBeOnTheScreen();
     expect(screen.queryByText(NETWORK)).toBeNull();

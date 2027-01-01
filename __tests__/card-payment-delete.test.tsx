@@ -22,6 +22,7 @@ import { withCode, unknown, httpError, MESSAGE_AND_ACTION, routeNotFound } from 
 import { deletePaymentMock, registerPaymentMock, TEXT_PAYMENT } from './helpers/card-payment';
 import { resetRouter } from './helpers/router-mock';
 import { button, theSheet, pending, NETWORK, VIEW_ALL } from './helpers/cards';
+import { expectInWindow, dismissWindow } from './helpers/feedback';
 
 // Eliminar un pago desde el detalle de la tarjeta (criteria/05-pago-de-tarjeta.md, CA-RF32-F34 a F38). El backend
 // se simula en el borde del adaptador (lib/api/cards) con una lista de pagos en memoria: lo que se elimina es lo
@@ -198,7 +199,7 @@ describe('Eliminar un pago: si falla', () => {
     ['con un error del servidor (500)', new ApiError(500, 'x'), TEXT_PAYMENT.errorDelete],
     ['con un error de datos (400)', new ApiError(400, 'x'), TEXT_PAYMENT.errorDelete],
   ])(
-    'CA-RF32-F38 si falla %s avisa dentro del diálogo, que sigue abierto, y el pago sigue en la lista',
+    'CA-RF32-F38 si falla %s avisa en la ventana, la confirmación se cierra y el pago sigue en la lista',
     async (_cause, error, notice) => {
       await withPayments();
       deleteMock().mockRejectedValueOnce(error);
@@ -206,9 +207,8 @@ describe('Eliminar un pago: si falla', () => {
 
       await fireEvent.press(button('Eliminar'));
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(notice);
-      expect(dialogOpen()).toBe(true);
-      expect(screen.getByText(notice)).toBeOnTheScreen();
+      await expectInWindow(notice);
+      expect(dialogOpen()).toBe(false);
       expect(screen.getByRole('button', { name: DELETE_PAYMENT_3, ...VIEW_ALL })).toBeOnTheScreen();
       expect(projectionRequested()).toHaveBeenCalledTimes(1);
       expect(paymentsRequested()).toHaveBeenCalledTimes(1);
@@ -220,7 +220,9 @@ describe('Eliminar un pago: si falla', () => {
     deleteMock().mockRejectedValueOnce(new ApiError(500, 'x'));
     await openDialog();
     await fireEvent.press(button('Eliminar'));
-    await screen.findByRole('alert');
+    await screen.findAllByRole('alert');
+    await dismissWindow();
+    await openDialog();
 
     await fireEvent.press(button('Eliminar'));
 
@@ -265,15 +267,15 @@ describe('Eliminar un pago: códigos de error', () => {
     ['CA-RNF04-15', 'una dirección que no existe', routeNotFound(), TEXT_PAYMENT.errorDelete],
     ['CA-RNF04-17', 'HTTP_ERROR', httpError(), TEXT_PAYMENT.errorDelete],
     ['CA-RNF04-18', 'un caso sin texto propio', unknown(), MESSAGE_AND_ACTION],
-  ])('%s con %s avisa dentro del diálogo y el pago sigue', async (_id, _case, failure, notice) => {
+  ])('%s con %s avisa en la ventana y el pago sigue', async (_id, _case, failure, notice) => {
     await withPayments();
     deleteMock().mockRejectedValueOnce(failure);
     await openDialog();
 
     await fireEvent.press(button('Eliminar'));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(notice);
-    expect(dialogOpen()).toBe(true);
+    await expectInWindow(notice);
+    expect(dialogOpen()).toBe(false);
     expect(screen.getByRole('button', { name: DELETE_PAYMENT_3, ...VIEW_ALL })).toBeOnTheScreen();
   });
 });

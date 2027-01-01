@@ -236,6 +236,8 @@ Cubre RF-21 (definir una meta de ahorro mensual, como porcentaje de los ingresos
 
 > Decisión (del desarrollador): el Figma no muestra una confirmación; el aviso "Meta guardada." es fijo, en la propia pantalla (sin temporizador ni pantalla nueva), para que el usuario sepa que se guardó. Solo se apaga cuando el usuario edita el campo o cambia el tipo.
 
+> Reemplazado en parte por CA-RF06-227 y 247 (criteria/26-save-feedback.md): «Meta guardada.» sale solo en el aviso breve, que se quita solo.
+
 ### CA-RF21-F23 — Tras crear, el siguiente "Guardar meta" edita (no crea otra)
 
 - **Dado** que el usuario acaba de crear la meta (el backend respondió `201` con un `id`)

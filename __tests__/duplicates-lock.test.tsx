@@ -42,6 +42,7 @@ import { INCOMES } from './helpers/recurring-data';
 import { resetRouter, router, setRouteParams } from './helpers/router-mock';
 import { backdrop, hasBackdrop, openModals } from './helpers/sheets';
 import { storedFor } from './helpers/amount';
+import { expectInWindow } from './helpers/feedback';
 
 // Mientras se guarda o se elimina no se puede salir ni cambiar nada (criteria/16-duplicados-formularios.md,
 // CA-RF06-160 a 163, issue #148). El backend se simula en el borde de los adaptadores.
@@ -882,7 +883,7 @@ describe('En escritorio, lo de atrás no reemplaza el panel', () => {
 
       await act(async () => response.rejectPromise(new NetworkError()));
       await settle();
-      expect(await screen.findByText(NETWORK)).toBeOnTheScreen();
+      await expectInWindow(NETWORK);
 
       if (name === 'Edición de movimiento') await fireEvent.press(screen.getByText('Taxi'));
       else await tap(panel.other);

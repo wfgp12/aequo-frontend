@@ -15,7 +15,6 @@ import {
   unknown,
   MESSAGE_AND_ACTION,
   routeNotFound,
-  ERROR_ALERT,
   expectNoDoubtAfter,
 } from './helpers/errors';
 import {
@@ -29,6 +28,7 @@ import {
   backFromSheet,
 } from './helpers/cards';
 import { expectCap, keys, expectAmount } from './helpers/amount';
+import { dismissWindow, expectInWindow } from './helpers/feedback';
 
 // Formulario del cargo fijo (hoja "Nuevo cargo fijo" / "Editar cargo fijo"): contenido, validación, guardar,
 // activar o desactivar y errores al guardar (criteria/05-tarjetas-pantallas.md, CA-RF29-F13 a F31).
@@ -465,7 +465,7 @@ describe('Errores al guardar un cargo', () => {
 
     await fireEvent.press(save());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.cardNoExists);
+    await expectInWindow(TEXT.cardNoExists);
     expect(screen.queryByText('Tarjeta no encontrada')).toBeNull();
     expect(screen.getByText('Nuevo cargo fijo')).toBeOnTheScreen();
     expect(fieldDescription()).toHaveDisplayValue('Netflix');
@@ -482,7 +482,7 @@ describe('Errores al guardar un cargo', () => {
 
     await fireEvent.press(save());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.chargeNoExists);
+    await expectInWindow(TEXT.chargeNoExists);
     expect(screen.queryByText('Cargo fijo no encontrado')).toBeNull();
     expectAmount(fieldValue(), '$ 49.900,00');
 
@@ -500,7 +500,7 @@ describe('Errores al guardar un cargo', () => {
 
     await fireEvent.press(save());
 
-    expect(await screen.findByText(NETWORK)).toBeOnTheScreen();
+    await expectInWindow(NETWORK);
     expect(fieldDescription()).toHaveDisplayValue('Netflix');
     expectAmount(fieldValue(), '$ 45.000,00');
     expect(save()).toBeEnabled();
@@ -521,7 +521,7 @@ describe('Errores al guardar un cargo', () => {
 
     await fireEvent.press(save());
 
-    expect(await screen.findByText(NETWORK)).toBeOnTheScreen();
+    await expectInWindow(NETWORK);
     expectAmount(fieldValue(), '$ 49.900,00');
 
     await fireEvent.press(save());
@@ -540,7 +540,7 @@ describe('Errores al guardar un cargo', () => {
 
       await fireEvent.press(save());
 
-      expect(await screen.findByRole('alert', { name: TEXT.errorSave })).toBeOnTheScreen();
+      await expectInWindow(TEXT.errorSave);
       expectNoDoubtAfter(new ApiError(status, 'x'));
       expect(screen.queryByText(/valor debe ser/)).toBeNull();
       expect(fieldDescription()).toHaveDisplayValue('Netflix');
@@ -562,7 +562,7 @@ describe('Errores al guardar un cargo', () => {
 
       await fireEvent.press(save());
 
-      expect(await screen.findByText(TEXT.errorSave)).toBeOnTheScreen();
+      await expectInWindow(TEXT.errorSave);
       expect(screen.getByText('Editar cargo fijo')).toBeOnTheScreen();
       expectAmount(fieldValue(), '$ 49.900,00');
       expect(save()).toBeEnabled();
@@ -578,7 +578,7 @@ describe('Errores al guardar un cargo', () => {
       await newFilled('Netflix', '45000');
       createMock.mockRejectedValueOnce(error());
       await fireEvent.press(save());
-      await screen.findByText(notice);
+      await expectInWindow(notice);
 
       await writeDescription('Disney');
       await fireEvent.press(save());
@@ -607,7 +607,7 @@ describe('Errores al guardar un cargo', () => {
       await newFilled('Netflix', '45000');
       createMock.mockRejectedValueOnce(new ApiError(400, 'x'));
       await fireEvent.press(save());
-      await screen.findByText(TEXT.errorSave);
+      await expectInWindow(TEXT.errorSave);
 
       await change();
       await fireEvent.press(save());
@@ -637,28 +637,29 @@ describe('Guardar un cargo: códigos de error', () => {
     await newFilled();
     createMock.mockRejectedValueOnce(failure);
     await fireEvent.press(save());
-    const alert = await screen.findByRole('alert', ERROR_ALERT);
+    await screen.findAllByRole('alert');
+    await dismissWindow();
     expectNoDoubtAfter(failure);
-    return alert;
   }
   async function failOnEdit(failure: Error) {
     await openEdit();
     updateMock.mockRejectedValueOnce(failure);
     await writeValue('49900');
     await fireEvent.press(save());
-    const alert = await screen.findByRole('alert', ERROR_ALERT);
+    await screen.findAllByRole('alert');
+    await dismissWindow();
     expectNoDoubtAfter(failure);
-    return alert;
   }
   async function retry() {
+    await dismissWindow();
     await fireEvent.press(save());
     await waitFor(() => expect(createMock).toHaveBeenCalledTimes(2));
   }
 
   it('CA-RNF04-07 si todavía se está guardando pide esperar y reintenta con la misma clave', async () => {
-    const alert = await failOnCreate(withCode(409, 'IDEMPOTENCY_IN_PROGRESS'));
+    await failOnCreate(withCode(409, 'IDEMPOTENCY_IN_PROGRESS'));
 
-    expect(alert).toHaveTextContent(
+    await expectInWindow(
       'Tu cargo fijo todavía se está guardando. Espera unos segundos e inténtalo de nuevo.',
     );
     expect(fieldDescription()).toHaveDisplayValue('Netflix');
@@ -670,6 +671,7 @@ describe('Guardar un cargo: códigos de error', () => {
     await newFilled();
     createMock.mockRejectedValueOnce(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
     await fireEvent.press(save());
+    await dismissWindow();
 
     expect(
       await screen.findByRole('alert', {
@@ -684,52 +686,52 @@ describe('Guardar un cargo: códigos de error', () => {
   });
 
   it('CA-RNF04-11 con TARJETA_NO_ENCONTRADA al crear dice que la tarjeta ya no existe', async () => {
-    const alert = await failOnCreate(withCode(404, 'CARD_NOT_FOUND'));
+    await failOnCreate(withCode(404, 'CARD_NOT_FOUND'));
 
-    expect(alert).toHaveTextContent(TEXT.cardNoExists);
+    await expectInWindow(TEXT.cardNoExists);
   });
 
   it('CA-RNF04-11 con CARGO_NO_ENCONTRADO al editar dice que el cargo ya no existe y vuelve a pedir la lista', async () => {
-    const alert = await failOnEdit(withCode(404, 'CHARGE_NOT_FOUND'));
+    await failOnEdit(withCode(404, 'CHARGE_NOT_FOUND'));
 
-    expect(alert).toHaveTextContent(TEXT.chargeNoExists);
+    await expectInWindow(TEXT.chargeNoExists);
     await waitFor(() => expect(listMock.mock.calls.length).toBeGreaterThanOrEqual(2));
   });
 
   it('CA-RNF04-14 si al editar falta la tarjeta, dice que la tarjeta ya no existe', async () => {
-    const alert = await failOnEdit(withCode(404, 'CARD_NOT_FOUND'));
+    await failOnEdit(withCode(404, 'CARD_NOT_FOUND'));
 
-    expect(alert).toHaveTextContent(TEXT.cardNoExists);
+    await expectInWindow(TEXT.cardNoExists);
     expect(screen.queryByText(TEXT.chargeNoExists)).toBeNull();
   });
 
   it('CA-RNF04-15 una dirección que no existe al editar muestra el texto general', async () => {
-    const alert = await failOnEdit(routeNotFound());
+    await failOnEdit(routeNotFound());
 
-    expect(alert).toHaveTextContent(TEXT.errorSave);
+    await expectInWindow(TEXT.errorSave);
     expectAmount(fieldValue(), '$ 49.900,00');
   });
 
   it('CA-RNF04-15 una dirección que no existe al crear muestra el texto general', async () => {
-    const alert = await failOnCreate(routeNotFound());
+    await failOnCreate(routeNotFound());
 
-    expect(alert).toHaveTextContent(TEXT.errorSave);
+    await expectInWindow(TEXT.errorSave);
   });
 
   it.each(WITH_GENERAL_TEXT)(
     '%s con %s muestra el texto general, sin lo que manda el servidor',
     async (_id, _code, failure) => {
-      const alert = await failOnCreate(failure);
+      await failOnCreate(failure);
 
-      expect(alert).toHaveTextContent(TEXT.errorSave);
+      await expectInWindow(TEXT.errorSave);
       expect(screen.queryByText(failure.message)).toBeNull();
     },
   );
 
   it('CA-RNF04-18 con un caso sin texto propio muestra el message y el action y conserva lo escrito', async () => {
-    const alert = await failOnCreate(unknown());
+    await failOnCreate(unknown());
 
-    expect(alert).toHaveTextContent(MESSAGE_AND_ACTION);
+    await expectInWindow(MESSAGE_AND_ACTION);
     expect(fieldDescription()).toHaveDisplayValue('Netflix');
     await retry();
   });

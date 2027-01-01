@@ -43,6 +43,7 @@ import {
   writeDescription,
 } from './helpers/recurring';
 import { expectAmount } from './helpers/amount';
+import { expectInWindow, dismissWindow } from './helpers/feedback';
 
 // Editar y eliminar un ingreso recurrente desde su hoja (criteria/07-income-contributions.md, CA-RF44-F07, F32 a
 // F40 y F35).
@@ -161,7 +162,7 @@ describe('Editar: la hoja con los datos del ingreso', () => {
 
     await fireEvent.press(save());
 
-    expect(await theSheet().findByText(NO_CATEGORY_ANYMORE)).toBeOnTheScreen();
+    await expectInWindow(NO_CATEGORY_ANYMORE);
     expect(theSheet().getByText('Elegir categoría')).toBeOnTheScreen();
     await fireEvent.press(save());
     expect(await theSheet().findByText(NO_CATEGORY)).toBeOnTheScreen();
@@ -306,7 +307,7 @@ describe('Editar: errores', () => {
 
       await fireEvent.press(save());
 
-      expect(await theSheet().findByText(message)).toBeOnTheScreen();
+      await expectInWindow(message);
       expect(screen.queryByText('mensaje del servidor')).toBeNull();
       expectAmount(amountField(), '$ 4.000.000,00');
     },
@@ -320,7 +321,7 @@ describe('Editar: errores', () => {
 
     await fireEvent.press(save());
 
-    expect(await theSheet().findByText(GONE)).toBeOnTheScreen();
+    await expectInWindow(GONE);
     await reloaded();
     expect(
       enabledActions(['Guardar ingreso recurrente', 'Eliminar ingreso recurrente']),
@@ -337,7 +338,7 @@ describe('Editar: errores', () => {
 
     await fireEvent.press(save());
 
-    expect(await theSheet().findByText(NETWORK)).toBeOnTheScreen();
+    await expectInWindow(NETWORK);
     expect(api.update).not.toHaveBeenCalled();
     expectAmount(amountField(), '$ 4.000.000,00');
 
@@ -356,7 +357,7 @@ describe('Editar: errores', () => {
 
     await fireEvent.press(save());
 
-    expect(await theSheet().findByText(PREPARE_FAILED)).toBeOnTheScreen();
+    await expectInWindow(PREPARE_FAILED);
     expect(screen.queryByText('Internal server error')).toBeNull();
     expect(api.update).not.toHaveBeenCalled();
   });
@@ -416,6 +417,7 @@ describe('Editar: reactivar avisa si hoy es su día; editar no', () => {
     api.generate.mockResolvedValueOnce([]).mockRejectedValueOnce(new NetworkError());
     await fireEvent.press(save());
     await screen.findByText(TODAY_TITLE);
+    await dismissWindow();
 
     await fireEvent.press(sheetButton(SAVE_ANYWAY));
 
@@ -669,6 +671,7 @@ describe('Eliminar', () => {
     await fireEvent.press(sheetButton('Eliminar'));
 
     await waitFor(() => expect(modals()).toBe(0));
+    await dismissWindow();
     expect(screen.queryByRole('alert')).toBeNull();
     await reloaded();
   });
@@ -678,15 +681,16 @@ describe('Eliminar', () => {
     ['un 500', new ApiError(500, 'x'), DELETE_FAILED],
     ['un 400', new ApiError(400, 'x'), DELETE_FAILED],
   ])(
-    'CA-RF44-F40 ante %s el diálogo sigue abierto y "Eliminar" reintenta',
+    'CA-RF44-F40 ante %s la confirmación se cierra, avisa en la ventana y eliminar otra vez reintenta',
     async (_case, failure, message) => {
       await openDelete();
       api.remove.mockRejectedValueOnce(failure);
 
       await fireEvent.press(sheetButton('Eliminar'));
 
-      expect(await theSheet().findByText(message)).toBeOnTheScreen();
-      expect(theSheet().getByText(DELETE_TITLE)).toBeOnTheScreen();
+      await expectInWindow(message);
+      expect(screen.queryByText(DELETE_TITLE)).toBeNull();
+      await fireEvent.press(sheetButton('Eliminar ingreso recurrente'));
       await fireEvent.press(sheetButton('Eliminar'));
       await waitFor(() => expect(api.remove).toHaveBeenCalledTimes(2));
       await waitFor(() => expect(modals()).toBe(0));
@@ -699,10 +703,11 @@ describe('Eliminar', () => {
 
     await fireEvent.press(sheetButton('Eliminar'));
 
-    expect(await theSheet().findByText(NETWORK)).toBeOnTheScreen();
+    await expectInWindow(NETWORK);
     expect(api.remove).not.toHaveBeenCalled();
-    expect(theSheet().getByText(DELETE_TITLE)).toBeOnTheScreen();
+    expect(screen.queryByText(DELETE_TITLE)).toBeNull();
 
+    await fireEvent.press(sheetButton('Eliminar ingreso recurrente'));
     await fireEvent.press(sheetButton('Eliminar'));
 
     await waitFor(() => expect(api.remove).toHaveBeenCalledWith('ri-salary'));

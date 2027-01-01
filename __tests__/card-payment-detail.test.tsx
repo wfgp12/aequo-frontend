@@ -42,6 +42,7 @@ import {
 import { deletePaymentMock, registerPaymentMock } from './helpers/card-payment';
 import { resetRouter, router, returnOnFocus } from './helpers/router-mock';
 import { button, pending, NETWORK } from './helpers/cards';
+import { dismissWindow } from './helpers/feedback';
 
 // Lo pagado frente a lo estimado y la lista de pagos del mes en el detalle de la tarjeta
 // (criteria/05-pago-de-tarjeta.md, CA-RF32-F25 a F33). El backend se simula en el borde del adaptador
@@ -448,6 +449,7 @@ describe('Los pagos del mes: si la lista no carga', () => {
     const retry = button('Reintentar');
 
     await fireEvent.press(retry);
+    await dismissWindow();
     await fireEvent.press(retry);
 
     expect(paymentsRequested()).toHaveBeenCalledTimes(2);

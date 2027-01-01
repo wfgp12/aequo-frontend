@@ -34,6 +34,7 @@ import {
 } from './helpers/loans';
 import { resetRouter } from './helpers/router-mock';
 import { button, theSheet } from './helpers/cards';
+import { expectInWindow, dismissWindow } from './helpers/feedback';
 
 // Lenguaje y accesibilidad de lo nuevo de los abonos (criteria/06-abonos.md, CA-RF37-F24 y F25). El backend se simula
 // en el borde del adaptador (lib/api/debts). Hoy es el 28 de noviembre de 2026.
@@ -133,7 +134,7 @@ describe('Abonos: accesibilidad', () => {
 
     await fireEvent.press(buttonSavePayment());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT_PAYMENT.valueEmpty);
+    await expectInWindow(TEXT_PAYMENT.valueEmpty);
   });
 
   it('CA-RF37-F24 en la confirmación, "Listo" y "Volver" se anuncian como botones', async () => {
@@ -155,7 +156,7 @@ describe('Abonos: accesibilidad', () => {
 
     await fireEvent.press(theSheet().getByRole('button', { name: 'Eliminar' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
+    await expectInWindow(
       'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.',
     );
   });
@@ -220,6 +221,7 @@ describe('Abonos: lenguaje cotidiano', () => {
 
       await fireEvent.press(buttonSavePayment());
       await screen.findAllByRole('alert');
+      await dismissWindow();
       expectNoDoubtAfter(withCode(status, code, message, action));
 
       expect(flat()).not.toContain(message);
@@ -235,6 +237,7 @@ describe('Abonos: lenguaje cotidiano', () => {
     await showDetailComplete(DAD);
     await fireEvent.press(screen.getByRole('button', { name: OF_OCTOBER }));
     await screen.findByText(TEXT_PAYMENT.titleDialog);
+    await dismissWindow();
     withoutJargon();
 
     await fireEvent.press(theSheet().getByRole('button', { name: 'Eliminar' }));

@@ -5,6 +5,7 @@ import { deleteAccount, getProfile } from '@/lib/api/users';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Dimensions } from 'react-native';
 import { inOrder, modals } from './helpers/recurring';
+import { expectInWindow } from './helpers/feedback';
 
 // Escritorio de «Perfil»: dos columnas con los datos de la cuenta, la seguridad social y la zona de peligro
 // (criteria/10-perfil-escritorio.md, CA-RNF05-119 a 126, issue #120). El backend se simula en el borde de los
@@ -179,15 +180,15 @@ describe('Perfil en escritorio: eliminar la cuenta no cambia', () => {
     expect(mockCloseSession).toHaveBeenCalledTimes(1);
   });
 
-  it('CA-RNF05-123 si la eliminación falla avisa y deja el diálogo abierto sin cerrar la sesión', async () => {
+  it('CA-RNF05-123 si la eliminación falla avisa en la ventana y no cierra la sesión', async () => {
     jest.mocked(deleteAccount).mockRejectedValue(new ApiError(500, 'error'));
     await openDialog();
 
     await fireEvent.changeText(screen.getByLabelText(FIELD), 'ELIMINAR');
     await fireEvent.press(screen.getByText('Eliminar cuenta'));
 
-    expect(await screen.findByText(/No pudimos eliminar tu cuenta\./)).toBeOnTheScreen();
-    expect(screen.getByText('¿Eliminar tu cuenta?')).toBeOnTheScreen();
+    await expectInWindow('No pudimos eliminar tu cuenta. Inténtalo de nuevo en unos minutos.');
+    expect(screen.queryByText('¿Eliminar tu cuenta?')).toBeNull();
     expect(mockCloseSession).not.toHaveBeenCalled();
   });
 });

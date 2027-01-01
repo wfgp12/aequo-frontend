@@ -20,6 +20,7 @@ import {
   writeAmount,
 } from './helpers/register-desktop';
 import { expectAmount } from './helpers/amount';
+import { dismissWindow } from './helpers/feedback';
 
 // Cambiar datos tras un envío sin confirmar (criteria/14-borrador-registro.md, CA-RF06-104 y 111 a 117, 125 y 126,
 // issue #147). Formulario de escritorio salvo donde dice móvil; hoy es el 19 de noviembre de 2026 (reloj simulado).
@@ -95,6 +96,7 @@ const keys = () => sent().map((s) => s.key);
 async function tapSave() {
   await fireEvent.press(save());
   await settle();
+  await dismissWindow();
 }
 async function fail(error: Error) {
   create.mockRejectedValueOnce(error);

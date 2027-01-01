@@ -20,6 +20,7 @@ import {
 } from './helpers/loans';
 import { resetRouter } from './helpers/router-mock';
 import { VIEW_ALL } from './helpers/cards';
+import { dismissWindow } from './helpers/feedback';
 
 // La marca de éxito de la confirmación «¡Listo!» de un préstamo y de un abono (criteria/12-ajustes-iphone.md, CA-RF49-21,
 // issue #138). Es decorativa (no la lee el lector de pantalla), por eso se busca incluyendo los elementos ocultos. El
@@ -79,6 +80,7 @@ describe('La marca de éxito de «¡Listo!»', () => {
 
     await fireEvent.press(buttonSavePayment());
     await screen.findAllByRole('alert');
+    await dismissWindow();
 
     expect(check()).toBeNull();
   });

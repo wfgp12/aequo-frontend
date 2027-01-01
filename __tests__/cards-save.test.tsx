@@ -29,6 +29,7 @@ import {
   UUID,
   backFromSheet,
 } from './helpers/cards';
+import { dismissWindow, expectInWindow } from './helpers/feedback';
 
 // Guardar una tarjeta nueva o editar una existente, y los errores al guardar
 // (criteria/05-tarjetas-pantallas.md, CA-RF24-F25 a F39). El backend se simula con un servidor en memoria en el
@@ -316,7 +317,7 @@ describe('Errores al guardar una tarjeta', () => {
 
     await fireEvent.press(save());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.repeated);
+    await expectInWindow(TEXT.repeated);
     expect(screen.queryByText('Ya existe una tarjeta con ese nombre')).toBeNull();
     expect(screen.getByText('Nueva tarjeta')).toBeOnTheScreen();
     expect(fieldAlias()).toHaveDisplayValue('Amex');
@@ -331,7 +332,7 @@ describe('Errores al guardar una tarjeta', () => {
 
     await fireEvent.press(save());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.repeated);
+    await expectInWindow(TEXT.repeated);
     expect(screen.getAllByText('Editar tarjeta')).toHaveLength(2);
     expect(fieldAlias()).toHaveDisplayValue('Amex');
 
@@ -351,10 +352,7 @@ describe('Errores al guardar una tarjeta', () => {
 
     await fireEvent.press(save());
 
-    // El aviso de la hoja (y, detrás, el del detalle, que ya volvió a pedir la tarjeta)
-    expect((await screen.findAllByText(TEXT.isResourceGone)).length).toBeGreaterThan(0);
-    const alerts = screen.getAllByRole('alert');
-    expect(alerts[alerts.length - 1]).toHaveTextContent(TEXT.isResourceGone);
+    await expectInWindow(TEXT.isResourceGone);
     expect(screen.queryByText('Tarjeta no encontrada')).toBeNull();
 
     await fireEvent.press(backFromSheet('Editar tarjeta'));
@@ -372,7 +370,7 @@ describe('Errores al guardar una tarjeta', () => {
 
     await fireEvent.press(save());
 
-    expect(await screen.findByText(NETWORK)).toBeOnTheScreen();
+    await expectInWindow(NETWORK);
     expect(fieldAlias()).toHaveDisplayValue('Visa Bancolombia');
     expect(fieldRate()).toHaveDisplayValue('29,21');
     expect(save()).toBeEnabled();
@@ -393,7 +391,7 @@ describe('Errores al guardar una tarjeta', () => {
 
     await fireEvent.press(save());
 
-    expect(await screen.findByText(NETWORK)).toBeOnTheScreen();
+    await expectInWindow(NETWORK);
     expect(fieldAlias()).toHaveDisplayValue('Visa Oro');
 
     await fireEvent.press(save());
@@ -412,7 +410,7 @@ describe('Errores al guardar una tarjeta', () => {
 
       await fireEvent.press(save());
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.errorSave);
+      await expectInWindow(TEXT.errorSave);
       expect(screen.queryByText(/effectiveAnnualRate/)).toBeNull();
       expect(fieldAlias()).toHaveDisplayValue('Visa Bancolombia');
       expect(fieldRate()).toHaveDisplayValue('29,21');
@@ -433,7 +431,7 @@ describe('Errores al guardar una tarjeta', () => {
 
       await fireEvent.press(save());
 
-      expect(await screen.findByText(TEXT.errorSave)).toBeOnTheScreen();
+      await expectInWindow(TEXT.errorSave);
       expect(screen.getAllByText('Editar tarjeta')).toHaveLength(2);
       expect(fieldAlias()).toHaveDisplayValue('Visa Oro');
       expect(save()).toBeEnabled();
@@ -450,7 +448,7 @@ describe('Errores al guardar una tarjeta', () => {
       createWithError(error());
       await newFilled('Visa Oro', '24');
       await fireEvent.press(save());
-      await screen.findByText(notice);
+      await expectInWindow(notice);
 
       await writeAlias('Visa Plata');
       await fireEvent.press(save());
@@ -483,7 +481,7 @@ describe('Errores al guardar una tarjeta', () => {
       createWithError(new ApiError(500, 'x'));
       await newFilled('Visa Oro', '24');
       await fireEvent.press(save());
-      await screen.findByText(TEXT.errorSave);
+      await expectInWindow(TEXT.errorSave);
 
       await change();
       await fireEvent.press(save());
@@ -518,18 +516,20 @@ describe('Guardar una tarjeta: códigos de error', () => {
     await newFilled();
     createWithError(failure);
     await fireEvent.press(save());
-    return screen.findByRole('alert');
+    await screen.findAllByRole('alert');
+    await dismissWindow();
   }
 
   async function retry() {
+    await dismissWindow();
     await fireEvent.press(save());
     await waitFor(() => expect(createMock).toHaveBeenCalledTimes(2));
   }
 
   it('CA-RNF04-07 si todavía se está guardando pide esperar, no dice que está repetida, y reintenta con la misma clave', async () => {
-    const alert = await failOnCreate(withCode(409, 'IDEMPOTENCY_IN_PROGRESS'));
+    await failOnCreate(withCode(409, 'IDEMPOTENCY_IN_PROGRESS'));
 
-    expect(alert).toHaveTextContent(
+    await expectInWindow(
       'Tu tarjeta todavía se está guardando. Espera unos segundos e inténtalo de nuevo.',
     );
     expect(fieldAlias()).toHaveDisplayValue('Visa Bancolombia');
@@ -538,9 +538,9 @@ describe('Guardar una tarjeta: códigos de error', () => {
   });
 
   it('CA-RNF04-08 si la clave ya se usó muestra el texto general y el siguiente intento lleva otra clave', async () => {
-    const alert = await failOnCreate(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
+    await failOnCreate(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
 
-    expect(alert).toHaveTextContent(TEXT.errorSave);
+    await expectInWindow(TEXT.errorSave);
     expect(fieldAlias()).toHaveDisplayValue('Visa Bancolombia');
     await retry();
     expect(keysUsed()[1]).toMatch(UUID);
@@ -548,9 +548,9 @@ describe('Guardar una tarjeta: códigos de error', () => {
   });
 
   it('CA-RNF04-09 con TARJETA_DUPLICADA dice que el alias está repetido', async () => {
-    const alert = await failOnCreate(withCode(409, 'CARD_ALREADY_EXISTS'));
+    await failOnCreate(withCode(409, 'CARD_ALREADY_EXISTS'));
 
-    expect(alert).toHaveTextContent(TEXT.repeated);
+    await expectInWindow(TEXT.repeated);
   });
 
   it('CA-RNF04-11 con TARJETA_NO_ENCONTRADA al editar dice que la tarjeta ya no existe', async () => {
@@ -560,7 +560,7 @@ describe('Guardar una tarjeta: códigos de error', () => {
 
     await fireEvent.press(save());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.isResourceGone);
+    await expectInWindow(TEXT.isResourceGone);
   });
 
   it('CA-RNF04-15 una dirección que no existe al editar no dice que la tarjeta ya no existe', async () => {
@@ -570,7 +570,7 @@ describe('Guardar una tarjeta: códigos de error', () => {
 
     await fireEvent.press(save());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.errorSave);
+    await expectInWindow(TEXT.errorSave);
     expect(screen.queryByText(TEXT.isResourceGone)).toBeNull();
     expect(fieldAlias()).toHaveDisplayValue('Visa Oro');
   });
@@ -578,9 +578,9 @@ describe('Guardar una tarjeta: códigos de error', () => {
   it.each(WITH_GENERAL_TEXT)(
     '%s con %s muestra el texto general, sin lo que manda el servidor, y reintenta con la misma clave',
     async (_id, _code, failure) => {
-      const alert = await failOnCreate(failure);
+      await failOnCreate(failure);
 
-      expect(alert).toHaveTextContent(TEXT.errorSave);
+      await expectInWindow(TEXT.errorSave);
       expect(textOfScreen()).not.toContain(failure.message);
       await retry();
       expect(keysUsed()[1]).toBe(keysUsed()[0]);
@@ -588,9 +588,9 @@ describe('Guardar una tarjeta: códigos de error', () => {
   );
 
   it('CA-RNF04-18 con un 409 sin texto propio muestra el message y el action, no que está repetida', async () => {
-    const alert = await failOnCreate(unknown());
+    await failOnCreate(unknown());
 
-    expect(alert).toHaveTextContent(MESSAGE_AND_ACTION);
+    await expectInWindow(MESSAGE_AND_ACTION);
     expect(fieldAlias()).toHaveDisplayValue('Visa Bancolombia');
     await retry();
   });

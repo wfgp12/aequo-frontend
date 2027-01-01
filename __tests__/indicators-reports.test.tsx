@@ -18,6 +18,7 @@ import {
   indicatorsAt,
   rangeAt,
 } from './helpers/indicators-data';
+import { dismissWindow } from './helpers/feedback';
 
 // El bloque "Indicadores del mes" dentro de la pantalla Reportes (criteria/07-indicators.md, CA-RF43-F01 a F05, F08
 // y F14). El backend se simula en el borde de los adaptadores y la librería de gráficas en el suyo. Hoy es el 18 de
@@ -235,6 +236,7 @@ describe('Indicadores del mes en Reportes: dónde y qué mes pide', () => {
     await fireEvent.press(previous());
     await rowOf('Ingreso propio', '$ 2.222.000');
     await act(async () => slow.rejectPromise(new NetworkError()));
+    await dismissWindow();
 
     expect(screen.getByLabelText('Ingreso propio, $ 2.222.000')).toBeOnTheScreen();
     expect(screen.queryByText(NETWORK)).toBeNull();

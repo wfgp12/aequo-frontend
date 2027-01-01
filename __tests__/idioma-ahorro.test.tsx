@@ -17,6 +17,7 @@ import { NETWORK_EN, useSeptemberClock } from './helpers/english';
 import { button, pending, theSheet, UUID } from './helpers/cards';
 import { unknown, withCode } from './helpers/errors';
 import { keys } from './helpers/amount';
+import { expectInWindow } from './helpers/feedback';
 
 // Meta de ahorro en inglés: avance, meta y ahorro anotado (criteria/08-languages-part-2.md). Hoy es el 17 de
 // septiembre de 2026; el backend se simula en el borde de los adaptadores.
@@ -311,9 +312,7 @@ describe('Formulario de la meta', () => {
 
     await fireEvent.press(button('Save goal'));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      "You already have a goal for this month. Here's the saved one.",
-    );
+    await expectInWindow("You already have a goal for this month. Here's the saved one.");
   });
 
   it.each([
@@ -336,7 +335,7 @@ describe('Formulario de la meta', () => {
 
     await fireEvent.press(button('Save goal'));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(notice, { exact: true });
+    await expectInWindow(notice);
   });
 });
 
@@ -388,7 +387,7 @@ describe('Quitar la meta', () => {
 
     await fireEvent.press(confirm());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(notice, { exact: true });
+    await expectInWindow(notice);
   });
 });
 
@@ -502,7 +501,7 @@ describe('Hoja para anotar o borrar el ahorro', () => {
 
     await fireEvent.press(saveButton());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(notice, { exact: true });
+    await expectInWindow(notice);
   });
 
   async function openDialog() {
@@ -545,6 +544,6 @@ describe('Hoja para anotar o borrar el ahorro', () => {
 
     await fireEvent.press(confirm());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(notice, { exact: true });
+    await expectInWindow(notice);
   });
 });

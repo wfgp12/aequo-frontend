@@ -31,10 +31,10 @@ import {
   unknown,
   MESSAGE_AND_ACTION,
   routeNotFound,
-  ERROR_ALERT,
   expectNoDoubtAfter,
 } from './helpers/errors';
 import { button, pending, NETWORK, UUID } from './helpers/cards';
+import { dismissWindow, expectInWindow } from './helpers/feedback';
 
 // Guardar el avance en efectivo desde el resumen (criteria/05-compra-con-tarjeta.md, CA-RF28-F08 a F13). El backend
 // se simula en el borde de los adaptadores; hoy es el 19 de noviembre de 2026.
@@ -238,8 +238,7 @@ describe('Guardar el avance: el resultado', () => {
 
       await fireEvent.press(save());
 
-      expect(await screen.findByText(message)).toBeOnTheScreen();
-      expect(screen.getByRole('alert', { name: message })).toBeOnTheScreen();
+      await expectInWindow(message);
       expectNoDoubtAfter(failure);
       expect(flat()).not.toMatch(TECHNICAL);
       expect(flat()).not.toContain(failure.message);
@@ -278,7 +277,7 @@ describe('Guardar el avance: la clave de idempotencia', () => {
     advance.mockRejectedValueOnce(new ApiError(400, 'x'));
     await cashAdvanceToTheSummary(options);
     await fireEvent.press(save());
-    await screen.findByText(TEXT.errorCashAdvance);
+    await expectInWindow(TEXT.errorCashAdvance);
   }
 
   async function saveOfNew() {
@@ -291,6 +290,7 @@ describe('Guardar el avance: la clave de idempotencia', () => {
 
   it('CA-RF28-F13 si cambia la nota tras el fallo, la nueva llamada lleva otra clave y el cuerpo nuevo', async () => {
     await withAFirstFailure();
+    await dismissWindow();
 
     await fireEvent.changeText(screen.getByLabelText('Nota'), 'Arreglo del carro');
     await saveOfNew();
@@ -300,6 +300,7 @@ describe('Guardar el avance: la clave de idempotencia', () => {
 
   it('CA-RF28-F13 si cambia la fecha tras el fallo, la nueva llamada lleva otra clave y el cuerpo nuevo', async () => {
     await withAFirstFailure();
+    await dismissWindow();
 
     await fireEvent.press(back());
     await fireEvent.press(await screen.findByRole('button', { name: 'Ayer' }));
@@ -311,6 +312,7 @@ describe('Guardar el avance: la clave de idempotencia', () => {
 
   it('CA-RF28-F13 si cambia las cuotas tras el fallo, la nueva llamada lleva otra clave y el cuerpo nuevo', async () => {
     await withAFirstFailure();
+    await dismissWindow();
 
     await fireEvent.press(back());
     await screen.findByText('¿Cuándo fue?');
@@ -327,6 +329,7 @@ describe('Guardar el avance: la clave de idempotencia', () => {
 
   it('CA-RF28-F13 si cambia el mes tras el fallo, la nueva llamada lleva otra clave y el cuerpo nuevo', async () => {
     await withAFirstFailure();
+    await dismissWindow();
 
     await fireEvent.press(back());
     await screen.findByText('¿Cuándo fue?');
@@ -344,6 +347,7 @@ describe('Guardar el avance: la clave de idempotencia', () => {
 
   it('CA-RF28-F13 si cambia la tarjeta tras el fallo, la nueva llamada lleva otra clave y la tarjeta nueva', async () => {
     await withAFirstFailure();
+    await dismissWindow();
 
     for (const step of [
       '¿Cuándo fue?',
@@ -364,6 +368,7 @@ describe('Guardar el avance: la clave de idempotencia', () => {
 
   it('CA-RF28-F13 si cambia el valor tras el fallo, la nueva llamada lleva otra clave y el valor nuevo', async () => {
     await withAFirstFailure();
+    await dismissWindow();
 
     for (const step of [
       '¿Cuándo fue?',
@@ -408,21 +413,22 @@ describe('Guardar el avance: códigos de error', () => {
     advance.mockRejectedValueOnce(failure);
     await cashAdvanceToTheSummary();
     await fireEvent.press(save());
-    const alert = await screen.findByRole('alert', ERROR_ALERT);
+    await screen.findAllByRole('alert');
+    await dismissWindow();
     expectNoDoubtAfter(failure);
-    return alert;
   }
 
   async function retry() {
+    await dismissWindow();
     await fireEvent.press(save());
     await screen.findByText('¡Listo!');
     expect(advance).toHaveBeenCalledTimes(2);
   }
 
   it('CA-RNF04-07 si todavía se está guardando pide esperar y reintenta con la misma clave', async () => {
-    const alert = await fail(withCode(409, 'IDEMPOTENCY_IN_PROGRESS'));
+    await fail(withCode(409, 'IDEMPOTENCY_IN_PROGRESS'));
 
-    expect(alert).toHaveTextContent(TEXT.processingCashAdvance);
+    await expectInWindow(TEXT.processingCashAdvance);
     await retry();
     expect(key(1)).toBe(key(0));
   });
@@ -431,6 +437,7 @@ describe('Guardar el avance: códigos de error', () => {
     advance.mockRejectedValueOnce(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
     await cashAdvanceToTheSummary();
     await fireEvent.press(save());
+    await dismissWindow();
 
     expect(
       await screen.findByRole('alert', {
@@ -444,43 +451,43 @@ describe('Guardar el avance: códigos de error', () => {
   });
 
   it('CA-RNF04-11 con TARJETA_NO_ENCONTRADA dice que la tarjeta ya no existe, sin depender del message', async () => {
-    const alert = await fail(withCode(404, 'CARD_NOT_FOUND', 'otro texto'));
+    await fail(withCode(404, 'CARD_NOT_FOUND', 'otro texto'));
 
-    expect(alert).toHaveTextContent(TEXT.cardAlreadyDoesNotExist);
+    await expectInWindow(TEXT.cardAlreadyDoesNotExist);
     expect(flat()).not.toContain('otro texto');
   });
 
   it.each(['Not Found', 'Categoría no encontrada'])(
     'CA-RNF04-13 con un 404 sin code (mensaje "%s") dice que la tarjeta ya no existe',
     async (message) => {
-      const alert = await fail(new ApiError(404, message));
+      await fail(new ApiError(404, message));
 
-      expect(alert).toHaveTextContent(TEXT.cardAlreadyDoesNotExist);
+      await expectInWindow(TEXT.cardAlreadyDoesNotExist);
       expect(flat()).not.toContain(message);
     },
   );
 
   it('CA-RNF04-15 una dirección que no existe muestra el texto general', async () => {
-    const alert = await fail(routeNotFound());
+    await fail(routeNotFound());
 
-    expect(alert).toHaveTextContent(TEXT.errorCashAdvance);
+    await expectInWindow(TEXT.errorCashAdvance);
     expect(flat()).not.toContain('ya no existe');
   });
 
   it.each(WITH_GENERAL_TEXT)(
     '%s con %s muestra el texto general, sin lo que manda el servidor',
     async (_id, _code, failure) => {
-      const alert = await fail(failure);
+      await fail(failure);
 
-      expect(alert).toHaveTextContent(TEXT.errorCashAdvance);
+      await expectInWindow(TEXT.errorCashAdvance);
       expect(flat()).not.toContain(failure.message);
     },
   );
 
   it('CA-RNF04-18 con un caso sin texto propio muestra el message y debajo el action', async () => {
-    const alert = await fail(unknown());
+    await fail(unknown());
 
-    expect(alert).toHaveTextContent(MESSAGE_AND_ACTION);
+    await expectInWindow(MESSAGE_AND_ACTION);
     await retry();
   });
 });

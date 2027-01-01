@@ -29,6 +29,7 @@ import {
 } from './helpers/loans';
 import { resetRouter } from './helpers/router-mock';
 import { button, pending, NETWORK, UUID } from './helpers/cards';
+import { expectInWindow, dismissWindow } from './helpers/feedback';
 
 // Guardar un préstamo (criteria/06-prestamos.md, CA-RF34-F16 a F18, F20 y F21 y CA-RF35-F04). El backend se
 // simula en el borde del adaptador; hoy es el 28 de noviembre de 2026.
@@ -181,7 +182,7 @@ describe('Guardar el préstamo: errores', () => {
 
       await save();
 
-      expect(await screen.findByRole('alert', { name: message })).toBeOnTheScreen();
+      await expectInWindow(message);
       expectNoDoubtAfter(failure);
       expect(flat()).toContain('Valor $ 500.000');
       expect(flat()).toContain('Te prestó Juan');
@@ -242,6 +243,7 @@ describe('Guardar el préstamo: la clave de idempotencia', () => {
 
   it('CA-RF34-F21 si cambia la nota, la clave es nueva', async () => {
     await withAFirstFailure(rejection());
+    await dismissWindow();
 
     await fireEvent.changeText(note(), 'Para el arriendo');
 
@@ -250,6 +252,7 @@ describe('Guardar el préstamo: la clave de idempotencia', () => {
 
   it('CA-RF34-F21 si cambia la fecha, la clave es nueva', async () => {
     await withAFirstFailure(rejection());
+    await dismissWindow();
 
     await goBack(['¿Cuándo fue?']);
     await fireEvent.press(button('Ayer'));
@@ -260,6 +263,7 @@ describe('Guardar el préstamo: la clave de idempotencia', () => {
 
   it('CA-RF34-F21 si cambia el interés, la clave es nueva', async () => {
     await withAFirstFailure(rejection());
+    await dismissWindow();
 
     await goBack(['¿Cuándo fue?', '¿Cómo lo recibiste?', '¿Tiene interés?']);
     await fireEvent.press(button('Valor fijo'));
@@ -283,6 +287,7 @@ describe('Guardar el préstamo: la clave de idempotencia', () => {
 
   it('CA-RF34-F21 si cambia el valor, la clave es nueva', async () => {
     await withAFirstFailure(rejection());
+    await dismissWindow();
 
     await goBack([
       '¿Cuándo fue?',

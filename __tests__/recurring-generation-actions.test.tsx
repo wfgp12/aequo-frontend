@@ -18,6 +18,7 @@ import {
   useClock,
   writeAmount,
 } from './helpers/recurring';
+import { expectRetryWindow, dismissWindow } from './helpers/feedback';
 
 // La generación de la apertura y las acciones del usuario sobre un ingreso recurrente
 // (criteria/07-income-contributions.md, CA-RF44-F03, F04 y F28). El layout pide la generación y la pantalla real de
@@ -83,7 +84,7 @@ describe('La generación que está en curso y las acciones del usuario', () => {
 
     await act(async () => opening.rejectPromise(new NetworkError()));
 
-    expect(await screen.findByText(NETWORK)).toBeOnTheScreen();
+    await expectRetryWindow(NETWORK);
     expect(api.update).not.toHaveBeenCalled();
     expect(api.generate).toHaveBeenCalledTimes(1);
 
@@ -103,7 +104,7 @@ describe('La generación que está en curso y las acciones del usuario', () => {
 
     await act(async () => opening.rejectPromise(new Error('boom')));
 
-    expect(await screen.findByText(FAILED)).toBeOnTheScreen();
+    await expectRetryWindow(FAILED);
     expect(screen.queryByText('boom')).toBeNull();
     expect(api.update).not.toHaveBeenCalled();
   });
@@ -149,6 +150,7 @@ describe('La generación que sigue a crear un ingreso', () => {
     api.generate.mockRejectedValueOnce(new NetworkError());
     await press(ADD_LABEL);
     await screen.findByText('Ingreso recurrente');
+    await dismissWindow();
     await fill({ day: '3' });
 
     await fireEvent.press(save());

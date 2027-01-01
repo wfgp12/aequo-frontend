@@ -28,6 +28,7 @@ import {
   textOfScreen,
   VIEW_ALL,
 } from './helpers/cards';
+import { expectInWindow, dismissWindow } from './helpers/feedback';
 
 // Eliminar una tarjeta con confirmación (criteria/05-tarjetas-pantallas.md, CA-RF24-F40 a F47), desde el detalle
 // de la tarjeta: al terminar, la app regresa a "Mis tarjetas" (criteria/05-detalle-de-tarjeta.md, CA-RF30-F26).
@@ -166,7 +167,7 @@ describe('Eliminar una tarjeta: confirmar', () => {
 });
 
 describe('Eliminar una tarjeta: cuando algo falla', () => {
-  it('CA-RF24-F44 si la tarjeta tiene pagos registrados (409) lo explica dentro del diálogo y la tarjeta sigue', async () => {
+  it('CA-RF24-F44 si la tarjeta tiene pagos registrados (409) lo explica en la ventana y la tarjeta sigue', async () => {
     await openDialog();
     deleteMock.mockRejectedValueOnce(
       new ApiError(409, 'No se puede eliminar una tarjeta que ya tiene compras registradas'),
@@ -174,15 +175,10 @@ describe('Eliminar una tarjeta: cuando algo falla', () => {
 
     await fireEvent.press(button('Eliminar'));
 
-    expect(await screen.findByText(TEXT.withPayments)).toBeOnTheScreen();
-    expect(screen.getByRole('alert')).toHaveTextContent(TEXT.withPayments);
-    expect(screen.getByText(TEXT.dialog)).toBeOnTheScreen();
+    await expectInWindow(TEXT.withPayments);
     expect(
       screen.queryByText('No se puede eliminar una tarjeta que ya tiene compras registradas'),
     ).toBeNull();
-
-    await fireEvent.press(button('Cancelar'));
-
     await withoutDialog();
     expect(hasVisa()).toBe(true);
     expect(deleteMock).toHaveBeenCalledTimes(1);
@@ -208,33 +204,30 @@ describe('Eliminar una tarjeta: cuando algo falla', () => {
     expect(screen.queryByText('Esta tarjeta ya no existe.')).toBeNull();
   });
 
-  it('CA-RF24-F46 sin conexión avisa dentro del diálogo, "Eliminar" vuelve a estar disponible y la tarjeta sigue', async () => {
+  it('CA-RF24-F46 sin conexión avisa en la ventana, la confirmación se cierra y la tarjeta sigue', async () => {
     await openDialog();
     deleteMock.mockRejectedValueOnce(new NetworkError());
 
     await fireEvent.press(button('Eliminar'));
 
-    expect(await screen.findByText(NETWORK)).toBeOnTheScreen();
-    expect(screen.getByText(TEXT.dialog)).toBeOnTheScreen();
-    expect(button('Eliminar')).toBeEnabled();
-    expect(button('Cancelar')).toBeEnabled();
+    await expectInWindow(NETWORK);
+    await withoutDialog();
     expect(hasVisa()).toBe(true);
   });
 
   it.each([400, 500])(
-    'CA-RF24-F46 ante un %s avisa dentro del diálogo, deja reintentar y la tarjeta sigue',
+    'CA-RF24-F46 ante un %s avisa en la ventana, deja reintentar y la tarjeta sigue',
     async (status) => {
       await openDialog();
       deleteMock.mockRejectedValueOnce(new ApiError(status, 'x'));
 
       await fireEvent.press(button('Eliminar'));
 
-      expect(await screen.findByText(TEXT.errorDelete)).toBeOnTheScreen();
-      expect(screen.getByRole('alert')).toHaveTextContent(TEXT.errorDelete);
-      expect(screen.getByText(TEXT.dialog)).toBeOnTheScreen();
-      expect(button('Eliminar')).toBeEnabled();
+      await expectInWindow(TEXT.errorDelete);
+      await withoutDialog();
       expect(hasVisa()).toBe(true);
 
+      await fireEvent.press(button('Eliminar tarjeta'));
       await fireEvent.press(button('Eliminar'));
 
       await waitFor(() => expect(deleteMock).toHaveBeenCalledTimes(2));
@@ -271,9 +264,10 @@ describe('Eliminar una tarjeta: accesibilidad y lenguaje (RNF-04, RNF-06)', () =
       new ApiError(409, 'No se puede eliminar una tarjeta que ya tiene compras registradas'),
     );
     await fireEvent.press(button('Eliminar'));
-    await screen.findByText(TEXT.withPayments);
+    await screen.findAllByRole('alert');
 
     expect(textOfScreen()).not.toMatch(TECHNICAL);
+    await expectInWindow(TEXT.withPayments);
   });
 });
 
@@ -283,9 +277,10 @@ describe('Eliminar una tarjeta: códigos de error', () => {
     await openDialog();
     deleteMock.mockRejectedValueOnce(failure);
     await fireEvent.press(button('Eliminar'));
+    await dismissWindow();
   }
   const staysThere = () => {
-    expect(dialogOpen()).toBe(true);
+    expect(dialogOpen()).toBe(false);
     expect(hasVisa()).toBe(true);
     expect(mockBack).not.toHaveBeenCalled();
   };
@@ -295,7 +290,7 @@ describe('Eliminar una tarjeta: códigos de error', () => {
     async (code) => {
       await fail(withCode(409, code, 'mensaje del servidor', 'acción del servidor'));
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.withPayments);
+      await expectInWindow(TEXT.withPayments);
       expect(textOfScreen()).not.toContain('del servidor');
       expect(textOfScreen()).not.toMatch(CODES_AND_JARGON);
       staysThere();
@@ -319,22 +314,21 @@ describe('Eliminar una tarjeta: códigos de error', () => {
   it('CA-RNF04-15 una dirección que no existe no da la tarjeta por eliminada', async () => {
     await fail(routeNotFound());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.errorDelete);
+    await expectInWindow(TEXT.errorDelete);
     staysThere();
   });
 
   it('CA-RNF04-17 con ERROR_HTTP muestra el texto general y la tarjeta sigue', async () => {
     await fail(httpError());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.errorDelete);
+    await expectInWindow(TEXT.errorDelete);
     staysThere();
   });
 
   it('CA-RNF04-18 con un 409 sin texto propio muestra el message y el action, no que tiene compras', async () => {
     await fail(unknown());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(MESSAGE_AND_ACTION);
+    await expectInWindow(MESSAGE_AND_ACTION);
     staysThere();
-    expect(button('Eliminar')).toBeEnabled();
   });
 });

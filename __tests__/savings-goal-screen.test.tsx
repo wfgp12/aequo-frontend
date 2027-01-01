@@ -20,6 +20,7 @@ import {
   routeNotFound,
 } from './helpers/errors';
 import { expectCap, keys, expectAmount, textsWithoutDrawnAmounts } from './helpers/amount';
+import { dismissWindow, expectInWindow, expectToast } from './helpers/feedback';
 
 // Pantalla "Meta de ahorro" (criteria/04-ahorro-meta.md, CA-RF21-F03 a F45). El backend se simula en el borde del
 // adaptador (lib/api/savings). Hoy es el 17 de septiembre de 2026 (reloj simulado): el mes actual es 2026-09.
@@ -610,29 +611,16 @@ describe('Meta de ahorro: guardar', () => {
     expect(getMock).toHaveBeenCalledTimes(1);
   });
 
-  it('CA-RF21-F22 "Meta guardada." se queda hasta que el usuario edita el campo', async () => {
+  it('CA-RF21-F22 "Meta guardada." sale solo en el aviso breve, que se quita solo', async () => {
     await show(null);
     await writeAmount('1500000');
     await tapSave();
-    await screen.findByText(TEXT.saved);
+    await expectToast(TEXT.saved);
+    expect(screen.getAllByText(TEXT.saved)).toHaveLength(1);
+
     await act(async () => {
       jest.advanceTimersByTime(60_000);
     });
-
-    expect(screen.getByText(TEXT.saved)).toBeOnTheScreen();
-
-    await writeAmount('1800000');
-
-    expect(screen.queryByText(TEXT.saved)).toBeNull();
-  });
-
-  it('CA-RF21-F22 "Meta guardada." desaparece al cambiar el tipo', async () => {
-    await show(null);
-    await writeAmount('1500000');
-    await tapSave();
-    await screen.findByText(TEXT.saved);
-
-    await selectPercentage();
 
     expect(screen.queryByText(TEXT.saved)).toBeNull();
   });
@@ -766,7 +754,7 @@ describe('Meta de ahorro: errores al guardar', () => {
 
     await tapSave();
 
-    expect(await screen.findByText(TEXT.alreadyExists)).toBeOnTheScreen();
+    await expectInWindow(TEXT.alreadyExists);
     await waitFor(() => expect(getMock).toHaveBeenCalledTimes(2));
     expect(getMock).toHaveBeenLastCalledWith('2026-09');
     await waitFor(() => expectAmount(fieldAmount(), '$ 1.500.000,00'));
@@ -794,7 +782,7 @@ describe('Meta de ahorro: errores al guardar', () => {
 
     await tapSave();
 
-    expect(await screen.findByText(TEXT.errorSave)).toBeOnTheScreen();
+    await expectInWindow(TEXT.errorSave);
   });
 
   it('CA-RF21-F30 si la meta ya no existe (404 al editar) avisa, conserva lo escrito, quita "Quitar meta" y el siguiente guardado crea', async () => {
@@ -804,7 +792,7 @@ describe('Meta de ahorro: errores al guardar', () => {
 
     await tapSave();
 
-    expect(await screen.findByText(TEXT.isResourceGone)).toBeOnTheScreen();
+    await expectInWindow(TEXT.isResourceGone);
     expectAmount(fieldAmount(), '$ 1.800.000,00');
     expect(hasRemove()).toBe(false);
 
@@ -825,7 +813,7 @@ describe('Meta de ahorro: errores al guardar', () => {
 
     await tapSave();
 
-    expect(await screen.findByText(TEXT.network)).toBeOnTheScreen();
+    await expectInWindow(TEXT.network);
     expectAmount(fieldAmount(), '$ 1.500.000,00');
     expect(save()).toBeEnabled();
 
@@ -844,7 +832,7 @@ describe('Meta de ahorro: errores al guardar', () => {
 
     await tapSave();
 
-    expect(await screen.findByText(TEXT.network)).toBeOnTheScreen();
+    await expectInWindow(TEXT.network);
     expectAmount(fieldAmount(), '$ 1.800.000,00');
 
     await tapSave();
@@ -864,7 +852,7 @@ describe('Meta de ahorro: errores al guardar', () => {
 
       await tapSave();
 
-      expect(await screen.findByText(TEXT.errorSave)).toBeOnTheScreen();
+      await expectInWindow(TEXT.errorSave);
       expect(screen.queryByText(/targetValue/)).toBeNull();
       expectAmount(fieldAmount(), '$ 1.500.000,00');
 
@@ -884,7 +872,7 @@ describe('Meta de ahorro: errores al guardar', () => {
 
       await tapSave();
 
-      expect(await screen.findByText(TEXT.errorSave)).toBeOnTheScreen();
+      await expectInWindow(TEXT.errorSave);
       expectAmount(fieldAmount(), '$ 1.800.000,00');
       expect(save()).toBeEnabled();
     },
@@ -900,7 +888,7 @@ describe('Meta de ahorro: errores al guardar', () => {
       await show(null);
       await writeAmount('1500000');
       await tapSave();
-      await screen.findByText(notice);
+      await expectInWindow(notice);
 
       await writeAmount('1800000');
       await tapSave();
@@ -926,7 +914,7 @@ describe('Meta de ahorro: errores al guardar', () => {
       await show(null);
       await writeAmount('1500000');
       await tapSave();
-      await screen.findByText(notice);
+      await expectInWindow(notice);
 
       await selectPercentage();
       await writePercentage('20');
@@ -1027,7 +1015,7 @@ describe('Meta de ahorro: quitar la meta', () => {
     expect(deleteMock).toHaveBeenCalledTimes(1);
   });
 
-  it('CA-RF21-F39 si la meta tiene ahorro registrado (409) lo explica dentro del diálogo y la meta sigue', async () => {
+  it('CA-RF21-F39 si la meta tiene ahorro registrado (409) lo explica en la ventana y la meta sigue', async () => {
     deleteMock.mockRejectedValueOnce(
       new ApiError(409, 'No se puede eliminar una meta que ya tiene ahorro registrado'),
     );
@@ -1035,15 +1023,12 @@ describe('Meta de ahorro: quitar la meta', () => {
 
     await fireEvent.press(button('Quitar'));
 
-    expect(await screen.findByText(TEXT.withSavings)).toBeOnTheScreen();
-    expect(screen.getByText(TEXT.dialog)).toBeOnTheScreen();
+    await expectInWindow(TEXT.withSavings);
+    expect(screen.queryByText(TEXT.dialog)).toBeNull();
     expect(
       screen.queryByText('No se puede eliminar una meta que ya tiene ahorro registrado'),
     ).toBeNull();
-
-    await fireEvent.press(button('Cancelar'));
-
-    await waitFor(() => expect(dialogOpen()).toBe(false));
+    expect(dialogOpen()).toBe(false);
     expect(button('Quitar meta')).toBeOnTheScreen();
     expectAmount(fieldAmount(), '$ 1.500.000,00');
   });
@@ -1055,41 +1040,37 @@ describe('Meta de ahorro: quitar la meta', () => {
     await fireEvent.press(button('Quitar'));
 
     await waitFor(() => expect(dialogOpen()).toBe(false));
+    await dismissWindow();
     expect(hasRemove()).toBe(false);
     expect(button('Monto', { selected: true })).toBeOnTheScreen();
     expect(fieldAmount()).toHaveDisplayValue('');
     withoutNoticesOfError();
   });
 
-  it('CA-RF21-F41 sin conexión al quitar avisa dentro del diálogo, "Quitar" vuelve a estar disponible y la meta sigue', async () => {
+  it('CA-RF21-F41 sin conexión al quitar avisa en la ventana, la confirmación se cierra y la meta sigue', async () => {
     deleteMock.mockRejectedValueOnce(new NetworkError());
     await openDialog();
 
     await fireEvent.press(button('Quitar'));
 
-    expect(await screen.findByText(TEXT.network)).toBeOnTheScreen();
-    expect(screen.getByText(TEXT.dialog)).toBeOnTheScreen();
-    expect(button('Quitar')).toBeEnabled();
-
-    await fireEvent.press(button('Cancelar'));
-
-    await waitFor(() => expect(dialogOpen()).toBe(false));
+    await expectInWindow(TEXT.network);
+    expect(dialogOpen()).toBe(false);
     expect(button('Quitar meta')).toBeOnTheScreen();
     expectAmount(fieldAmount(), '$ 1.500.000,00');
   });
 
   it.each([400, 500])(
-    'CA-RF21-F41 ante un %s al quitar avisa dentro del diálogo y deja reintentar',
+    'CA-RF21-F41 ante un %s al quitar avisa en la ventana y deja reintentar',
     async (status) => {
       deleteMock.mockRejectedValueOnce(new ApiError(status, 'x'));
       await openDialog();
 
       await fireEvent.press(button('Quitar'));
 
-      expect(await screen.findByText(TEXT.errorRemove)).toBeOnTheScreen();
-      expect(screen.getByText(TEXT.dialog)).toBeOnTheScreen();
-      expect(button('Quitar')).toBeEnabled();
+      await expectInWindow(TEXT.errorRemove);
+      expect(dialogOpen()).toBe(false);
 
+      await fireEvent.press(button('Quitar meta'));
       await fireEvent.press(button('Quitar'));
 
       await waitFor(() => expect(deleteMock).toHaveBeenCalledTimes(2));
@@ -1138,7 +1119,7 @@ describe('Meta de ahorro: accesibilidad y lenguaje (RNF-04, RNF-06, RNF-11)', ()
     await show(null);
     await writeAmount('1500000');
     await tapSave();
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.errorSave);
+    await expectInWindow(TEXT.errorSave);
   });
 
   it('CA-RF21-F43 el aviso de error al quitar se anuncia como alerta', async () => {
@@ -1147,7 +1128,7 @@ describe('Meta de ahorro: accesibilidad y lenguaje (RNF-04, RNF-06, RNF-11)', ()
 
     await fireEvent.press(button('Quitar'));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.errorRemove);
+    await expectInWindow(TEXT.errorRemove);
   });
 
   it('CA-RF21-F43 el aviso de error al cargar se anuncia como alerta', async () => {
@@ -1198,7 +1179,7 @@ describe('Meta de ahorro: accesibilidad y lenguaje (RNF-04, RNF-06, RNF-11)', ()
       else if (error) await writeAmount('1500000');
 
       await tapSave();
-      await screen.findByText(notice);
+      await expectInWindow(notice);
 
       const text = textsWithoutDrawnAmounts().join(' | ');
       expect(text).not.toMatch(TECHNICAL_IN_UPPERCASE);
@@ -1212,7 +1193,7 @@ describe('Meta de ahorro: accesibilidad y lenguaje (RNF-04, RNF-06, RNF-11)', ()
     );
     await openDialog();
     await fireEvent.press(button('Quitar'));
-    await screen.findByText(TEXT.withSavings);
+    await expectInWindow(TEXT.withSavings);
 
     const text = textsWithoutDrawnAmounts().join(' | ');
     expect(text).not.toMatch(TECHNICAL_IN_UPPERCASE);
@@ -1269,30 +1250,34 @@ describe('Meta de ahorro: códigos de error', () => {
     await show(null);
     await writeAmount('900000');
     await tapSave();
-    return screen.findByRole('alert');
+    await screen.findAllByRole('alert');
+    await dismissWindow();
   }
   async function failOnEdit(failure: Error) {
     updateMock.mockRejectedValueOnce(failure);
     await show(GOAL_AMOUNT);
     await writeAmount('1800000');
     await tapSave();
-    return screen.findByRole('alert');
+    await screen.findAllByRole('alert');
+    await dismissWindow();
   }
   async function failOnRemove(failure: Error) {
     deleteMock.mockRejectedValueOnce(failure);
     await openDialog();
     await fireEvent.press(button('Quitar'));
+    await dismissWindow();
   }
   const keyOfCreate = (n: number) => createMock.mock.calls[n][1];
   async function retry() {
+    await dismissWindow();
     await tapSave();
     await waitFor(() => expect(createMock).toHaveBeenCalledTimes(2));
   }
 
   it('CA-RNF04-07 si todavía se está guardando pide esperar, no recarga ni reemplaza lo escrito y reintenta con la misma clave', async () => {
-    const alert = await failOnCreate(withCode(409, 'IDEMPOTENCY_IN_PROGRESS'));
+    await failOnCreate(withCode(409, 'IDEMPOTENCY_IN_PROGRESS'));
 
-    expect(alert).toHaveTextContent(
+    await expectInWindow(
       'Tu meta todavía se está guardando. Espera unos segundos e inténtalo de nuevo.',
     );
     expect(getMock).toHaveBeenCalledTimes(1);
@@ -1302,9 +1287,9 @@ describe('Meta de ahorro: códigos de error', () => {
   });
 
   it('CA-RNF04-08 si la clave ya se usó muestra el texto general y el siguiente intento lleva otra clave', async () => {
-    const alert = await failOnCreate(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
+    await failOnCreate(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
 
-    expect(alert).toHaveTextContent(TEXT.errorSave);
+    await expectInWindow(TEXT.errorSave);
     expectAmount(fieldAmount(), '$ 900.000,00');
     await retry();
     expect(keyOfCreate(1)).toMatch(UUID);
@@ -1320,21 +1305,21 @@ describe('Meta de ahorro: códigos de error', () => {
 
     await tapSave();
 
-    expect(await screen.findByText(TEXT.alreadyExists)).toBeOnTheScreen();
+    await expectInWindow(TEXT.alreadyExists);
     await waitFor(() => expectAmount(fieldAmount(), '$ 1.500.000,00'));
   });
 
   it('CA-RNF04-10 con META_CON_AHORRO explica por qué no se puede quitar', async () => {
     await failOnRemove(withCode(409, 'GOAL_HAS_SAVINGS'));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.withSavings);
-    expect(dialogOpen()).toBe(true);
+    await expectInWindow(TEXT.withSavings);
+    expect(dialogOpen()).toBe(false);
   });
 
   it('CA-RNF04-11 con META_NO_ENCONTRADA al guardar dice que la meta ya no existe', async () => {
-    const alert = await failOnEdit(withCode(404, 'GOAL_NOT_FOUND'));
+    await failOnEdit(withCode(404, 'GOAL_NOT_FOUND'));
 
-    expect(alert).toHaveTextContent(TEXT.isResourceGone);
+    await expectInWindow(TEXT.isResourceGone);
   });
 
   it('CA-RNF04-11 con META_NO_ENCONTRADA al quitar la da por quitada', async () => {
@@ -1346,9 +1331,9 @@ describe('Meta de ahorro: códigos de error', () => {
   });
 
   it('CA-RNF04-15 una dirección que no existe al guardar no olvida la meta: el siguiente intento vuelve a editar', async () => {
-    const alert = await failOnEdit(routeNotFound());
+    await failOnEdit(routeNotFound());
 
-    expect(alert).toHaveTextContent(TEXT.errorSave);
+    await expectInWindow(TEXT.errorSave);
     expect(hasRemove()).toBe(true);
 
     await tapSave();
@@ -1360,17 +1345,17 @@ describe('Meta de ahorro: códigos de error', () => {
   it('CA-RNF04-15 una dirección que no existe al quitar no da la meta por quitada', async () => {
     await failOnRemove(routeNotFound());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.errorRemove);
-    expect(dialogOpen()).toBe(true);
+    await expectInWindow(TEXT.errorRemove);
+    expect(dialogOpen()).toBe(false);
     expect(screen.queryByText(TEXT.removed)).toBeNull();
   });
 
   it.each(WITH_GENERAL_TEXT)(
     '%s con %s muestra el texto general, sin lo que manda el servidor, y reintenta con la misma clave',
     async (_id, _code, failure) => {
-      const alert = await failOnCreate(failure);
+      await failOnCreate(failure);
 
-      expect(alert).toHaveTextContent(TEXT.errorSave);
+      await expectInWindow(TEXT.errorSave);
       expect(screen.queryByText(failure.message)).toBeNull();
       await retry();
       expect(keyOfCreate(1)).toBe(keyOfCreate(0));
@@ -1380,14 +1365,14 @@ describe('Meta de ahorro: códigos de error', () => {
   it('CA-RNF04-17 con ERROR_HTTP al quitar muestra el texto general', async () => {
     await failOnRemove(httpError());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.errorRemove);
-    expect(dialogOpen()).toBe(true);
+    await expectInWindow(TEXT.errorRemove);
+    expect(dialogOpen()).toBe(false);
   });
 
   it('CA-RNF04-18 con un 409 sin texto propio al crear muestra el message y el action, sin recargar la meta', async () => {
-    const alert = await failOnCreate(unknown());
+    await failOnCreate(unknown());
 
-    expect(alert).toHaveTextContent(MESSAGE_AND_ACTION);
+    await expectInWindow(MESSAGE_AND_ACTION);
     expect(getMock).toHaveBeenCalledTimes(1);
     expectAmount(fieldAmount(), '$ 900.000,00');
   });
@@ -1395,7 +1380,7 @@ describe('Meta de ahorro: códigos de error', () => {
   it('CA-RNF04-18 con un 409 sin texto propio al quitar muestra el message y el action', async () => {
     await failOnRemove(unknown());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(MESSAGE_AND_ACTION);
-    expect(dialogOpen()).toBe(true);
+    await expectInWindow(MESSAGE_AND_ACTION);
+    expect(dialogOpen()).toBe(false);
   });
 });

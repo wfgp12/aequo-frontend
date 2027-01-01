@@ -36,6 +36,7 @@ import {
 import { withCode, routeNotFound } from './helpers/errors';
 import { resetRouter, router } from './helpers/router-mock';
 import { button, pending, NETWORK } from './helpers/cards';
+import { dismissWindow } from './helpers/feedback';
 
 // Detalle de la tarjeta: casos con ceros, errores, reintentos, tarjeta que ya no existe y cuándo aparecen los
 // botones de la tarjeta (criteria/05-detalle-de-tarjeta.md, CA-RF30-F15 a F23 y F30). El backend se simula en el
@@ -361,6 +362,7 @@ describe('Detalle de la tarjeta: la tarjeta ya no existe', () => {
       await screen.findByText(TEXT.isResourceGone);
 
       await fireEvent.press(button('Volver'));
+      await dismissWindow();
 
       expect(router.back).toHaveBeenCalledTimes(1);
     },
