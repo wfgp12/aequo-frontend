@@ -155,6 +155,8 @@ Fuera: los campos de porcentaje, tasa, cuotas y días. Carga, fallo del servidor
 
 > Revisión manual: VoiceOver, TalkBack y el lector en web. Comprobar en el iPhone, porque VoiceOver puede ignorar un campo con opacidad 0; lo que se exige es el resultado (anuncia el monto), no una técnica.
 
+> Limitación aceptada por el desarrollador (2026-12-31): en la web, el lector de pantalla puede decir las cifras del campo (`150075`) además del monto formateado.
+
 ### CA-RF06-215 — Las cifras largas se ven enteras
 
 - **Dado** una pantalla de 320 px
