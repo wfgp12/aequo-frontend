@@ -74,85 +74,82 @@ export function CardSheet({ card, onClose, onChanged, onDeleted }: Props) {
   }
 
   return (
-    <>
-      <FormSheet
-        title={card ? t('editCard') : t('newCard')}
-        onClose={onClose}
-        notice={notice}
-        saving={saving}
-        saveText={t('saveCard')}
-        onSave={() => {
-          void save();
-        }}
-        actions={
-          card ? (
-            <>
-              <Button
-                variant="outline"
-                className="mt-3 h-[50px] w-full"
-                disabled={saving}
-                onPress={() => goToCharges(card)}
-              >
-                <Text className="font-semibold">{t('fixedCharges')}</Text>
-              </Button>
-              <Button
-                variant="outline"
-                className="mt-3 h-[50px] w-full"
-                disabled={saving}
-                onPress={() => setConfirming(true)}
-              >
-                <Text className="font-semibold text-destructive">{t('deleteCard')}</Text>
-              </Button>
-            </>
-          ) : null
-        }
-      >
-        <TextField
-          label={t('alias')}
-          value={fields.alias}
-          onChange={change('alias')}
-          placeholder={t('aliasExample')}
+    <FormSheet
+      title={card ? t('editCard') : t('newCard')}
+      onClose={onClose}
+      notice={notice}
+      saving={saving}
+      saveText={t('saveCard')}
+      onSave={() => {
+        void save();
+      }}
+      actions={
+        card ? (
+          <>
+            <Button
+              variant="outline"
+              className="mt-3 h-[50px] w-full"
+              disabled={saving}
+              onPress={() => goToCharges(card)}
+            >
+              <Text className="font-semibold">{t('fixedCharges')}</Text>
+            </Button>
+            <Button
+              variant="outline"
+              className="mt-3 h-[50px] w-full"
+              disabled={saving}
+              onPress={() => setConfirming(true)}
+            >
+              <Text className="font-semibold text-destructive">{t('deleteCard')}</Text>
+            </Button>
+          </>
+        ) : null
+      }
+    >
+      <TextField
+        label={t('alias')}
+        value={fields.alias}
+        onChange={change('alias')}
+        placeholder={t('aliasExample')}
+      />
+      <TextField
+        label={t('interestRate')}
+        value={fields.rate}
+        onChange={(text) => change('rate')(normalizePercentage(text))}
+        placeholder={t('rateExample')}
+        keyboardType="decimal-pad"
+      />
+      {card ? (
+        <Text variant="muted" className="mt-2 text-xs">
+          {t('rateChangeNote')}
+        </Text>
+      ) : null}
+      <SwitchField
+        label={t('interestFreeSingle')}
+        value={fields.singleInstallment}
+        onChange={change('singleInstallment')}
+      />
+      <Field label={t('creditLimitField')}>
+        <AmountField
+          value={fields.creditLimit}
+          onChange={change('creditLimit')}
+          label={t('creditLimitField')}
+          placeholder=""
+          className={FIELD_STYLE}
         />
-        <TextField
-          label={t('interestRate')}
-          value={fields.rate}
-          onChange={(text) => change('rate')(normalizePercentage(text))}
-          placeholder={t('rateExample')}
-          keyboardType="decimal-pad"
-        />
-        {card ? (
-          <Text variant="muted" className="mt-2 text-xs">
-            {t('rateChangeNote')}
-          </Text>
-        ) : null}
-        <SwitchField
-          label={t('interestFreeSingle')}
-          value={fields.singleInstallment}
-          onChange={change('singleInstallment')}
-        />
-        <Field label={t('creditLimitField')}>
-          <AmountField
-            value={fields.creditLimit}
-            onChange={change('creditLimit')}
-            label={t('creditLimitField')}
-            placeholder=""
-            className={FIELD_STYLE}
-          />
-        </Field>
-        <TextField
-          label={t('cutoffDayField')}
-          value={fields.cutoffDay}
-          onChange={changeDay('cutoffDay')}
-          keyboardType="number-pad"
-        />
-        <TextField
-          label={t('paymentDayField')}
-          value={fields.paymentDay}
-          onChange={changeDay('paymentDay')}
-          keyboardType="number-pad"
-        />
-      </FormSheet>
-
+      </Field>
+      <TextField
+        label={t('cutoffDayField')}
+        value={fields.cutoffDay}
+        onChange={changeDay('cutoffDay')}
+        keyboardType="number-pad"
+      />
+      <TextField
+        label={t('paymentDayField')}
+        value={fields.paymentDay}
+        onChange={changeDay('paymentDay')}
+        keyboardType="number-pad"
+      />
       {card && confirming ? (
         <DeleteDialog
           title={t('deleteCardQuestion')}
@@ -166,6 +163,6 @@ export function CardSheet({ card, onClose, onChanged, onDeleted }: Props) {
           }}
         />
       ) : null}
-    </>
+    </FormSheet>
   );
 }

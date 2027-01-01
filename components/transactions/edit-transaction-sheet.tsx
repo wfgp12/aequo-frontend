@@ -330,11 +330,24 @@ export function EditTransactionSheet({ item, onClose, onChanged, variant = 'shee
     </ScrollView>
   );
 
+  // Va dentro de la ventana de la hoja: iOS no presenta un segundo Modal al lado del primero
+  const confirmation = confirming ? (
+    <DeleteTransactionDialog
+      item={item}
+      onCancel={() => setConfirming(false)}
+      onDeleted={() => {
+        onChanged();
+        onClose();
+      }}
+    />
+  ) : null;
+
   const panelOrSheet =
     variant === 'panel' ? (
       <View className="max-w-[420px] flex-1 rounded-xl border border-border bg-card px-5 pb-6 pt-4">
         {header(t('transactionDetail'))}
         {content}
+        {confirmation}
       </View>
     ) : (
       <Modal transparent animationType="fade" onRequestClose={close}>
@@ -347,6 +360,7 @@ export function EditTransactionSheet({ item, onClose, onChanged, variant = 'shee
               >
                 {header(t('editTransaction'))}
                 {content}
+                {confirmation}
               </View>
             </SlideUp>
           </View>
@@ -354,20 +368,5 @@ export function EditTransactionSheet({ item, onClose, onChanged, variant = 'shee
       </Modal>
     );
 
-  return (
-    <>
-      <Lock locked={saving}>{panelOrSheet}</Lock>
-
-      {confirming ? (
-        <DeleteTransactionDialog
-          item={item}
-          onCancel={() => setConfirming(false)}
-          onDeleted={() => {
-            onChanged();
-            onClose();
-          }}
-        />
-      ) : null}
-    </>
-  );
+  return <Lock locked={saving}>{panelOrSheet}</Lock>;
 }
