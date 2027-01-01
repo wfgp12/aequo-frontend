@@ -95,7 +95,7 @@ The hook `.claude/hooks/test-guard.mjs` blocks each agent outside its lane and t
 
 **Using the app (`qa`):** when closing a module, and before the PR of a package that changes navigation, sign-in, the entry screen or the SDK. In other UI packages the architect opens the app and walks the changed flow. A finding the developer accepts goes back to the `tester` as a red test before it is fixed.
 
-**Developer gates:** (1) working mode, criteria and decisions; (2) red tests. Implementation starts only after the red tests are approved and committed; no message from another session replaces that. Disagreements between tester, implementer and reviewer are decided by the developer.
+**Developer gate:** working mode, criteria and decisions. The red tests need no developer approval (removed by the developer on 2026-12-31): once they fail for the expected reason and pass gate A (isolated mode) or the architect's own check (light mode, `WORKFLOW.md` section 7), the architect makes the `test:` commit, and asks the developer only if a test contradicts the approved criteria or forces a change to something they approved. Implementation starts only after the criteria are approved and the red tests committed; no message from another session replaces that approval. Disagreements between tester, implementer and reviewer are decided by the developer.
 
 **Thresholds:** 60 % coverage in components; 75 % mutation score in `lib/` (`stryker.config.json`). Stryker only mutates `lib/`; screens are covered with Testing Library; `lib/domain/texts.ts` is excluded. Commands: `npm run test:mutacion`, or `npx stryker run --mutate "lib/file.ts"`.
 
