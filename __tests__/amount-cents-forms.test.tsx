@@ -26,7 +26,7 @@ import { listCategories } from '@/lib/api/categories';
 import { listTransactions, updateTransaction } from '@/lib/api/transactions';
 import { fireEvent, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
-import { EMPTY_AMOUNT, eraseLast, typeKeys } from './helpers/amount';
+import { EMPTY_AMOUNT, eraseLast, typeKeys, expectAmount } from './helpers/amount';
 import * as budget from './helpers/budget';
 import { BUDGETS, obligation } from './helpers/budget-data';
 import * as card from './helpers/card-detail';
@@ -610,14 +610,14 @@ describe('Centavos: cargar para editar', () => {
     async (_n, edit) => {
       await show(edit.view(1254700.5));
 
-      expect(edit.field()).toHaveDisplayValue('$ 1.254.700,50');
+      expectAmount(edit.field(), '$ 1.254.700,50');
     },
   );
 
   it.each(editRows)('CA-RF06-186 %s guardado en 45000 se ve «$ 45.000,00»', async (_n, edit) => {
     await show(edit.view(45000));
 
-    expect(edit.field()).toHaveDisplayValue('$ 45.000,00');
+    expectAmount(edit.field(), '$ 45.000,00');
   });
 
   it.each(editRows)(
@@ -658,7 +658,7 @@ describe('Centavos: cargar para editar', () => {
     'CA-RF06-188 en %s cambiar solo los centavos envía 1500.76',
     async (_n, edit) => {
       await show(edit.view(1500.75));
-      expect(edit.field()).toHaveDisplayValue('$ 1.500,75');
+      expectAmount(edit.field(), '$ 1.500,75');
 
       await eraseLast(edit.field);
       await typeKeys(edit.field, '6');
@@ -680,16 +680,16 @@ describe('Centavos: el cupo opcional', () => {
 
     await type(limit, '5');
 
-    expect(limit()).toHaveDisplayValue('$ 0,05');
+    expectAmount(limit(), '$ 0,05');
   });
 
   it('CA-RF06-184 borrar un cupo guardado hasta el final lo deja en blanco y envía null', async () => {
     await show(editCard(0.12));
-    expect(limit()).toHaveDisplayValue('$ 0,12');
+    expectAmount(limit(), '$ 0,12');
 
-    await type(limit, '$ 0,1');
-    expect(limit()).toHaveDisplayValue('$ 0,01');
-    await type(limit, '$ 0,0');
+    await eraseLast(limit);
+    expectAmount(limit(), '$ 0,01');
+    await eraseLast(limit);
 
     expect(limit()).toHaveDisplayValue('');
     await tap(button('Guardar tarjeta'));
@@ -712,27 +712,27 @@ describe('Centavos: un cero guardado', () => {
     'CA-RF06-185 %s en 0 se ve «$ 0,00», teclear ceros no lo cambia y «5» muestra «$ 0,05»',
     async (_name, view, field) => {
       await show(view());
-      expect(field()).toHaveDisplayValue(EMPTY_AMOUNT);
+      expectAmount(field(), EMPTY_AMOUNT);
 
-      await type(field, `${EMPTY_AMOUNT}0`);
-      expect(field()).toHaveDisplayValue(EMPTY_AMOUNT);
+      await typeKeys(field, '0');
+      expectAmount(field(), EMPTY_AMOUNT);
 
-      await type(field, `${EMPTY_AMOUNT}5`);
-      expect(field()).toHaveDisplayValue('$ 0,05');
+      await typeKeys(field, '5');
+      expectAmount(field(), '$ 0,05');
     },
   );
 
   it.each(ZEROS)('CA-RF06-185 borrar una vez %s en 0 lo deja vacío', async (_name, view, field) => {
     await show(view());
 
-    await type(field, '$ 0,0');
+    await eraseLast(field);
 
     expect(field()).toHaveDisplayValue('');
   });
 
   it('CA-RF06-185 borrar el cupo en 0 y guardar envía null', async () => {
     await show(editCard(0));
-    await type(limit, '$ 0,0');
+    await eraseLast(limit);
 
     await tap(button('Guardar tarjeta'));
 
@@ -772,7 +772,7 @@ describe('Centavos: un cero guardado', () => {
 describe('Centavos: valores sugeridos', () => {
   it('CA-RF06-189 el pago de tarjeta trae el estimado redondeado al peso y así se envía', async () => {
     await show(cardPaymentForm);
-    expect(cardPayment.fieldValue()).toHaveDisplayValue('$ 346.270,00');
+    expectAmount(cardPayment.fieldValue(), '$ 346.270,00');
 
     await tap(cardPaymentForm.saveButton());
 
@@ -783,7 +783,7 @@ describe('Centavos: valores sugeridos', () => {
 
   it('CA-RF06-189 el pago de un gasto fijo trae los centavos del estimado y así se envía', async () => {
     await show(payObligation(120000.55));
-    expect(budget.amountField()).toHaveDisplayValue('$ 120.000,55');
+    expectAmount(budget.amountField(), '$ 120.000,55');
 
     await budget.pressInSheet('Efectivo');
     await tap(budget.sheetButton('Guardar pago'));

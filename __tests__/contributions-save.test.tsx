@@ -20,6 +20,7 @@ import {
   writeAll,
 } from './helpers/contributions';
 import { router } from './helpers/router-mock';
+import { expectAmount } from './helpers/amount';
 
 // Validar, guardar y los errores de "Seguridad social" (criteria/07-income-contributions.md, CA-RF45-F13 a F20).
 jest.mock('expo-router', () => require('./helpers/budget-router').budgetRouterMock());
@@ -307,7 +308,7 @@ describe('Seguridad social: al guardar bien', () => {
     expect(await screen.findByText(SAVED)).toBeOnTheScreen();
     expect(screen.getByRole('alert')).toHaveTextContent(SAVED);
     expect(health()).toHaveDisplayValue('4,5');
-    expect(base()).toHaveDisplayValue('$ 3.500.000,00');
+    expectAmount(base(), '$ 3.500.000,00');
     expect(router.back).not.toHaveBeenCalled();
   });
 

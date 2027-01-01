@@ -37,7 +37,7 @@ import {
 } from './helpers/loans';
 import { resetRouter } from './helpers/router-mock';
 import { button, gestureBack, theSheet, pending, UUID, VIEW_ALL } from './helpers/cards';
-import { expectCap } from './helpers/amount';
+import { expectCap, expectAmount } from './helpers/amount';
 
 // Registrar un abono desde el detalle: el botón, la hoja "Pago de deuda", la validación y lo que se envía al guardar
 // (criteria/06-abonos.md, CA-RF37-F05 a F13). El backend se simula en el borde del adaptador (lib/api/debts). Hoy es
@@ -182,7 +182,7 @@ describe('Registrar un abono: los campos', () => {
 
     await writeAmount('100000');
 
-    expect(fieldAmount()).toHaveDisplayValue('$ 100.000,00');
+    expectAmount(fieldAmount(), '$ 100.000,00');
     expect(screen.getByLabelText('Monto en pesos')).toBeOnTheScreen();
   });
 
@@ -193,14 +193,14 @@ describe('Registrar un abono: los campos', () => {
     expect(fieldAmount()).toHaveDisplayValue('');
 
     await writeAmount('-3a4b500');
-    expect(fieldAmount()).toHaveDisplayValue('$ 345,00');
+    expectAmount(fieldAmount(), '$ 345,00');
 
     // La coma no cuenta: las cifras entran por la derecha (CA-RF06-177, #165)
     await writeAmount('12,5');
-    expect(fieldAmount()).toHaveDisplayValue('$ 1,25');
+    expectAmount(fieldAmount(), '$ 1,25');
 
     await writeAmount('0012');
-    expect(fieldAmount()).toHaveDisplayValue('$ 12,00');
+    expectAmount(fieldAmount(), '$ 12,00');
 
     await expectCap(fieldAmount);
   });
@@ -465,7 +465,7 @@ describe('Registrar un abono: guardar', () => {
     expect(screen.queryByText('Guardar abono')).toBeNull();
     expect(save).toBeDisabled();
     expect(screen.getByText('Pago de deuda')).toBeOnTheScreen();
-    expect(fieldAmount()).toHaveDisplayValue('$ 100.000,00');
+    expectAmount(fieldAmount(), '$ 100.000,00');
     expect(fieldNotePayment()).toHaveDisplayValue('Cuota');
     await act(async () => response.resolvePromise(paymentRegistered()));
   });
@@ -496,7 +496,7 @@ describe('Registrar un abono: guardar', () => {
 
     expect(sheetOpen()).toBe(true);
     expect(screen.getByText('Pago de deuda')).toBeOnTheScreen();
-    expect(fieldAmount()).toHaveDisplayValue('$ 100.000,00');
+    expectAmount(fieldAmount(), '$ 100.000,00');
 
     await act(async () => response.resolvePromise(paymentRegistered()));
 

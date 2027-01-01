@@ -14,6 +14,7 @@ import {
 } from './helpers/english';
 import { button, pending, textsInOrder, theSheet, UUID } from './helpers/cards';
 import { unknown, withCode } from './helpers/errors';
+import { expectAmount } from './helpers/amount';
 
 // Registro de ingreso y egreso en inglés (criteria/08-idiomas.md). Hoy es el jueves 17 de septiembre de 2026; el
 // backend se simula en el borde de los adaptadores.
@@ -121,14 +122,14 @@ describe('Encabezado y monto', () => {
 
     await fireEvent.changeText(field, '$ 1.200.000,00');
 
-    expect(screen.getByLabelText('Amount in pesos').props.value).toBe('$ 1.200.000,00');
+    expectAmount(screen.getByLabelText('Amount in pesos'), '$ 1.200.000,00');
   });
 
   it('CA-RF06-195 en inglés «150075» se ve «$ 1.500,75», se anuncia «Amount in pesos» y se envía 1500.75', async () => {
     await open();
     await fireEvent.changeText(screen.getByLabelText('Amount in pesos'), '150075');
 
-    expect(screen.getByLabelText('Amount in pesos')).toHaveDisplayValue('$ 1.500,75');
+    expectAmount(screen.getByLabelText('Amount in pesos'), '$ 1.500,75');
 
     await fireEvent.press(button('Next'));
     await fireEvent.press(await screen.findByLabelText('Food'));

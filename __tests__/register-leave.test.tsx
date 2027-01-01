@@ -15,6 +15,7 @@ import {
   writeAmount,
 } from './helpers/register-desktop';
 import { openModals } from './helpers/sheets';
+import { expectAmount } from './helpers/amount';
 
 // Cancelar el registro (criteria/13-mejoras-registro.md, CA-RF06-26 a 38 y 65, con los textos de #145). Se usa el router real para que
 // «salir» sea salir de verdad; el backend se simula en el borde de los adaptadores.
@@ -173,7 +174,7 @@ describe('Salir del registro en móvil', () => {
     await fireEvent.press(screen.getByTestId('dialog-backdrop', { includeHiddenElements: true }));
 
     expect(screen.queryByText(TITLE)).toBeNull();
-    expect(amountField().props.value).toBe('$ 45.000,00');
+    expectAmount(amountField(), '$ 45.000,00');
     expect(app.getPathname()).toBe('/new-transaction');
   });
 
@@ -211,7 +212,7 @@ describe('Salir del registro en móvil', () => {
     await pressBack();
 
     expect(screen.queryByText(TITLE)).toBeNull();
-    expect(amountField().props.value).toBe('$ 45.000,00');
+    expectAmount(amountField(), '$ 45.000,00');
     expect(app.getPathname()).toBe('/new-transaction');
   });
 

@@ -1,6 +1,6 @@
 # Criterios de aceptación — 24. El campo de valor no parpadea al teclear (issue #180)
 
-Estado: Borrador
+Estado: Aprobado por el desarrollador (2026-12-31), con las decisiones D1 a D8; D3 con el cambio anotado abajo
 
 Pantallas: **todos** los campos de valor, que comparten el mismo campo (la lista está en `20-amount-cents.md`), en web, iPhone y Android (D2).
 
@@ -8,7 +8,9 @@ Problema: en el iPhone, al teclear, la cifra parece borrarse y volver a aparecer
 
 No cambia: el formato (`$ 1.000,00`), las cifras que entran por la derecha, el tope, los valores que se envían ni lo que dicen resúmenes y listas (CA-RF06-175 a 196 y CA-RNF05-194).
 
-Cambia cómo se construye lo que se ve (D1): el campo donde se escribe guarda solo las cifras y no se ve; el valor con formato lo dibuja la app como texto.
+Cambia cómo se construye lo que se ve (D1): el campo donde se escribe guarda solo las cifras y no se ven; el valor con formato lo dibuja la app como texto.
+
+Qué se comprueba en las pruebas: el campo guarda solo las cifras en centavos; ese mismo campo anuncia el monto con formato (`accessibilityValue.text`); el monto se dibuja además como texto, oculto para el lector de pantalla; vacío, la ayuda es el `placeholder` del campo y no hay texto dibujado; el campo no muestra cursor.
 
 Fuera: los campos de porcentaje, tasa, cuotas y días. Carga, fallo del servidor (incluido el arranque lento), lista vacía y doble toque no cambian: los cubren los criterios de cada pantalla; mientras se guarda, el campo queda como en CA-RF06-212.
 
@@ -64,7 +66,7 @@ Fuera: los campos de porcentaje, tasa, cuotas y días. Carga, fallo del servidor
 
 - **Dado** un campo de valor vacío
 - **Cuando** se muestra
-- **Entonces** veo la ayuda `$ 0,00` en gris, distinta de un valor escrito; en el cupo, que es opcional, no veo nada.
+- **Entonces** veo la ayuda `$ 0,00` en gris (la del propio campo), distinta de un valor escrito; en el cupo, que es opcional, no veo nada.
 - **Y** con un cero guardado veo `$ 0,00` con el color de un valor y el campo guarda `0` (excepción a CA-RF06-207): borrar una vez lo deja vacío, aunque antes haya tecleado ceros.
 - **Y** si sobre ese cero tecleo `5`, veo `$ 0,05`, el campo guarda `5` y borrar una vez lo deja vacío.
 
@@ -96,9 +98,11 @@ Fuera: los campos de porcentaje, tasa, cuotas y días. Carga, fallo del servidor
 
 ### CA-RF06-211 — Se nota dónde estoy escribiendo
 
-- **Dado** un campo de valor
+- **Dado** un campo de valor con caja, en cualquier plataforma
 - **Cuando** queda enfocado, al tocarlo o al llegar con Tab en la web
-- **Entonces** se resalta con un borde (en el número grande del paso 1, una línea debajo), fijo, sin cursor ni animación (D3); al salir, se quita.
+- **Entonces** se resalta su borde, fijo, sin cursor ni animación (D3); al salir, se quita.
+- **Y** en la web, el número grande del paso 1 enfocado se marca con una línea debajo, que se quita al salir.
+- **Y** en el teléfono, el número grande del paso 1 no lleva línea ni marca: el teclado abierto basta.
 - **Y** con Tab hay una sola parada por campo.
 
 ### CA-RF06-217 — El teclado se puede cerrar y volver a abrir
@@ -121,6 +125,7 @@ Fuera: los campos de porcentaje, tasa, cuotas y días. Carga, fallo del servidor
 - **Entonces** se ve `$ 1.500,75`; vale la tabla de CA-RF06-180.
 - **Y** si el campo ya tiene un valor, lo pegado lo reemplaza: con `$ 45.000,00`, pegar `1500.75` deja `$ 1.500,75` (D8).
 - **Y** pegar algo sin cifras, o que pase del tope, no cambia nada.
+- **Y** en la web, con el campo deshabilitado o mientras se guarda, Ctrl+V no cambia lo que se ve ni el valor.
 - **Y** en el móvil no aparece el menú de «Pegar» al mantener presionado (D4).
 
 ---
@@ -156,7 +161,7 @@ Fuera: los campos de porcentaje, tasa, cuotas y días. Carga, fallo del servidor
 
 - **Dado** el sistema en modo claro u oscuro
 - **Cuando** veo un campo de valor
-- **Entonces** el valor, la ayuda, el resaltado y el estado deshabilitado se ven con contraste AA, con los colores del tema.
+- **Entonces** el valor, la ayuda, el resaltado (donde lo hay) y el estado deshabilitado se ven con contraste AA, con los colores del tema.
 
 > Sin prueba automática: se revisa a mano.
 
@@ -166,25 +171,34 @@ Fuera: los campos de porcentaje, tasa, cuotas y días. Carga, fallo del servidor
 
 | Criterio | Qué cambia |
 |---|---|
-| CA-RF49-23 (`12-ajustes-iphone.md`) | En el campo de valor, la ayuda la dibuja la app (mismo gris); los demás campos siguen igual (D6). |
+| CA-RF49-23 (`12-ajustes-iphone.md`) | No cambia: la ayuda sigue siendo la del campo, en gris (ver D6). |
 | CA-RF06-179 | En el móvil se pierde «seleccionar todo y escribir»; queda en la web con Ctrl+A (D4). |
 | CA-RF06-180 | En el móvil ya no se puede pegar desde el menú (D4); sobre un campo con valor, pegar reemplaza (D8). |
 | CA-RF06-175 a 196 | Se espera lo mismo; cambia la forma en que las pruebas leen el campo (D7). |
 
 ---
 
-## Decisiones (pendientes)
+## Decisiones (resueltas, 2026-12-31)
 
-> Pendiente de decisión:
+- **D1 — Cómo se arregla:** el campo donde se escribe guarda solo las cifras y no se ven; la app dibuja el valor; al teclear una cifra no se reescribe ni se mueve el cursor. El parpadeo solo se puede confirmar en el iPhone.
+- **D2 — Dónde aplica:** en todas las plataformas (RNF-05).
+- **D3 — Cómo se sabe que se está escribiendo (con cambio del desarrollador):** en el teléfono no hay línea ni marca bajo el valor del primer paso. En la web el campo enfocado sí se marca (línea en el paso 1, borde en los campos con caja). En los campos con caja el borde resaltado al enfocar vale en todas las plataformas.
+- **D4 — Pegar y seleccionar:** el campo no recibe toques que muevan el cursor: en el móvil se pierde el menú de pegar y copiar, y «seleccionar todo y escribir» (CA-RF06-179); en la web quedan Ctrl+V y Ctrl+A.
+- **D5 — Teclas que no cuentan:** la app las quita del campo.
+- **D6 — Ayuda en el iPhone:** la ayuda es el `placeholder` del campo y vacío no se dibuja ningún texto, así que la prueba de CA-RF49-23 del monto queda como estaba.
+- **D7 — Pruebas existentes:** se adaptan para leer el valor del campo con la ayuda de `__tests__/helpers/amount.ts`, sin cambiar lo que esperan.
+- **D8 — Pegar sobre un campo con valor:** lo pegado reemplaza el valor. Teclear rápido nunca se toma por pegar.
 
-- **D1 — Cómo se arregla.** (a) El campo donde se escribe guarda solo las cifras y no se ve; la app dibuja el valor; al teclear una cifra no se reescribe ni se mueve el cursor. (b) Dejar el campo como está y solo dejar de controlar el cursor: cambio mínimo, pero el campo se sigue reescribiendo en cada tecla. **Recomiendo (a)**. El parpadeo solo se puede confirmar en el iPhone.
-- **D2 — Dónde aplica.** Solo móvil, o también web. **Recomiendo todas las plataformas**: un solo comportamiento (RNF-05).
-- **D3 — Cómo se sabe que se está escribiendo.** (a) Borde resaltado (línea debajo en el paso 1), con el color del texto. (b) Una barra fija dibujada tras la última cifra. **Recomiendo (a)**: el amarillo sobre blanco no alcanza contraste y un cursor dibujado que no parpadea parece un carácter.
-- **D4 — Pegar y seleccionar.** Para que el cursor no pueda quedar en medio de las cifras (entrarían donde no es), el campo oculto no recibe toques: en el móvil se pierde el menú de pegar y copiar, y «seleccionar todo y escribir» (CA-RF06-179); en la web quedan Ctrl+V y Ctrl+A, no el clic derecho, y la selección no se ve. (a) Aceptarlo. (b) Dejar que reciba toques y controlar el cursor, que es parte de la causa probable. **Recomiendo (a)**.
-- **D5 — Teclas que no cuentan.** La app las quita del campo oculto; es el único caso en que lo reescribe al teclear. **Recomiendo sí**: si no, borrar parecería no hacer nada.
-- **D6 — Ayuda en el iPhone.** Al dibujarla la app, `lineBreakModeIOS` deja de importar en este campo. **Recomiendo cambiar la prueba de CA-RF49-23 del monto** para que compruebe la ayuda `$ 0,00` visible en gris.
-- **D7 — Pruebas existentes.** Cerca de 50 archivos leen el valor con formato dentro del campo. **Recomiendo autorizar su adaptación**: cambia cómo leen, no lo que esperan, con una sola ayuda compartida en `__tests__/helpers/amount.ts`.
-- **D8 — Pegar sobre un campo con valor.** (a) Lo pegado reemplaza el valor. (b) Se agrega por la derecha, como al teclear: `$ 45.000,00` más `1500.75` daría `$ 45.000.001.500,75`, y como el campo no se ve, el monto se multiplica sin que se note la causa. (c) No hacer nada. **Recomiendo (a)**.
+---
+
+## Se revisa a mano
+
+- CA-RF06-204 y 215: en un dispositivo (Jest no pinta la pantalla).
+- CA-RF06-210: tocar en medio de la cifra abre el teclado y el valor queda a la vista.
+- CA-RF06-211: color y grosor del borde y de la línea.
+- CA-RF06-213: VoiceOver, TalkBack y, sobre todo, el lector en la web, que lee el contenido de un campo de texto (las cifras) aunque se le dé otro valor.
+- CA-RF06-214 y 218: en el móvil no aparece el menú de «Pegar» y no se puede mover el cursor.
+- CA-RF06-216: contraste en claro y oscuro.
 
 ---
 

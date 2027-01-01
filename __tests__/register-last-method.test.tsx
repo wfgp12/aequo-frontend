@@ -20,6 +20,7 @@ import {
   setWidth,
   writeAmount,
 } from './helpers/register-desktop';
+import { expectAmount } from './helpers/amount';
 
 // Método de pago propuesto (criteria/15-metodo-y-orden.md, CA-RF06-128 a 140, issue #150). Hoy es el 19 de noviembre
 // de 2026 (reloj simulado).
@@ -457,7 +458,7 @@ describe('La propuesta y el borrador', () => {
     propose('TRANSFER');
     await open(DESKTOP);
 
-    expect(amountField().props.value).toBe('$ 45.000,00');
+    expectAmount(amountField(), '$ 45.000,00');
     expect(marked()).toEqual(['Transferencia']);
   });
 

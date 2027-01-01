@@ -30,6 +30,7 @@ import {
 } from './helpers/budget';
 import { gestureBack, NETWORK, pending, theSheet, UUID } from './helpers/cards';
 import { withCode } from './helpers/errors';
+import { expectAmount } from './helpers/amount';
 
 // Marcar un gasto fijo como pagado y deshacerlo (criteria/07-budgets.md, RF-40).
 jest.mock('expo-router', () => require('./helpers/budget-router').budgetRouterMock());
@@ -140,7 +141,7 @@ describe('Registrar el pago ahora', () => {
     await openWay(NOW);
 
     expect(theSheet().getByText('Valor pagado')).toBeOnTheScreen();
-    expect(amountField()).toHaveDisplayValue('$ 120.000,00');
+    expectAmount(amountField(), '$ 120.000,00');
     expect(sheetButton('Hoy')).toBeSelected();
     DATES.slice(1).forEach((name) => expect(sheetButton(name)).not.toBeSelected());
     METHODS.forEach((name) => expect(sheetButton(name)).not.toBeSelected());

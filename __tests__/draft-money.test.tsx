@@ -19,6 +19,7 @@ import {
   writeAmount,
 } from './helpers/register-desktop';
 import { UUID } from './helpers/cards';
+import { expectAmount } from './helpers/amount';
 
 // El borrador y el dinero: no duplicar y cuándo se borra (criteria/14-borrador-registro.md, CA-RF06-88, 90, 92 y 97
 // a 105, issue #145). Formulario de escritorio; hoy es el 19 de noviembre de 2026 (reloj simulado).
@@ -405,7 +406,7 @@ describe('Cuándo se borra el borrador', () => {
     await reload(view);
 
     expect(screen.getByText(RECOVERED)).toBeOnTheScreen();
-    expect(amountField().props.value).toBe('$ 45.000,00');
+    expectAmount(amountField(), '$ 45.000,00');
   });
 });
 
@@ -449,7 +450,7 @@ describe('Huecos de la revisión del código', () => {
     const view = await openFilled();
     await tapSave();
     await reload(view);
-    expect(amountField().props.value).toBe('$ 45.000,00');
+    expectAmount(amountField(), '$ 45.000,00');
 
     await act(async () => succeed());
     await settle();

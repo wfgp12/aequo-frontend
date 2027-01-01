@@ -20,6 +20,7 @@ import {
 import { gestureBack, NETWORK, pending, theSheet } from './helpers/cards';
 import { withCode } from './helpers/errors';
 import { setRouteParams } from './helpers/router-mock';
+import { expectAmount } from './helpers/amount';
 
 // Pantalla "Límites por categoría" (criteria/07-budgets.md, RF-39).
 jest.mock('expo-router', () => require('./helpers/budget-router').budgetRouterMock());
@@ -191,7 +192,7 @@ describe('Límites por categoría: poner o cambiar', () => {
 
   it('CA-RF39-F04 la hoja trae el límite actual y sin cambios cierra sin llamar al backend', async () => {
     await openLimit('Alimentación');
-    expect(amountField()).toHaveDisplayValue('$ 600.000,00');
+    expectAmount(amountField(), '$ 600.000,00');
 
     await fireEvent.press(save());
 
@@ -250,7 +251,7 @@ describe('Límites por categoría: poner o cambiar', () => {
 
       expect(await theSheet().findByText(message)).toBeOnTheScreen();
       expect(screen.queryByText(failure.message)).toBeNull();
-      expect(amountField()).toHaveDisplayValue('$ 200.000,00');
+      expectAmount(amountField(), '$ 200.000,00');
       expect(save()).toBeEnabled();
     },
   );

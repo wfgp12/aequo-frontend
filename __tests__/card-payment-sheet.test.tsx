@@ -43,7 +43,7 @@ import {
 } from './helpers/card-payment';
 import { resetRouter } from './helpers/router-mock';
 import { button, theSheet, pending, UUID, VIEW_ALL } from './helpers/cards';
-import { expectCap } from './helpers/amount';
+import { expectCap, expectAmount } from './helpers/amount';
 
 // Registrar un pago desde el detalle de la tarjeta: el botón, la hoja "Nuevo pago", la validación y lo que se envía
 // al guardar (criteria/05-pago-de-tarjeta.md, CA-RF32-F01 a F12). El backend se simula en el borde del adaptador
@@ -213,7 +213,7 @@ describe('Registrar un pago: la hoja "Nuevo pago"', () => {
 
     await writeValue('346270');
 
-    expect(fieldValue()).toHaveDisplayValue('$ 346.270,00');
+    expectAmount(fieldValue(), '$ 346.270,00');
   });
 
   it('CA-RF32-F04 el campo solo admite dígitos, sin ceros a la izquierda y hasta 999.999.999.999', async () => {
@@ -223,10 +223,10 @@ describe('Registrar un pago: la hoja "Nuevo pago"', () => {
     expect(fieldValue()).toHaveDisplayValue('');
 
     await writeValue('-3a4b500');
-    expect(fieldValue()).toHaveDisplayValue('$ 345,00');
+    expectAmount(fieldValue(), '$ 345,00');
 
     await writeValue('0012');
-    expect(fieldValue()).toHaveDisplayValue('$ 12,00');
+    expectAmount(fieldValue(), '$ 12,00');
 
     await expectCap(fieldValue);
   });
@@ -318,7 +318,7 @@ describe('Registrar un pago: el valor que empieza escrito', () => {
 
     await openSheet();
 
-    expect(fieldValue()).toHaveDisplayValue('$ 346.270,00');
+    expectAmount(fieldValue(), '$ 346.270,00');
   });
 
   it('CA-RF32-F08 al guardar sin tocarlo viaja lo que se ve, 346270, y no el total con decimales', async () => {
@@ -338,7 +338,7 @@ describe('Registrar un pago: el valor que empieza escrito', () => {
     await openSheet();
 
     await writeValue('200000');
-    expect(fieldValue()).toHaveDisplayValue('$ 200.000,00');
+    expectAmount(fieldValue(), '$ 200.000,00');
 
     await writeValue('');
     expect(fieldValue()).toHaveDisplayValue('');
@@ -508,7 +508,7 @@ describe('Registrar un pago: guardar', () => {
     expect(screen.queryByText('Guardar pago')).toBeNull();
     expect(save).toBeDisabled();
     expect(screen.getByText('Nuevo pago')).toBeOnTheScreen();
-    expect(fieldValue()).toHaveDisplayValue('$ 100.000,00');
+    expectAmount(fieldValue(), '$ 100.000,00');
     expect(fieldNote()).toHaveDisplayValue('Cuota');
     await act(async () => response.resolvePromise(paymentRegisteredOf()));
   });

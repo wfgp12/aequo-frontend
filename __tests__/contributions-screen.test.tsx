@@ -19,7 +19,7 @@ import {
   write,
 } from './helpers/contributions';
 import { router } from './helpers/router-mock';
-import { expectCap } from './helpers/amount';
+import { expectCap, expectAmount } from './helpers/amount';
 
 // Pantalla "Seguridad social": entrar, estados y los campos (criteria/07-income-contributions.md, CA-RF45-F03 a
 // F12).
@@ -140,7 +140,7 @@ describe('Seguridad social: estados', () => {
     expect(health()).toHaveDisplayValue('4');
     expect(pension()).toHaveDisplayValue('4');
     expect(arl()).toHaveDisplayValue('0,522');
-    expect(base()).toHaveDisplayValue('$ 3.000.000,00');
+    expectAmount(base(), '$ 3.000.000,00');
   });
 
   it('CA-RF45-F08 los porcentajes se ven como llegan y el monto con sus centavos', async () => {
@@ -148,7 +148,7 @@ describe('Seguridad social: estados', () => {
     await show();
 
     expect(health()).toHaveDisplayValue('4,125');
-    expect(base()).toHaveDisplayValue('$ 3.000.000,60');
+    expectAmount(base(), '$ 3.000.000,60');
   });
 
   it('CA-RF45-F08 una configuración ya guardada en ceros los muestra como valor, no como ayuda', async () => {
@@ -159,7 +159,7 @@ describe('Seguridad social: estados', () => {
     expect(health()).toHaveDisplayValue('0');
     expect(pension()).toHaveDisplayValue('0');
     expect(arl()).toHaveDisplayValue('0');
-    expect(base()).toHaveDisplayValue('$ 0,00');
+    expectAmount(base(), '$ 0,00');
   });
 });
 
@@ -214,7 +214,7 @@ describe('Seguridad social: los campos', () => {
     await write(base, '4000000');
 
     expect(health()).toHaveDisplayValue('5');
-    expect(base()).toHaveDisplayValue('$ 4.000.000,00');
+    expectAmount(base(), '$ 4.000.000,00');
   });
 
   it.each([
@@ -286,7 +286,7 @@ describe('Seguridad social: los campos', () => {
 
       await write(base, typed);
 
-      expect(base()).toHaveDisplayValue('$ 3.000.000,00');
+      expectAmount(base(), '$ 3.000.000,00');
     },
   );
 

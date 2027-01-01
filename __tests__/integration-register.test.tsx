@@ -7,7 +7,7 @@ import { longDate, today } from '@/lib/utils/dates';
 import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { MOBILE, setWidth, startRegister } from './helpers/navigation';
 import { GENERATION, homeQueryReply, withoutGeneration } from './helpers/generation-fetch';
-import { keys } from './helpers/amount';
+import { keys, expectAmount } from './helpers/amount';
 
 // Registro paso a paso (paquete 2.2.4) con el router, la sesión y los Adapters reales.
 // Se simulan solo los bordes del sistema: Firebase/Google, el backend (fetch) y el almacenamiento.
@@ -270,7 +270,7 @@ describe('Registro paso a paso (integración)', () => {
     await fireEvent.press(screen.getByText('Atrás'));
 
     expect(await screen.findByText('1 de 5')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Monto en pesos').props.value).toBe('$ 45.000,00');
+    expectAmount(screen.getByLabelText('Monto en pesos'), '$ 45.000,00');
   });
 
   it('cerrar con la ✕ y «Sí, cancelar» vuelve al inicio sin guardar nada', async () => {

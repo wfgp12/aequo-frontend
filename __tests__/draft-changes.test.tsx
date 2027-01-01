@@ -19,6 +19,7 @@ import {
   tapTwice,
   writeAmount,
 } from './helpers/register-desktop';
+import { expectAmount } from './helpers/amount';
 
 // Cambiar datos tras un envío sin confirmar (criteria/14-borrador-registro.md, CA-RF06-104 y 111 a 117, 125 y 126,
 // issue #147). Formulario de escritorio salvo donde dice móvil; hoy es el 19 de noviembre de 2026 (reloj simulado).
@@ -287,7 +288,7 @@ describe('La clave ocupada (422)', () => {
     expect(create).toHaveBeenCalledTimes(2);
     await reload(view);
     expect(screen.getByText(ACTIVITY)).toBeOnTheScreen();
-    expect(amountField().props.value).toBe('$ 99.000,00');
+    expectAmount(amountField(), '$ 99.000,00');
   });
 
   it('CA-RF06-113 en el primer envío, sin haber cambiado nada, también avisa', async () => {
@@ -497,7 +498,7 @@ describe('El primer envío contesta tarde', () => {
 
       await reload(view);
 
-      expect(amountField().props.value).toBe('$ 99.000,00');
+      expectAmount(amountField(), '$ 99.000,00');
       expect(screen.getByText(WARNING)).toBeOnTheScreen();
       expect(create).toHaveBeenCalledTimes(1);
     },

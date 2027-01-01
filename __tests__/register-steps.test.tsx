@@ -10,7 +10,7 @@ import { listCategories } from '@/lib/api/categories';
 import { MAX_DESCRIPTION } from '@/lib/api/transactions';
 import { yesterday, today } from '@/lib/utils/dates';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { expectCap } from './helpers/amount';
+import { expectCap, expectAmount } from './helpers/amount';
 
 jest.mock('@/lib/api/categories', () => ({ listCategories: jest.fn() }));
 
@@ -86,7 +86,7 @@ describe('PasoValor', () => {
 
   it('muestra el monto con separador de miles', async () => {
     await open('45000');
-    expect(screen.getByLabelText('Monto en pesos').props.value).toBe('$ 45.000,00');
+    expectAmount(screen.getByLabelText('Monto en pesos'), '$ 45.000,00');
   });
 
   it('solo deja pasar dígitos, sin ceros a la izquierda y con tope de 999.999.999.999', async () => {
@@ -98,10 +98,10 @@ describe('PasoValor', () => {
     const field = () => screen.getByLabelText('Monto en pesos');
 
     await fireEvent.changeText(field(), '12a.3b');
-    expect(field()).toHaveDisplayValue('$ 1,23');
+    expectAmount(field(), '$ 1,23');
 
     await fireEvent.changeText(field(), '000450');
-    expect(field()).toHaveDisplayValue('$ 4,50');
+    expectAmount(field(), '$ 4,50');
 
     await expectCap(field);
   });

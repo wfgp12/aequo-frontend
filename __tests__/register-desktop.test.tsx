@@ -30,7 +30,7 @@ import {
   tapTwice,
   writeAmount,
 } from './helpers/register-desktop';
-import { expectCap } from './helpers/amount';
+import { expectCap, expectAmount } from './helpers/amount';
 
 // Registro de movimientos en escritorio: un formulario combinado con todo a la vista
 // (criteria/02-registro-escritorio.md, CA-RNF05-135 a 147, 159, 162, 164, 165, 168 y 170, issue #125). El backend se simula en el borde de
@@ -187,11 +187,11 @@ describe('Registro en escritorio: los campos', () => {
     await screen.findByText('Registrar movimiento');
 
     await writeAmount('45000');
-    expect(amountField()).toHaveDisplayValue('$ 45.000,00');
+    expectAmount(amountField(), '$ 45.000,00');
     await writeAmount('12a.3b00');
-    expect(amountField()).toHaveDisplayValue('$ 123,00');
+    expectAmount(amountField(), '$ 123,00');
     await writeAmount('000450');
-    expect(amountField()).toHaveDisplayValue('$ 450,00');
+    expectAmount(amountField(), '$ 450,00');
     await expectCap(amountField);
   });
 
@@ -247,7 +247,7 @@ describe('Registro en escritorio: los campos', () => {
 
     await waitFor(() => expect(screen.queryByText('Nueva categoría')).toBeNull());
     expect(chip('Becas', true)).toBeOnTheScreen();
-    expect(amountField()).toHaveDisplayValue('$ 45.000,00');
+    expectAmount(amountField(), '$ 45.000,00');
     expect(createCategory).toHaveBeenCalledWith(
       { name: 'Becas', type: 'EXPENSE', icon: 'TAG' },
       expect.stringMatching(UUID),
@@ -501,7 +501,7 @@ describe('Registro en escritorio: si guardar falla', () => {
 
       expect(alert).toHaveTextContent(message);
       expect(flat().indexOf(message)).toBeLessThan(flat().lastIndexOf('Guardar'));
-      expect(amountField()).toHaveDisplayValue('$ 45.000,00');
+      expectAmount(amountField(), '$ 45.000,00');
       expect(chip('Alimentación', true)).toBeOnTheScreen();
       expect(chip('Tarjeta débito', true)).toBeOnTheScreen();
       expect(save()).toBeEnabled();
@@ -518,7 +518,7 @@ describe('Registro en escritorio: si guardar falla', () => {
     expect(flat()).not.toMatch(/Vuelve atrás/);
     expect(screen.queryByRole('button', { name: 'Alimentación', selected: true })).toBeNull();
     expect(chip('Tarjeta débito', true)).toBeOnTheScreen();
-    expect(amountField()).toHaveDisplayValue('$ 45.000,00');
+    expectAmount(amountField(), '$ 45.000,00');
     expect(save()).toBeDisabled();
     await fireEvent.press(chip('Transporte'));
     expect(save()).toBeEnabled();
@@ -614,7 +614,7 @@ describe('Registro en escritorio: bloqueo mientras guarda, categorías, resumen 
     await fireEvent.press(chip('Ayer'));
     await fireEvent.changeText(noteField(), 'otra cosa');
 
-    expect(amountField()).toHaveDisplayValue('$ 45.000,00');
+    expectAmount(amountField(), '$ 45.000,00');
     expect(chip('Alimentación', true)).toBeOnTheScreen();
     expect(chip('Tarjeta débito', true)).toBeOnTheScreen();
     expect(chip('Hoy', true)).toBeOnTheScreen();
@@ -649,7 +649,7 @@ describe('Registro en escritorio: bloqueo mientras guarda, categorías, resumen 
     await activate(noteField(), 'onChangeText', 'otra cosa');
     await activate(amountField(), 'onChangeText', '50000');
 
-    expect(amountField()).toHaveDisplayValue('$ 45.000,00');
+    expectAmount(amountField(), '$ 45.000,00');
     expect(noteField()).toHaveDisplayValue('');
     expect(chip('Alimentación', true)).toBeOnTheScreen();
     expect(chip('Tarjeta débito', true)).toBeOnTheScreen();

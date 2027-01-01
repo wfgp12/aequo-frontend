@@ -25,6 +25,7 @@ import {
 } from './helpers/card-purchase';
 import { createServerOfCards } from './helpers/cards-data';
 import { button, pending, NETWORK, textOfScreen, UUID, backFromSheet } from './helpers/cards';
+import { expectAmount } from './helpers/amount';
 
 // Registro de un egreso con tarjeta, primera parte: elegir la tarjeta
 // (criteria/05-compra-con-tarjeta.md, CA-RF26-F01, F03 a F10 y F26). El backend se simula en el borde de los
@@ -286,7 +287,7 @@ describe('Elegir la tarjeta: la lista', () => {
     await fireEvent.press(button('Atrás'));
 
     expect(await screen.findByText('1 de 5')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Monto en pesos').props.value).toBe('$ 1.254.700,00');
+    expectAmount(screen.getByLabelText('Monto en pesos'), '$ 1.254.700,00');
   });
 
   it('CA-RF26-F10 desde las cuotas "Atrás" vuelve a la lista de tarjetas', async () => {

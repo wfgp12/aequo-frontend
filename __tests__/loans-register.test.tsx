@@ -32,6 +32,7 @@ import {
 } from './helpers/loans';
 import { resetRouter, router } from './helpers/router-mock';
 import { button, pending, NETWORK, textsInOrder } from './helpers/cards';
+import { expectAmount } from './helpers/amount';
 
 // Los pasos del registro de un préstamo (criteria/06-prestamos.md, CA-RF34-F10 a F15 y F19, CA-RF35-F01 a F03 y
 // CA-RF36-F01 a F04). El backend se simula en el borde del adaptador; hoy es el 28 de noviembre de 2026.
@@ -84,7 +85,7 @@ describe('Paso 1 y encabezado', () => {
     expect(next()).toBeDisabled();
 
     await fireEvent.changeText(fieldValue(), '50000000');
-    expect(fieldValue()).toHaveDisplayValue('$ 500.000,00');
+    expectAmount(fieldValue(), '$ 500.000,00');
     expect(next()).not.toBeDisabled();
   });
 });
@@ -106,7 +107,7 @@ describe('Paso 2: quién te prestó', () => {
   async function staysTheValueOnReturn() {
     await fireEvent.press(back());
     expect(screen.getByText('¿Cuánto te prestaron?')).toBeOnTheScreen();
-    expect(fieldValue()).toHaveDisplayValue('$ 500.000,00');
+    expectAmount(fieldValue(), '$ 500.000,00');
   }
 
   it('CA-RF34-F12 mientras carga ve el indicador, y "Atrás" conserva el valor', async () => {

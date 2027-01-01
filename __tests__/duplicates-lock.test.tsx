@@ -41,6 +41,7 @@ import * as recurring from './helpers/recurring';
 import { INCOMES } from './helpers/recurring-data';
 import { resetRouter, router, setRouteParams } from './helpers/router-mock';
 import { backdrop, hasBackdrop, openModals } from './helpers/sheets';
+import { storedFor } from './helpers/amount';
 
 // Mientras se guarda o se elimina no se puede salir ni cambiar nada (criteria/16-duplicados-formularios.md,
 // CA-RF06-160 a 163, issue #148). El backend se simula en el borde de los adaptadores.
@@ -870,7 +871,7 @@ describe('En escritorio, lo de atrás no reemplaza el panel', () => {
       }
       if (name === 'Edición de movimiento') await fireEvent.press(screen.getByText('Taxi'));
 
-      expect(screen.getByDisplayValue(panel.field)).toBeOnTheScreen();
+      expect(screen.getByDisplayValue(storedFor(panel.field))).toBeOnTheScreen();
       expect(mock).toHaveBeenCalledTimes(1);
       const navigations = () =>
         router.back.mock.calls.length +
@@ -887,7 +888,8 @@ describe('En escritorio, lo de atrás no reemplaza el panel', () => {
       else await tap(panel.other);
       // En «Mis tarjetas» las filas llevan a otra pantalla: no hay otro panel que abrir
       if (name === 'Tarjeta') expect(navigations()).toBe(1);
-      else await waitFor(() => expect(screen.queryByDisplayValue(panel.field)).toBeNull());
+      else
+        await waitFor(() => expect(screen.queryByDisplayValue(storedFor(panel.field))).toBeNull());
     },
   );
 });

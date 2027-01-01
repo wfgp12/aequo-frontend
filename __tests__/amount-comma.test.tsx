@@ -3,7 +3,7 @@ import { NetworkError } from '@/lib/api/client';
 import { createTransaction } from '@/lib/api/transactions';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
-import { EMPTY_AMOUNT, eraseLast, typeKeys } from './helpers/amount';
+import { EMPTY_AMOUNT, eraseLast, typeKeys, expectAmount, shownAmount } from './helpers/amount';
 import { leaveClock, useClock } from './helpers/card-purchase';
 import { disk, resetDevice } from './helpers/device-storage';
 import { inDialog, openRegister, press, settle } from './helpers/draft';
@@ -136,7 +136,7 @@ describe('El registro con centavos', () => {
 
     await typeKeys(amountField, '1');
 
-    expect(amountField()).toHaveDisplayValue('$ 0,01');
+    expectAmount(amountField(), '$ 0,01');
     expect(screen.getByRole('button', { name: 'Siguiente' })).toBeEnabled();
   });
 
@@ -146,7 +146,7 @@ describe('El registro con centavos', () => {
 
     await typeKeys(amountField, '1');
 
-    expect(amountField()).toHaveDisplayValue('$ 0,01');
+    expectAmount(amountField(), '$ 0,01');
     expect(save()).toBeEnabled();
   });
 
@@ -256,7 +256,7 @@ describe('Borradores sin enviar', () => {
     setWidth(DESKTOP);
     await openRegister();
 
-    expect(amountField()).toHaveDisplayValue('$ 45.000,00');
+    expectAmount(amountField(), '$ 45.000,00');
 
     await confirm();
     expect(sentAmount()).toBe(45000);
@@ -267,7 +267,7 @@ describe('Borradores sin enviar', () => {
     setWidth(MOBILE);
     await openRegister();
 
-    expect(amountField()).toHaveDisplayValue('$ 45.000,00');
+    expectAmount(amountField(), '$ 45.000,00');
 
     await toSummary();
     await confirm();
@@ -279,7 +279,7 @@ describe('Borradores sin enviar', () => {
     create.mockRejectedValueOnce(new NetworkError());
     setWidth(DESKTOP);
     await openRegister();
-    expect(amountField()).toHaveDisplayValue('$ 45.000,00');
+    expectAmount(amountField(), '$ 45.000,00');
 
     await confirm();
 
@@ -296,7 +296,7 @@ describe('Borradores sin enviar', () => {
 
     await openRegister();
 
-    expect(amountField()).toHaveDisplayValue('$ 1.500,75');
+    expectAmount(amountField(), '$ 1.500,75');
     await confirm();
     expect(sentAmount()).toBe(1500.75);
   });
@@ -314,7 +314,7 @@ describe('Borradores sin enviar', () => {
     expect(amountField()).toHaveDisplayValue('');
     expect(amountField().props.placeholder).toBe(EMPTY_AMOUNT);
     await typeKeys(amountField, '35');
-    expect(amountField()).toHaveDisplayValue('$ 0,35');
+    expectAmount(amountField(), '$ 0,35');
   });
 });
 
@@ -346,15 +346,18 @@ describe('El teclado en el registro', () => {
 });
 
 describe('El número grande del paso 1 cabe entero', () => {
-  /** El tamaño de letra del campo; sin tamaño en su estilo es el de siempre, 36. */
-  const size = () => StyleSheet.flatten(amountField().props.style)?.fontSize ?? 36;
+  /** El tamaño de letra del valor que se ve (no el del campo donde se escribe); sin tamaño en su estilo, 36. */
+  const size = () => {
+    const shown = screen.getByText(shownAmount(amountField()), { includeHiddenElements: true });
+    return StyleSheet.flatten(shown.props.style)?.fontSize ?? 36;
+  };
   const narrow = async () => {
     setWidth(320);
     return openRegister();
   };
   /** «$ 999.999.999.999,00», 20 caracteres: a 36 px mide 360 y el campo, 280. */
   const expectLongest = () => {
-    expect(amountField()).toHaveDisplayValue('$ 999.999.999.999,00');
+    expectAmount(amountField(), '$ 999.999.999.999,00');
     expect(size()).toBeLessThanOrEqual(28);
     expect(size()).toBeGreaterThanOrEqual(24);
   };
@@ -363,12 +366,12 @@ describe('El número grande del paso 1 cabe entero', () => {
     await narrow();
 
     await typeKeys(amountField, '1500000000');
-    expect(amountField()).toHaveDisplayValue('$ 15.000.000,00');
+    expectAmount(amountField(), '$ 15.000.000,00');
     expect(size()).toBe(36);
 
     // «$ 150.000.000,00», 16 caracteres: a 36 px mide 288 y ya no cabe en 280
     await typeKeys(amountField, '0');
-    expect(amountField()).toHaveDisplayValue('$ 150.000.000,00');
+    expectAmount(amountField(), '$ 150.000.000,00');
     expect(size()).toBeLessThanOrEqual(35);
     expect(size()).toBeGreaterThanOrEqual(24);
 

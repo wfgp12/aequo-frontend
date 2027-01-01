@@ -28,7 +28,7 @@ import {
   UUID,
   backFromSheet,
 } from './helpers/cards';
-import { expectCap, keys } from './helpers/amount';
+import { expectCap, keys, expectAmount } from './helpers/amount';
 
 // Formulario del cargo fijo (hoja "Nuevo cargo fijo" / "Editar cargo fijo"): contenido, validación, guardar,
 // activar o desactivar y errores al guardar (criteria/05-tarjetas-pantallas.md, CA-RF29-F13 a F31).
@@ -266,9 +266,9 @@ describe('Formulario de cargo: validación antes de llamar al backend', () => {
     await newFilled('Netflix', '');
 
     await writeValue('45000');
-    expect(fieldValue()).toHaveDisplayValue('$ 45.000,00');
+    expectAmount(fieldValue(), '$ 45.000,00');
     await writeValue('abc-50000');
-    expect(fieldValue()).toHaveDisplayValue('$ 500,00');
+    expectAmount(fieldValue(), '$ 500,00');
     await expectCap(fieldValue);
   });
 });
@@ -346,7 +346,7 @@ describe('Guardar un cargo nuevo', () => {
     expect(buttonSave).toBeDisabled();
     expect(screen.getByText('Nuevo cargo fijo')).toBeOnTheScreen();
     expect(fieldDescription()).toHaveDisplayValue('Netflix');
-    expect(fieldValue()).toHaveDisplayValue('$ 45.000,00');
+    expectAmount(fieldValue(), '$ 45.000,00');
     await act(async () => response.resolvePromise({ ...NETFLIX }));
   });
 
@@ -469,7 +469,7 @@ describe('Errores al guardar un cargo', () => {
     expect(screen.queryByText('Tarjeta no encontrada')).toBeNull();
     expect(screen.getByText('Nuevo cargo fijo')).toBeOnTheScreen();
     expect(fieldDescription()).toHaveDisplayValue('Netflix');
-    expect(fieldValue()).toHaveDisplayValue('$ 45.000,00');
+    expectAmount(fieldValue(), '$ 45.000,00');
   });
 
   it('CA-RF29-F27 si el cargo ya no existe (404 al editar) avisa y, al cerrar la hoja, la lista se vuelve a pedir y muestra lo que haya', async () => {
@@ -484,7 +484,7 @@ describe('Errores al guardar un cargo', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.chargeNoExists);
     expect(screen.queryByText('Cargo fijo no encontrado')).toBeNull();
-    expect(fieldValue()).toHaveDisplayValue('$ 49.900,00');
+    expectAmount(fieldValue(), '$ 49.900,00');
 
     await fireEvent.press(backFromSheet('Editar cargo fijo'));
 
@@ -502,7 +502,7 @@ describe('Errores al guardar un cargo', () => {
 
     expect(await screen.findByText(NETWORK)).toBeOnTheScreen();
     expect(fieldDescription()).toHaveDisplayValue('Netflix');
-    expect(fieldValue()).toHaveDisplayValue('$ 45.000,00');
+    expectAmount(fieldValue(), '$ 45.000,00');
     expect(save()).toBeEnabled();
 
     await fireEvent.press(save());
@@ -522,7 +522,7 @@ describe('Errores al guardar un cargo', () => {
     await fireEvent.press(save());
 
     expect(await screen.findByText(NETWORK)).toBeOnTheScreen();
-    expect(fieldValue()).toHaveDisplayValue('$ 49.900,00');
+    expectAmount(fieldValue(), '$ 49.900,00');
 
     await fireEvent.press(save());
 
@@ -544,7 +544,7 @@ describe('Errores al guardar un cargo', () => {
       expectNoDoubtAfter(new ApiError(status, 'x'));
       expect(screen.queryByText(/valor debe ser/)).toBeNull();
       expect(fieldDescription()).toHaveDisplayValue('Netflix');
-      expect(fieldValue()).toHaveDisplayValue('$ 45.000,00');
+      expectAmount(fieldValue(), '$ 45.000,00');
 
       await fireEvent.press(save());
 
@@ -564,7 +564,7 @@ describe('Errores al guardar un cargo', () => {
 
       expect(await screen.findByText(TEXT.errorSave)).toBeOnTheScreen();
       expect(screen.getByText('Editar cargo fijo')).toBeOnTheScreen();
-      expect(fieldValue()).toHaveDisplayValue('$ 49.900,00');
+      expectAmount(fieldValue(), '$ 49.900,00');
       expect(save()).toBeEnabled();
     },
   );
@@ -707,7 +707,7 @@ describe('Guardar un cargo: códigos de error', () => {
     const alert = await failOnEdit(routeNotFound());
 
     expect(alert).toHaveTextContent(TEXT.errorSave);
-    expect(fieldValue()).toHaveDisplayValue('$ 49.900,00');
+    expectAmount(fieldValue(), '$ 49.900,00');
   });
 
   it('CA-RNF04-15 una dirección que no existe al crear muestra el texto general', async () => {

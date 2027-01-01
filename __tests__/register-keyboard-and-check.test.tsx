@@ -3,6 +3,7 @@ import { Keyboard } from 'react-native';
 import { homeQueryReply, GENERATION } from './helpers/generation-fetch';
 import { MOBILE, openApp, reply, resetApp, startRegister } from './helpers/navigation';
 import { VIEW_ALL } from './helpers/cards';
+import { expectAmount } from './helpers/amount';
 
 // El registro de un movimiento en móvil (criteria/12-ajustes-iphone.md, CA-RF49-21 y CA-RF49-22, issue #138): la
 // confirmación «¡Listo!» trae la marca de éxito y, en el primer paso, tocar fuera del monto cierra el teclado. El
@@ -93,6 +94,6 @@ describe('Registrar un movimiento en móvil', () => {
     await fireEvent.press(question);
 
     expect(screen.getByText('1 de 5')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Monto en pesos').props.value).toBe('$ 45.000,00');
+    expectAmount(screen.getByLabelText('Monto en pesos'), '$ 45.000,00');
   });
 });

@@ -25,7 +25,7 @@ import {
   routeNotFound,
 } from './helpers/errors';
 import { theSheet, pending, textsInOrder, VIEW_ALL } from './helpers/cards';
-import { keys } from './helpers/amount';
+import { keys, expectAmount } from './helpers/amount';
 
 // Recomendaciones de la pantalla "Meta de ahorro" (criteria/04-recomendaciones.md, CA-RF46-F01 a F29).
 // El backend se simula en el borde del adaptador (lib/api/savings y lib/api/recommendations). Hoy es el 17 de
@@ -924,7 +924,7 @@ describe('Recomendaciones: se actualizan al guardar, cambiar o quitar la meta', 
     // El formulario no espera: se puede seguir usando
     expect(button('Guardar meta')).toBeEnabled();
     await writeAmount('250000');
-    expect(fieldAmount()).toHaveDisplayValue('$ 250.000,00');
+    expectAmount(fieldAmount(), '$ 250.000,00');
 
     await act(async () => newItem.resolvePromise(list(REC.GOAL_MET)));
 
@@ -971,7 +971,7 @@ describe('Recomendaciones: se actualizan al guardar, cambiar o quitar la meta', 
       expect(screen.getAllByText(notice)).toHaveLength(1);
       expect(hasText(TEXT.errorSave)).toBe(false);
       expect(hasText(TEXT.errorGoal)).toBe(false);
-      expect(fieldAmount()).toHaveDisplayValue('$ 200.000,00');
+      expectAmount(fieldAmount(), '$ 200.000,00');
 
       await fireEvent.press(button(TEXT.retry));
 

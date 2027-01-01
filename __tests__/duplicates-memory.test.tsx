@@ -39,6 +39,7 @@ import * as recurring from './helpers/recurring';
 import { SAVE_ANYWAY, TODAY_TITLE } from './helpers/recurring-texts';
 import { router } from './helpers/router-mock';
 import { openModals } from './helpers/sheets';
+import { storedFor } from './helpers/amount';
 
 // No duplicar: lo que se recuerda al salir, ir a revisar, cerrar sesión y el ingreso de hoy
 // (criteria/16-duplicados-formularios.md, CA-RF06-152, 156, 158, 159, 165 y 166, issue #148). La sesión es la real.
@@ -162,9 +163,9 @@ describe('Cerrar no olvida un envío sin confirmar', () => {
       expectNotice(form);
       expectOrder(form.notice, form.firstText);
       if (typeof form.title === 'string') expectOrder(form.title, form.notice);
-      expect(screen.queryByDisplayValue(CHANGED[name])).toBeNull();
+      expect(screen.queryByDisplayValue(storedFor(CHANGED[name]))).toBeNull();
       await form.fill();
-      expect(screen.queryByDisplayValue(CHANGED[name])).toBeNull();
+      expect(screen.queryByDisplayValue(storedFor(CHANGED[name]))).toBeNull();
       expectNotice(form);
       await press(form);
       expect(posts(form)).toBe(2);
