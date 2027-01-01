@@ -19,8 +19,14 @@ import {
 // (pegar, cursor, Tab) está en amount-field.web.test.tsx. Qué recibe el backend se comprueba en cada formulario.
 
 // Sin NativeWind, las clases llegan a los elementos y se puede saber si algo se ve
-jest.mock('nativewind/jsx-runtime', () => require('react/jsx-runtime'));
-jest.mock('nativewind/jsx-dev-runtime', () => require('react/jsx-dev-runtime'));
+jest.mock('react-native-css-interop/jsx-runtime', () => ({
+  ...require('react/jsx-runtime'),
+  createInteropElement: require('react').createElement,
+}));
+jest.mock('react-native-css-interop/jsx-dev-runtime', () => ({
+  ...require('react/jsx-dev-runtime'),
+  createInteropElement: require('react').createElement,
+}));
 
 const LABEL = 'Monto en pesos';
 

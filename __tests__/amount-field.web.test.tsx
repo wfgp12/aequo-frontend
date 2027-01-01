@@ -13,7 +13,7 @@ jest.mock('react-native', () => ({
   TurboModuleRegistry: { get: () => null },
 }));
 // Sin NativeWind, y las clases quedan en `data-class` para saber si cambia cómo se ve
-jest.mock('nativewind/jsx-runtime', () => {
+jest.mock('react-native-css-interop/jsx-runtime', () => {
   const real = require('react/jsx-runtime');
   const withClasses =
     (draw: (...args: unknown[]) => unknown) =>
@@ -23,12 +23,18 @@ jest.mock('nativewind/jsx-runtime', () => {
         props?.className ? { ...props, dataSet: { class: props.className } } : props,
         ...rest,
       );
-  return { ...real, jsx: withClasses(real.jsx), jsxs: withClasses(real.jsxs) };
+  return {
+    ...real,
+    jsx: withClasses(real.jsx),
+    jsxs: withClasses(real.jsxs),
+    createInteropElement: require('react').createElement,
+  };
 });
-jest.mock('nativewind/jsx-dev-runtime', () => {
+jest.mock('react-native-css-interop/jsx-dev-runtime', () => {
   const real = require('react/jsx-dev-runtime');
   return {
     ...real,
+    createInteropElement: require('react').createElement,
     jsxDEV: (type: unknown, props: { className?: string }, ...rest: unknown[]) =>
       real.jsxDEV(
         type,
@@ -306,10 +312,13 @@ describe('Foco y lector de pantalla en la web', () => {
     const rest = appearance();
 
     await act(async () => input().focus());
-    // Con una clase de foco (CSS) el árbol no cambia: también vale
+    // Con una clase de foco (CSS) el árbol no cambia: también vale, si está en el campo, en el monto dibujado o en lo
+    // que los contiene (los botones tienen su propio anillo de foco)
+    const around = (element?: Element | null): Element[] =>
+      element ? [element, ...around(element.parentElement)] : [];
     const marked =
       JSON.stringify(appearance()) !== JSON.stringify(rest) ||
-      all().some((e) =>
+      [...around(input()), ...around(drawn('$ 1.500,75')[0])].some((e) =>
         /(^|\s|:)focus(-visible|-within)?:(border|ring|outline-(?!none)|underline)/.test(
           e.getAttribute('data-class') ?? '',
         ),

@@ -19,7 +19,7 @@ import {
   MESSAGE_AND_ACTION,
   routeNotFound,
 } from './helpers/errors';
-import { expectCap, keys, expectAmount } from './helpers/amount';
+import { expectCap, keys, expectAmount, textsWithoutDrawnAmounts } from './helpers/amount';
 
 // Pantalla "Meta de ahorro" (criteria/04-ahorro-meta.md, CA-RF21-F03 a F45). El backend se simula en el borde del
 // adaptador (lib/api/savings). Hoy es el 17 de septiembre de 2026 (reloj simulado): el mes actual es 2026-09.
@@ -104,16 +104,6 @@ function pending<T>() {
   let resolvePromise!: (value: T) => void;
   const promise = new Promise<T>((r) => (resolvePromise = r));
   return { promise, resolvePromise };
-}
-
-/** Todos los textos visibles, en el orden en que aparecen en pantalla. */
-function textsInOrder(node: unknown = screen.toJSON(), cumulative: string[] = []): string[] {
-  if (typeof node === 'string') cumulative.push(node);
-  else if (Array.isArray(node)) node.forEach((n) => textsInOrder(n, cumulative));
-  else if (node && typeof node === 'object' && 'children' in node) {
-    textsInOrder((node as { children: unknown }).children, cumulative);
-  }
-  return cumulative;
 }
 
 const button = (name: string, options = {}) =>
@@ -330,7 +320,7 @@ describe('Meta de ahorro: lo que se ve según haya o no meta', () => {
     expect(screen.getByText(TEXT.helpAmount)).toBeOnTheScreen();
     expect(screen.getByText(TEXT.note)).toBeOnTheScreen();
     expect(screen.queryByText(TEXT.helpPercentage)).toBeNull();
-    const text = textsInOrder().join(' ');
+    const text = textsWithoutDrawnAmounts().join(' ');
     // La tarjeta de progreso sí aparece arriba (CA-RF22-F02 y F03); siguen sin verse estas otras cosas
     expect(text).not.toMatch(
       /Referencia|Ingresos recurrentes|El cambio aplica desde este mes|próximamente/i,
@@ -1182,7 +1172,7 @@ describe('Meta de ahorro: accesibilidad y lenguaje (RNF-04, RNF-06, RNF-11)', ()
       await show(goal);
       await fireEvent.press(save());
 
-      const text = textsInOrder().join(' | ');
+      const text = textsWithoutDrawnAmounts().join(' | ');
       expect(text).not.toMatch(TECHNICAL_IN_UPPERCASE);
       expect(text.replace(/Porcentaje|porcentaje/g, '')).not.toMatch(TECHNICAL);
     },
@@ -1210,7 +1200,7 @@ describe('Meta de ahorro: accesibilidad y lenguaje (RNF-04, RNF-06, RNF-11)', ()
       await tapSave();
       await screen.findByText(notice);
 
-      const text = textsInOrder().join(' | ');
+      const text = textsWithoutDrawnAmounts().join(' | ');
       expect(text).not.toMatch(TECHNICAL_IN_UPPERCASE);
       expect(text.replace(/Porcentaje|porcentaje/g, '')).not.toMatch(TECHNICAL);
     },
@@ -1224,7 +1214,7 @@ describe('Meta de ahorro: accesibilidad y lenguaje (RNF-04, RNF-06, RNF-11)', ()
     await fireEvent.press(button('Quitar'));
     await screen.findByText(TEXT.withSavings);
 
-    const text = textsInOrder().join(' | ');
+    const text = textsWithoutDrawnAmounts().join(' | ');
     expect(text).not.toMatch(TECHNICAL_IN_UPPERCASE);
     expect(text.replace(/Porcentaje|porcentaje/g, '')).not.toMatch(TECHNICAL);
   });
@@ -1234,7 +1224,7 @@ describe('Meta de ahorro: accesibilidad y lenguaje (RNF-04, RNF-06, RNF-11)', ()
     await selectPercentage();
     await writePercentage('20');
 
-    expect(textsInOrder().join(' ')).not.toContain('$');
+    expect(textsWithoutDrawnAmounts().join(' ')).not.toContain('$');
     await tapSave();
 
     await waitFor(() => expect(createMock).toHaveBeenCalledTimes(1));
@@ -1244,12 +1234,12 @@ describe('Meta de ahorro: accesibilidad y lenguaje (RNF-04, RNF-06, RNF-11)', ()
       period: '2026-09',
     });
     await screen.findByText(TEXT.saved);
-    expect(textsInOrder().join(' ')).not.toContain('$');
+    expect(textsWithoutDrawnAmounts().join(' ')).not.toContain('$');
   });
 
   it('CA-RF21-F45 al editar un porcentaje va tal cual y una meta de porcentaje cargada no muestra pesos', async () => {
     await show(GOAL_PERCENTAGE);
-    expect(textsInOrder().join(' ')).not.toContain('$');
+    expect(textsWithoutDrawnAmounts().join(' ')).not.toContain('$');
     await writePercentage('20');
 
     await tapSave();

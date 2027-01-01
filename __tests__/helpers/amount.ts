@@ -33,6 +33,44 @@ export function expectAmount(field: Element, shown: string) {
 /** Lo que guarda por dentro un campo con ese texto: si es un monto, sus cifras; si no, el mismo texto. */
 export const storedFor = (text: string) => (text.startsWith('$ ') ? digitsOf(text) : text);
 
+type Drawn = string | { props: Record<string, unknown>; children: Drawn[] | null } | Drawn[] | null;
+
+const textsOf = (node: Drawn): string[] => {
+  if (typeof node === 'string') return [node];
+  if (Array.isArray(node)) return node.flatMap(textsOf);
+  return node ? textsOf(node.children) : [];
+};
+
+/** Los montos que anuncian los campos de valor que hay bajo `node`. */
+const announced = (node: Drawn): string[] => {
+  if (!node || typeof node === 'string') return [];
+  if (Array.isArray(node)) return node.flatMap(announced);
+  const value = node.props.accessibilityValue as { text?: string } | undefined;
+  return [...(value?.text === undefined ? [] : [value.text]), ...announced(node.children)];
+};
+
+const hiddenFromReader = ({ props }: Exclude<Drawn, string | Drawn[] | null>) =>
+  !!props['aria-hidden'] ||
+  !!props.accessibilityElementsHidden ||
+  props.importantForAccessibility === 'no-hide-descendants';
+
+/**
+ * Los textos de la pantalla, en orden, sin el monto que un campo de valor dibuja encima: es el contenido del campo
+ * (antes iba dentro de él), oculto para el lector porque el campo ya lo anuncia (CA-RF06-213). Lo demás que esté
+ * oculto para el lector sí cuenta.
+ */
+export function textsWithoutDrawnAmounts(): string[] {
+  const tree = screen.toJSON() as Drawn;
+  const amounts = announced(tree);
+  const visit = (node: Drawn): string[] => {
+    if (typeof node === 'string') return [node];
+    if (Array.isArray(node)) return node.flatMap(visit);
+    if (!node || (hiddenFromReader(node) && amounts.includes(textsOf(node).join('')))) return [];
+    return visit(node.children);
+  };
+  return visit(tree);
+}
+
 /** Escribe el tope y una cifra más, que no entra (CA-RF06-181). */
 export async function expectCap(field: Field) {
   await fireEvent.changeText(field(), '99999999999900');
