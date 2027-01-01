@@ -196,39 +196,36 @@ export function IncomeSheet({ income, onClose, onChanged }: Props) {
   if (form.replayed) return <ReplayedSheet title={TITLE.form} onClose={leave} />;
 
   return (
-    <>
-      <SheetFrame title={TITLE[step]} onClose={back} locked={form.saving}>
-        {step === 'category' ? (
-          <View className="pt-4">
-            <CategoryList
-              type="INCOME"
-              selectedItem={form.categoryId}
-              onSelect={(picked) => {
-                form.pickCategory(picked);
-                setStep('form');
-              }}
-            />
-          </View>
-        ) : step === 'method' ? (
-          <MethodStep
-            selected={form.method}
+    <SheetFrame title={TITLE[step]} onClose={back} locked={form.saving}>
+      {step === 'category' ? (
+        <View className="pt-4">
+          <CategoryList
+            type="INCOME"
+            selectedItem={form.categoryId}
             onSelect={(picked) => {
-              form.setMethod(picked);
+              form.pickCategory(picked);
               setStep('form');
             }}
           />
-        ) : (
-          <IncomeFields
-            form={form}
-            income={income}
-            gone={gone}
-            onStep={setStep}
-            onSave={askOrSave}
-            onDelete={() => setDeleting(true)}
-          />
-        )}
-      </SheetFrame>
-
+        </View>
+      ) : step === 'method' ? (
+        <MethodStep
+          selected={form.method}
+          onSelect={(picked) => {
+            form.setMethod(picked);
+            setStep('form');
+          }}
+        />
+      ) : (
+        <IncomeFields
+          form={form}
+          income={income}
+          gone={gone}
+          onStep={setStep}
+          onSave={askOrSave}
+          onDelete={() => setDeleting(true)}
+        />
+      )}
       {asking ? (
         <TodayDialog
           detail={income ? t('todayOnReactivate') : t('todayOnCreate')}
@@ -256,6 +253,6 @@ export function IncomeSheet({ income, onClose, onChanged }: Props) {
           }}
         />
       ) : null}
-    </>
+    </SheetFrame>
   );
 }

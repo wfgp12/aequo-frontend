@@ -140,88 +140,85 @@ export function PurchaseSheet({ cardId, purchase, onClose, onChanged }: Props) {
     setOpen((current) => (current === selector ? null : selector));
 
   return (
-    <>
-      <FormSheet
-        title={advance ? t('editAdvance') : t('editPurchase')}
-        onClose={close}
-        notice={notice}
-        saving={saving}
-        saveDisabled={gone}
-        saveText={t('saveChanges')}
-        onSave={() => {
-          void save();
-        }}
-        actions={
-          <Button
-            variant="outline"
-            className="mt-3 h-[50px] w-full"
-            disabled={saving || gone}
-            onPress={() => setConfirming(true)}
-          >
-            <Text className="font-semibold text-destructive">
-              {advance ? t('deleteAdvance') : t('deletePurchase')}
-            </Text>
-          </Button>
-        }
-      >
-        <TextField
-          label={t('descriptionLabel')}
-          value={fields.description}
-          onChange={(description) => change({ description })}
-          maxLength={MAX_DESCRIPTION}
+    <FormSheet
+      title={advance ? t('editAdvance') : t('editPurchase')}
+      onClose={close}
+      notice={notice}
+      saving={saving}
+      saveDisabled={gone}
+      saveText={t('saveChanges')}
+      onSave={() => {
+        void save();
+      }}
+      actions={
+        <Button
+          variant="outline"
+          className="mt-3 h-[50px] w-full"
+          disabled={saving || gone}
+          onPress={() => setConfirming(true)}
+        >
+          <Text className="font-semibold text-destructive">
+            {advance ? t('deleteAdvance') : t('deletePurchase')}
+          </Text>
+        </Button>
+      }
+    >
+      <TextField
+        label={t('descriptionLabel')}
+        value={fields.description}
+        onChange={(description) => change({ description })}
+        maxLength={MAX_DESCRIPTION}
+      />
+      {advance ? null : (
+        <CategoryField
+          categoryId={purchase.categoryId}
+          chosen={category}
+          open={open === 'category'}
+          onToggle={() => toggle('category')}
+          onSelect={(next) => {
+            setCategory(next);
+            setOpen(null);
+            edited();
+          }}
         />
-        {advance ? null : (
-          <CategoryField
-            categoryId={purchase.categoryId}
-            chosen={category}
-            open={open === 'category'}
-            onToggle={() => toggle('category')}
-            onSelect={(next) => {
-              setCategory(next);
+      )}
+      <Field label={t('amount')}>
+        <AmountField
+          value={fields.value}
+          onChange={(value) => change({ value })}
+          className={FIELD_STYLE}
+        />
+      </Field>
+      <TextField
+        label={t('installmentCount')}
+        value={fields.installments}
+        onChange={(text) => change({ installments: digitsOnly(text).slice(0, 2) })}
+        keyboardType="number-pad"
+        maxLength={2}
+      />
+      <Field label={t('firstPaymentMonth')}>
+        <MonthSelector
+          month={fields.firstPayment}
+          onChange={(firstPayment) => change({ firstPayment })}
+        />
+      </Field>
+      <SelectField
+        label={t('date')}
+        value={formatDdMmYyyy(fields.date)}
+        expanded={open === 'date'}
+        onPress={() => toggle('date')}
+      />
+      {open === 'date' ? (
+        <View className="mt-2">
+          <Calendar
+            value={fields.date}
+            onSelect={(date) => {
+              change({ date });
               setOpen(null);
-              edited();
             }}
           />
-        )}
-        <Field label={t('amount')}>
-          <AmountField
-            value={fields.value}
-            onChange={(value) => change({ value })}
-            className={FIELD_STYLE}
-          />
-        </Field>
-        <TextField
-          label={t('installmentCount')}
-          value={fields.installments}
-          onChange={(text) => change({ installments: digitsOnly(text).slice(0, 2) })}
-          keyboardType="number-pad"
-          maxLength={2}
-        />
-        <Field label={t('firstPaymentMonth')}>
-          <MonthSelector
-            month={fields.firstPayment}
-            onChange={(firstPayment) => change({ firstPayment })}
-          />
-        </Field>
-        <SelectField
-          label={t('date')}
-          value={formatDdMmYyyy(fields.date)}
-          expanded={open === 'date'}
-          onPress={() => toggle('date')}
-        />
-        {open === 'date' ? (
-          <View className="mt-2">
-            <Calendar
-              value={fields.date}
-              onSelect={(date) => {
-                change({ date });
-                setOpen(null);
-              }}
-            />
-          </View>
-        ) : null}
-      </FormSheet>
-
+        </View>
+      ) : null}
       {confirming ? (
         <DeleteDialog
           title={advance ? t('deleteAdvanceQuestion') : t('deletePurchaseQuestion')}
@@ -238,6 +235,6 @@ export function PurchaseSheet({ cardId, purchase, onClose, onChanged }: Props) {
           }}
         />
       ) : null}
-    </>
+    </FormSheet>
   );
 }

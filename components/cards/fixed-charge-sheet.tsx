@@ -79,43 +79,40 @@ export function FixedChargeSheet({ cardId, charge, onClose, onChanged }: Props) 
   if (replayed) return <ReplayedSheet title={t('newFixedCharge')} onClose={onClose} />;
 
   return (
-    <>
-      <FormSheet
-        doubt={doubtNotice('bottom')}
-        title={charge ? t('editFixedCharge') : t('newFixedCharge')}
-        onClose={onClose}
-        notice={notice}
-        saving={saving}
-        saveText={t('saveFixedCharge')}
-        onSave={() => {
-          void save();
-        }}
-        actions={
-          charge ? (
-            <Button
-              variant="outline"
-              className="mt-3 h-[50px] w-full"
-              disabled={saving}
-              onPress={() => setConfirming(true)}
-            >
-              <Text className="font-semibold text-destructive">{t('deleteFixedCharge')}</Text>
-            </Button>
-          ) : null
-        }
-      >
-        {doubtNotice('top')}
-        <TextField
-          label={t('chargeDescription')}
-          value={description}
-          onChange={change(setDescription)}
-          placeholder={t('chargeExample')}
-        />
-        <Field label={t('monthlyValue')}>
-          <AmountField value={value} onChange={change(setValue)} className={FIELD_STYLE} />
-        </Field>
-        <SwitchField label={t('activeThisMonth')} value={active} onChange={change(setActive)} />
-      </FormSheet>
-
+    <FormSheet
+      doubt={doubtNotice('bottom')}
+      title={charge ? t('editFixedCharge') : t('newFixedCharge')}
+      onClose={onClose}
+      notice={notice}
+      saving={saving}
+      saveText={t('saveFixedCharge')}
+      onSave={() => {
+        void save();
+      }}
+      actions={
+        charge ? (
+          <Button
+            variant="outline"
+            className="mt-3 h-[50px] w-full"
+            disabled={saving}
+            onPress={() => setConfirming(true)}
+          >
+            <Text className="font-semibold text-destructive">{t('deleteFixedCharge')}</Text>
+          </Button>
+        ) : null
+      }
+    >
+      {doubtNotice('top')}
+      <TextField
+        label={t('chargeDescription')}
+        value={description}
+        onChange={change(setDescription)}
+        placeholder={t('chargeExample')}
+      />
+      <Field label={t('monthlyValue')}>
+        <AmountField value={value} onChange={change(setValue)} className={FIELD_STYLE} />
+      </Field>
+      <SwitchField label={t('activeThisMonth')} value={active} onChange={change(setActive)} />
       {charge && confirming ? (
         <DeleteDialog
           title={t('deleteChargeQuestion')}
@@ -129,6 +126,6 @@ export function FixedChargeSheet({ cardId, charge, onClose, onChanged }: Props) 
           }}
         />
       ) : null}
-    </>
+    </FormSheet>
   );
 }

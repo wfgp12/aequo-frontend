@@ -153,22 +153,19 @@ export function ObligationSheet({ obligation, month, onClose, onChanged }: Props
   }
 
   return (
-    <>
-      <SheetFrame title={TITLE[step]} onClose={back} locked={busy}>
-        <StepContent
-          step={step}
-          card={card}
-          onCard={chooseCard}
-          go={go}
-          form={form}
-          obligation={obligation}
-          controls={controls}
-          busy={busy}
-          gone={gone}
-          onDialog={setDialog}
-        />
-      </SheetFrame>
-
+    <SheetFrame title={TITLE[step]} onClose={back} locked={busy}>
+      <StepContent
+        step={step}
+        card={card}
+        onCard={chooseCard}
+        go={go}
+        form={form}
+        obligation={obligation}
+        controls={controls}
+        busy={busy}
+        gone={gone}
+        onDialog={setDialog}
+      />
       {obligation && dialog ? (
         <ObligationDialog
           obligation={obligation}
@@ -180,6 +177,6 @@ export function ObligationSheet({ obligation, month, onClose, onChanged }: Props
           }}
         />
       ) : null}
-    </>
+    </SheetFrame>
   );
 }
