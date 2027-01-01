@@ -188,6 +188,31 @@ async function clickAt(position: number) {
   });
 }
 
+/** Llegar al campo con Tab: el navegador le pone el foco y selecciona todo su texto. */
+async function tabIn() {
+  await act(async () => {
+    input().blur();
+    const init = { key: 'Tab', bubbles: true, cancelable: true };
+    if (!document.body.dispatchEvent(new window.KeyboardEvent('keydown', init))) return;
+    input().focus();
+    input().select();
+    input().dispatchEvent(new window.KeyboardEvent('keyup', init));
+  });
+}
+
+/** Doble clic: en el segundo `mousedown` el navegador selecciona todo el texto, si nadie lo impide. */
+async function doubleClick() {
+  await clickAt(input().value.length);
+  await act(async () => {
+    const init = { bubbles: true, cancelable: true, button: 0, detail: 2 };
+    const mouse = (name: string) => input().dispatchEvent(new window.MouseEvent(name, init));
+    if (mouse('mousedown')) input().select();
+    mouse('mouseup');
+    mouse('click');
+    mouse('dblclick');
+  });
+}
+
 describe('Pegar en la web', () => {
   it.each([
     ['Ctrl+V', { ctrlKey: true }],
@@ -266,6 +291,12 @@ describe('El teclado físico y el cursor en la web', () => {
     ['Inicio y Fin', async () => [await press('Home'), await press('End')]],
     ['un clic en medio de la cifra', () => clickAt(2)],
     ['Supr', async () => [await press('Home'), await press('Delete')]],
+    ['llegar con Tab', tabIn],
+    ['un doble clic', doubleClick],
+    [
+      'usar Ctrl+A, salir y volver con Tab',
+      async () => [await press('a', { ctrlKey: true }), await tabIn()],
+    ],
   ];
 
   it.each(MOVES)(
@@ -294,6 +325,25 @@ describe('El teclado físico y el cursor en la web', () => {
     await type('300');
 
     expectField('300', '$ 3,00');
+  });
+
+  it('CA-RF06-218 si llegué con Tab, Ctrl+A y tecleando sigue reemplazando el valor', async () => {
+    await focused('1500.75');
+    await tabIn();
+
+    await press('a', { ctrlKey: true });
+    await type('300');
+
+    expectField('300', '$ 3,00');
+  });
+
+  it('CA-RF06-209 un valor que llega con fracciones de centavo guarda las mismas cifras que se ven', async () => {
+    await focused('0.015');
+
+    const shown = all().find((e) => !e.children.length && /^\$ \d/.test(e.textContent ?? ''));
+
+    expect(shown).toBeDefined();
+    expect(input().value).toBe(String(Number(shown!.textContent!.replace(/\D/g, ''))));
   });
 });
 

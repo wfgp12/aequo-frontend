@@ -84,6 +84,10 @@ Fuera: los campos de porcentaje, tasa, cuotas y días. Carga, fallo del servidor
 | `0.57` | `$ 0,57` | `57` | `$ 5,71` | `$ 0,05` |
 | `1005.7` | `$ 1.005,70` | `100570` | `$ 10.057,01` | `$ 100,57` |
 
+- **Y** si llega con fracciones de centavo (`0.015`), el campo guarda las mismas cifras que se ven.
+
+> Agregado por hallazgo de la puerta B.
+
 ---
 
 ## 3. Tocar, foco y pegar
@@ -114,9 +118,12 @@ Fuera: los campos de porcentaje, tasa, cuotas y días. Carga, fallo del servidor
 ### CA-RF06-218 — La cifra siempre entra por la derecha
 
 - **Dado** un campo con `$ 1.500,75`
-- **Cuando** entro por toque, clic o Tab, o uso las flechas, Inicio, Fin o Supr
+- **Cuando** entro por toque, clic, doble clic o Tab, o uso las flechas, Inicio, Fin o Supr
 - **Entonces** el valor no cambia; la cifra que tecleo entra por la derecha y borrar quita la última.
 - **Y** solo si selecciono todo a propósito (Ctrl+A o Cmd+A), lo que tecleo reemplaza el valor.
+- **Y** aunque el navegador seleccione todo por su cuenta (al llegar con Tab o con doble clic), el valor no se reemplaza.
+
+> Agregado por hallazgo de la puerta B: en la web, `$ 45.000,00` más «5» quedaba en `$ 0,05`.
 
 ### CA-RF06-214 — Pegar sigue la regla de las cifras
 
