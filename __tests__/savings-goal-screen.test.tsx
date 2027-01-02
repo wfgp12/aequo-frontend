@@ -618,11 +618,8 @@ describe('Meta de ahorro: guardar', () => {
     await expectToast(TEXT.saved);
     expect(screen.getAllByText(TEXT.saved)).toHaveLength(1);
 
-    await act(async () => {
-      jest.advanceTimersByTime(60_000);
-    });
-
-    expect(screen.queryByText(TEXT.saved)).toBeNull();
+    // `setTimeout` no está simulado en este archivo: se esperan los 4 segundos de verdad
+    await waitFor(() => expect(screen.queryByText(TEXT.saved)).toBeNull(), { timeout: 8000 });
   });
 
   it('CA-RF21-F23 tras crear, el siguiente "Guardar meta" edita la meta creada y no crea otra', async () => {
@@ -1179,7 +1176,11 @@ describe('Meta de ahorro: accesibilidad y lenguaje (RNF-04, RNF-06, RNF-11)', ()
       else if (error) await writeAmount('1500000');
 
       await tapSave();
-      await expectInWindow(notice);
+      if (error) {
+        const shown = await screen.findByTestId('failure-window');
+        expect(shown).not.toHaveTextContent(TECHNICAL_IN_UPPERCASE);
+        await expectInWindow(notice);
+      } else expect(await screen.findByRole('alert')).toHaveTextContent(notice);
 
       const text = textsWithoutDrawnAmounts().join(' | ');
       expect(text).not.toMatch(TECHNICAL_IN_UPPERCASE);
@@ -1251,7 +1252,6 @@ describe('Meta de ahorro: códigos de error', () => {
     await writeAmount('900000');
     await tapSave();
     await screen.findAllByRole('alert');
-    await dismissWindow();
   }
   async function failOnEdit(failure: Error) {
     updateMock.mockRejectedValueOnce(failure);
@@ -1259,13 +1259,11 @@ describe('Meta de ahorro: códigos de error', () => {
     await writeAmount('1800000');
     await tapSave();
     await screen.findAllByRole('alert');
-    await dismissWindow();
   }
   async function failOnRemove(failure: Error) {
     deleteMock.mockRejectedValueOnce(failure);
     await openDialog();
     await fireEvent.press(button('Quitar'));
-    await dismissWindow();
   }
   const keyOfCreate = (n: number) => createMock.mock.calls[n][1];
   async function retry() {

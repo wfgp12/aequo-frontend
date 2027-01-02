@@ -134,7 +134,7 @@ describe('Abonos: accesibilidad', () => {
 
     await fireEvent.press(buttonSavePayment());
 
-    await expectInWindow(TEXT_PAYMENT.valueEmpty);
+    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT_PAYMENT.valueEmpty);
   });
 
   it('CA-RF37-F24 en la confirmación, "Listo" y "Volver" se anuncian como botones', async () => {

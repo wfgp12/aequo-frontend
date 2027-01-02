@@ -363,6 +363,8 @@ Y esta respuesta simulada de `listarPagos('66a0…', '2026-11')` (`items`): `pag
 - **Entonces** se llama a `eliminarPago('66a0b3c4d5e6f70012ab34cd', 'pago-3')` una sola vez, el diálogo se cierra, se vuelve a pedir `obtenerProyeccion` y `listarPagos` del mes que se está viendo y, con lo que respondan, la fila ya no está y lo pagado y la diferencia muestran las cifras nuevas (sin aviso de "eliminado").
 - **Y** si era el último pago del mes, la sección "Tus pagos de este mes" desaparece (CA-RF32-F32).
 
+> Reemplazado en parte por CA-RF06-228 (criteria/26-save-feedback.md): ahora sí aparece el aviso breve.
+
 ### CA-RF32-F36 — Mientras elimina ve un indicador y el doble toque no repite
 
 - **Dado** que el backend aún no responde a la eliminación

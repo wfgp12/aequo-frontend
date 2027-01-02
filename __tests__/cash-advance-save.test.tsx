@@ -414,7 +414,6 @@ describe('Guardar el avance: códigos de error', () => {
     await cashAdvanceToTheSummary();
     await fireEvent.press(save());
     await screen.findAllByRole('alert');
-    await dismissWindow();
     expectNoDoubtAfter(failure);
   }
 

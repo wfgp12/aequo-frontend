@@ -564,11 +564,14 @@ describe('Crear categoría desde el selector (hoja "Nueva categoría")', () => {
 
         await writeAndSave(name);
 
-        await screen.findAllByRole('alert');
-        expect(screen.getByTestId('failure-window')).not.toHaveTextContent(
+        // El error de un campo va debajo del campo; el de guardar, en la ventana de fallo
+        const shown = error
+          ? await screen.findByTestId('failure-window')
+          : await screen.findByRole('alert');
+        expect(shown).not.toHaveTextContent(
           /409|422|500|400|idempotenc|payload|INCOME|EXPENSE|ApiError|NetworkError|internal server/i,
         );
-        await expectInWindow(/categoría|nombre|internet|servidor/i);
+        expect(shown).toHaveTextContent(/categoría|nombre|internet|servidor/i);
       },
     );
   });

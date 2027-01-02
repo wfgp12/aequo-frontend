@@ -20,6 +20,7 @@ import { SAVE_ANYWAY, TODAY_TITLE } from './helpers/recurring-texts';
 import { CREATED, fakeBackend, HINT, REPLAYED, realWrites } from './helpers/replay';
 import { router } from './helpers/router-mock';
 import { openModals, tapBackdrop } from './helpers/sheets';
+import { dismissWindow } from './helpers/feedback';
 
 // La respuesta repetida en los ocho formularios (criteria/16-duplicados-formularios.md, CA-RF06-167 a 171 y 173, issue
 // #148). La cabecera viaja en la respuesta de `fetch`.
@@ -145,6 +146,7 @@ describe('La vista de «Ya se había guardado»', () => {
       const { server } = await filled(form);
       server.next('lost', 'replayed');
       await press(form);
+      await dismissWindow();
       await screen.findByText(/Puede que ya se haya guardado/);
 
       await press(form);
@@ -354,6 +356,7 @@ describe('Sin la cabecera, como siempre', () => {
       const { server } = await filled(form);
       server.next('lost', how);
       await press(form);
+      await dismissWindow();
       await screen.findByText(/Puede que ya se haya guardado/);
 
       await press(form);

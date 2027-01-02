@@ -2,6 +2,7 @@
 import { all, click, DESKTOP, MOBILE, openWeb, settle, setupWebApp } from './helpers/web-app';
 import { CategoryList } from '@/components/categories/category-list';
 import { PillSelector } from '@/components/common/pill-selector';
+import { FeedbackProvider } from '@/components/common/feedback';
 import { PaymentMethodStep } from '@/components/register/payment-method-step';
 import { PeriodComparisonPanel } from '@/components/reports/period-comparison-panel';
 import { GoalForm } from '@/components/savings/goal-form';
@@ -34,7 +35,7 @@ let root: Root | undefined;
 /** Dibuja un componente suelto con react-native-web. */
 async function draw(element: React.ReactElement) {
   root = createRoot(document.body.appendChild(document.createElement('div')));
-  await act(async () => root!.render(element));
+  await act(async () => root!.render(<FeedbackProvider>{element}</FeedbackProvider>));
   await settle();
 }
 

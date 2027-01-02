@@ -97,7 +97,31 @@ const networkFailure = () => new client.NetworkError();
 const resolves = (fn: unknown, value: unknown) =>
   (fn as jest.Mock).mockReset().mockResolvedValue(value);
 
+// Las acciones son de diciembre de 2026: con el reloj real, «Hoy» se sale del mes y el pago pide la fecha. Solo se
+// simula la fecha; los temporizadores siguen siendo los de verdad
+const freezeDate = () =>
+  jest.useFakeTimers({
+    now: new Date(2026, 11, 18, 12),
+    doNotFake: [
+      'hrtime',
+      'nextTick',
+      'performance',
+      'queueMicrotask',
+      'requestAnimationFrame',
+      'cancelAnimationFrame',
+      'requestIdleCallback',
+      'cancelIdleCallback',
+      'setImmediate',
+      'clearImmediate',
+      'setInterval',
+      'clearInterval',
+      'setTimeout',
+      'clearTimeout',
+    ],
+  });
+
 beforeEach(() => {
+  freezeDate();
   jest.clearAllMocks();
   ALL.forEach((a) => resolves(a.write(), undefined));
   resolves(createCategory, { id: 'u-new', name: 'Mascotas', type: 'EXPENSE', icon: 'TAG' });

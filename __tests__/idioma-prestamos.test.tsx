@@ -155,7 +155,7 @@ describe('Mis préstamos', () => {
     async (_c, failure, notice) => {
       fetchDebtsMock().mockRejectedValue(failure);
       await mountList();
-      await expectInWindow(notice);
+      await alertSays(notice);
 
       await fireEvent.press(button('Try again'));
 
@@ -234,7 +234,7 @@ describe('Detalle de una deuda', () => {
     listMock().mockRejectedValue(failure);
     await mountDetail(DAD);
 
-    await expectInWindow(notice);
+    await alertSays(notice);
   });
 
   it('CA-RF47-76 si la deuda ya no existe lo dice en inglés', async () => {

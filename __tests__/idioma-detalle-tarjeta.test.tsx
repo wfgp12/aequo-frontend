@@ -233,7 +233,7 @@ describe('Carga, vacío y error', () => {
     cardRequested().mockRejectedValue(failure);
     await renderDetail();
 
-    await expectInWindow(notice);
+    await alertSays(notice);
   });
 });
 

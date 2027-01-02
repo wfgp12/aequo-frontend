@@ -527,7 +527,6 @@ describe('Guardar la compra: códigos de error', () => {
     await reachOnSummary();
     await fireEvent.press(save());
     await screen.findAllByRole('alert');
-    await dismissWindow();
   }
 
   async function retry() {

@@ -145,7 +145,7 @@ describe('Estados de la lista', () => {
 
     await fireEvent(screen.getByTestId('transaction-list'), 'endReached');
 
-    await expectInWindow(text);
+    expect(await screen.findByRole('alert')).toHaveTextContent(text);
     expect(screen.getByRole('button', { name: 'Try again' })).toBeOnTheScreen();
     expect(screen.getByText('Food')).toBeOnTheScreen();
   });

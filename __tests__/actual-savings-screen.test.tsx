@@ -397,7 +397,7 @@ describe('Ahorro anotado: carga y errores', () => {
         .mockReturnValueOnce(second.promise);
       await show();
 
-      await expectInWindow(TEXT.errorLoad);
+      expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.errorLoad);
       expect(button(TEXT.retry)).toBeOnTheScreen();
       expect(screen.getByText('Reintentar')).toBeOnTheScreen();
       expect(hasText(/formato|YYYY/)).toBe(false);
@@ -425,7 +425,7 @@ describe('Ahorro anotado: carga y errores', () => {
     cumulative.mockRejectedValue(new NetworkError());
     await show();
 
-    await expectInWindow(NETWORK);
+    expect(await screen.findByRole('alert')).toHaveTextContent(NETWORK);
     expect(button(TEXT.retry)).toBeOnTheScreen();
     expect(button('Guardar meta')).toBeOnTheScreen();
   });
@@ -1015,13 +1015,11 @@ describe('Ahorro anotado: códigos de error', () => {
     await write('320000');
     save.mockRejectedValueOnce(failure);
     await tapSave();
-    await dismissWindow();
   }
   async function failOnDelete(failure: Error) {
     await showDialog();
     save.mockRejectedValueOnce(failure);
     await fireEvent.press(inTheSheet('Eliminar'));
-    await dismissWindow();
   }
 
   it('CA-RNF04-11 con META_NO_ENCONTRADA al anotar dice que el mes ya no tiene meta', async () => {

@@ -413,6 +413,7 @@ describe('Guardar el abono', () => {
       .mockRejectedValueOnce(failure(409, 'DEBT_PAYMENT_EXCEEDS_BALANCE'));
     await toPaymentSummary({ value: '600000' });
     await save();
+    await dismissWindow();
 
     await save();
 

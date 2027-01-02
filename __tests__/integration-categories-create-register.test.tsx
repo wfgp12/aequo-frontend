@@ -295,9 +295,7 @@ describe('Crear categoría desde el registro (integración)', () => {
 
     await createFromTheSelector('Alimentación');
 
-    expect(
-      await screen.findByText('Ya existe una categoría con ese nombre. Prueba con otro.'),
-    ).toBeOnTheScreen();
+    await expectInWindow('Ya existe una categoría con ese nombre. Prueba con otro.');
     expect(screen.getByLabelText('Nombre')).toHaveDisplayValue('Alimentación');
     expect(screen.getByText('Nueva categoría')).toBeOnTheScreen();
     expect(screen.getByText('2 de 5')).toBeOnTheScreen();

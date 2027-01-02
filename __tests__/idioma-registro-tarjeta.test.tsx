@@ -325,7 +325,9 @@ describe('Cuotas y cuota estimada', () => {
 
     await toInstallments();
 
-    await expectInWindow('This card no longer exists. Go back and choose another one.');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'This card no longer exists. Go back and choose another one.',
+    );
   });
 });
 

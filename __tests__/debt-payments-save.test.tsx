@@ -308,7 +308,6 @@ describe('Registrar un abono: errores al guardar', () => {
     await sheetWithAmount(amount);
     await fireEvent.press(buttonSavePayment());
     await screen.findAllByRole('alert');
-    await dismissWindow();
     expectNoDoubtAfter(error);
   }
 
@@ -463,6 +462,7 @@ describe('Registrar un abono: reintentar no lo duplica', () => {
     await sheetWithAmount('100000');
     await fireEvent.press(buttonSavePayment());
     await screen.findAllByRole('alert');
+    await dismissWindow();
   }
 
   async function otherKey() {
@@ -480,7 +480,6 @@ describe('Registrar un abono: reintentar no lo duplica', () => {
     'CA-RF37-F19 tras %s, volver a guardar sin cambiar nada lleva la misma clave y el mismo cuerpo, y el aviso desaparece',
     async (_case, error) => {
       await withAFirstFailure(error);
-      await dismissWindow();
 
       await fireEvent.press(buttonSavePayment());
 
@@ -541,7 +540,6 @@ describe('Registrar un abono: reintentar no lo duplica', () => {
     'CA-RF37-F26 tras un %s, cambiar el monto también lleva una clave nueva y el cuerpo nuevo',
     async (_case, error) => {
       await withAFirstFailure(error);
-      await dismissWindow();
 
       await writeAmount('50000');
       await otherKey();

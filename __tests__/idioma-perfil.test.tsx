@@ -88,7 +88,7 @@ describe('Pantalla de perfil', () => {
   ])('CA-RF47-84 si %s, lo dice en inglés con "Try again"', async (_case, failure, notice) => {
     profileMock.mockRejectedValue(failure);
     await render(<Profile />);
-    await expectInWindow(notice);
+    expect(await screen.findByRole('alert')).toHaveTextContent(notice, { exact: true });
 
     await fireEvent.press(button('Try again'));
 

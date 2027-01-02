@@ -327,6 +327,7 @@ describe('Ir a revisar en Movimientos', () => {
       await fireEvent.press(link());
       expect(toTransactions()).toBe(0);
       await act(async () => response.rejectPromise(network()));
+      await dismissWindow();
       expect(link()).toBeEnabled();
     },
   );

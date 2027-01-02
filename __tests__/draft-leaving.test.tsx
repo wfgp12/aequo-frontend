@@ -464,10 +464,10 @@ describe('Mientras se guarda no se puede cerrar', () => {
 
     await act(async () => fail());
     await settle();
+    await dismissWindow();
 
     expect(screen.getByRole('button', { name: 'Cerrar' })).toBeEnabled();
     await press('Cerrar');
-    await dismissWindow();
     expect(screen.getByText(CANCEL_TITLE)).toBeOnTheScreen();
   });
 });

@@ -75,6 +75,8 @@ const write = (label: string, value: string) =>
     screen.getByLabelText(label),
     label === 'Amount in pesos' ? keys(value) : value,
   );
+const alertSays = async (notice: string) =>
+  expect(await screen.findByRole('alert', { name: notice })).toBeOnTheScreen();
 const dialogButton = (name: string) => theSheet().getByRole('button', { name });
 
 describe('Mis tarjetas', () => {
@@ -124,7 +126,7 @@ describe('Mis tarjetas', () => {
     async (_c, failure, notice) => {
       listMock.mockRejectedValue(failure);
       await render(<Cards />);
-      await expectInWindow(notice);
+      await alertSays(notice);
 
       await fireEvent.press(button('Try again'));
 
@@ -314,7 +316,7 @@ describe('Cargos fijos', () => {
     chargesMock.mockRejectedValue(failure);
     await render(<Charges />);
 
-    await expectInWindow(notice);
+    await alertSays(notice);
   });
 
   it('CA-RF47-66 la hoja nueva tiene título, campos, ejemplo, interruptor y botón en inglés', async () => {
@@ -342,7 +344,7 @@ describe('Cargos fijos', () => {
 
       await fireEvent.press(saveButton());
 
-      await expectInWindow(notice);
+      await alertSays(notice);
       expect(createChargeMock).not.toHaveBeenCalled();
     },
   );

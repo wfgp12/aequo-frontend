@@ -465,9 +465,10 @@ describe('Registrar un pago: errores al guardar', () => {
 
     await fireEvent.press(buttonSavePayment());
 
-    await expectInWindow(TEXT.isResourceGone);
+    await screen.findByTestId('failure-window');
     expect(inTheSheet(TEXT.isResourceGone)).toBe(true);
     expect(screen.queryByText('Tarjeta no encontrada', VIEW_ALL)).toBeNull();
+    await expectInWindow(TEXT.isResourceGone);
     expect(sheetOpen()).toBe(true);
     expectAmount(fieldValue(), '$ 100.000,00');
     expect(fieldNote()).toHaveDisplayValue('Cuota');
@@ -575,7 +576,6 @@ describe('Registrar un pago: códigos de error', () => {
     await sheetWithFigures();
     await fireEvent.press(buttonSavePayment());
     await screen.findAllByRole('alert');
-    await dismissWindow();
     expectNoDoubtAfter(failure);
   }
   async function retry() {

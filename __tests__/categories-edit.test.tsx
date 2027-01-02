@@ -252,7 +252,6 @@ describe('Editar categoría: códigos de error', () => {
     await write('Animales');
     await save();
     await screen.findAllByRole('alert');
-    await dismissWindow();
   }
 
   it.each([

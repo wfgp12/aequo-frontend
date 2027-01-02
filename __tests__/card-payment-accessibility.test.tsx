@@ -117,7 +117,7 @@ describe('Pago de tarjeta: se puede usar con lector de pantalla', () => {
     expect(screen.getByLabelText('Nota')).toBeOnTheScreen();
 
     await fireEvent.press(buttonSavePayment());
-    await expectInWindow(TEXT_PAYMENT.valueEmpty);
+    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT_PAYMENT.valueEmpty);
   });
 
   it('CA-RF32-F42 al cambiar de opción, la elegida se anuncia como seleccionada y la anterior ya no', async () => {

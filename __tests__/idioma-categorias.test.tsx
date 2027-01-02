@@ -205,7 +205,7 @@ describe('Editar y eliminar una categoría', () => {
     async (entries, notice) => {
       await openDialog(entries);
 
-      await expectInWindow(notice);
+      expect(theSheet().getByText(notice)).toBeOnTheScreen();
       expect(dialogButton('Cancel')).toBeOnTheScreen();
       expect(dialogButton('Delete')).toBeOnTheScreen();
     },

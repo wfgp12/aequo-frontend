@@ -279,6 +279,8 @@ Cubre RF-24 (registrar tarjetas), RF-25 (cambiar la tasa), RF-29 (cargos fijos d
 
 > Decisión: la lista se vuelve a pedir, en vez de insertar la tarjeta a mano, para que el orden lo ponga el backend y la pantalla no ordene nada. Sin aviso de confirmación, como al guardar un movimiento.
 
+> Reemplazado en parte por CA-RF06-227 (criteria/26-save-feedback.md): ahora sí aparece el aviso breve.
+
 ### CA-RF24-F27 — Mientras guarda ve un indicador y no se puede tocar de nuevo
 
 - **Dado** que el backend aún no responde al guardado (por ejemplo, el arranque en frío de Render)
@@ -671,6 +673,8 @@ Se llega desde "Cargos fijos" en la hoja de editar tarjeta (CA-RF24-F48). Los ca
 - **Dado** que el backend responde `201` con el cargo creado
 - **Cuando** el usuario ve el resultado
 - **Entonces** la hoja se cierra, se vuelve a pedir la lista (`listarCargos` se llama otra vez) y, con la respuesta, el cargo aparece una sola vez en "ACTIVOS ESTE MES" (o en "INACTIVOS" si se creó apagado), sin aviso de "guardado".
+
+> Reemplazado en parte por CA-RF06-227 (criteria/26-save-feedback.md): ahora sí aparece el aviso breve.
 
 ### CA-RF29-F21 — Mientras guarda ve un indicador y un doble toque no repite
 

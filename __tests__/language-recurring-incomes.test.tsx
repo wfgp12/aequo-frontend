@@ -256,7 +256,6 @@ describe('Ingresos recurrentes en inglés', () => {
     await flip(() => listSwitch('Paycheck'));
 
     await expectInWindow(NETWORK_EN);
-    expect(screen.getByRole('button', { name: 'Try again' })).toBeOnTheScreen();
     noSpanish();
     await waitFor(() => expect(modals()).toBe(0));
   });

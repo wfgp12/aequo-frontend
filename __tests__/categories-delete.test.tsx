@@ -227,7 +227,6 @@ describe('Eliminar categoría: códigos de error', () => {
     await openDialog();
     deleteMock.mockRejectedValueOnce(failure);
     await fireEvent.press(button('Eliminar'));
-    await dismissWindow();
   }
   const staysThere = () => {
     expect(dialogOpen()).toBe(false);

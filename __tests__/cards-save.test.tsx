@@ -29,7 +29,7 @@ import {
   UUID,
   backFromSheet,
 } from './helpers/cards';
-import { dismissWindow, expectInWindow } from './helpers/feedback';
+import { dismissWindow, expectInWindow, expectToast } from './helpers/feedback';
 
 // Guardar una tarjeta nueva o editar una existente, y los errores al guardar
 // (criteria/05-tarjetas-pantallas.md, CA-RF24-F25 a F39). El backend se simula con un servidor en memoria en el
@@ -144,7 +144,7 @@ describe('Guardar una tarjeta nueva', () => {
     });
   });
 
-  it('CA-RF24-F26 al crear, la hoja se cierra, la lista se vuelve a pedir y muestra la tarjeta una sola vez, sin aviso de guardada', async () => {
+  it('CA-RF24-F26 al crear, la hoja se cierra, la lista se vuelve a pedir y muestra la tarjeta una sola vez, con su aviso breve', async () => {
     await newFilled();
 
     await fireEvent.press(save());
@@ -154,7 +154,7 @@ describe('Guardar una tarjeta nueva', () => {
     expect(await screen.findAllByText('Visa Bancolombia')).toHaveLength(1);
     expect(screen.getByText('Tasa 29,21 % E.A.')).toBeOnTheScreen();
     expect(screen.getByText('Amex')).toBeOnTheScreen();
-    expect(textOfScreen()).not.toMatch(/guardad/i);
+    await expectToast('Tarjeta guardada');
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
@@ -517,7 +517,6 @@ describe('Guardar una tarjeta: códigos de error', () => {
     createWithError(failure);
     await fireEvent.press(save());
     await screen.findAllByRole('alert');
-    await dismissWindow();
   }
 
   async function retry() {

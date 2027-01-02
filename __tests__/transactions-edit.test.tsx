@@ -454,13 +454,10 @@ describe('Movimientos: editar y eliminar', () => {
       await fireEvent.changeText(fieldValue(), '5000000');
 
       await fireEvent.press(screen.getByText('Guardar cambios'));
-      await dismissWindow();
 
-      expect(
-        await screen.findByText(
-          'Este movimiento viene de tarjetas o deudas y no se puede cambiar aquí.',
-        ),
-      ).toBeOnTheScreen();
+      await expectInWindow(
+        'Este movimiento viene de tarjetas o deudas y no se puede cambiar aquí.',
+      );
       expect(screen.getByText('Editar movimiento')).toBeOnTheScreen();
     });
   });
@@ -571,14 +568,11 @@ describe('Movimientos: editar y eliminar', () => {
       await openConfirmation();
 
       await fireEvent.press(screen.getByText('Eliminar'));
-      await dismissWindow();
 
-      expect(
-        await screen.findByText(
-          'Este movimiento viene de tarjetas o deudas y no se puede eliminar aquí.',
-        ),
-      ).toBeOnTheScreen();
-      expect(screen.getByText('¿Eliminar este movimiento?')).toBeOnTheScreen();
+      await expectInWindow(
+        'Este movimiento viene de tarjetas o deudas y no se puede eliminar aquí.',
+      );
+      expect(screen.queryByText('¿Eliminar este movimiento?')).toBeNull();
       expect(screen.getByText('Almuerzo', VIEW_ALL)).toBeOnTheScreen();
     });
   });
@@ -594,7 +588,6 @@ describe('Movimientos: editar y eliminar', () => {
       await openEdit();
       await fireEvent.changeText(fieldValue(), '5000000');
       await fireEvent.press(screen.getByText('Guardar cambios'));
-      await dismissWindow();
     }
     async function failOnDelete(failure: Error) {
       deleteMock.mockRejectedValueOnce(failure);

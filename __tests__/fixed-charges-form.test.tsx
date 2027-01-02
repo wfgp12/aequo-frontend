@@ -28,7 +28,7 @@ import {
   backFromSheet,
 } from './helpers/cards';
 import { expectCap, keys, expectAmount } from './helpers/amount';
-import { dismissWindow, expectInWindow } from './helpers/feedback';
+import { dismissWindow, expectInWindow, expectToast } from './helpers/feedback';
 
 // Formulario del cargo fijo (hoja "Nuevo cargo fijo" / "Editar cargo fijo"): contenido, validación, guardar,
 // activar o desactivar y errores al guardar (criteria/05-tarjetas-pantallas.md, CA-RF29-F13 a F31).
@@ -318,7 +318,7 @@ describe('Guardar un cargo nuevo', () => {
     expect(screen.getByText(/\$ 45\.000 al mes/)).toBeOnTheScreen();
     expect(position('ACTIVOS ESTE MES')).toBeLessThan(position('Netflix'));
     expect(textOfScreen()).not.toContain('INACTIVOS');
-    expect(textOfScreen()).not.toMatch(/guardad/i);
+    await expectToast('Cargo fijo guardado');
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
@@ -638,7 +638,6 @@ describe('Guardar un cargo: códigos de error', () => {
     createMock.mockRejectedValueOnce(failure);
     await fireEvent.press(save());
     await screen.findAllByRole('alert');
-    await dismissWindow();
     expectNoDoubtAfter(failure);
   }
   async function failOnEdit(failure: Error) {
@@ -647,7 +646,6 @@ describe('Guardar un cargo: códigos de error', () => {
     await writeValue('49900');
     await fireEvent.press(save());
     await screen.findAllByRole('alert');
-    await dismissWindow();
     expectNoDoubtAfter(failure);
   }
   async function retry() {

@@ -282,6 +282,9 @@ describe('Eliminar en inglés', () => {
     await fireEvent.press(confirm());
 
     await expectInWindow(notice);
+    // La pregunta se cerró: se vuelve a abrir para reintentar
+    expect(screen.queryByText('Delete this transaction?')).toBeNull();
+    await fireEvent.press(button('Delete transaction'));
     expect(confirm()).toBeEnabled();
   });
 });

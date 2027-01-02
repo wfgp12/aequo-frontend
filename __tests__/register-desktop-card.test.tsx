@@ -113,7 +113,6 @@ async function failOnce(error: unknown) {
   await onCard12();
   await fireEvent.press(save());
   await screen.findAllByRole('alert');
-  await dismissWindow();
 }
 
 beforeEach(() => {

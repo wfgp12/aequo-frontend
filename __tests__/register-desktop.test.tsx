@@ -86,7 +86,6 @@ async function failOnce(error: unknown) {
   await fillIn();
   await fireEvent.press(save());
   await screen.findAllByRole('alert');
-  await dismissWindow();
 }
 
 beforeEach(() => {

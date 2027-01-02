@@ -3,12 +3,12 @@ import Home from '@/app/index';
 import Login from '@/app/login';
 import Profile from '@/app/profile';
 import NewTransaction from '@/app/new-transaction';
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 import { MOBILE, setWidth, startRegister } from './helpers/navigation';
 import { CODES_AND_JARGON } from './helpers/errors';
 import { fetchWithGeneration } from './helpers/generation-fetch';
 import { keys } from './helpers/amount';
-import { dismissWindow, expectNoWindow, expectInWindow } from './helpers/feedback';
+import { dismissWindow, expectNoWindow, expectInWindow, closeWindow } from './helpers/feedback';
 
 // Clave de idempotencia del registro (criteria/02-registro-idempotencia.md) con el router, la sesión y los
 // Adapters reales. Se simulan solo los bordes del sistema: Firebase/Google, el backend (fetch) y el almacenamiento.
@@ -324,7 +324,6 @@ describe('Registro: clave de idempotencia (integración)', () => {
       await reachOnSummary();
       await fireEvent.press(screen.getByText('Guardar'));
       await screen.findAllByRole('alert');
-      await dismissWindow();
     }
 
     async function retry() {
@@ -432,7 +431,11 @@ describe('Registro: clave de idempotencia (integración)', () => {
     it('CA-RNF04-18 con un code que la pantalla no conoce muestra el message y el action que llegan del backend', async () => {
       await failTheFirst(bodyOfError(409, 'ALGO_NUEVO', 'Haz esto primero'));
 
-      await expectInWindow(/^mensaje del servidor\s*Haz esto primero$/);
+      // El mensaje no trae punto: se mira cada parte en su sitio de la ventana
+      const shown = within(await screen.findByTestId('failure-window'));
+      expect(shown.getByText('mensaje del servidor')).toBeOnTheScreen();
+      expect(shown.getByText('Haz esto primero')).toBeOnTheScreen();
+      await closeWindow();
       expect(screen.getByText('5 de 5')).toBeOnTheScreen();
     });
 

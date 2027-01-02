@@ -22,7 +22,7 @@ import { withCode, unknown, httpError, MESSAGE_AND_ACTION, routeNotFound } from 
 import { deletePaymentMock, registerPaymentMock, TEXT_PAYMENT } from './helpers/card-payment';
 import { resetRouter } from './helpers/router-mock';
 import { button, theSheet, pending, NETWORK, VIEW_ALL } from './helpers/cards';
-import { expectInWindow, dismissWindow } from './helpers/feedback';
+import { expectInWindow, dismissWindow, expectToast } from './helpers/feedback';
 
 // Eliminar un pago desde el detalle de la tarjeta (criteria/05-pago-de-tarjeta.md, CA-RF32-F34 a F38). El backend
 // se simula en el borde del adaptador (lib/api/cards) con una lista de pagos en memoria: lo que se elimina es lo
@@ -124,7 +124,7 @@ describe('Eliminar un pago: la confirmación', () => {
     expect(paymentsRequested()).toHaveBeenLastCalledWith(VISA_ID, '2026-11');
   });
 
-  it('CA-RF32-F35 con lo que responden, la fila ya no está y se ven las demás, sin aviso de "eliminado"', async () => {
+  it('CA-RF32-F35 con lo que responden, la fila ya no está y se ven las demás, con su aviso breve', async () => {
     await withPayments();
     await openDialog();
 
@@ -134,7 +134,7 @@ describe('Eliminar un pago: la confirmación', () => {
     expect(button(DELETE_PAYMENT_2)).toBeOnTheScreen();
     expect(screen.getByText('Tus pagos de este mes')).toBeOnTheScreen();
     expect(hasAlert()).toBe(false);
-    expect(flat()).not.toMatch(/eliminad/i);
+    await expectToast('Pago eliminado');
   });
 
   it('CA-RF32-F35 si era el último pago del mes, la sección desaparece y lo pagado y la diferencia muestran las cifras nuevas', async () => {

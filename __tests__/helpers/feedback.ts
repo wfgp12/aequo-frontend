@@ -101,6 +101,45 @@ const plain = (old: RegExp) =>
     .replace(/\\(.)/g, '$1')
     .replace(/^\^|\$$/g, '');
 
+type View = Awaited<ReturnType<typeof failureWindow>>;
+
+const shows = (view: View, line: string | RegExp) => expect(view.getByText(line)).toBeOnTheScreen();
+const has = (view: View, name: RegExp) =>
+  expect(view.getByRole('button', { name })).toBeOnTheScreen();
+const understood = (view: View) => has(view, /^(Entendido|Got it)$/);
+const WHAT = /^(Qué puedes hacer:|What you can do:)$/;
+
+function expectCardDelete(view: View) {
+  shows(view, /^(No pudimos eliminarla|We couldn't .+)$/);
+  shows(view, WHAT);
+  shows(view, /^(Inténtalo de nuevo en unos minutos\.|Please try again in a few minutes\.)$/);
+  understood(view);
+}
+
+function expectNoConnection(view: View) {
+  shows(view, GENERIC);
+  shows(view, /^(No hay conexión con el servidor\.|We can't reach the server\.)$/);
+  shows(view, /^(Revisa tu internet\.|Check your internet connection\.)$/);
+  has(view, /^(Reintentar|Try again)$/);
+  has(view, /^(Cerrar|Close)$/);
+}
+
+/** El texto de siempre, repartido en título, qué pasó y qué hacer. */
+function expectSplit(view: View, text: string) {
+  const [first, ...rest] = ONE_CAUSE.test(text) ? [text] : text.split(/(?<=\.) /);
+  const action = rest.join(' ');
+  if (GENERIC.test(first)) shows(view, first.replace(/\.$/, ''));
+  else {
+    shows(view, GENERIC);
+    shows(view, first);
+  }
+  if (action) {
+    shows(view, WHAT);
+    shows(view, action);
+  } else expect(view.queryByText(WHAT)).toBeNull();
+  understood(view);
+}
+
 /**
  * La ventana dice lo que antes era un solo texto, y se cierra para seguir con la prueba. Con una expresión sin `^` solo
  * se busca esa parte.
@@ -115,37 +154,12 @@ export async function expectInWindow(old: string | RegExp) {
   }
   const view = await failureWindow();
   const text = typeof old === 'string' ? old : plain(old);
-  const shows = (line: string | RegExp) => expect(view.getByText(line)).toBeOnTheScreen();
-  const has = (name: RegExp) => expect(view.getByRole('button', { name })).toBeOnTheScreen();
-
-  if (CARD_DELETE.test(text)) {
-    shows(/^(No pudimos eliminarla|We couldn't .+)$/);
-    shows(/^(Qué puedes hacer:|What you can do:)$/);
-    shows(/^(Inténtalo de nuevo en unos minutos\.|Please try again in a few minutes\.)$/);
-    has(/^(Entendido|Got it)$/);
-  } else if (OFFLINE.test(text)) {
-    shows(GENERIC);
-    shows(/^(No hay conexión con el servidor\.|We can't reach the server\.)$/);
-    shows(/^(Revisa tu internet\.|Check your internet connection\.)$/);
-    has(/^(Reintentar|Try again)$/);
-    has(/^(Cerrar|Close)$/);
-  } else if (typeof old !== 'string' && !old.source.startsWith('^')) {
-    shows(new RegExp(old.source.replace(/\\\.$/, '')));
-    has(/^(Entendido|Got it)$/);
-  } else {
-    const [first, ...rest] = ONE_CAUSE.test(text) ? [text] : text.split(/(?<=\.) /);
-    const action = rest.join(' ');
-    if (GENERIC.test(first)) shows(first.replace(/\.$/, ''));
-    else {
-      shows(GENERIC);
-      shows(first);
-    }
-    if (action) {
-      shows(/^(Qué puedes hacer:|What you can do:)$/);
-      shows(action);
-    } else expect(view.queryByText(/^(Qué puedes hacer:|What you can do:)$/)).toBeNull();
-    has(/^(Entendido|Got it)$/);
-  }
+  if (CARD_DELETE.test(text)) expectCardDelete(view);
+  else if (OFFLINE.test(text)) expectNoConnection(view);
+  else if (typeof old !== 'string' && !old.source.startsWith('^')) {
+    shows(view, new RegExp(old.source.replace(/\\\.$/, '')));
+    understood(view);
+  } else expectSplit(view, text);
   await closeWindow();
 }
 
