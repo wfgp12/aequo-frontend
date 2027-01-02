@@ -29,7 +29,14 @@ import {
   useDecember18,
 } from './helpers/recurring';
 import { returnOnFocus } from './helpers/router-mock';
-import { expectInWindow, expectNoWindow, closeWindow, expectRetryWindow } from './helpers/feedback';
+import {
+  expectInWindow,
+  expectNoWindow,
+  closeWindow,
+  expectRetryWindow,
+  failureWindow,
+  retry,
+} from './helpers/feedback';
 
 // Activar y desactivar desde el interruptor de la lista, y la generación que lo acompaña
 // (criteria/07-income-contributions.md, CA-RF44-F06, F07, F20, F21, F22 y F35).
@@ -305,6 +312,45 @@ describe('Reactivar un ingreso cuyo día es hoy', () => {
       await waitFor(() => expect(api.update).toHaveBeenCalledWith('ri-classes', { active: true }));
       expect(screen.queryByText(TODAY_TITLE)).toBeNull();
     }
+  });
+
+  const sent = () => [api.generate.mock.calls.length, api.update.mock.calls.length];
+
+  /** «Reintentar» vuelve a preguntar: nada sale hasta «Guardar igual». */
+  async function expectAskedAgain() {
+    const before = sent();
+
+    await retry();
+    await settle();
+
+    expect(screen.getByText(TODAY_TITLE)).toBeOnTheScreen();
+    expect(sent()).toEqual(before);
+
+    await fireEvent.press(sheetButton(SAVE_ANYWAY));
+    await waitFor(() => expect(api.update).toHaveBeenCalledTimes(2));
+    expect(api.update).toHaveBeenLastCalledWith('ri-classes', { active: true });
+  }
+
+  it('CA-RF06-237 reactivar el día del ingreso, sin conexión: «Reintentar» vuelve a preguntar y no envía nada antes de confirmar', async () => {
+    await askToReactivate();
+    api.update.mockRejectedValueOnce(new NetworkError());
+    await fireEvent.press(sheetButton(SAVE_ANYWAY));
+    await failureWindow();
+
+    await expectAskedAgain();
+  });
+
+  it('CA-RF06-237 si el primer intento fue la víspera, «Reintentar» ya en el día del ingreso pregunta antes de enviar', async () => {
+    setToday(2026, 11, 17);
+    await show();
+    api.update.mockRejectedValueOnce(new NetworkError());
+    await flip(() => listSwitch('Clases particulares'));
+    await failureWindow();
+    expect(screen.queryByText(TODAY_TITLE)).toBeNull();
+
+    setToday(2026, 11, 18);
+
+    await expectAskedAgain();
   });
 
   it('CA-RF44-F35 desactivar un ingreso cuyo día es hoy no avisa', async () => {

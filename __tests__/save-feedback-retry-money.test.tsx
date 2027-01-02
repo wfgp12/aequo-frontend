@@ -19,6 +19,7 @@ import {
   cardPaymentForm,
   debtPaymentForm,
   loanForm,
+  payNowForm,
   press,
   ready,
   settle,
@@ -38,17 +39,11 @@ jest.mock('expo-router', () => {
 jest.mock('@/lib/api/auth');
 jest.mock('@/lib/api/budgets');
 jest.mock('@/lib/api/cards');
-jest.mock('@/lib/api/categories', () => ({
-  ...jest.requireActual('@/lib/api/categories'),
-  listCategories: jest.fn(),
-}));
+jest.mock('@/lib/api/categories');
 jest.mock('@/lib/api/debts');
 jest.mock('@/lib/api/recurring-incomes');
 jest.mock('@/lib/api/savings');
-jest.mock('@/lib/api/transactions', () => ({
-  ...jest.requireActual('@/lib/api/transactions'),
-  createTransaction: jest.fn(),
-}));
+jest.mock('@/lib/api/transactions');
 jest.mock('@/lib/api/users');
 jest.mock('expo-secure-store', () => require('./helpers/device-storage').secureStoreMock());
 jest.mock('@/lib/session/session-storage', () =>
@@ -183,6 +178,32 @@ describe('Reintentar al registrar dinero', () => {
       expect(await screen.findByText('¡Listo!')).toBeOnTheScreen();
       expectNoToast();
       expectNoWindow();
+    },
+  );
+});
+
+describe('Con la ventana abierta se cierra lo que envió', () => {
+  it.each([
+    ['la pantalla del avance', advanceForm],
+    ['la pantalla del préstamo', loanForm],
+    ['la hoja del abono', debtPaymentForm],
+    ['la hoja del pago de tarjeta', cardPaymentForm],
+    ['la hoja del pago de un gasto fijo', payNowForm],
+  ])(
+    'CA-RF06-245 si se cierra %s, la ventana queda solo con «Entendido» y no se vuelve a enviar',
+    async (_name, f) => {
+      const app = await ready(f);
+      f.post().mockRejectedValueOnce(new NetworkError());
+      await press(f);
+      await failureWindow();
+
+      await app.hide();
+
+      const view = await failureWindow();
+      expect(view.queryByRole('button', { name: 'Reintentar' })).toBeNull();
+      await fireEvent.press(view.getByRole('button', { name: 'Entendido' }));
+      expectNoWindow();
+      expect(f.post()).toHaveBeenCalledTimes(1);
     },
   );
 });

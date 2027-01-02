@@ -178,6 +178,9 @@ Cada texto que la app ya tiene se reparte en la ventana. El inglés se parte igu
 - **Dado** el móvil con una hoja abierta (también después de confirmar un borrado desde ella)
 - **Cuando** aparece la ventana de fallo, o un aviso breve mientras la hoja sigue abierta (categoría creada desde la hoja)
 - **Entonces** está dentro de la ventana de la hoja, no en una segunda ventana al lado (como en CA-RF06-219)
+- **Y** lo mismo con la hoja «Más», la de «+» o «¿Seguro que quieres cancelar?» abiertos
+
+> Agregado en refuerzo: la hoja «Más», la de «+» y el diálogo de cancelar (#181).
 
 ### CA-RF06-241 — La ventana es accesible
 
@@ -208,6 +211,9 @@ Cada texto que la app ya tiene se reparte en la ventana. El inglés se parte igu
 - **Dado** un guardado en curso y el usuario que se va a otra pantalla
 - **Cuando** llega la respuesta
 - **Entonces** si salió bien ve el aviso breve igual; si falló ve la ventana solo con «Entendido»
+- **Y** si la hoja o la pantalla se cierra después del fallo, con la ventana a la vista o en cola, queda solo «Entendido»: nada se envía desde algo cerrado
+
+> Agregado en refuerzo: cerrar después del fallo.
 
 ### CA-RF06-246 — Dos fallos a la vez
 

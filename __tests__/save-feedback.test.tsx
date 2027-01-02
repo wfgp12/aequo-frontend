@@ -1,6 +1,7 @@
+import { ObligationSheet } from '@/components/budget/obligation-sheet';
 import { CardSheet } from '@/components/cards/card-sheet';
 import { EditTransactionSheet } from '@/components/transactions/edit-transaction-sheet';
-import { listBudgets } from '@/lib/api/budgets';
+import { listBudgets, payFixedObligation } from '@/lib/api/budgets';
 import { createCard, createFixedCharge, deleteCard, updateCard } from '@/lib/api/cards';
 import * as client from '@/lib/api/client';
 import { createCategory, deleteCategory, listCategories } from '@/lib/api/categories';
@@ -28,7 +29,7 @@ import {
   within,
 } from '@testing-library/react-native';
 import { AccessibilityInfo, Animated, View } from 'react-native';
-import { BUDGETS, CATEGORIES } from './helpers/budget-data';
+import { BUDGETS, CATEGORIES, ENERGY } from './helpers/budget-data';
 import { gestureBack, pending, UUID, VIEW_ALL } from './helpers/cards';
 import { VISA } from './helpers/cards-data';
 import { SETTINGS, SUMMARY as CONTRIBUTIONS } from './helpers/contributions-data';
@@ -794,6 +795,38 @@ describe('Reintentar', () => {
     expect(view.getByText(NO_CONNECTION)).toBeOnTheScreen();
     expect(view.getByRole('button', { name: 'Entendido' })).toBeOnTheScreen();
     expect(view.queryByRole('button', { name: 'Reintentar' })).toBeNull();
+  });
+
+  it('CA-RF06-245 si la hoja de un pago se cierra con su fallo en cola, al salir trae solo «Entendido»', async () => {
+    const card = pending<never>();
+    const pay = pending<never>();
+    CARD.write().mockReturnValue(card.promise);
+    jest.mocked(payFixedObligation).mockReturnValue(pay.promise);
+    const both = (paying: boolean) => (
+      <>
+        <CardSheet card={VISA} {...handlers} />
+        {paying ? <ObligationSheet obligation={ENERGY} month="2026-12" {...handlers} /> : null}
+      </>
+    );
+    await render(both(true));
+    await press('Marcar como pagado');
+    await fireEvent.press(screen.getByText('Registrar el pago ahora'));
+    await press('Efectivo');
+    await press('Guardar pago');
+    await fireEvent.changeText(screen.getByLabelText('Alias'), 'Visa Oro');
+    await press('Guardar tarjeta');
+    await act(async () => card.rejectPromise(networkFailure()));
+    await act(async () => pay.rejectPromise(networkFailure()));
+    await failureWindow();
+
+    await screen.rerender(both(false));
+    await closeWindow();
+
+    const view = await failureWindow();
+    expect(view.queryByRole('button', { name: 'Reintentar' })).toBeNull();
+    await fireEvent.press(view.getByRole('button', { name: 'Entendido' }));
+    expectNoWindow();
+    expect(payFixedObligation).toHaveBeenCalledTimes(1);
   });
 
   it('CA-RF06-246 con dos fallos a la vez ve una ventana y, al cerrarla, la otra', async () => {
