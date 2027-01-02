@@ -1,5 +1,6 @@
 // Tiene que ir primero: pone el DOM antes de que se cargue react-dom
 import './helpers/dom';
+import { FeedbackProvider } from '@/components/common/feedback';
 import { MoreSheet } from '@/components/navigation/more-sheet';
 import { Sidebar } from '@/components/navigation/sidebar';
 import { router, Slot, usePathname } from 'expo-router';
@@ -83,7 +84,13 @@ async function open(Menu: () => React.ReactNode, initial: string) {
   container = document.body.appendChild(document.createElement('div'));
   root = createRoot(container);
   const context = inMemoryContext({ _layout: layout(Menu), ...routes });
-  await act(async () => root.render(<ExpoRoot context={context} location={initial} />));
+  await act(async () =>
+    root.render(
+      <FeedbackProvider>
+        <ExpoRoot context={context} location={initial} />
+      </FeedbackProvider>,
+    ),
+  );
   await settle();
 }
 
