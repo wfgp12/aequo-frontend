@@ -101,7 +101,8 @@ jobs:
             exit 0
           fi
           echo "Mutando: $archivos"
-          npx stryker run --mutate "$archivos"
+          # Un solo proceso de pruebas: con dos no cabe la suite entera en la memoria del ejecutor (16 GB)
+          npx stryker run --mutate "$archivos" --concurrency 2
 
       - uses: actions/upload-artifact@v4
         if: always()
