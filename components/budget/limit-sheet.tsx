@@ -43,6 +43,7 @@ export function LimitSheet({ category, budget, month, onClose, onChanged }: Prop
       submit: (changes) => put(changes.amount as number),
     },
     create: ({ amount }) => put(amount),
+    savedText: t('limitSavedToast'),
     errorMessage: saveLimitErrorMessage,
     onChanged: changed,
     onClose,
@@ -86,6 +87,8 @@ export function LimitSheet({ category, budget, month, onClose, onChanged }: Prop
           title={t('removeLimitQuestion')}
           detail={t('removeLimitDetail')(name, monthInWords(month))}
           deleteItem={() => deleteBudget(budget.id)}
+          verb="takeOut"
+          doneText={t('limitRemovedToast')}
           errorMessage={removeLimitErrorMessage}
           onCancel={() => setConfirming(false)}
           onDeleted={() => {

@@ -40,6 +40,7 @@ import { SAVE_ANYWAY, TODAY_TITLE } from './helpers/recurring-texts';
 import { router } from './helpers/router-mock';
 import { openModals } from './helpers/sheets';
 import { storedFor } from './helpers/amount';
+import { dismissWindow } from './helpers/feedback';
 
 // No duplicar: lo que se recuerda al salir, ir a revisar, cerrar sesión y el ingreso de hoy
 // (criteria/16-duplicados-formularios.md, CA-RF06-152, 156, 158, 159, 165 y 166, issue #148). La sesión es la real.
@@ -156,6 +157,7 @@ describe('Cerrar no olvida un envío sin confirmar', () => {
       const app = await ready(form);
       await form.change();
       await failWith(form, network());
+      await dismissWindow();
       await app.leave();
 
       await app.reopen();
@@ -178,6 +180,7 @@ describe('Cerrar no olvida un envío sin confirmar', () => {
     async (_name, form, other) => {
       const app = await ready(form);
       await failWith(form, network());
+      await dismissWindow();
       const firstKey = keyOf(form, 0);
       const firstResource = form.post().mock.calls[0][0];
       await app.leave();
@@ -225,6 +228,7 @@ describe('Cerrar no olvida un envío sin confirmar', () => {
     async (_name, form) => {
       const app = await ready(form);
       await failWith(form, reused());
+      await dismissWindow();
       const firstKey = keyOf(form, 0);
       await app.leave();
       await app.reopen();
@@ -258,6 +262,7 @@ describe('Un envío viejo que responde tarde', () => {
       await form.fill();
       await form.change();
       await failWith(form, network());
+      await dismissWindow();
       expect(posts(form)).toBe(2);
 
       await act(async () => old.resolvePromise(success()));
@@ -283,6 +288,7 @@ describe('Ir a revisar en Movimientos', () => {
       (globalThis as any).drawn = [];
       const app = await ready(form);
       await failWith(form, network());
+      await dismissWindow();
       expect(link()).toBeOnTheScreen();
       const classes = classesOfLink();
       expect(classes.filter((c) => HEIGHT.test(c))).not.toHaveLength(0);
@@ -311,6 +317,7 @@ describe('Ir a revisar en Movimientos', () => {
     async (_name, form) => {
       await ready(form);
       await failWith(form, network());
+      await dismissWindow();
       const response = pending<never>();
       form.post().mockReturnValueOnce(response.promise);
 
@@ -320,6 +327,7 @@ describe('Ir a revisar en Movimientos', () => {
       await fireEvent.press(link());
       expect(toTransactions()).toBe(0);
       await act(async () => response.rejectPromise(network()));
+      await dismissWindow();
       expect(link()).toBeEnabled();
     },
   );
@@ -331,6 +339,7 @@ describe('Cuándo se olvidan la clave y el aviso', () => {
     async (_name, form) => {
       const app = await ready(form);
       await failWith(form, network());
+      await dismissWindow();
       await press(form);
       await form.done();
       await app.hide();
@@ -349,6 +358,7 @@ describe('Cuándo se olvidan la clave y el aviso', () => {
   it.each(rows())('CA-RF06-166 (%s) cerrar sesión a propósito los olvida', async (_name, form) => {
     const app = await ready(form);
     await failWith(form, network());
+    await dismissWindow();
     await app.hide();
 
     await signOut();
@@ -367,6 +377,7 @@ describe('Cuándo se olvidan la clave y el aviso', () => {
     async (_name, form) => {
       const app = await ready(form, newPerson(), HOUR);
       await failWith(form, network());
+      await dismissWindow();
       await app.hide();
 
       await expire();
@@ -385,6 +396,7 @@ describe('Cuándo se olvidan la clave y el aviso', () => {
     async (_name, form) => {
       const app = await ready(form, newPerson(), HOUR);
       await failWith(form, network());
+      await dismissWindow();
       expect(disk.size).toBe(0);
       await app.hide();
 
@@ -465,6 +477,7 @@ describe('En escritorio, cambiar de panel', () => {
     async (_name, form, goElsewhere) => {
       await ready(form);
       await failWith(form, network());
+      await dismissWindow();
       form.reload!().forEach((mock) => mock.mockClear());
 
       await goElsewhere();
@@ -497,6 +510,7 @@ describe('Ingreso recurrente con el día de hoy', () => {
     atMidnight();
     await press(today);
     await screen.findByText(TODAY_TITLE);
+    await dismissWindow();
     today.post().mockRejectedValueOnce(failure);
     await confirm();
   }
@@ -528,6 +542,7 @@ describe('Ingreso recurrente con el día de hoy', () => {
     'CA-RF06-165 tras %s, «Guardar» vuelve a preguntar y no envía nada hasta «Guardar igual»',
     async (_case, failure, hours, sameKey) => {
       await failedToday(failure());
+      await dismissWindow();
       later(hours);
 
       await press(today);
@@ -542,6 +557,7 @@ describe('Ingreso recurrente con el día de hoy', () => {
 
   it('CA-RF06-165 «Volver» en la pregunta no envía nada y conserva la clave y el aviso', async () => {
     await failedToday(network());
+    await dismissWindow();
     await press(today);
     await screen.findByText(TODAY_TITLE);
 
@@ -562,6 +578,7 @@ describe('Cargo fijo en escritorio', () => {
     const app = await start(chargeForm);
     await chargeForm.fill();
     await failWith(chargeForm, network());
+    await dismissWindow();
     await chargeForm.leave();
     await settle();
 

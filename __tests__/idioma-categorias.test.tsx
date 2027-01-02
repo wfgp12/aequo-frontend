@@ -20,6 +20,7 @@ import {
 import { NETWORK_EN } from './helpers/english';
 import { unknown, withCode } from './helpers/errors';
 import { resetRouter } from './helpers/router-mock';
+import { expectInWindow } from './helpers/feedback';
 
 // Mis categorías en inglés (criteria/08-languages-part-2.md). El backend se simula en el borde del adaptador.
 jest.mock('expo-localization', () => require('./helpers/english').ENGLISH);
@@ -192,7 +193,7 @@ describe('Editar y eliminar una categoría', () => {
 
     await fireEvent.press(button('Save'));
 
-    await alertSays(notice);
+    await expectInWindow(notice);
   });
 
   it.each([
@@ -248,6 +249,6 @@ describe('Editar y eliminar una categoría', () => {
 
     await fireEvent.press(dialogButton('Delete'));
 
-    await alertSays(notice);
+    await expectInWindow(notice);
   });
 });

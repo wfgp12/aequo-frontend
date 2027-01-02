@@ -22,6 +22,7 @@ import {
 } from './helpers/errors';
 import { resetRouter } from './helpers/router-mock';
 import { button, theSheet, pending, NETWORK, textOfScreen, VIEW_ALL } from './helpers/cards';
+import { expectInWindow, dismissWindow } from './helpers/feedback';
 
 // Renombrar una categoría propia en la hoja "Editar categoría"
 // (criteria/02-categorias-gestion.md, CA-RF11-F12 a F19).
@@ -195,7 +196,7 @@ describe('Editar categoría: cuando guardar falla', () => {
 
       await save();
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(notice);
+      await expectInWindow(notice);
       expect(sheetOpen()).toBe(true);
       expect(fieldName()).toHaveDisplayValue('Animales');
       expect(button('Guardar')).toBeEnabled();
@@ -231,7 +232,7 @@ describe('Editar categoría: cuando guardar falla', () => {
 
     await save();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.isResourceGone);
+    await expectInWindow(TEXT.isResourceGone);
     expect(sheetOpen()).toBe(true);
     expect(listMock).toHaveBeenCalledWith('EXPENSE');
 
@@ -250,7 +251,7 @@ describe('Editar categoría: códigos de error', () => {
     await open();
     await write('Animales');
     await save();
-    return screen.findByRole('alert');
+    await screen.findAllByRole('alert');
   }
 
   it.each([
@@ -260,11 +261,9 @@ describe('Editar categoría: códigos de error', () => {
   ])(
     'CA-RNF04-20 al renombrar, %s muestra su texto, sin el message ni el action',
     async (code, status, text) => {
-      const alert = await fail(
-        withCode(status, code, 'mensaje del servidor', 'acción del servidor'),
-      );
+      await fail(withCode(status, code, 'mensaje del servidor', 'acción del servidor'));
 
-      expect(alert).toHaveTextContent(text);
+      await expectInWindow(text);
       expect(textOfScreen()).not.toContain('del servidor');
       expect(fieldName()).toHaveDisplayValue('Animales');
     },
@@ -278,14 +277,15 @@ describe('Editar categoría: códigos de error', () => {
 
     await save();
     await screen.findByRole('alert');
+    await dismissWindow();
 
     expect(listMock).toHaveBeenCalledWith('EXPENSE');
   });
 
   it('CA-RNF04-15 una dirección que no existe no dice que la categoría ya no existe', async () => {
-    const alert = await fail(routeNotFound());
+    await fail(routeNotFound());
 
-    expect(alert).toHaveTextContent(TEXT.errorSave);
+    await expectInWindow(TEXT.errorSave);
     expect(fieldName()).toHaveDisplayValue('Animales');
     expect(button('Guardar')).toBeEnabled();
   });
@@ -293,9 +293,9 @@ describe('Editar categoría: códigos de error', () => {
   it.each(WITH_GENERAL_TEXT)(
     '%s con %s muestra el texto general, sin lo que manda el servidor',
     async (_id, _code, failure) => {
-      const alert = await fail(failure);
+      await fail(failure);
 
-      expect(alert).toHaveTextContent(TEXT.errorSave);
+      await expectInWindow(TEXT.errorSave);
       expect(textOfScreen()).not.toContain(failure.message);
     },
   );
@@ -308,7 +308,7 @@ describe('Editar categoría: códigos de error', () => {
 
     await save();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(MESSAGE_AND_ACTION);
+    await expectInWindow(MESSAGE_AND_ACTION);
     expect(listMock).toHaveBeenCalledWith('EXPENSE');
   });
 });

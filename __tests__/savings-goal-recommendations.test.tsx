@@ -26,6 +26,7 @@ import {
 } from './helpers/errors';
 import { theSheet, pending, textsInOrder, VIEW_ALL } from './helpers/cards';
 import { keys, expectAmount } from './helpers/amount';
+import { expectInWindow, dismissWindow } from './helpers/feedback';
 
 // Recomendaciones de la pantalla "Meta de ahorro" (criteria/04-recomendaciones.md, CA-RF46-F01 a F29).
 // El backend se simula en el borde del adaptador (lib/api/savings y lib/api/recommendations). Hoy es el 17 de
@@ -737,6 +738,7 @@ describe('Recomendaciones: se actualizan al guardar, cambiar o quitar la meta', 
     await writeAmount('900000');
 
     await tapSave();
+    await dismissWindow();
 
     expect(await screen.findByText(REC.GOAL_AT_RISK.message)).toBeOnTheScreen();
     expect(recommendations).toHaveBeenCalledTimes(2);
@@ -753,9 +755,7 @@ describe('Recomendaciones: se actualizan al guardar, cambiar o quitar la meta', 
 
     expect(await screen.findByText(REC.NO_GOAL.message)).toBeOnTheScreen();
     expect(recommendations).toHaveBeenCalledTimes(2);
-    expect(
-      screen.getByText('Esta meta ya no existe. Vuelve a guardarla para crearla de nuevo.'),
-    ).toBeOnTheScreen();
+    await expectInWindow('Esta meta ya no existe. Vuelve a guardarla para crearla de nuevo.');
   });
 
   it('CA-RF46-F18 si la meta ya estaba quitada (404 al quitar) también se actualiza', async () => {
@@ -812,7 +812,7 @@ describe('Recomendaciones: se actualizan al guardar, cambiar o quitar la meta', 
         await show({ recs: [REC.NO_GOAL] });
         await writeAmount('1500000');
         await tapSave();
-        await screen.findByText(notice);
+        await expectInWindow(notice);
       },
     ]),
     [
@@ -845,7 +845,7 @@ describe('Recomendaciones: se actualizan al guardar, cambiar o quitar la meta', 
         deleteMock.mockRejectedValueOnce(error);
         await openDialog();
         await fireEvent.press(button('Quitar'));
-        await screen.findByText(notice);
+        await expectInWindow(notice);
       },
     ]),
     [

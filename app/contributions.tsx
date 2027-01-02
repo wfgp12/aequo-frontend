@@ -39,7 +39,7 @@ export default function Contributions() {
       </ListState>
 
       <SummarySection month={month} onMonthChange={setMonth} summary={summary} />
-      {saving ? <SavingShield /> : null}
+      <SavingShield saving={saving} />
     </ScreenFrame>
   );
 }

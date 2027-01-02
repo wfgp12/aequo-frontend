@@ -12,6 +12,7 @@ import {
 import { ApiError, NetworkError } from '@/lib/api/client';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { keys, expectAmount, textsWithoutDrawnAmounts } from './helpers/amount';
+import { expectInWindow, dismissWindow } from './helpers/feedback';
 
 // Tarjeta de progreso de la pantalla "Meta de ahorro" (criteria/04-ahorro-progreso.md, CA-RF22-F01 a F32).
 // El backend se simula en el borde del adaptador (lib/api/savings). Hoy es el 17 de septiembre de 2026 (reloj
@@ -851,6 +852,7 @@ describe('Progreso del ahorro: se actualiza al guardar, cambiar o quitar la meta
     await writeAmount('900000');
 
     await tapSave();
+    await dismissWindow();
 
     expect(await screen.findByText('83%')).toBeOnTheScreen();
     expect(progress).toHaveBeenCalledTimes(2);
@@ -867,9 +869,7 @@ describe('Progreso del ahorro: se actualiza al guardar, cambiar o quitar la meta
 
     expect(await screen.findByText(TEXT.invitation)).toBeOnTheScreen();
     expect(progress).toHaveBeenCalledTimes(2);
-    expect(
-      screen.getByText('Esta meta ya no existe. Vuelve a guardarla para crearla de nuevo.'),
-    ).toBeOnTheScreen();
+    await expectInWindow('Esta meta ya no existe. Vuelve a guardarla para crearla de nuevo.');
   });
 
   it('CA-RF22-F26 si la meta ya estaba quitada (404 al quitar) también se actualiza la tarjeta', async () => {
@@ -926,7 +926,7 @@ describe('Progreso del ahorro: se actualiza al guardar, cambiar o quitar la meta
         await show(null, MISSING_250);
         await writeAmount('1500000');
         await tapSave();
-        await screen.findByText(notice);
+        await expectInWindow(notice);
       },
     ]),
     [
@@ -959,7 +959,7 @@ describe('Progreso del ahorro: se actualiza al guardar, cambiar o quitar la meta
         deleteMock.mockRejectedValueOnce(error);
         await openDialog();
         await fireEvent.press(button('Quitar'));
-        await screen.findByText(notice);
+        await expectInWindow(notice);
       },
     ]),
     [

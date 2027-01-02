@@ -83,7 +83,11 @@ describe('Indicadores del mes: pedir el mes y mientras carga', () => {
 describe('Indicadores del mes: errores', () => {
   it.each([
     ['sin conexión', new NetworkError(), NETWORK],
-    ['un 400 VALIDATION_ERROR', withCode(400, 'VALIDATION_ERROR', 'month must be valid, foo should not exist'), FAILED],
+    [
+      'un 400 VALIDATION_ERROR',
+      withCode(400, 'VALIDATION_ERROR', 'month must be valid, foo should not exist'),
+      FAILED,
+    ],
     ['un 500', withCode(500, 'INTERNAL_ERROR', 'Internal server error'), FAILED],
   ])(
     'CA-RF43-F07 con %s ve el aviso en lenguaje sencillo y "Reintentar", sin filas ni texto del servidor',
@@ -97,7 +101,9 @@ describe('Indicadores del mes: errores', () => {
       expect(screen.getByRole('button', { name: 'Reintentar' })).toBeOnTheScreen();
       expect(screen.getByText(TITLE)).toBeOnTheScreen();
       expect(screen.queryByLabelText(/^Ingreso propio,/)).toBeNull();
-      expect(screen.queryByText(/must be valid|should not exist|Internal server|VALIDATION_ERROR/)).toBeNull();
+      expect(
+        screen.queryByText(/must be valid|should not exist|Internal server|VALIDATION_ERROR/),
+      ).toBeNull();
     },
   );
 
@@ -332,11 +338,14 @@ describe('Indicadores del mes: qué muestra', () => {
     seesText(OVERSPENT);
   });
 
-  it.each([100, 99.9, 85])('CA-RF43-F16 con gastado %s la frase de gastar de más no aparece', async (committed) => {
-    await showWith({ ...WITHOUT_CONTRIBUTIONS, committedPercentage: committed });
+  it.each([100, 99.9, 85])(
+    'CA-RF43-F16 con gastado %s la frase de gastar de más no aparece',
+    async (committed) => {
+      await showWith({ ...WITHOUT_CONTRIBUTIONS, committedPercentage: committed });
 
-    noText(OVERSPENT);
-  });
+      noText(OVERSPENT);
+    },
+  );
 
   it('CA-RF43-F17 un 0 real con ingreso se ve "0 %" y "100 %", no como sin base', async () => {
     await showWith({
@@ -425,7 +434,8 @@ describe('Indicadores del mes: accesibilidad', () => {
     await showWith(WITH_CONTRIBUTIONS);
 
     const heading =
-      screen.queryByRole('heading', { name: TITLE }) ?? screen.queryByRole('header', { name: TITLE });
+      screen.queryByRole('heading', { name: TITLE }) ??
+      screen.queryByRole('header', { name: TITLE });
     expect(heading).toBeOnTheScreen();
     for (const [label, value] of [
       ['Ingreso propio', '$ 3.500.000'],

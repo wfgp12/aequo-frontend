@@ -22,6 +22,7 @@ import {
 } from './helpers/categories';
 import { button, NETWORK } from './helpers/cards';
 import { resetRouter } from './helpers/router-mock';
+import { expectInWindow } from './helpers/feedback';
 
 // Escritorio de «Mis categorías»: lista + panel lateral (criteria/04-categorias-escritorio.md, CA-RNF05-70 a 82, issue
 // #110). Como en las pruebas de las hojas (categories-edit, categories-delete, categories-create-sheet), con el backend
@@ -162,7 +163,7 @@ describe('Categorías en escritorio: panel «Editar categoría»', () => {
 
     await fireEvent.press(button('Guardar'));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(NETWORK);
+    await expectInWindow(NETWORK);
     expect(panelEdit()).toBeOnTheScreen();
     expect(fieldName()).toHaveDisplayValue('Animales');
   });
@@ -179,7 +180,7 @@ describe('Categorías en escritorio: panel «Editar categoría»', () => {
 
     await fireEvent.press(button('Guardar'));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.isResourceGone);
+    await expectInWindow(TEXT.isResourceGone);
     expect(panelEdit()).toBeOnTheScreen();
     expect(listMock).toHaveBeenCalledWith('EXPENSE');
     await waitFor(() =>

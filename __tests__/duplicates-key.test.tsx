@@ -20,6 +20,7 @@ import {
   settle,
 } from './helpers/duplicates';
 import { withCode } from './helpers/errors';
+import { expectInWindow, dismissWindow } from './helpers/feedback';
 
 // No duplicar: la clave de idempotencia y el aviso con el formulario abierto (criteria/16-duplicados-formularios.md,
 // CA-RF06-148 a 155, 157 y 158, issue #148). El backend se simula en el borde de los adaptadores.
@@ -78,6 +79,7 @@ describe('La clave tras un envío sin confirmar', () => {
     async (_name, _what, form, error) => {
       await ready(form);
       await failWith(form, error());
+      await dismissWindow();
 
       await form.change();
       expectNotice(form);
@@ -93,6 +95,7 @@ describe('La clave tras un envío sin confirmar', () => {
   it('CA-RF06-148 (Avance) cambiar de tarjeta tampoco cambia la clave', async () => {
     await ready(advanceForm);
     await failWith(advanceForm, network());
+    await dismissWindow();
 
     for (const title of ['¿Cuándo fue?', '¿Cuántas cuotas?', /^¿Con cuál tarjeta/]) {
       await fireEvent.press(screen.getByRole('button', { name: 'Atrás' }));
@@ -117,6 +120,7 @@ describe('La clave tras un envío sin confirmar', () => {
   it('CA-RF06-148 (Préstamo) cambiar a quién le debes tampoco cambia la clave', async () => {
     await ready(loanForm);
     await failWith(loanForm, network());
+    await dismissWindow();
 
     for (const title of [
       '¿Cuándo fue?',
@@ -145,6 +149,7 @@ describe('La clave tras un envío sin confirmar', () => {
     async (_name, form) => {
       await ready(form);
       await failWith(form, network());
+      await dismissWindow();
 
       await press(form);
 
@@ -175,9 +180,10 @@ describe('El aviso', () => {
     async (_name, form) => {
       await ready(form);
 
-      await failWith(form, network());
+      form.post().mockRejectedValueOnce(network());
+      await press(form);
 
-      expect(screen.getByText(NETWORK)).toBeOnTheScreen();
+      await expectInWindow(NETWORK);
       expectNotice(form);
     },
   );
@@ -203,6 +209,7 @@ describe('El aviso', () => {
 
       await failWith(form, reused());
       await settle();
+      await dismissWindow();
 
       expectNotice(form);
       expectOrder(form.saveStepText ?? form.firstText, form.notice, form.saveText);
@@ -220,6 +227,7 @@ describe('El aviso', () => {
     async (_name, form) => {
       await ready(form);
       await failWith(form, reused());
+      await dismissWindow();
 
       await press(form);
 
@@ -255,6 +263,7 @@ describe('El aviso', () => {
     async (_name, _what, form, error) => {
       await ready(form);
       await failWith(form, error());
+      await dismissWindow();
       await failWith(form, rejected());
       expectNotice(form);
 
@@ -270,6 +279,7 @@ describe('El aviso', () => {
   it('CA-RF06-154 (Abono) ni «supera lo que debes» suelta la clave', async () => {
     await ready(debtPaymentForm);
     await failWith(debtPaymentForm, network());
+    await dismissWindow();
     await failWith(debtPaymentForm, withCode(409, 'DEBT_PAYMENT_EXCEEDS_BALANCE'));
     expectNotice(debtPaymentForm);
 
@@ -284,6 +294,7 @@ describe('El aviso', () => {
     async (_name, form) => {
       await ready(form);
       await failWith(form, network());
+      await dismissWindow();
       // Un reintento no reinicia la cuenta
       later(22);
       await failWith(form, network());

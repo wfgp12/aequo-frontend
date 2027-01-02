@@ -389,11 +389,4 @@ describe('PasoDescripcion', () => {
     expect(onBack).not.toHaveBeenCalled();
     expect(onSave).not.toHaveBeenCalled();
   });
-
-  it('muestra el error cuando falla el guardado', async () => {
-    await open({ error: 'No pudimos guardar tu movimiento.' });
-
-    expect(screen.getByRole('alert')).toBeOnTheScreen();
-    expect(screen.getByText('No pudimos guardar tu movimiento.')).toBeOnTheScreen();
-  });
 });

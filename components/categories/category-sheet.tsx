@@ -1,5 +1,6 @@
 import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
+import { FeedbackModal } from '@/components/common/feedback';
 import { SlideUp } from '@/components/common/slide-up';
 import { KeyboardAvoider } from '@/components/common/keyboard-avoider';
 import { t } from '@/lib/domain/texts';
@@ -8,7 +9,7 @@ import { Text } from '@/components/ui/text';
 import type { TransactionType } from '@/lib/api/categories';
 import type { ReactNode } from 'react';
 import { Lock, Pressable } from '@/components/ui/lock';
-import { ActivityIndicator, Modal, ScrollView, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 
 type Props = {
   title: string;
@@ -102,7 +103,7 @@ export function CategorySheet({
   }
   return (
     <Lock locked={saving}>
-      <Modal transparent animationType="fade" onRequestClose={close}>
+      <FeedbackModal onRequestClose={close}>
         <KeyboardAvoider offset={0}>
           <View className="flex-1 justify-end bg-black/50">
             <SlideUp onClose={close}>
@@ -120,7 +121,7 @@ export function CategorySheet({
             </SlideUp>
           </View>
         </KeyboardAvoider>
-      </Modal>
+      </FeedbackModal>
     </Lock>
   );
 }

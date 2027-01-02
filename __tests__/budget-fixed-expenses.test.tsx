@@ -22,6 +22,7 @@ import {
 import { gestureBack, NETWORK, pending, theSheet, UUID } from './helpers/cards';
 import { withCode } from './helpers/errors';
 import { expectAmount } from './helpers/amount';
+import { expectInWindow, dismissWindow } from './helpers/feedback';
 
 // Gastos fijos del mes: la lista y la hoja "Gasto fijo" (criteria/07-budgets.md, RF-40).
 jest.mock('expo-router', () => require('./helpers/budget-router').budgetRouterMock());
@@ -285,7 +286,7 @@ describe('Gastos fijos: la hoja', () => {
       await filled();
       api.create.mockRejectedValueOnce(failure);
       await fireEvent.press(save());
-      await theSheet().findByText(message);
+      await expectInWindow(message);
 
       await change();
       await fireEvent.press(save());
@@ -309,7 +310,7 @@ describe('Gastos fijos: la hoja', () => {
       await filled();
       api.create.mockRejectedValueOnce(failure);
       await fireEvent.press(save());
-      await theSheet().findByText(message);
+      await expectInWindow(message);
 
       await fireEvent.press(save());
 
@@ -325,6 +326,7 @@ describe('Gastos fijos: la hoja', () => {
     await theSheet().findByText(
       'Puede que ya se haya guardado. Revisa tus gastos fijos antes de guardar.',
     );
+    await dismissWindow();
 
     await fireEvent.press(save());
 
@@ -336,7 +338,7 @@ describe('Gastos fijos: la hoja', () => {
     await filled();
     api.create.mockRejectedValueOnce(new NetworkError());
     await fireEvent.press(save());
-    await theSheet().findByText(NETWORK);
+    await expectInWindow(NETWORK);
     api.obligations.mockClear();
     api.summary.mockClear();
 
@@ -373,7 +375,7 @@ describe('Gastos fijos: la hoja', () => {
 
       await fireEvent.press(save());
 
-      expect(await theSheet().findByText(message)).toBeOnTheScreen();
+      await expectInWindow(message);
       expect(screen.queryByText('mensaje del servidor')).toBeNull();
       expect(nameField()).toHaveDisplayValue(' Internet ');
       expectAmount(amountField(), '$ 80.000,00');
@@ -388,7 +390,7 @@ describe('Gastos fijos: la hoja', () => {
 
     await fireEvent.press(save());
 
-    expect(await theSheet().findByText(GONE)).toBeOnTheScreen();
+    await expectInWindow(GONE);
     await reloaded();
     // Ya no se puede guardar, pagar ni quitar: solo volver
     expect(enabledActions(['Guardar', 'Marcar como pagado', 'Quitar de este mes'])).toHaveLength(0);
@@ -535,6 +537,7 @@ describe('Gastos fijos: la hoja', () => {
     await fireEvent.press(sheetButton('Eliminar'));
 
     await waitFor(() => expect(modals()).toBe(0));
+    await dismissWindow();
     expect(screen.queryByRole('alert')).toBeNull();
     await reloaded();
   });
@@ -543,15 +546,18 @@ describe('Gastos fijos: la hoja', () => {
     ['sin conexión', new NetworkError(), NETWORK],
     ['500', new ApiError(500, 'x'), DELETE_FAILED],
     ['400', new ApiError(400, 'x'), DELETE_FAILED],
-  ])('CA-RF40-F11 ante %s el diálogo sigue abierto y avisa', async (_case, failure, message) => {
-    await openDelete();
-    api.remove.mockRejectedValueOnce(failure);
+  ])(
+    'CA-RF40-F11 ante %s la confirmación se cierra y avisa en la ventana',
+    async (_case, failure, message) => {
+      await openDelete();
+      api.remove.mockRejectedValueOnce(failure);
 
-    await fireEvent.press(sheetButton('Eliminar'));
+      await fireEvent.press(sheetButton('Eliminar'));
 
-    expect(await theSheet().findByText(message)).toBeOnTheScreen();
-    expect(theSheet().getByText('¿Quitar este gasto fijo?')).toBeOnTheScreen();
-  });
+      await expectInWindow(message);
+      expect(screen.queryByText('¿Quitar este gasto fijo?')).toBeNull();
+    },
+  );
 
   it('CA-RF40-F03 el nombre de un gasto nuevo no trae datos de otro', async () => {
     api.obligations.mockResolvedValue([obligation()]);

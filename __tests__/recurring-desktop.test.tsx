@@ -5,6 +5,7 @@ import { Dimensions } from 'react-native';
 import { UUID } from './helpers/cards';
 import { ADD_LABEL, SHEET_TITLE, TODAY_TITLE } from './helpers/recurring-texts';
 import { api, flip, listSwitch, modals, press, resetApi, useDecember18 } from './helpers/recurring';
+import { expectInWindow } from './helpers/feedback';
 
 // Escritorio de «Ingresos recurrentes» (la ruta se conserva): la lista y el formulario como panel lateral
 // (criteria/04-ahorro-escritorio.md, CA-RNF05-116 a 118, issue #118). El backend se simula en el borde de los
@@ -117,7 +118,7 @@ describe('Ingresos recurrentes en escritorio', () => {
 
     await fireEvent.press(save());
 
-    expect(await screen.findByText(SAVE_FAILED)).toBeOnTheScreen();
+    await expectInWindow(SAVE_FAILED);
     expect(panelTitle()).toBeOnTheScreen();
     expect(description()).toHaveDisplayValue('Salario');
     expect(modals()).toBe(0);

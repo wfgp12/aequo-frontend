@@ -38,6 +38,8 @@ En iPhone no se puede eliminar desde una hoja: se toca «Eliminar cargo fijo» y
 - **Cuando** el usuario confirma
 - **Entonces** ve el aviso dentro de la pregunta, en la ventana de la hoja, la hoja sigue abierta y puede reintentar
 
+> Reemplazado por CA-RF06-232, 236 y 240 (criteria/26-save-feedback.md): la pregunta se cierra y el fallo sale en una ventana dentro de la ventana de la hoja.
+
 ### CA-RF06-223 — Eliminado, o ya estaba eliminado
 
 - **Dado** la pregunta abierta sobre una hoja

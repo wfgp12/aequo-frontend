@@ -31,6 +31,7 @@ import {
 } from './helpers/loans';
 import { resetRouter, router } from './helpers/router-mock';
 import { button, theSheet, pending, NETWORK } from './helpers/cards';
+import { dismissWindow } from './helpers/feedback';
 
 // El detalle de una deuda con su resumen, el botón de abonar y el historial de abonos (criteria/06-abonos.md,
 // CA-RF38-F08 a F15, F17 y CA-RF36-F05). El backend se simula en el borde del adaptador (lib/api/debts); el detalle
@@ -184,6 +185,7 @@ describe('Detalle: la carga de la deuda y sus abonos', () => {
     payments().mockReturnValueOnce(theirPayments.promise);
 
     await fireEvent.press(button('Reintentar'));
+    await dismissWindow();
     // Si el botón sigue ahí mientras carga, un segundo toque no debe repetir las consultas
     const second = screen.queryByRole('button', { name: 'Reintentar' });
     if (second) await fireEvent.press(second);
@@ -525,6 +527,7 @@ describe('Detalle: consultas que se solapan', () => {
     });
     await act(async () => {
       second.debts.rejectPromise(new NetworkError());
+      await dismissWindow();
       second.payments.rejectPromise(new NetworkError());
     });
 

@@ -45,6 +45,7 @@ import { SALARY } from './recurring-data';
 import { ADD_LABEL, SAVE_FAILED as RECURRING_FAILED } from './recurring-texts';
 import { resetRouter, setRouteParams } from './router-mock';
 import { openModals } from './sheets';
+import { dismissWindow } from './feedback';
 
 // Ayudas de las pruebas de «no duplicar» en los demás formularios que guardan dinero
 // (criteria/16-duplicados-formularios.md, issue #148). No son pruebas. Cada archivo que las usa simula los adaptadores
@@ -558,4 +559,5 @@ export async function failWith(form: Form, failure: unknown) {
   form.post().mockRejectedValueOnce(failure);
   await press(form);
   expect(posts(form)).toBeGreaterThan(0);
+  await dismissWindow();
 }

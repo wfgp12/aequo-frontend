@@ -18,6 +18,7 @@ import {
   useDecember18,
   writeAmount,
 } from './helpers/recurring';
+import { expectInWindow } from './helpers/feedback';
 
 // Ingresos recurrentes en inglés (criteria/07-income-contributions.md, CA-RF44-F41). Los datos propios van sin
 // tildes para poder detectar cualquier texto de la app que se quede en español.
@@ -70,7 +71,9 @@ const SPANISH_EXACT = [
 function noSpanish() {
   expect(texts().filter((text) => SPANISH_MARKS.test(text))).toEqual([]);
   expect(texts().filter((text) => SPANISH_EXACT.includes(text.trim()))).toEqual([]);
-  SPANISH_EXACT.forEach((name) => expect(screen.queryAllByRole('button', { name })).toHaveLength(0));
+  SPANISH_EXACT.forEach((name) =>
+    expect(screen.queryAllByRole('button', { name })).toHaveLength(0),
+  );
 }
 const shows = (...expected: string[]) =>
   expected.forEach((text) => expect(screen.getAllByText(text).length).toBeGreaterThan(0));
@@ -192,7 +195,7 @@ describe('Ingresos recurrentes en inglés', () => {
 
     await fireEvent.press(save());
 
-    expect(await theSheet().findByText(NETWORK_EN)).toBeOnTheScreen();
+    await expectInWindow(NETWORK_EN);
     noSpanish();
   });
 
@@ -252,8 +255,7 @@ describe('Ingresos recurrentes en inglés', () => {
 
     await flip(() => listSwitch('Paycheck'));
 
-    expect(await screen.findByText(NETWORK_EN)).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Try again' })).toBeOnTheScreen();
+    await expectInWindow(NETWORK_EN);
     noSpanish();
     await waitFor(() => expect(modals()).toBe(0));
   });

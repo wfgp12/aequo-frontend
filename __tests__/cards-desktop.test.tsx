@@ -5,6 +5,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import { Dimensions } from 'react-native';
 import { AMEX, createServerOfCards, VISA } from './helpers/cards-data';
 import { button, NETWORK, pending, switchItem, textOfScreen, UUID } from './helpers/cards';
+import { expectInWindow } from './helpers/feedback';
 
 // Escritorio de «Mis tarjetas»: lista + panel de agregar (criteria/05-tarjetas-escritorio.md, CA-RNF05-83 a 91, issue
 // #112). Como en cards-list.test.tsx y cards-save.test.tsx, con el backend simulado en el borde del adaptador; el
@@ -208,7 +209,7 @@ describe('Tarjetas en escritorio: panel «Nueva tarjeta»', () => {
 
     await fireEvent.press(button('Guardar tarjeta'));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(NETWORK);
+    await expectInWindow(NETWORK);
     expect(panelNew()).toBeOnTheScreen();
     expect(fieldAlias()).toHaveDisplayValue('Visa Oro');
     expect(fieldRate()).toHaveDisplayValue('29,21');

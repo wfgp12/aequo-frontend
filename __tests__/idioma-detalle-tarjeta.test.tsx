@@ -17,12 +17,13 @@ import {
   type Options,
 } from './helpers/card-detail';
 import { paymentRegisteredOf } from './helpers/card-payment';
-import { button, pending, theSheet, UUID, VIEW_ALL } from './helpers/cards';
+import { button, pending, theSheet, UUID } from './helpers/cards';
 import { VISA_ID } from './helpers/cards-data';
 import { NETWORK_EN, useSeptemberClock } from './helpers/english';
 import { expectNoDoubtAfter, unknown, withCode } from './helpers/errors';
 import { resetRouter } from './helpers/router-mock';
 import { keys } from './helpers/amount';
+import { expectInWindow } from './helpers/feedback';
 
 // Detalle de una tarjeta y sus pagos, en inglés (criteria/08-languages-part-2.md). Hoy es el 17 de septiembre de
 // 2026; el backend se simula en el borde del adaptador.
@@ -311,7 +312,7 @@ describe('Pagos del mes y eliminar un pago', () => {
 
     await fireEvent.press(confirm());
 
-    await alertSays(notice);
+    await expectInWindow(notice);
   });
 });
 
@@ -361,7 +362,7 @@ describe('Nuevo pago', () => {
 
     await fireEvent.press(saveButton());
 
-    expect(await screen.findByRole('alert', { ...VIEW_ALL, name: notice })).toBeOnTheScreen();
+    await expectInWindow(notice);
     expectNoDoubtAfter(failure);
   });
 

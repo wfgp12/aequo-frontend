@@ -43,6 +43,7 @@ import {
   MOBILE,
 } from './helpers/register-desktop';
 import { expectAmount } from './helpers/amount';
+import { expectInWindow, dismissWindow } from './helpers/feedback';
 
 // Registro en escritorio con tarjeta de crédito (criteria/02-registro-escritorio.md, CA-RNF05-148 a 158 y 160 a 169, issue #125).
 // El backend se simula en el borde de los adaptadores, como en card-purchase-save.test.tsx; el ancho de la ventana se
@@ -111,7 +112,7 @@ async function failOnce(error: unknown) {
   buy.mockRejectedValueOnce(error);
   await onCard12();
   await fireEvent.press(save());
-  return screen.findByRole('alert');
+  await screen.findAllByRole('alert');
 }
 
 beforeEach(() => {
@@ -726,9 +727,9 @@ describe('Registro en escritorio con tarjeta: guardar la compra', () => {
   ])(
     'CA-RNF05-156 con %s avisa sobre los botones y el formulario queda como estaba',
     async (_case, error, message) => {
-      const alert = await failOnce(error);
+      await failOnce(error);
 
-      expect(alert).toHaveTextContent(message);
+      await expectInWindow(message);
       expect(chip('12 cuotas', true)).toBeOnTheScreen();
       expect(chip(/^Visa Bancolombia/, true)).toBeOnTheScreen();
       expect(save()).toBeEnabled();
@@ -737,9 +738,9 @@ describe('Registro en escritorio con tarjeta: guardar la compra', () => {
   );
 
   it('CA-RNF05-156 si la tarjeta ya no existe avisa sin pedir volver atrás, borra la tarjeta elegida y no deja guardar', async () => {
-    const alert = await failOnce(withCode(404, 'CARD_NOT_FOUND'));
+    await failOnce(withCode(404, 'CARD_NOT_FOUND'));
 
-    expect(alert).toHaveTextContent(CARD_GONE);
+    await expectInWindow(CARD_GONE);
     expect(flat()).not.toMatch(/Vuelve atrás/);
     expect(screen.queryByRole('button', { name: /^Visa Bancolombia/, selected: true })).toBeNull();
     expect(chip('Alimentación', true)).toBeOnTheScreen();
@@ -750,9 +751,9 @@ describe('Registro en escritorio con tarjeta: guardar la compra', () => {
   });
 
   it('CA-RNF05-156 si la categoría ya no existe avisa sin pedir volver atrás, borra la categoría elegida y no deja guardar', async () => {
-    const alert = await failOnce(withCode(404, 'CATEGORY_NOT_FOUND'));
+    await failOnce(withCode(404, 'CATEGORY_NOT_FOUND'));
 
-    expect(alert).toHaveTextContent(CATEGORY_GONE);
+    await expectInWindow(CATEGORY_GONE);
     expect(flat()).not.toMatch(/Vuelve atrás/);
     expect(screen.queryByRole('button', { name: 'Alimentación', selected: true })).toBeNull();
     expect(chip(/^Visa Bancolombia/, true)).toBeOnTheScreen();
@@ -763,6 +764,7 @@ describe('Registro en escritorio con tarjeta: guardar la compra', () => {
 
   it('CA-RNF05-156 reintentar sin cambiar nada usa la misma clave; si cambian las cuotas, otra', async () => {
     await failOnce(new ApiError(500, 'x'));
+    await dismissWindow();
 
     await fireEvent.press(save());
     await screen.findByText('¡Listo!');
@@ -774,6 +776,7 @@ describe('Registro en escritorio con tarjeta: guardar la compra', () => {
 
   it('CA-RNF05-156 si tras un rechazo claro cambian las cuotas, la nueva solicitud lleva otra clave', async () => {
     await failOnce(new ApiError(400, 'x', 'VALIDATION_ERROR'));
+    await dismissWindow();
 
     await fireEvent.press(chip('6 cuotas'));
     await wait(400);
@@ -795,6 +798,7 @@ describe('Registro en escritorio con tarjeta: guardar la compra', () => {
     'CA-RNF05-167 si tras un rechazo claro cambia %s, la nueva compra lleva otra clave',
     async (_what, change) => {
       await failOnce(new ApiError(400, 'x', 'VALIDATION_ERROR'));
+      await dismissWindow();
 
       await change();
       await wait(400);
@@ -809,6 +813,7 @@ describe('Registro en escritorio con tarjeta: guardar la compra', () => {
 
   it('CA-RNF05-167 con una clave que el backend ya usó para otra cosa, el siguiente intento de la compra lleva otra', async () => {
     await failOnce(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
+    await dismissWindow();
 
     await fireEvent.press(save());
 
@@ -819,6 +824,7 @@ describe('Registro en escritorio con tarjeta: guardar la compra', () => {
 
   it('CA-RNF05-167 si tras un rechazo claro con tarjeta se cambia a «Efectivo», se guarda un movimiento con otra clave y sin tarjeta ni cuotas', async () => {
     await failOnce(new ApiError(400, 'x', 'VALIDATION_ERROR'));
+    await dismissWindow();
 
     await fireEvent.press(chip('Efectivo'));
     await fireEvent.press(save());
@@ -957,6 +963,7 @@ describe('Registro en escritorio con tarjeta: guardar es a prueba de cambios', (
 
     await act(async () => response.rejectPromise(new ApiError(500, 'x')));
     expect(await screen.findByRole('alert')).toBeOnTheScreen();
+    await dismissWindow();
     expect(save()).not.toBeBusy();
     expect(save()).toBeEnabled();
   });

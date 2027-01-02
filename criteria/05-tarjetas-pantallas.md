@@ -279,6 +279,8 @@ Cubre RF-24 (registrar tarjetas), RF-25 (cambiar la tasa), RF-29 (cargos fijos d
 
 > Decisión: la lista se vuelve a pedir, en vez de insertar la tarjeta a mano, para que el orden lo ponga el backend y la pantalla no ordene nada. Sin aviso de confirmación, como al guardar un movimiento.
 
+> Reemplazado en parte por CA-RF06-227 (criteria/26-save-feedback.md): ahora sí aparece el aviso breve.
+
 ### CA-RF24-F27 — Mientras guarda ve un indicador y no se puede tocar de nuevo
 
 - **Dado** que el backend aún no responde al guardado (por ejemplo, el arranque en frío de Render)
@@ -433,6 +435,8 @@ Cubre RF-24 (registrar tarjetas), RF-25 (cambiar la tasa), RF-29 (cargos fijos d
 - **Dado** que `eliminarTarjeta` falla por falta de conexión, o con `400` o `500`
 - **Cuando** el usuario ve el resultado
 - **Entonces** ve, dentro del diálogo, "No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo." (sin conexión) o "No pudimos eliminar tu tarjeta. Inténtalo de nuevo en unos minutos." (otro fallo); el diálogo sigue abierto, "Eliminar" vuelve a estar disponible y la tarjeta sigue en la lista.
+
+> Reemplazado en parte por CA-RF06-232 y 236 (criteria/26-save-feedback.md): el texto sale en la ventana de fallo y la confirmación de borrar se cierra.
 
 ### CA-RF24-F47 — Sesión vencida al eliminar (401)
 
@@ -670,6 +674,8 @@ Se llega desde "Cargos fijos" en la hoja de editar tarjeta (CA-RF24-F48). Los ca
 - **Cuando** el usuario ve el resultado
 - **Entonces** la hoja se cierra, se vuelve a pedir la lista (`listarCargos` se llama otra vez) y, con la respuesta, el cargo aparece una sola vez en "ACTIVOS ESTE MES" (o en "INACTIVOS" si se creó apagado), sin aviso de "guardado".
 
+> Reemplazado en parte por CA-RF06-227 (criteria/26-save-feedback.md): ahora sí aparece el aviso breve.
+
 ### CA-RF29-F21 — Mientras guarda ve un indicador y un doble toque no repite
 
 - **Dado** que el backend aún no responde al guardado
@@ -792,6 +798,8 @@ Se llega desde "Cargos fijos" en la hoja de editar tarjeta (CA-RF24-F48). Los ca
 - **Dado** que `eliminarCargo` falla por falta de conexión, o con `400` o `500`
 - **Cuando** el usuario ve el resultado
 - **Entonces** ve, dentro del diálogo, "No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo." (sin conexión) o "No pudimos eliminar el cargo fijo. Inténtalo de nuevo en unos minutos." (otro fallo); el diálogo sigue abierto, "Eliminar" vuelve a estar disponible y el cargo sigue en la lista.
+
+> Reemplazado en parte por CA-RF06-232 y 236 (criteria/26-save-feedback.md): el texto sale en la ventana de fallo y la confirmación de borrar se cierra.
 
 ### CA-RF29-F38 — Sesión vencida al eliminar (401)
 

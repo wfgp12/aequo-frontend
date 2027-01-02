@@ -1,7 +1,7 @@
 import { ApiError, NetworkError } from '@/lib/api/client';
 import type { DebtPayment, RegisteredDebtPayment, DebtWithLoans } from '@/lib/api/debts';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { CODES_AND_JARGON, ERROR_ALERT, expectNoDoubtAfter, withCode } from './helpers/errors';
+import { CODES_AND_JARGON, expectNoDoubtAfter, withCode } from './helpers/errors';
 import {
   pay,
   paymentOf,
@@ -41,6 +41,7 @@ import {
 import { resetRouter } from './helpers/router-mock';
 import { button, theSheet, pending, NETWORK, UUID } from './helpers/cards';
 import { expectAmount } from './helpers/amount';
+import { expectInWindow, dismissWindow } from './helpers/feedback';
 
 // Registrar un abono: lo que se ve al guardar, los errores, la clave de idempotencia y la sesión vencida
 // (criteria/06-abonos.md, CA-RF37-F14 a F19). El backend se simula en el borde del adaptador (lib/api/debts). Hoy es
@@ -263,6 +264,7 @@ describe('Registrar un abono: al cerrar la confirmación', () => {
     async (_case, fail, message) => {
       await sheetWithAmount('100000');
       await saveAndConfirm();
+      await dismissWindow();
       fail();
 
       await tap('Listo');
@@ -305,9 +307,8 @@ describe('Registrar un abono: errores al guardar', () => {
     pay().mockRejectedValueOnce(error);
     await sheetWithAmount(amount);
     await fireEvent.press(buttonSavePayment());
-    const alert = await screen.findByRole('alert', ERROR_ALERT);
+    await screen.findAllByRole('alert');
     expectNoDoubtAfter(error);
-    return alert;
   }
 
   it.each([
@@ -335,7 +336,7 @@ describe('Registrar un abono: errores al guardar', () => {
       await sheetWithAmount('100000');
       await fireEvent.press(buttonSavePayment());
 
-      expect(await screen.findByRole('alert', { name: message })).toBeOnTheScreen();
+      await expectInWindow(message);
       expectNoDoubtAfter(error);
       expect(sheetOpen()).toBe(true);
       expectAmount(fieldAmount(), '$ 100.000,00');
@@ -348,7 +349,7 @@ describe('Registrar un abono: errores al guardar', () => {
   );
 
   it('CA-RF37-F17 nunca muestra los textos del backend ni palabras técnicas', async () => {
-    const alert = await fail(
+    await fail(
       withCode(
         409,
         'DEBT_PAYMENT_EXCEEDS_BALANCE',
@@ -357,7 +358,7 @@ describe('Registrar un abono: errores al guardar', () => {
       ),
     );
 
-    expect(alert).toHaveTextContent(TEXT_PAYMENT.exceeds);
+    await expectInWindow(TEXT_PAYMENT.exceeds);
     expect(flat()).not.toMatch(/supera el saldo|como máximo|saldada/);
     expect(flat()).not.toMatch(CODES_AND_JARGON);
   });
@@ -391,6 +392,7 @@ describe('Registrar un abono: si la deuda ya está pagada o ya no existe', () =>
     onChange();
     await fireEvent.press(buttonSavePayment());
     await screen.findAllByRole('alert');
+    await dismissWindow();
     await fireEvent.press(backFromPaymentSheet());
     await waitSheetClosed();
   }
@@ -460,6 +462,7 @@ describe('Registrar un abono: reintentar no lo duplica', () => {
     await sheetWithAmount('100000');
     await fireEvent.press(buttonSavePayment());
     await screen.findAllByRole('alert');
+    await dismissWindow();
   }
 
   async function otherKey() {
@@ -547,6 +550,7 @@ describe('Registrar un abono: reintentar no lo duplica', () => {
 
   it('CA-RF37-F26 la clave se conserva solo si no hubo respuesta definitiva: tras un 500 sigue siendo la misma', async () => {
     await withAFirstFailure(withCode(500, 'INTERNAL_ERROR'));
+    await dismissWindow();
 
     await fireEvent.press(buttonSavePayment());
 
@@ -572,6 +576,7 @@ describe('Registrar un abono: reintentar no lo duplica', () => {
 
   it('CA-RF37-F19 cerrar la hoja tras un rechazo claro y abrirla de nuevo con los mismos datos lleva otra clave', async () => {
     await withAFirstFailure(withCode(400, 'VALIDATION_ERROR'));
+    await dismissWindow();
     await fireEvent.press(backFromPaymentSheet());
     await waitSheetClosed();
 

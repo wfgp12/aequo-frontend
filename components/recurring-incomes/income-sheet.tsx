@@ -179,6 +179,7 @@ export function IncomeSheet({ income, onClose, onChanged }: Props) {
     onChanged: changed,
     onClose,
     onSettled: () => setGone(true),
+    retry: askOrSave,
   });
 
   function back() {
@@ -187,10 +188,10 @@ export function IncomeSheet({ income, onClose, onChanged }: Props) {
     setStep('form');
   }
 
-  function askOrSave() {
+  async function askOrSave(): Promise<void> {
     const parsed = form.parse();
     if ('data' in parsed && form.warnsToday(parsed.data)) setAsking(true);
-    else void form.save();
+    else await form.save();
   }
 
   if (form.replayed) return <ReplayedSheet title={TITLE.form} onClose={leave} />;
@@ -222,7 +223,7 @@ export function IncomeSheet({ income, onClose, onChanged }: Props) {
           income={income}
           gone={gone}
           onStep={setStep}
-          onSave={askOrSave}
+          onSave={() => void askOrSave()}
           onDelete={() => setDeleting(true)}
         />
       )}
@@ -245,6 +246,7 @@ export function IncomeSheet({ income, onClose, onChanged }: Props) {
             await prepareChange();
             await deleteRecurringIncome(income.id);
           }}
+          doneText={t('recurringDeletedToast')}
           errorMessage={deleteRecurringErrorMessage}
           onCancel={() => setDeleting(false)}
           onDeleted={() => {

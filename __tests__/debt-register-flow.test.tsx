@@ -48,6 +48,7 @@ import { fakeBackend, REPLAYED, realWrites } from './helpers/replay';
 import { router, setRouteParams } from './helpers/router-mock';
 import { openModals } from './helpers/sheets';
 import { expectAmount } from './helpers/amount';
+import { dismissWindow, closeWindow } from './helpers/feedback';
 
 // Moverse, salir, borrador, envíos sin confirmar y respuesta repetida en la rama de préstamo o abono
 // (criteria/23-debts-from-register.md, CA-RF05-R09 a R17 y R22, issue #176). Hoy es el 31 de diciembre de 2026.
@@ -279,6 +280,7 @@ describe('Salir a mitad', () => {
       jest.mocked(createTransaction).mockRejectedValueOnce(new NetworkError());
       let view = await toType(type);
       await tap(category);
+      await dismissWindow();
       await tap('Efectivo');
       await tap('Hoy');
       await save();
@@ -481,6 +483,7 @@ describe('El borrador al recargar', () => {
       expect(await proposed()).toBeOnTheScreen();
       if (send === 'payment') {
         await tap(OPTION_PAYMENT);
+        await dismissWindow();
         await tap(/^Papá, /);
       } else {
         await tap(OPTION_LOAN);
@@ -610,6 +613,7 @@ describe('El borrador al recargar', () => {
       post(send).mockRejectedValueOnce(new NetworkError()).mockRejectedValueOnce(rejected());
       const view = await summary(send);
       await save();
+      await dismissWindow();
       await save();
 
       await reload(view, TYPE[send]);
@@ -622,6 +626,7 @@ describe('El borrador al recargar', () => {
     jest.mocked(createTransaction).mockRejectedValueOnce(new NetworkError());
     let view = await toType('EXPENSE');
     await tap('Alimentación');
+    await dismissWindow();
     await tap('Efectivo');
     await tap('Hoy');
     await save();
@@ -655,10 +660,12 @@ describe('Si puede haberse guardado', () => {
       await summary(send);
 
       await save();
+      // El error va en la ventana; detrás queda solo el aviso
+      await closeWindow();
 
       expect(screen.getAllByText(NOTICE)).toHaveLength(1);
       expect(screen.getByRole('alert', { name: NOTICE })).toBeOnTheScreen();
-      expect(screen.getAllByRole('alert')).toHaveLength(2);
+      expect(screen.getAllByRole('alert')).toHaveLength(1);
       const texts = textsInOrder();
       expect(texts.indexOf(NOTICE)).toBeGreaterThan(texts.indexOf(NOTE_STEP));
 
@@ -681,8 +688,8 @@ describe('Si puede haberse guardado', () => {
     await summary(send);
 
     await save();
+    await closeWindow();
 
-    expect(screen.getByRole('alert')).toBeOnTheScreen();
     gone(NOTICE);
   });
 
@@ -707,6 +714,7 @@ describe('Si puede haberse guardado', () => {
       post(send).mockRejectedValueOnce(new NetworkError());
       await summary(send);
       await save();
+      await dismissWindow();
 
       await tap(/^Método /);
       await tap('Transferencia');
@@ -724,6 +732,7 @@ describe('Si puede haberse guardado', () => {
       post(send).mockRejectedValueOnce(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
       await summary(send);
       await save();
+      await dismissWindow();
       expect(post(send)).toHaveBeenCalledTimes(1);
 
       await saveAndConfirm();
@@ -803,6 +812,7 @@ describe('Si puede haberse guardado', () => {
         post(send).mockRejectedValueOnce(new NetworkError());
         const view = await summary(send);
         await save();
+        await dismissWindow();
 
         await leave(view, send);
         await branch(send);
@@ -825,6 +835,7 @@ describe('Si puede haberse guardado', () => {
     loans.registerMock().mockRejectedValueOnce(new NetworkError());
     await newLoanSummary();
     await save();
+    await dismissWindow();
     await screen.unmount();
 
     await toType('INCOME', '500000');
@@ -837,6 +848,7 @@ describe('Si puede haberse guardado', () => {
     loans.registerMock().mockRejectedValueOnce(new NetworkError());
     const view = await toLoanSummary();
     await save();
+    await dismissWindow();
     await view.close();
 
     await newLoanSummary();
@@ -871,6 +883,7 @@ describe('Si puede haberse guardado', () => {
     loans.pay().mockRejectedValueOnce(new NetworkError());
     const view = await toPaymentSummary();
     await save();
+    await dismissWindow();
     await view.close();
 
     await openSheet();
@@ -884,6 +897,7 @@ describe('Si puede haberse guardado', () => {
     loans.pay().mockRejectedValueOnce(new NetworkError());
     const view = await toPaymentSummary();
     await save();
+    await dismissWindow();
     await view.close();
 
     await toType('EXPENSE');

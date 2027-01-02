@@ -7,6 +7,7 @@ import { api, inOrder, modals, press, resetApi, useDecemberClock, writes } from 
 import { UUID } from './helpers/cards';
 import { router } from './helpers/router-mock';
 import { shownAmount } from './helpers/amount';
+import { expectInWindow } from './helpers/feedback';
 
 // Escritorio de «Presupuesto»: dos paneles y formulario lateral (criteria/07-presupuesto-escritorio.md,
 // CA-RNF05-98 a 106, issue #116). El backend se simula en el borde de los adaptadores, como en budget-screen.test.tsx;
@@ -199,7 +200,7 @@ describe('Presupuesto en escritorio: formulario del gasto fijo como panel latera
 
     await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
 
-    expect(await screen.findByText(SAVE_FAILED)).toBeOnTheScreen();
+    await expectInWindow(SAVE_FAILED);
     expect(panelTitle()).toBeOnTheScreen();
     expect(nameField()).toHaveDisplayValue('Internet');
     expect(modals()).toBe(0);

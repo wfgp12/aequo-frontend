@@ -18,6 +18,7 @@ import {
 import { withCode, unknown, httpError, MESSAGE_AND_ACTION, routeNotFound } from './helpers/errors';
 import { resetRouter } from './helpers/router-mock';
 import { button, pending, NETWORK, textOfScreen, VIEW_ALL } from './helpers/cards';
+import { expectInWindow, dismissWindow } from './helpers/feedback';
 
 // Eliminar una categoría propia con confirmación (criteria/02-categorias-gestion.md, CA-RF12-F01 a F08).
 jest.mock('expo-router', () => require('./helpers/router-mock').expoRouterMock());
@@ -194,13 +195,12 @@ describe('Eliminar categoría: confirmar', () => {
 
       await fireEvent.press(button('Eliminar'));
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(notice);
-      expect(dialogOpen()).toBe(true);
-      expect(button('Eliminar')).toBeEnabled();
-      expect(button('Cancelar')).toBeEnabled();
+      await expectInWindow(notice);
+      expect(dialogOpen()).toBe(false);
       expect(hasPets()).toBe(true);
       expect(textOfScreen()).not.toMatch(TECHNICAL);
 
+      await fireEvent.press(button('Eliminar categoría'));
       await fireEvent.press(button('Eliminar'));
 
       expect(deleteMock).toHaveBeenCalledTimes(2);
@@ -229,7 +229,7 @@ describe('Eliminar categoría: códigos de error', () => {
     await fireEvent.press(button('Eliminar'));
   }
   const staysThere = () => {
-    expect(dialogOpen()).toBe(true);
+    expect(dialogOpen()).toBe(false);
     expect(hasPets()).toBe(true);
   };
 
@@ -250,7 +250,7 @@ describe('Eliminar categoría: códigos de error', () => {
   it('CA-RNF04-21 con CATEGORIA_PREDETERMINADA muestra el texto general de eliminar y la categoría sigue', async () => {
     await fail(withCode(403, 'CATEGORY_IS_DEFAULT', 'mensaje del servidor'));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.errorDelete);
+    await expectInWindow(TEXT.errorDelete);
     expect(textOfScreen()).not.toContain('del servidor');
     staysThere();
   });
@@ -258,23 +258,22 @@ describe('Eliminar categoría: códigos de error', () => {
   it('CA-RNF04-15 una dirección que no existe no se da por eliminada', async () => {
     await fail(routeNotFound());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.errorDelete);
+    await expectInWindow(TEXT.errorDelete);
     staysThere();
   });
 
   it('CA-RNF04-17 con ERROR_HTTP muestra el texto general y la categoría sigue', async () => {
     await fail(httpError());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.errorDelete);
+    await expectInWindow(TEXT.errorDelete);
     staysThere();
   });
 
   it('CA-RNF04-18 con un 409 sin texto propio muestra el message y el action y la categoría sigue', async () => {
     await fail(unknown());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(MESSAGE_AND_ACTION);
+    await expectInWindow(MESSAGE_AND_ACTION);
     staysThere();
-    expect(button('Eliminar')).toBeEnabled();
   });
 
   it('CA-RNF04-18 con un 404 sin texto propio se da por eliminada, como hoy', async () => {

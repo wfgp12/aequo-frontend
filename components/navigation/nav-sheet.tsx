@@ -1,11 +1,12 @@
+import { FeedbackModal } from '@/components/common/feedback';
 import { SlideUp } from '@/components/common/slide-up';
 import type { ReactNode } from 'react';
-import { Modal, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 /** Hoja que sube desde abajo sobre la pantalla (la de «Más» y la de «+»); se cierra con su botón «Cerrar» o tocando fuera. */
 export function NavSheet({ onClose, children }: { onClose: () => void; children: ReactNode }) {
   return (
-    <Modal transparent animationType="fade" onRequestClose={onClose}>
+    <FeedbackModal onRequestClose={onClose}>
       <View className="flex-1 justify-end bg-black/50">
         <SlideUp onClose={onClose}>
           <View
@@ -16,6 +17,6 @@ export function NavSheet({ onClose, children }: { onClose: () => void; children:
           </View>
         </SlideUp>
       </View>
-    </Modal>
+    </FeedbackModal>
   );
 }

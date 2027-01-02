@@ -31,6 +31,7 @@ import { FRIDGE } from './helpers/purchases';
 import { fill, save, useDecember18 } from './helpers/recurring';
 import { CATEGORIES as INCOME_CATEGORIES, SALARY } from './helpers/recurring-data';
 import { openModals } from './helpers/sheets';
+import { expectInWindow } from './helpers/feedback';
 
 // Confirmar dentro de la hoja (criteria/25-delete-inside-sheet.md, issue #181). Cada hoja se pinta sola, con sus
 // propiedades, y se simula el backend en el borde de los adaptadores.
@@ -294,16 +295,18 @@ describe.each(SHEETS)('Confirmar desde la hoja: $name', (c) => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('CA-RF06-222 si falla lo explica dentro de la pregunta, en la hoja, y deja reintentar', async () => {
+  it('CA-RF06-222 si falla, la pregunta se cierra, avisa en la hoja y se puede volver a intentar', async () => {
     c.remove().mockRejectedValueOnce(new NetworkError());
     await open(c);
 
     await fireEvent.press(confirmButton(c));
 
-    expect(await confirmation(c).findByRole('alert')).toHaveTextContent(NETWORK);
+    await expectInWindow(NETWORK);
+    expect(screen.queryByLabelText(c.question)).toBeNull();
     expect(onClose).not.toHaveBeenCalled();
-    expectInsideSheet(c.question, c.title);
 
+    await ask(c);
+    expectInsideSheet(c.question, c.title);
     await fireEvent.press(confirmButton(c));
     expect(c.remove()).toHaveBeenCalledTimes(2);
     expect(onClose).toHaveBeenCalledTimes(1);

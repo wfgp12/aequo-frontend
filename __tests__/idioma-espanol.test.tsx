@@ -6,6 +6,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { FOOD, useSeptemberClock } from './helpers/english';
 import { button, theSheet } from './helpers/cards';
 import { MESSAGE_AND_ACTION, unknown } from './helpers/errors';
+import { expectInWindow } from './helpers/feedback';
 
 // Lo que debe seguir (o quedar) en español (criteria/08-idiomas.md). El idioma es el es-CO que fija
 // __tests__/setup/idioma.ts para toda la suite.
@@ -82,7 +83,7 @@ describe('En español', () => {
 
     await fireEvent.press(theSheet().getByRole('button', { name: 'Eliminar' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(MESSAGE_AND_ACTION);
+    await expectInWindow(MESSAGE_AND_ACTION);
   });
 
   it('CA-RF47-39 en Movimientos los filtros se titulan "Desde" y "Hasta"', async () => {

@@ -21,6 +21,7 @@ import {
 } from './helpers/contributions';
 import { router } from './helpers/router-mock';
 import { expectAmount } from './helpers/amount';
+import { expectInWindow, expectToast } from './helpers/feedback';
 
 // Validar, guardar y los errores de "Seguridad social" (criteria/07-income-contributions.md, CA-RF45-F13 a F20).
 jest.mock('expo-router', () => require('./helpers/budget-router').budgetRouterMock());
@@ -305,8 +306,7 @@ describe('Seguridad social: al guardar bien', () => {
 
     await save();
 
-    expect(await screen.findByText(SAVED)).toBeOnTheScreen();
-    expect(screen.getByRole('alert')).toHaveTextContent(SAVED);
+    await expectToast(SAVED);
     expect(health()).toHaveDisplayValue('4,5');
     expectAmount(base(), '$ 3.500.000,00');
     expect(router.back).not.toHaveBeenCalled();
@@ -324,14 +324,17 @@ describe('Seguridad social: al guardar bien', () => {
     await waitFor(() => expect(api.summary).toHaveBeenCalledWith('2026-12'));
   });
 
-  it('CA-RF45-F17 el aviso desaparece cuando el usuario vuelve a editar', async () => {
+  it('CA-RF45-F17 el texto de guardado sale solo en el aviso breve, que se quita solo', async () => {
     api.put.mockResolvedValue(RESPONSE);
     await show();
     await write(health, '4,4');
     await save();
-    await screen.findByText(SAVED);
+    await expectToast(SAVED);
+    expect(screen.getAllByText(SAVED)).toHaveLength(1);
 
-    await write(pension, '3');
+    await act(async () => {
+      jest.advanceTimersByTime(60_000);
+    });
 
     expect(screen.queryByText(SAVED)).toBeNull();
   });
@@ -416,7 +419,7 @@ describe('Seguridad social: errores al guardar', () => {
 
       await save();
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(message);
+      await expectInWindow(message);
       expect(screen.queryByText(failure.message)).toBeNull();
       expect(screen.queryByText(/must not be greater/)).toBeNull();
       expect(health()).toHaveDisplayValue('5');
@@ -429,7 +432,7 @@ describe('Seguridad social: errores al guardar', () => {
     await show();
     await write(health, '5');
     await save();
-    await screen.findByText(NETWORK);
+    await expectInWindow(NETWORK);
 
     await write(health, '6');
 

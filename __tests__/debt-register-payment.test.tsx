@@ -38,6 +38,7 @@ import { classesOf, drawn } from './helpers/jsx-spy';
 import * as loans from './helpers/loans';
 import { router } from './helpers/router-mock';
 import { DESKTOP, setWidth } from './helpers/register-desktop';
+import { expectInWindow, dismissWindow } from './helpers/feedback';
 
 // El abono a un préstamo desde «Registrar egreso» (criteria/23-debts-from-register.md, CA-RF37-R01 a R15 y
 // CA-RF05-R23, issue #176). Hoy es el 31 de diciembre de 2026.
@@ -383,8 +384,7 @@ describe('Guardar el abono', () => {
   });
 
   const failure = (status: number, code: string) => withCode(status, code, 'mensaje del servidor');
-  const alert = async (name: string) =>
-    expect(await screen.findByRole('alert', { name })).toBeOnTheScreen();
+  const alert = async (name: string) => await expectInWindow(name);
 
   it('CA-RF37-R13 un abono mayor que la deuda lo decide el backend y se puede corregir con otra clave', async () => {
     loans.pay().mockRejectedValueOnce(failure(409, 'DEBT_PAYMENT_EXCEEDS_BALANCE'));
@@ -413,6 +413,7 @@ describe('Guardar el abono', () => {
       .mockRejectedValueOnce(failure(409, 'DEBT_PAYMENT_EXCEEDS_BALANCE'));
     await toPaymentSummary({ value: '600000' });
     await save();
+    await dismissWindow();
 
     await save();
 
@@ -461,6 +462,7 @@ describe('Guardar el abono', () => {
       loans.pay().mockRejectedValueOnce(failure(code === 'DEBT_SETTLED' ? 409 : 404, code));
       await toPaymentSummary();
       await save();
+      await dismissWindow();
       const before = debtsAsked();
 
       await back();

@@ -1,13 +1,15 @@
 import { pressedState } from '@/lib/utils/a11y';
 import { t } from '@/lib/domain/texts';
 import { PercentageField } from '@/components/savings/percentage-field';
-import { RemoveGoalDialog } from '@/components/savings/remove-goal-dialog';
+import { DeleteDialog } from '@/components/cards/delete-dialog';
+import { useFeedback } from '@/components/common/feedback';
 import { AmountField } from '@/components/common/amount-field';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import {
   updateGoal,
   createGoal,
+  deleteGoal,
   getMonthGoal,
   type SavingsGoal,
   type GoalType,
@@ -28,8 +30,6 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { Lock, Pressable } from '@/components/ui/lock';
 import { ActivityIndicator, View } from 'react-native';
 
-type Notice = { text: string; success?: boolean };
-
 const TYPES: { type: GoalType; name: string }[] = [
   { type: 'FIXED_AMOUNT', name: t('goalAsAmount') },
   { type: 'PERCENTAGE', name: t('percentage') },
@@ -41,6 +41,11 @@ const HELP: Record<GoalType, string> = {
 };
 
 const GENERAL_ERROR = t('saveGoalFailed');
+
+const removeErrorMessage = (e: unknown) =>
+  isCase(e, 409, 'GOAL_HAS_SAVINGS')
+    ? t('goalHasSavings')
+    : changeErrorMessage(e, t('removeGoalFailed'));
 
 type ParseResult = { value: number } | { error: string };
 
@@ -86,19 +91,6 @@ function TypeSelector({ type, onSelect }: { type: GoalType; onSelect: (type: Goa
   );
 }
 
-function GoalNotice({ notice }: { notice: Notice | null }) {
-  if (!notice) return null;
-  return (
-    <Text
-      variant="muted"
-      role={notice.success ? undefined : 'alert'}
-      className={cn('text-center text-xs', !notice.success && 'text-destructive')}
-    >
-      {notice.text}
-    </Text>
-  );
-}
-
 /** "Quitar meta" con su diálogo de confirmación: el diálogo se cierra solo cuando la meta ya no existe. */
 function RemoveGoal({
   goalId,
@@ -116,11 +108,16 @@ function RemoveGoal({
         <Text>{t('removeGoal')}</Text>
       </Button>
       {confirming ? (
-        <RemoveGoalDialog
-          goalId={goalId}
-          month={longMonth}
+        <DeleteDialog
+          title={t('removeGoalQuestion')}
+          detail={t('removeGoalDetail')(longMonth)}
+          confirmText={t('removeConfirm')}
+          deleteItem={() => deleteGoal(goalId)}
+          verb="takeOut"
+          doneText={t('goalRemoved')}
+          errorMessage={removeErrorMessage}
           onCancel={() => setConfirming(false)}
-          onRemoved={onRemoved}
+          onDeleted={onRemoved}
         />
       ) : null}
     </>
@@ -151,10 +148,11 @@ export function GoalForm({ initialGoal, month, longMonth, onGoalChanged }: Props
     PERCENTAGE: '',
     ...(initialGoal && { [initialGoal.goalType]: valueText(initialGoal) }),
   });
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   // Bandera síncrona: dos toques muy rápidos pueden entrar antes de que se repinte el botón
   const inFlight = useRef(false);
+  const { toast, fail } = useFeedback(save);
   // En iOS, mientras guarda no se sale de la pantalla deslizando. Fuera de un navegador no hay nada que ajustar
   const navigation = useContext(NavigationContext);
   useEffect(() => {
@@ -187,15 +185,17 @@ export function GoalForm({ initialGoal, month, longMonth, onGoalChanged }: Props
     return created;
   }
 
+  const failed = (e: unknown, text: string) => fail(e, text, 'save', { written: true });
+
   // Otra pestaña o dispositivo ya creó la meta del mes: se muestra la que está guardada
-  async function showSaved() {
+  async function showSaved(conflict: unknown) {
     try {
       const existing = await getMonthGoal(month);
       // Si ya no está (la quitaron justo después), se conserva lo escrito y el siguiente guardado crea
       if (existing) showGoal(existing);
-      setNotice({ text: t('goalAlreadyExists') });
+      failed(conflict, t('goalAlreadyExists'));
     } catch (e) {
-      if (!isApiStatus(e, 401)) setNotice({ text: GENERAL_ERROR });
+      failed(e, GENERAL_ERROR);
     }
   }
 
@@ -204,34 +204,33 @@ export function GoalForm({ initialGoal, month, longMonth, onGoalChanged }: Props
     if (isApiStatus(e, 401)) return;
     if (isKeyReused(e)) attempt.current = null;
     // La meta sigue en proceso: no se recarga ni se reemplaza lo escrito
-    if (hasCode(e, 'IDEMPOTENCY_IN_PROGRESS')) return setNotice({ text: inProgressText('meta') });
+    if (hasCode(e, 'IDEMPOTENCY_IN_PROGRESS')) return failed(e, inProgressText('meta'));
     if (goalId && isResourceGone(e)) {
       // La meta la quitaron en otro lado: lo escrito se conserva y el siguiente guardado crea una nueva
       setGoalId(null);
       onGoalChanged();
-      return setNotice({
-        text: isCase(e, 404, 'GOAL_NOT_FOUND')
-          ? t('goalGone')
-          : changeErrorMessage(e, GENERAL_ERROR),
-      });
+      return failed(
+        e,
+        isCase(e, 404, 'GOAL_NOT_FOUND') ? t('goalGone') : changeErrorMessage(e, GENERAL_ERROR),
+      );
     }
     if (!goalId && isCase(e, 409, 'GOAL_ALREADY_EXISTS')) {
       onGoalChanged();
-      return showSaved();
+      return showSaved(e);
     }
-    setNotice({ text: changeErrorMessage(e, GENERAL_ERROR) });
+    failed(e, changeErrorMessage(e, GENERAL_ERROR));
   }
 
   async function save() {
     if (inFlight.current) return;
     const parsedValue = parseValue(type, values[type]);
-    if ('error' in parsedValue) return setNotice({ text: parsedValue.error });
+    if ('error' in parsedValue) return setNotice(parsedValue.error);
     inFlight.current = true;
     setNotice(null);
     setSaving(true);
     try {
       showGoal(await submit(parsedValue.value));
-      setNotice({ text: t('goalSaved'), success: true });
+      toast(t('goalSaved'));
       onGoalChanged();
     } catch (e) {
       await explainFailure(e);
@@ -246,7 +245,7 @@ export function GoalForm({ initialGoal, month, longMonth, onGoalChanged }: Props
     setValues({ FIXED_AMOUNT: '', PERCENTAGE: '' });
     setType('FIXED_AMOUNT');
     attempt.current = null;
-    setNotice({ text: t('goalRemoved'), success: true });
+    setNotice(null);
     onGoalChanged();
   }
 
@@ -280,7 +279,11 @@ export function GoalForm({ initialGoal, month, longMonth, onGoalChanged }: Props
         {t('goalForMonth')(longMonth)}
       </Text>
 
-      <GoalNotice notice={notice} />
+      {notice ? (
+        <Text variant="muted" role="alert" className="text-center text-xs text-destructive">
+          {notice}
+        </Text>
+      ) : null}
 
       <Button
         className="h-[50px] w-full"

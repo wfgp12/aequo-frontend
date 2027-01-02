@@ -2,6 +2,7 @@ import '@/global.css';
 
 import { useRecurringGeneration } from '@/lib/hooks/use-recurring-generation';
 import { SharedMonthProvider } from '@/lib/hooks/use-shared-month';
+import { FeedbackProvider } from '@/components/common/feedback';
 import { AppShell } from '@/components/navigation/app-shell';
 import { Text } from '@/components/ui/text';
 import { pageTitle } from '@/lib/domain/navigation';
@@ -85,7 +86,9 @@ export default function RootLayout() {
     <ThemeProvider value={NAV_THEME[colorScheme ?? 'light']}>
       <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
       <SessionProvider>
-        <Navigation />
+        <FeedbackProvider>
+          <Navigation />
+        </FeedbackProvider>
       </SessionProvider>
       <PortalHost />
     </ThemeProvider>

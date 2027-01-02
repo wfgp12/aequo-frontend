@@ -161,7 +161,7 @@ function Register({ type, desktop, onAgain, onClose, draft, restored }: Register
   );
   // `purchase` es la respuesta del guardado de una compra con tarjeta; null si se guardó un movimiento. `sent` es lo
   // que se envió (no lo que haya en pantalla al terminar): es lo que dice la confirmación.
-  const { saving, error, saved, save } = useSaveRecord<Saved>();
+  const { saving, error, saved, save, setNotice } = useSaveRecord<Saved>({ retry: saveRecord });
 
   const change = (partial: Partial<TransactionData>) => setData((d) => ({ ...d, ...partial }));
   const changeChoice = (partial: Partial<CardChoice>) =>
@@ -212,7 +212,8 @@ function Register({ type, desktop, onAgain, onClose, draft, restored }: Register
       if (!stored) return describeFailure(e);
       setDoubt(stored);
       // Con el aviso ya a la vista nada cambiaría: se repite junto a «Guardar»
-      return doubt ? doubtText(stored) : null;
+      if (doubt) setNotice(doubtText(stored));
+      return null;
     };
   }
 

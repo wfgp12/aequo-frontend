@@ -41,6 +41,7 @@ import {
   routeNotFound,
 } from './helpers/errors';
 import { button, pending, NETWORK, UUID } from './helpers/cards';
+import { dismissWindow, expectNoWindow, expectInWindow } from './helpers/feedback';
 
 // Guardar una compra con tarjeta desde el resumen (criteria/05-compra-con-tarjeta.md, CA-RF26-F16 a F25 y la parte de
 // los avisos de F26). El backend se simula en el borde de los adaptadores; hoy es el 19 de noviembre de 2026.
@@ -249,8 +250,7 @@ describe('Guardar la compra: el resultado', () => {
 
     await fireEvent.press(save());
 
-    expect(await screen.findByText(NETWORK)).toBeOnTheScreen();
-    expect(screen.getByRole('alert')).toHaveTextContent(NETWORK);
+    await expectInWindow(NETWORK);
     expect(screen.getByText('5 de 5')).toBeOnTheScreen();
     expect(flat()).toContain('Cuotas 12 cuotas');
     expect(flat()).toContain('Valor $ 1.254.700');
@@ -270,7 +270,7 @@ describe('Guardar la compra: el resultado', () => {
     buy.mockRejectedValueOnce(new NetworkError());
     await reachOnSummary();
     await fireEvent.press(save());
-    await screen.findByText(NETWORK);
+    await expectInWindow(NETWORK);
 
     await fireEvent.press(save());
 
@@ -290,8 +290,7 @@ describe('Guardar la compra: el resultado', () => {
 
       await fireEvent.press(save());
 
-      expect(await screen.findByText(TEXT.errorPurchase)).toBeOnTheScreen();
-      expect(screen.getByRole('alert')).toHaveTextContent(TEXT.errorPurchase);
+      await expectInWindow(TEXT.errorPurchase);
       expect(flat()).not.toMatch(TECHNICAL);
       expect(flat()).not.toContain(failure.message);
       expect(flat()).toContain('Cuotas 12 cuotas');
@@ -314,7 +313,7 @@ describe('Guardar la compra: el resultado', () => {
 
     await fireEvent.press(save());
 
-    expect(await screen.findByText(TEXT.processingPurchase)).toBeOnTheScreen();
+    await expectInWindow(TEXT.processingPurchase);
     expect(screen.queryByText(TEXT.errorPurchase)).toBeNull();
     expect(flat()).not.toMatch(TECHNICAL);
     expect(hasSave()).toBe(true);
@@ -334,7 +333,7 @@ describe('Guardar la compra: el resultado', () => {
 
       await fireEvent.press(save());
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(
+      await expectInWindow(
         'La tarjeta o la categoría que elegiste ya no existe. Vuelve atrás y elige otra.',
       );
       expect(flat()).not.toContain(messageOfBackend);
@@ -365,7 +364,7 @@ describe('Guardar la compra: la clave de idempotencia', () => {
     buy.mockRejectedValueOnce(new ApiError(400, 'x', 'VALIDATION_ERROR'));
     await reachOnSummary(options);
     await fireEvent.press(save());
-    await screen.findByText(TEXT.errorPurchase);
+    await expectInWindow(TEXT.errorPurchase);
   }
 
   async function returnItem(steps: number) {
@@ -382,6 +381,7 @@ describe('Guardar la compra: la clave de idempotencia', () => {
 
   it('CA-RF26-F24 si cambia la nota tras un rechazo claro, la nueva llamada lleva otra clave y el cuerpo nuevo', async () => {
     await withAFirstFailure();
+    await dismissWindow();
 
     await fireEvent.changeText(screen.getByLabelText('Nota'), 'Nevera nueva');
     await saveOfNew();
@@ -391,6 +391,7 @@ describe('Guardar la compra: la clave de idempotencia', () => {
 
   it('CA-RF26-F24 si cambia la fecha tras un rechazo claro, la nueva llamada lleva otra clave y el cuerpo nuevo', async () => {
     await withAFirstFailure();
+    await dismissWindow();
 
     await returnItem(1);
     await fireEvent.press(await screen.findByRole('button', { name: 'Ayer' }));
@@ -445,6 +446,7 @@ describe('Guardar la compra: la clave de idempotencia', () => {
 
   it('CA-RF26-F24 si cambia el valor tras un rechazo claro, la nueva llamada lleva otra clave y el valor nuevo', async () => {
     await withAFirstFailure();
+    await dismissWindow();
 
     for (const step of [
       '¿Cuándo fue?',
@@ -474,6 +476,7 @@ describe('Guardar la compra: la clave de idempotencia', () => {
 
   it('CA-RF26-F24 si cambia la categoría tras un rechazo claro, la nueva llamada lleva otra clave y la categoría nueva', async () => {
     await withAFirstFailure();
+    await dismissWindow();
 
     for (const step of [
       '¿Cuándo fue?',
@@ -523,27 +526,29 @@ describe('Guardar la compra: códigos de error', () => {
     buy.mockRejectedValueOnce(failure);
     await reachOnSummary();
     await fireEvent.press(save());
-    return screen.findByRole('alert');
+    await screen.findAllByRole('alert');
   }
 
   async function retry() {
+    await dismissWindow();
     await fireEvent.press(save());
     await screen.findByText('¡Listo!');
     expect(buy).toHaveBeenCalledTimes(2);
   }
 
   it('CA-RNF04-07 si todavía se está guardando pide esperar y reintenta con la misma clave', async () => {
-    const alert = await fail(withCode(409, 'IDEMPOTENCY_IN_PROGRESS'));
+    await fail(withCode(409, 'IDEMPOTENCY_IN_PROGRESS'));
 
-    expect(alert).toHaveTextContent(TEXT.processingPurchase);
+    await expectInWindow(TEXT.processingPurchase);
     await retry();
     expect(key(1)).toBe(key(0));
   });
 
   it('CA-RNF04-08 si la clave ya se usó avisa que puede estar guardado y el siguiente intento lleva otra clave', async () => {
-    const alert = await fail(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
+    await fail(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
 
-    expect(alert).toHaveTextContent(/Puede que ya se haya guardado/);
+    expect(screen.getByText(/Puede que ya se haya guardado/)).toBeOnTheScreen();
+    expectNoWindow();
     expect(screen.queryByText(TEXT.errorPurchase)).toBeNull();
     expect(flat()).not.toMatch(CODES_AND_JARGON);
     await retry();
@@ -560,9 +565,9 @@ describe('Guardar la compra: códigos de error', () => {
   ])(
     'CA-RNF04-12 y CA-RNF04-03 con %s (mensaje "%s") dice qué ya no existe según el code, con el resumen intacto',
     async (code, message, expected) => {
-      const alert = await fail(withCode(404, code, message));
+      await fail(withCode(404, code, message));
 
-      expect(alert).toHaveTextContent(expected);
+      await expectInWindow(expected);
       expect(flat()).not.toContain(message);
       expect(flat()).not.toMatch(CODES_AND_JARGON);
       expect(screen.getByText('5 de 5')).toBeOnTheScreen();
@@ -570,9 +575,9 @@ describe('Guardar la compra: códigos de error', () => {
   );
 
   it('CA-RNF04-15 una dirección que no existe muestra el texto general, no que algo ya no existe', async () => {
-    const alert = await fail(routeNotFound());
+    await fail(routeNotFound());
 
-    expect(alert).toHaveTextContent(TEXT.errorPurchase);
+    await expectInWindow(TEXT.errorPurchase);
     expect(flat()).not.toContain('ya no existe');
     await retry();
     expect(key(1)).toBe(key(0));
@@ -581,9 +586,9 @@ describe('Guardar la compra: códigos de error', () => {
   it.each(WITH_GENERAL_TEXT)(
     '%s con %s muestra el texto general, sin lo que manda el servidor, y reintenta con la misma clave',
     async (_id, _code, failure) => {
-      const alert = await fail(failure);
+      await fail(failure);
 
-      expect(alert).toHaveTextContent(TEXT.errorPurchase);
+      await expectInWindow(TEXT.errorPurchase);
       expect(flat()).not.toContain(failure.message);
       expect(flat()).not.toMatch(CODES_AND_JARGON);
       await retry();
@@ -592,9 +597,9 @@ describe('Guardar la compra: códigos de error', () => {
   );
 
   it('CA-RNF04-18 con un caso sin texto propio muestra el message y debajo el action, y deja reintentar', async () => {
-    const alert = await fail(unknown());
+    await fail(unknown());
 
-    expect(alert).toHaveTextContent(MESSAGE_AND_ACTION);
+    await expectInWindow(MESSAGE_AND_ACTION);
     expect(screen.getByText('5 de 5')).toBeOnTheScreen();
     await retry();
   });

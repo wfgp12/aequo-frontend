@@ -20,6 +20,7 @@ import {
 } from './helpers/register-desktop';
 import { UUID } from './helpers/cards';
 import { expectAmount } from './helpers/amount';
+import { dismissWindow } from './helpers/feedback';
 
 // El borrador y el dinero: no duplicar y cuándo se borra (criteria/14-borrador-registro.md, CA-RF06-88, 90, 92 y 97
 // a 105, issue #145). Formulario de escritorio; hoy es el 19 de noviembre de 2026 (reloj simulado).
@@ -77,6 +78,7 @@ const REJECTED: [string, () => Error][] = [
 async function tapSave() {
   await fireEvent.press(save());
   await settle();
+  await dismissWindow();
 }
 async function fail(error: Error) {
   create.mockRejectedValueOnce(error);
@@ -323,6 +325,7 @@ describe('El aviso en móvil', () => {
     const view = await openRegister();
     await toMobileSummary();
     await press('Guardar');
+    await dismissWindow();
     return view;
   }
 

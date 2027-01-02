@@ -5,6 +5,7 @@ import { getRecommendations } from '@/lib/api/recommendations';
 import { deleteAccount, getProfile } from '@/lib/api/users';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { NETWORK } from './helpers/cards';
+import { expectInWindow } from './helpers/feedback';
 
 // Lo que la segunda entrega debe dejar (o poner) en español (criteria/08-languages-part-2.md). El idioma es el es-CO
 // que fija __tests__/setup/idioma.ts para toda la suite.
@@ -67,7 +68,7 @@ describe('En español', () => {
 
     await fireEvent.press(confirm());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(NETWORK, { exact: true });
+    await expectInWindow(NETWORK);
   });
 
   it('CA-RF47-86 la palabra sigue siendo "ELIMINAR": con "DELETE" no se habilita', async () => {

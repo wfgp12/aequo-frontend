@@ -8,6 +8,7 @@ import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-li
 import { MOBILE, setWidth, startRegister } from './helpers/navigation';
 import { GENERATION, homeQueryReply, withoutGeneration } from './helpers/generation-fetch';
 import { keys, expectAmount } from './helpers/amount';
+import { expectInWindow } from './helpers/feedback';
 
 // Registro paso a paso (paquete 2.2.4) con el router, la sesión y los Adapters reales.
 // Se simulan solo los bordes del sistema: Firebase/Google, el backend (fetch) y el almacenamiento.
@@ -300,7 +301,7 @@ describe('Registro paso a paso (integración)', () => {
 
     await fireEvent.press(screen.getByText('Guardar'));
 
-    expect(await screen.findByText(/No pudimos guardar tu movimiento/)).toBeOnTheScreen();
+    await expectInWindow(/No pudimos guardar tu movimiento/);
     expect(screen.getByText('5 de 5')).toBeOnTheScreen();
     expect(screen.getByText('$ 45.000')).toBeOnTheScreen();
 
@@ -322,7 +323,7 @@ describe('Registro paso a paso (integración)', () => {
 
     await fireEvent.press(screen.getByText('Guardar'));
 
-    expect(await screen.findByText(/No hay conexión con el servidor/)).toBeOnTheScreen();
+    await expectInWindow(/No hay conexión con el servidor/);
     expect(screen.queryByText('¡Listo!')).toBeNull();
   });
 
@@ -363,7 +364,7 @@ describe('Registro paso a paso (integración)', () => {
     await reachOnSummaryOfExpense();
 
     await fireEvent.press(screen.getByText('Guardar'));
-    await screen.findByText(/No pudimos guardar tu movimiento/);
+    await expectInWindow(/No pudimos guardar tu movimiento/);
     await fireEvent.press(screen.getByText('Guardar'));
 
     expect(await screen.findByText('¡Listo!')).toBeOnTheScreen();

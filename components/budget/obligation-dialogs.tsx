@@ -26,6 +26,8 @@ export function ObligationDialog({ obligation, dialog, onCancel, onDone }: Props
         title={t('removeExpenseQuestion')}
         detail={t('removeExpenseDetail')(obligation.description, monthInWords(obligation.period))}
         deleteItem={() => deleteFixedObligation(obligation.id)}
+        verb="takeOut"
+        doneText={t('obligationRemovedToast')}
         errorMessage={removeObligationErrorMessage}
         onCancel={onCancel}
         onDeleted={onDone}
@@ -41,6 +43,8 @@ export function ObligationDialog({ obligation, dialog, onCancel, onDone }: Props
       detail={detail(obligation.description)}
       confirmText={t('undoPayment')}
       deleteItem={() => undoFixedObligationPayment(obligation.id)}
+      verb="undo"
+      doneText={t('paymentUndoneToast')}
       errorMessage={undoErrorMessage}
       onCancel={onCancel}
       onDeleted={onDone}

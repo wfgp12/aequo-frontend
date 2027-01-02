@@ -82,14 +82,15 @@ function PaymentSteps({ data, steps, asksValue, change, from, onClose }: Payment
     useSaveRecord<RegisteredDebtPayment>({
       form: debt && `debt-payment:${debt.id}`,
       discardsKey: isDebtPaymentRejected,
+      retry: savePayment,
     });
 
-  function savePayment() {
+  async function savePayment() {
     if (!debt || !method) return;
     const parsed = parseDebtPayment({ ...data, amount: data.value, method }, debt.loans);
     if ('error' in parsed) return setNotice(parsed.error);
     const payment = parsed.data;
-    void save(
+    await save(
       payment,
       (key) => from.send(() => createDebtPayment(debt.id, payment, key), doubt !== null),
       (e) => saveDebtPaymentErrorMessage(e, debt.loans),
@@ -137,7 +138,7 @@ function PaymentSteps({ data, steps, asksValue, change, from, onClose }: Payment
             change(partial);
             setNotice(null);
           },
-          save: savePayment,
+          save: () => void savePayment(),
         })
       }
     </FlowFrame>

@@ -14,6 +14,7 @@ import { button, pending, textsInOrder, theSheet, toggle, UUID } from './helpers
 import { AMEX_T, installmentOf, purchaseOf, VISA_ID, VISA_T } from './helpers/card-purchase';
 import { unknown, withCode } from './helpers/errors';
 import { keys } from './helpers/amount';
+import { expectInWindow } from './helpers/feedback';
 
 // Compra con tarjeta de crédito en inglés (criteria/08-idiomas.md). Hoy es el 17 de septiembre de 2026; el backend
 // se simula en el borde de los adaptadores.
@@ -223,7 +224,7 @@ describe('Tarjeta nueva desde el registro', () => {
 
     await fireEvent.press(save());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(text, { exact: true });
+    await expectInWindow(text);
     expect(screen.getByLabelText('Nickname').props.value).toBe('Nu');
     expect(save()).toBeEnabled();
   });
@@ -446,7 +447,7 @@ describe('Resumen y guardado de la compra', () => {
 
     await fireEvent.press(button('Save'));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(notice, { exact: true });
+    await expectInWindow(notice);
     expect(flat()).toContain('Installments 12 installments');
     expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
   });

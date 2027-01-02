@@ -1,3 +1,4 @@
+import { FeedbackHost } from '@/components/common/feedback';
 import { KeyboardAvoider } from '@/components/common/keyboard-avoider';
 import { TransactionFlow } from '@/components/register/transaction-flow';
 import { isDesktop } from '@/lib/domain/navigation';
@@ -47,6 +48,7 @@ export default function NewTransaction() {
           />
         </View>
       </KeyboardAvoider>
+      <FeedbackHost />
     </View>
   );
 }

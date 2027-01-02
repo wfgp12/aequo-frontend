@@ -15,6 +15,7 @@ import { AMEX, createServerOfCards, VISA, VISA_ID, withDebtData } from './helper
 import { showDetail } from './helpers/card-detail';
 import { button, pending, textsInOrder, theSheet, UUID } from './helpers/cards';
 import { keys, expectAmount } from './helpers/amount';
+import { expectInWindow } from './helpers/feedback';
 
 // El formulario de la tarjeta con cupo, día de corte y día de pago (criteria/05-card-debt.md, CA-RF48-F06 a F13).
 // El backend se simula en el borde del adaptador de tarjetas, con un servidor en memoria. «Mis tarjetas» pide además
@@ -265,7 +266,7 @@ describe('«Nueva tarjeta» con cupo y días opcionales', () => {
 
     await fireEvent.press(save());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.errorSave);
+    await expectInWindow(TEXT.errorSave);
     expect(screen.queryByText(/creditLimit|VALIDATION|999999999999/)).toBeNull();
     expect(screen.getByText('Nueva tarjeta')).toBeOnTheScreen();
     expectAmount(field(LIMIT), '$ 2.500.000,00');
@@ -448,7 +449,7 @@ describe('«Editar tarjeta» con cupo y días', () => {
 
     await fireEvent.press(save());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT.errorSave);
+    await expectInWindow(TEXT.errorSave);
     expect(screen.queryByText(/cutoffDay|VALIDATION/)).toBeNull();
     expect(field(CUTOFF)).toHaveDisplayValue('20');
     expect(save()).toBeEnabled();

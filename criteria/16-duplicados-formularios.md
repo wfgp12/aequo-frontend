@@ -80,6 +80,8 @@ Aplica a: Todos.
 - **Y** el aviso está **una sola vez** en pantalla y se anuncia como alerta.
 - **Y** no se quita al cambiar un campo o de paso, ni con un rechazo claro posterior.
 
+> Reemplazado en parte por CA-RF06-232 y 236 (criteria/26-save-feedback.md): el mensaje de error va en la ventana de fallo; el aviso de posible guardado sigue encima de «Guardar».
+
 ### CA-RF06-151 — Si la clave está ocupada, aviso y nada de error genérico
 
 Aplica a: Todos.

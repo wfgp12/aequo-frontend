@@ -5,6 +5,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { button, pending, theSheet } from './helpers/cards';
 import { NETWORK_EN } from './helpers/english';
 import { unknown } from './helpers/errors';
+import { expectInWindow } from './helpers/feedback';
 
 // Perfil y eliminación de la cuenta en inglés (criteria/08-languages-part-2.md).
 jest.mock('expo-localization', () => require('./helpers/english').ENGLISH);
@@ -161,7 +162,7 @@ describe('Eliminar la cuenta', () => {
 
       await fireEvent.press(confirm());
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(notice, { exact: true });
+      await expectInWindow(notice);
       expect(mockSignOut).not.toHaveBeenCalled();
     },
   );

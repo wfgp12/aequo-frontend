@@ -24,6 +24,7 @@ import {
   updateMock,
   write,
 } from './helpers/purchases';
+import { expectInWindow, dismissWindow } from './helpers/feedback';
 
 // La lista, la edición y la confirmación en inglés (criteria/19-compras-con-tarjeta.md, CA-RF33-28). Hoy es el 19 de
 // noviembre de 2026.
@@ -174,7 +175,7 @@ describe('Compras de la tarjeta en inglés: edición y confirmación', () => {
 
     await saveChanges();
 
-    await alertSays(message);
+    await expectInWindow(message);
   });
 
   it.each([
@@ -203,11 +204,12 @@ describe('Compras de la tarjeta en inglés: edición y confirmación', () => {
       await open(name, title);
 
       await fireEvent.press(sheetButton(remove));
+      await dismissWindow();
       expect(await screen.findByText(question)).toBeOnTheScreen();
       expect(sheet().getByText(detail)).toBeOnTheScreen();
       await fireEvent.press(sheetButton('Delete'));
 
-      await alertSays(failure);
+      await expectInWindow(failure);
     },
   );
 
@@ -218,7 +220,7 @@ describe('Compras de la tarjeta en inglés: edición y confirmación', () => {
 
     await saveChanges();
 
-    await alertSays('This cash advance no longer exists.');
+    await expectInWindow('This cash advance no longer exists.');
   });
 
   it('CA-RF33-14 la descripción del sistema se ve traducida en el campo y la confirmación, y sin tocarla no se envía', async () => {

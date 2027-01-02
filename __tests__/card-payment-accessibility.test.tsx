@@ -29,6 +29,7 @@ import {
 } from './helpers/card-payment';
 import { resetRouter } from './helpers/router-mock';
 import { button, theSheet } from './helpers/cards';
+import { expectInWindow } from './helpers/feedback';
 
 // Accesibilidad y lenguaje cotidiano de lo nuevo: botón, hoja, confirmación, avisos, bloque de lo pagado, lista,
 // diálogo de eliminar (criteria/05-pago-de-tarjeta.md, CA-RF32-F42 y F43; RNF-04 y RNF-06). El backend se simula
@@ -151,7 +152,7 @@ describe('Pago de tarjeta: se puede usar con lector de pantalla', () => {
     buttons(['Cancelar', 'Eliminar']);
     await fireEvent.press(button('Eliminar'));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(TEXT_PAYMENT.errorDelete);
+    await expectInWindow(TEXT_PAYMENT.errorDelete);
   });
 });
 
@@ -215,9 +216,7 @@ describe('Pago de tarjeta: los textos son cotidianos y sin datos crudos', () => 
         await openSheet();
         await writeValue('100000');
         await fireEvent.press(buttonSavePayment());
-        await screen.findByText(
-          'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.',
-        );
+        await screen.findAllByRole('alert');
       },
     ],
     [
@@ -228,7 +227,7 @@ describe('Pago de tarjeta: los textos son cotidianos y sin datos crudos', () => 
         await openSheet();
         await writeValue('100000');
         await fireEvent.press(buttonSavePayment());
-        await screen.findByText(TEXT_PAYMENT.errorSave);
+        await screen.findAllByRole('alert');
       },
     ],
     [
@@ -239,7 +238,7 @@ describe('Pago de tarjeta: los textos son cotidianos y sin datos crudos', () => 
         await openSheet();
         await writeValue('100000');
         await fireEvent.press(buttonSavePayment());
-        await screen.findByText(TEXT_PAYMENT.processing);
+        await screen.findAllByRole('alert');
       },
     ],
     [
@@ -258,7 +257,7 @@ describe('Pago de tarjeta: los textos son cotidianos y sin datos crudos', () => 
         await fireEvent.press(button(DELETE_PAYMENT_3));
         await screen.findByText(TEXT_PAYMENT.titleDialog);
         await fireEvent.press(button('Eliminar'));
-        await screen.findByText(TEXT_PAYMENT.errorDelete);
+        await screen.findAllByRole('alert');
       },
     ],
   ];

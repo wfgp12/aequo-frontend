@@ -3,11 +3,12 @@ import Home from '@/app/index';
 import Login from '@/app/login';
 import Profile from '@/app/profile';
 import NewTransaction from '@/app/new-transaction';
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 import { MOBILE, setWidth, startRegister } from './helpers/navigation';
 import { CODES_AND_JARGON } from './helpers/errors';
 import { fetchWithGeneration } from './helpers/generation-fetch';
 import { keys } from './helpers/amount';
+import { dismissWindow, expectNoWindow, expectInWindow, closeWindow } from './helpers/feedback';
 
 // Clave de idempotencia del registro (criteria/02-registro-idempotencia.md) con el router, la sesión y los
 // Adapters reales. Se simulan solo los bordes del sistema: Firebase/Google, el backend (fetch) y el almacenamiento.
@@ -141,7 +142,7 @@ describe('Registro: clave de idempotencia (integración)', () => {
     await reachOnSummary();
 
     await fireEvent.press(screen.getByText('Guardar'));
-    expect(await screen.findByText(/No pudimos guardar tu movimiento/)).toBeOnTheScreen();
+    await expectInWindow(/No pudimos guardar tu movimiento/);
     await fireEvent.press(screen.getByText('Guardar'));
 
     expect(await screen.findByText('¡Listo!')).toBeOnTheScreen();
@@ -160,7 +161,7 @@ describe('Registro: clave de idempotencia (integración)', () => {
     await reachOnSummary();
 
     await fireEvent.press(screen.getByText('Guardar'));
-    expect(await screen.findByText(/No hay conexión con el servidor/)).toBeOnTheScreen();
+    await expectInWindow(/No hay conexión con el servidor/);
     await fireEvent.press(screen.getByText('Guardar'));
 
     expect(await screen.findByText('¡Listo!')).toBeOnTheScreen();
@@ -179,7 +180,7 @@ describe('Registro: clave de idempotencia (integración)', () => {
     await reachOnSummary();
 
     await fireEvent.press(screen.getByText('Guardar'));
-    await screen.findByText(/No hay conexión con el servidor/);
+    await expectInWindow(/No hay conexión con el servidor/);
     await fireEvent.press(screen.getByText('Guardar'));
 
     expect(await screen.findByText('¡Listo!')).toBeOnTheScreen();
@@ -203,11 +204,9 @@ describe('Registro: clave de idempotencia (integración)', () => {
 
     await fireEvent.press(screen.getByText('Guardar'));
 
-    expect(
-      await screen.findByText(
-        'Tu movimiento todavía se está guardando. Espera unos segundos e inténtalo de nuevo.',
-      ),
-    ).toBeOnTheScreen();
+    await expectInWindow(
+      'Tu movimiento todavía se está guardando. Espera unos segundos e inténtalo de nuevo.',
+    );
     expect(screen.queryByText(/No pudimos guardar tu movimiento/)).toBeNull();
     expect(screen.getByText('5 de 5')).toBeOnTheScreen();
 
@@ -239,7 +238,7 @@ describe('Registro: clave de idempotencia (integración)', () => {
     backend((attempt) => (attempt === 1 ? response(500, { message: 'error' }) : response(201, {})));
     await reachOnSummary();
     await fireEvent.press(screen.getByText('Guardar'));
-    await screen.findByText(/No pudimos guardar tu movimiento/);
+    await expectInWindow(/No pudimos guardar tu movimiento/);
 
     await fireEvent.press(screen.getByText('Atrás'));
     await screen.findByText('4 de 5');
@@ -258,7 +257,7 @@ describe('Registro: clave de idempotencia (integración)', () => {
     backend((attempt) => (attempt === 1 ? response(400, { message: 'error' }) : response(201, {})));
     await reachOnSummary();
     await fireEvent.press(screen.getByText('Guardar'));
-    await screen.findByText(/No pudimos guardar tu movimiento/);
+    await expectInWindow(/No pudimos guardar tu movimiento/);
 
     for (const step of ['4 de 5', '3 de 5', '2 de 5', '1 de 5']) {
       await fireEvent.press(screen.getByText('Atrás'));
@@ -283,7 +282,7 @@ describe('Registro: clave de idempotencia (integración)', () => {
     backend((attempt) => (attempt === 1 ? response(400, { message: 'error' }) : response(201, {})));
     await reachOnSummary();
     await fireEvent.press(screen.getByText('Guardar'));
-    await screen.findByText(/No pudimos guardar tu movimiento/);
+    await expectInWindow(/No pudimos guardar tu movimiento/);
 
     await fireEvent.changeText(screen.getByLabelText('Nota'), 'almuerzo con el equipo');
     await fireEvent.press(screen.getByText('Guardar'));
@@ -324,10 +323,11 @@ describe('Registro: clave de idempotencia (integración)', () => {
       backend((attempt) => (attempt === 1 ? (first as never) : response(201, {})));
       await reachOnSummary();
       await fireEvent.press(screen.getByText('Guardar'));
-      return screen.findByRole('alert');
+      await screen.findAllByRole('alert');
     }
 
     async function retry() {
+      await dismissWindow();
       await fireEvent.press(screen.getByText('Guardar'));
       await screen.findByText('¡Listo!');
       expect(creations()).toHaveLength(2);
@@ -336,9 +336,9 @@ describe('Registro: clave de idempotencia (integración)', () => {
     it.each([502, 503])(
       'CA-RNF04-02 un %s que no es JSON al guardar se ve como sin conexión y reintenta con la misma clave',
       async (status) => {
-        const alert = await failTheFirst(pageOfHosting(status));
+        await failTheFirst(pageOfHosting(status));
 
-        expect(alert).toHaveTextContent(NETWORK);
+        await expectInWindow(NETWORK);
         expect(screen.getByText('5 de 5')).toBeOnTheScreen();
         await retry();
         expect(keyOf(1)).toBe(keyOf(0));
@@ -368,40 +368,40 @@ describe('Registro: clave de idempotencia (integración)', () => {
     ])(
       'CA-RNF04-04 y CA-RNF04-08 un %s sin code (backend de hoy) se comporta como antes, con la misma clave',
       async (status, text) => {
-        const alert = await failTheFirst(bodyOfError(status));
+        await failTheFirst(bodyOfError(status));
 
-        expect(alert).toHaveTextContent(text);
+        await expectInWindow(text);
         await retry();
         expect(keyOf(1)).toBe(keyOf(0));
       },
     );
 
     it('CA-RNF04-07 con IDEMPOTENCIA_EN_PROCESO pide esperar y reintenta con la misma clave', async () => {
-      const alert = await failTheFirst(
+      await failTheFirst(
         bodyOfError(409, 'IDEMPOTENCY_IN_PROGRESS', 'Espera un momento antes de reintentar'),
       );
 
-      expect(alert).toHaveTextContent(PROCESSING);
+      await expectInWindow(PROCESSING);
       await retry();
       expect(keyOf(1)).toBe(keyOf(0));
     });
 
     it('CA-RNF04-22 si la categoría elegida ya no existe pide volver atrás y elegir otra, con el resumen intacto', async () => {
-      const alert = await failTheFirst(
-        bodyOfError(404, 'CATEGORY_NOT_FOUND', 'acción del servidor'),
-      );
+      await failTheFirst(bodyOfError(404, 'CATEGORY_NOT_FOUND', 'acción del servidor'));
 
-      expect(alert).toHaveTextContent('Esta categoría ya no existe. Vuelve atrás y elige otra.');
+      expect(screen.getByTestId('failure-window')).not.toHaveTextContent(CODES_AND_JARGON);
+
+      await expectInWindow('Esta categoría ya no existe. Vuelve atrás y elige otra.');
       expect(screen.queryByText(/del servidor/)).toBeNull();
-      expect(alert).not.toHaveTextContent(CODES_AND_JARGON);
       expect(screen.getByText('5 de 5')).toBeOnTheScreen();
       expect(screen.getByText('Resumen')).toBeOnTheScreen();
     });
 
     it('CA-RNF04-08 con IDEMPOTENCIA_CLAVE_REUTILIZADA avisa que puede estar guardado y reintenta con otra clave', async () => {
-      const alert = await failTheFirst(bodyOfError(422, 'IDEMPOTENCY_KEY_REUSED'));
+      await failTheFirst(bodyOfError(422, 'IDEMPOTENCY_KEY_REUSED'));
 
-      expect(alert).toHaveTextContent(/Puede que ya se haya guardado/);
+      expect(screen.getByText(/Puede que ya se haya guardado/)).toBeOnTheScreen();
+      expectNoWindow();
       expect(screen.queryByText(GENERAL)).toBeNull();
       expect(screen.getByText('5 de 5')).toBeOnTheScreen();
       await retry();
@@ -417,20 +417,25 @@ describe('Registro: clave de idempotencia (integración)', () => {
     ])(
       '%s un %s %s muestra el texto general, sin lo que manda el servidor, y reintenta con la misma clave',
       async (_id, status, code) => {
-        const alert = await failTheFirst(bodyOfError(status, code, 'acción del servidor'));
+        await failTheFirst(bodyOfError(status, code, 'acción del servidor'));
 
-        expect(alert).toHaveTextContent(GENERAL);
+        expect(screen.getByTestId('failure-window')).not.toHaveTextContent(CODES_AND_JARGON);
+
+        await expectInWindow(GENERAL);
         expect(screen.queryByText(/del servidor/)).toBeNull();
-        expect(alert).not.toHaveTextContent(CODES_AND_JARGON);
         await retry();
         expect(keyOf(1)).toBe(keyOf(0));
       },
     );
 
     it('CA-RNF04-18 con un code que la pantalla no conoce muestra el message y el action que llegan del backend', async () => {
-      const alert = await failTheFirst(bodyOfError(409, 'ALGO_NUEVO', 'Haz esto primero'));
+      await failTheFirst(bodyOfError(409, 'ALGO_NUEVO', 'Haz esto primero'));
 
-      expect(alert).toHaveTextContent(/^mensaje del servidor\s*Haz esto primero$/);
+      // El mensaje no trae punto: se mira cada parte en su sitio de la ventana
+      const shown = within(await screen.findByTestId('failure-window'));
+      expect(shown.getByText('mensaje del servidor')).toBeOnTheScreen();
+      expect(shown.getByText('Haz esto primero')).toBeOnTheScreen();
+      await closeWindow();
       expect(screen.getByText('5 de 5')).toBeOnTheScreen();
     });
 

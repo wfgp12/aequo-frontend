@@ -31,6 +31,7 @@ import {
 import { gestureBack, NETWORK, pending, theSheet, UUID } from './helpers/cards';
 import { withCode } from './helpers/errors';
 import { expectAmount } from './helpers/amount';
+import { expectInWindow, dismissWindow } from './helpers/feedback';
 
 // Marcar un gasto fijo como pagado y deshacerlo (criteria/07-budgets.md, RF-40).
 jest.mock('expo-router', () => require('./helpers/budget-router').budgetRouterMock());
@@ -668,7 +669,7 @@ describe('Guardar el pago', () => {
     await WAYS[way]();
     api.pay.mockRejectedValueOnce(new NetworkError());
     await fireEvent.press(payButton());
-    await theSheet().findByText(NETWORK);
+    await expectInWindow(NETWORK);
 
     await fireEvent.press(payButton());
 
@@ -690,7 +691,7 @@ describe('Guardar el pago', () => {
       await WAYS.now();
       api.pay.mockRejectedValueOnce(failure);
       await fireEvent.press(payButton());
-      await theSheet().findByText(message);
+      await expectInWindow(message);
 
       await fireEvent.press(payButton());
 
@@ -707,7 +708,7 @@ describe('Guardar el pago', () => {
     await WAYS.card();
     api.pay.mockRejectedValueOnce(new NetworkError());
     await fireEvent.press(payButton());
-    await theSheet().findByText(NETWORK);
+    await expectInWindow(NETWORK);
 
     await pressInSheet('Televisor');
     await fireEvent.press(payButton());
@@ -725,7 +726,7 @@ describe('Guardar el pago', () => {
     await WAYS.now();
     api.pay.mockRejectedValueOnce(withCode(400, 'VALIDATION_ERROR'));
     await fireEvent.press(payButton());
-    await theSheet().findByText(PAY_FAILED);
+    await expectInWindow(PAY_FAILED);
 
     await change();
     await fireEvent.press(payButton());
@@ -743,7 +744,7 @@ describe('Guardar el pago', () => {
     await WAYS.movement();
     api.pay.mockRejectedValueOnce(new NetworkError());
     await fireEvent.press(payButton());
-    await theSheet().findByText(NETWORK);
+    await expectInWindow(NETWORK);
 
     await pressInSheet('Recibo de agua');
     await fireEvent.press(payButton());
@@ -760,6 +761,7 @@ describe('Guardar el pago', () => {
     await theSheet().findByText(
       'Puede que ya se haya guardado. Revisa Movimientos antes de guardar.',
     );
+    await dismissWindow();
 
     await fireEvent.press(payButton());
 
@@ -771,7 +773,7 @@ describe('Guardar el pago', () => {
     await WAYS.now();
     api.pay.mockRejectedValueOnce(new NetworkError());
     await fireEvent.press(payButton());
-    await theSheet().findByText(NETWORK);
+    await expectInWindow(NETWORK);
     api.obligations.mockClear();
     api.summary.mockClear();
 
@@ -806,7 +808,7 @@ describe('Guardar el pago', () => {
 
     await fireEvent.press(payButton());
 
-    expect(await theSheet().findByText(message)).toBeOnTheScreen();
+    await expectInWindow(message);
     expect(screen.queryByText('mensaje del servidor')).toBeNull();
     expect(payButton()).toBeEnabled();
   });
@@ -817,9 +819,7 @@ describe('Guardar el pago', () => {
 
     await fireEvent.press(payButton());
 
-    expect(
-      await theSheet().findByText('Este movimiento ya no existe. Elige otro.'),
-    ).toBeOnTheScreen();
+    await expectInWindow('Este movimiento ya no existe. Elige otro.');
     await waitFor(() => expect(api.transactions).toHaveBeenCalledTimes(2));
   });
 
@@ -829,7 +829,7 @@ describe('Guardar el pago', () => {
 
     await fireEvent.press(payButton());
 
-    expect(await theSheet().findByText('Esta compra ya no existe. Elige otra.')).toBeOnTheScreen();
+    await expectInWindow('Esta compra ya no existe. Elige otra.');
     await waitFor(() => expect(api.purchases).toHaveBeenCalledTimes(2));
   });
 
@@ -847,7 +847,7 @@ describe('Guardar el pago', () => {
 
       await fireEvent.press(payButton());
 
-      expect(await theSheet().findByText(message)).toBeOnTheScreen();
+      await expectInWindow(message);
       await reloaded();
       // Ya no se puede guardar el pago, marcarlo ni quitar el gasto: solo volver
       expect(
@@ -934,6 +934,7 @@ describe('Deshacer el pago', () => {
     await fireEvent.press(sheetButton(UNDO));
 
     await waitFor(() => expect(modals()).toBe(0));
+    await dismissWindow();
     expect(screen.queryByRole('alert')).toBeNull();
     await reloaded();
   });
@@ -942,13 +943,16 @@ describe('Deshacer el pago', () => {
     ['sin conexión', new NetworkError(), NETWORK],
     ['500', new ApiError(500, 'x'), UNDO_FAILED],
     ['400', new ApiError(400, 'x'), UNDO_FAILED],
-  ])('CA-RF40-F20 ante %s el diálogo sigue abierto y avisa', async (_case, failure, message) => {
-    await openUndo();
-    api.undo.mockRejectedValueOnce(failure);
+  ])(
+    'CA-RF40-F20 ante %s la confirmación se cierra y avisa en la ventana',
+    async (_case, failure, message) => {
+      await openUndo();
+      api.undo.mockRejectedValueOnce(failure);
 
-    await fireEvent.press(sheetButton(UNDO));
+      await fireEvent.press(sheetButton(UNDO));
 
-    expect(await theSheet().findByText(message)).toBeOnTheScreen();
-    expect(theSheet().getByText('¿Deshacer el pago?')).toBeOnTheScreen();
-  });
+      await expectInWindow(message);
+      expect(screen.queryByText('¿Deshacer el pago?')).toBeNull();
+    },
+  );
 });

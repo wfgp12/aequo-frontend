@@ -17,6 +17,7 @@ import {
 } from './helpers/card-detail';
 import { resetRouter, router } from './helpers/router-mock';
 import { button, switchItem, NETWORK, VIEW_ALL, backFromSheet } from './helpers/cards';
+import { expectInWindow } from './helpers/feedback';
 
 // Detalle de la tarjeta: lo que se hace desde él, "Editar tarjeta" (la misma hoja de 5.1.3), eliminar y "Ver
 // cargos fijos" (criteria/05-detalle-de-tarjeta.md, CA-RF30-F24 a F27). El backend se simula en el borde del
@@ -228,7 +229,7 @@ describe('Detalle de la tarjeta: eliminar desde el detalle', () => {
     ['sin conexión', new NetworkError(), new RegExp(NETWORK)],
     ['con un error del servidor (500)', new ApiError(500, 'x'), /No pudimos eliminar tu tarjeta/],
   ])(
-    'CA-RF30-F26 si falla %s, el aviso se ve dentro del diálogo, que sigue abierto, y no se regresa',
+    'CA-RF30-F26 si falla %s, avisa en la ventana, la confirmación se cierra y no se regresa',
     async (_case, error, notice) => {
       await withServer();
       deleteMock.mockRejectedValueOnce(error);
@@ -236,8 +237,8 @@ describe('Detalle de la tarjeta: eliminar desde el detalle', () => {
 
       await fireEvent.press(button('Eliminar'));
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(notice);
-      expect(dialogOpen()).toBe(true);
+      await expectInWindow(notice);
+      expect(dialogOpen()).toBe(false);
       expect(router.back).not.toHaveBeenCalled();
       expect(screen.queryByText(TEXT.isResourceGone, VIEW_ALL)).toBeNull();
       expect(screen.getByText('Visa Bancolombia', VIEW_ALL)).toBeOnTheScreen();

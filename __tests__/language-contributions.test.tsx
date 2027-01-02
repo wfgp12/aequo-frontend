@@ -6,6 +6,7 @@ import { SETTINGS, SUMMARY_OFF, SUMMARY_SHORT } from './helpers/contributions-da
 import { api, arl, base, health, resetApi, write } from './helpers/contributions';
 import { texts } from './helpers/recurring';
 import { expectAmount } from './helpers/amount';
+import { expectInWindow } from './helpers/feedback';
 
 // "Seguridad social" en inglés (criteria/07-income-contributions.md, CA-RF45-F26).
 jest.mock('expo-localization', () => require('./helpers/english').ENGLISH);
@@ -164,7 +165,7 @@ describe('Seguridad social en inglés', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: SAVE }));
 
-    expect(await screen.findByText(NETWORK_EN)).toBeOnTheScreen();
+    await expectInWindow(NETWORK_EN);
     noSpanish();
   });
 

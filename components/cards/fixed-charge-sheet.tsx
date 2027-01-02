@@ -59,6 +59,7 @@ export function FixedChargeSheet({ cardId, charge, onClose, onChanged }: Props) 
       submit: (changes) => updateFixedCharge(cardId, charge.id, changes),
     },
     create: (data, key) => createFixedCharge(cardId, data, key),
+    savedText: t('chargeSavedToast'),
     errorMessage: saveFixedChargeErrorMessage,
     onChanged,
     onClose,
@@ -118,6 +119,7 @@ export function FixedChargeSheet({ cardId, charge, onClose, onChanged }: Props) 
           title={t('deleteChargeQuestion')}
           detail={t('deleteChargeDetail')(charge.description, signedPesos(charge.value))}
           deleteItem={() => deleteFixedCharge(cardId, charge.id)}
+          doneText={t('chargeDeletedToast')}
           errorMessage={deleteFixedChargeErrorMessage}
           onCancel={() => setConfirming(false)}
           onDeleted={() => {

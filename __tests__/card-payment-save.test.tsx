@@ -29,7 +29,6 @@ import {
   unknown,
   MESSAGE_AND_ACTION,
   routeNotFound,
-  ERROR_ALERT,
   expectNoDoubtAfter,
 } from './helpers/errors';
 import {
@@ -53,6 +52,7 @@ import {
 import { resetRouter } from './helpers/router-mock';
 import { button, theSheet, pending, NETWORK, UUID, VIEW_ALL } from './helpers/cards';
 import { expectAmount } from './helpers/amount';
+import { dismissWindow, expectInWindow } from './helpers/feedback';
 
 // Registrar un pago: lo que se ve al guardar, los errores, la clave de idempotencia y la sesión vencida
 // (criteria/05-pago-de-tarjeta.md, CA-RF32-F13 a F24, F49 y F50). El backend se simula en el borde del adaptador
@@ -382,8 +382,7 @@ describe('Registrar un pago: errores al guardar', () => {
 
     await fireEvent.press(buttonSavePayment());
 
-    expect(await screen.findByText(NETWORK)).toBeOnTheScreen();
-    expect(screen.getByRole('alert', { name: NETWORK })).toBeOnTheScreen();
+    await expectInWindow(NETWORK);
     expect(sheetOpen()).toBe(true);
     expectAmount(fieldValue(), '$ 100.000,00');
     expect(fieldNote()).toHaveDisplayValue('Cuota');
@@ -395,7 +394,7 @@ describe('Registrar un pago: errores al guardar', () => {
     registerPaymentMock().mockRejectedValueOnce(new NetworkError());
     await sheetWithFigures();
     await fireEvent.press(buttonSavePayment());
-    await screen.findByText(NETWORK);
+    await expectInWindow(NETWORK);
 
     await fireEvent.press(buttonSavePayment());
 
@@ -418,8 +417,7 @@ describe('Registrar un pago: errores al guardar', () => {
 
       await fireEvent.press(buttonSavePayment());
 
-      expect(await screen.findByText(TEXT_PAYMENT.errorSave)).toBeOnTheScreen();
-      expect(screen.getByRole('alert', { name: TEXT_PAYMENT.errorSave })).toBeOnTheScreen();
+      await expectInWindow(TEXT_PAYMENT.errorSave);
       expectNoDoubtAfter(new ApiError(status, 'x'));
       expect(screen.queryByText(/mensaje del backend/)).toBeNull();
       expect(flat()).not.toMatch(/\b(400|422|500)\b|idempoten|payload/i);
@@ -435,7 +433,7 @@ describe('Registrar un pago: errores al guardar', () => {
       registerPaymentMock().mockRejectedValueOnce(new ApiError(status, 'x'));
       await sheetWithFigures();
       await fireEvent.press(buttonSavePayment());
-      await screen.findByText(TEXT_PAYMENT.errorSave);
+      await expectInWindow(TEXT_PAYMENT.errorSave);
 
       await fireEvent.press(buttonSavePayment());
 
@@ -450,7 +448,7 @@ describe('Registrar un pago: errores al guardar', () => {
 
     await fireEvent.press(buttonSavePayment());
 
-    expect(await screen.findByText(TEXT_PAYMENT.processing)).toBeOnTheScreen();
+    await expectInWindow(TEXT_PAYMENT.processing);
     expect(screen.queryByText(TEXT_PAYMENT.errorSave)).toBeNull();
     expect(buttonSavePayment()).toBeEnabled();
 
@@ -467,9 +465,10 @@ describe('Registrar un pago: errores al guardar', () => {
 
     await fireEvent.press(buttonSavePayment());
 
-    expect(await screen.findByText(TEXT.isResourceGone, VIEW_ALL)).toBeOnTheScreen();
+    await screen.findByTestId('failure-window');
     expect(inTheSheet(TEXT.isResourceGone)).toBe(true);
     expect(screen.queryByText('Tarjeta no encontrada', VIEW_ALL)).toBeNull();
+    await expectInWindow(TEXT.isResourceGone);
     expect(sheetOpen()).toBe(true);
     expectAmount(fieldValue(), '$ 100.000,00');
     expect(fieldNote()).toHaveDisplayValue('Cuota');
@@ -482,8 +481,7 @@ describe('Registrar un pago: errores al guardar', () => {
     paymentsRequested().mockRejectedValue(new ApiError(404, 'Tarjeta no encontrada'));
     cardRequested().mockRejectedValue(new ApiError(404, 'Tarjeta no encontrada'));
     await fireEvent.press(buttonSavePayment());
-    // Si el detalle ya se actualizó por detrás, el aviso también está allí: basta con que se vea
-    await screen.findAllByText(TEXT.isResourceGone, VIEW_ALL);
+    await expectInWindow(TEXT.isResourceGone);
 
     await fireEvent.press(theSheet().getByRole('button', { name: 'Volver' }));
 
@@ -506,7 +504,7 @@ describe('Registrar un pago: la clave de idempotencia y la sesión', () => {
       registerPaymentMock().mockRejectedValueOnce(new ApiError(400, 'x'));
       await sheetWithFigures();
       await fireEvent.press(buttonSavePayment());
-      await screen.findByText(TEXT_PAYMENT.errorSave);
+      await expectInWindow(TEXT_PAYMENT.errorSave);
 
       await change();
       await fireEvent.press(buttonSavePayment());
@@ -540,7 +538,7 @@ describe('Registrar un pago: la clave de idempotencia y la sesión', () => {
     registerPaymentMock().mockRejectedValueOnce(new ApiError(400, 'x'));
     await showSheetFilled();
     await fireEvent.press(buttonSavePayment());
-    await screen.findByText(TEXT_PAYMENT.errorSave);
+    await expectInWindow(TEXT_PAYMENT.errorSave);
     await fireEvent.press(theSheet().getByRole('button', { name: 'Volver' }));
     await waitSheetClosed();
 
@@ -577,19 +575,19 @@ describe('Registrar un pago: códigos de error', () => {
     registerPaymentMock().mockRejectedValueOnce(failure);
     await sheetWithFigures();
     await fireEvent.press(buttonSavePayment());
-    const alert = await screen.findByRole('alert', ERROR_ALERT);
+    await screen.findAllByRole('alert');
     expectNoDoubtAfter(failure);
-    return alert;
   }
   async function retry() {
+    await dismissWindow();
     await fireEvent.press(buttonSavePayment());
     await waitFor(() => expect(registerPaymentMock()).toHaveBeenCalledTimes(2));
   }
 
   it('CA-RNF04-07 si todavía se está guardando pide esperar y reintenta con la misma clave', async () => {
-    const alert = await fail(withCode(409, 'IDEMPOTENCY_IN_PROGRESS'));
+    await fail(withCode(409, 'IDEMPOTENCY_IN_PROGRESS'));
 
-    expect(alert).toHaveTextContent(TEXT_PAYMENT.processing);
+    await expectInWindow(TEXT_PAYMENT.processing);
     await retry();
     expect(keysOfPayment()[1]).toBe(keysOfPayment()[0]);
   });
@@ -598,6 +596,7 @@ describe('Registrar un pago: códigos de error', () => {
     registerPaymentMock().mockRejectedValueOnce(withCode(422, 'IDEMPOTENCY_KEY_REUSED'));
     await sheetWithFigures();
     await fireEvent.press(buttonSavePayment());
+    await dismissWindow();
 
     expect(
       await screen.findByRole('alert', {
@@ -612,21 +611,21 @@ describe('Registrar un pago: códigos de error', () => {
   });
 
   it('CA-RNF04-11 con TARJETA_NO_ENCONTRADA dice que la tarjeta ya no existe', async () => {
-    const alert = await fail(withCode(404, 'CARD_NOT_FOUND'));
+    await fail(withCode(404, 'CARD_NOT_FOUND'));
 
-    expect(alert).toHaveTextContent(TEXT.isResourceGone);
+    await expectInWindow(TEXT.isResourceGone);
   });
 
   it('CA-RNF04-13 con un 404 sin code dice que la tarjeta ya no existe, diga lo que diga el message', async () => {
-    const alert = await fail(new ApiError(404, 'Not Found'));
+    await fail(new ApiError(404, 'Not Found'));
 
-    expect(alert).toHaveTextContent(TEXT.isResourceGone);
+    await expectInWindow(TEXT.isResourceGone);
   });
 
   it('CA-RNF04-15 una dirección que no existe muestra el texto general', async () => {
-    const alert = await fail(routeNotFound());
+    await fail(routeNotFound());
 
-    expect(alert).toHaveTextContent(TEXT_PAYMENT.errorSave);
+    await expectInWindow(TEXT_PAYMENT.errorSave);
     expect(screen.queryByText(TEXT.isResourceGone, VIEW_ALL)).toBeNull();
     expectAmount(fieldValue(), '$ 100.000,00');
   });
@@ -634,17 +633,17 @@ describe('Registrar un pago: códigos de error', () => {
   it.each(WITH_GENERAL_TEXT)(
     '%s con %s muestra el texto general, sin lo que manda el servidor',
     async (_id, _code, failure) => {
-      const alert = await fail(failure);
+      await fail(failure);
 
-      expect(alert).toHaveTextContent(TEXT_PAYMENT.errorSave);
+      await expectInWindow(TEXT_PAYMENT.errorSave);
       expect(screen.queryByText(failure.message, VIEW_ALL)).toBeNull();
     },
   );
 
   it('CA-RNF04-18 con un caso sin texto propio muestra el message y el action y deja reintentar', async () => {
-    const alert = await fail(unknown());
+    await fail(unknown());
 
-    expect(alert).toHaveTextContent(MESSAGE_AND_ACTION);
+    await expectInWindow(MESSAGE_AND_ACTION);
     expectAmount(fieldValue(), '$ 100.000,00');
     await retry();
   });

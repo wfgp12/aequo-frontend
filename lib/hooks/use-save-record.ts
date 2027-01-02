@@ -1,3 +1,4 @@
+import { useFeedback } from '@/components/common/feedback';
 import { isKeyReused, isApiStatus } from '@/lib/domain/errors';
 import { useAttempt } from '@/lib/hooks/use-attempt';
 import { useRef, useState } from 'react';
@@ -10,6 +11,8 @@ type Options = {
   onLeave?: () => void;
   /** Se creó el registro (no si el backend contestó que ya estaba: entonces la hoja lo dice y no se cierra sola). */
   onSaved?: () => void;
+  /** «Reintentar»: lo mismo que tocar «Guardar». */
+  retry: () => unknown;
 };
 
 /**
@@ -18,13 +21,14 @@ type Options = {
  * `fingerprint` es todo lo que identifica lo enviado. Tras un fallo para el que `discardsKey` dice que sí, la clave se
  * renueva aunque nada haya cambiado.
  */
-export function useSaveRecord<R>({ form = null, discardsKey, onLeave, onSaved }: Options = {}) {
+export function useSaveRecord<R>({ form = null, discardsKey, onLeave, onSaved, retry }: Options) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<R | null>(null);
   // Bandera síncrona: dos toques muy rápidos pueden entrar antes de que se repinte el botón deshabilitado
   const inFlight = useRef(false);
   const { doubt, replayed, send } = useAttempt(form, onLeave);
+  const { fail } = useFeedback(retry);
 
   async function save(
     fingerprint: unknown,
@@ -44,8 +48,8 @@ export function useSaveRecord<R>({ form = null, discardsKey, onLeave, onSaved }:
     } catch (e) {
       // Con la clave ocupada no se cuenta un error: lo dice el aviso de posible guardado
       const warned = form !== null && remember && isKeyReused(e);
-      // Un 401 ya cerró la sesión y la app vuelve al login; aquí solo se explican los demás fallos
-      if (!warned && !isApiStatus(e, 401)) setError(errorMessage(e));
+      const text = warned || isApiStatus(e, 401) ? null : errorMessage(e);
+      if (text) fail(e, text, 'save', { written: true });
     } finally {
       inFlight.current = false;
       setSaving(false);

@@ -236,6 +236,8 @@ Cubre RF-11 (editar y eliminar las categorías propias) y RF-12 (los movimientos
 - **Y** al tocar "Eliminar" otra vez se vuelve a intentar.
 - **Y** ante un `401` no hay aviso propio: la sesión se cierra.
 
+> Reemplazado en parte por CA-RF06-232 y 236 (criteria/26-save-feedback.md): el texto sale en la ventana de fallo y la confirmación de borrar se cierra.
+
 ---
 
 ## RF-11 — Accesibilidad y lenguaje (RNF-04, RNF-06)

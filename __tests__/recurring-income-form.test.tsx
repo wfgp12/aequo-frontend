@@ -46,6 +46,7 @@ import {
   writeDescription,
 } from './helpers/recurring';
 import { expectCap, expectAmount } from './helpers/amount';
+import { expectInWindow, dismissWindow } from './helpers/feedback';
 
 // La hoja "Ingreso recurrente" para agregar uno (criteria/07-income-contributions.md, CA-RF44-F23 a F31).
 jest.mock('expo-router', () => require('./helpers/budget-router').budgetRouterMock());
@@ -384,7 +385,7 @@ describe('Agregar: guardar', () => {
     api.create.mockRejectedValueOnce(new NetworkError());
 
     await fireEvent.press(save());
-    await theSheet().findByText(NETWORK);
+    await expectInWindow(NETWORK);
     await settle();
 
     expect(api.generate).not.toHaveBeenCalled();
@@ -531,7 +532,7 @@ describe('Agregar: guardando', () => {
       await filled();
       api.create.mockRejectedValueOnce(failure);
       await fireEvent.press(save());
-      await theSheet().findByText(message);
+      await expectInWindow(message);
 
       await change();
       await fireEvent.press(save());
@@ -551,7 +552,7 @@ describe('Agregar: guardando', () => {
       await filled();
       api.create.mockRejectedValueOnce(failure);
       await fireEvent.press(save());
-      await theSheet().findByText(message);
+      await expectInWindow(message);
 
       await fireEvent.press(save());
 
@@ -567,6 +568,7 @@ describe('Agregar: guardando', () => {
     await theSheet().findByText(
       'Puede que ya se haya guardado. Revisa tus ingresos recurrentes antes de guardar.',
     );
+    await dismissWindow();
 
     await fireEvent.press(save());
 
@@ -578,7 +580,7 @@ describe('Agregar: guardando', () => {
     await filled();
     api.create.mockRejectedValueOnce(new NetworkError());
     await fireEvent.press(save());
-    await theSheet().findByText(NETWORK);
+    await expectInWindow(NETWORK);
     api.list.mockClear();
 
     await closeSheets();
@@ -606,7 +608,7 @@ describe('Agregar: errores al guardar', () => {
 
       await fireEvent.press(save());
 
-      expect(await theSheet().findByText(message)).toBeOnTheScreen();
+      await expectInWindow(message);
       expect(screen.queryByText('mensaje del servidor')).toBeNull();
       expect(descriptionField()).toHaveDisplayValue('Salario');
       expectAmount(amountField(), '$ 3.500.000,00');
@@ -626,7 +628,7 @@ describe('Agregar: errores al guardar', () => {
 
     await fireEvent.press(save());
 
-    expect(await theSheet().findByText(SAVE_FAILED)).toBeOnTheScreen();
+    await expectInWindow(SAVE_FAILED);
     expect(screen.queryByText(/must be a positive number|should not exist/)).toBeNull();
   });
 
@@ -637,7 +639,7 @@ describe('Agregar: errores al guardar', () => {
 
     await fireEvent.press(save());
 
-    expect(await theSheet().findByText(NO_CATEGORY_ANYMORE)).toBeOnTheScreen();
+    await expectInWindow(NO_CATEGORY_ANYMORE);
     expect(theSheet().getByText('Elegir categoría')).toBeOnTheScreen();
     await waitFor(() => expect(api.categories.mock.calls.length).toBeGreaterThan(asked));
     expect(descriptionField()).toHaveDisplayValue('Salario');
@@ -647,7 +649,7 @@ describe('Agregar: errores al guardar', () => {
     await filled();
     api.create.mockRejectedValueOnce(withCode(404, 'CATEGORY_NOT_FOUND'));
     await fireEvent.press(save());
-    await theSheet().findByText(NO_CATEGORY_ANYMORE);
+    await expectInWindow(NO_CATEGORY_ANYMORE);
 
     await fireEvent.press(save());
 

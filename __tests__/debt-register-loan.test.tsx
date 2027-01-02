@@ -37,6 +37,7 @@ import {
 import { withCode } from './helpers/errors';
 import * as loans from './helpers/loans';
 import { router } from './helpers/router-mock';
+import { expectInWindow } from './helpers/feedback';
 
 // El préstamo desde «Registrar ingreso» y el medio de pago, también en /new-loan (criteria/23-debts-from-register.md,
 // CA-RF34-R01 a R07, CA-RF35-R01, CA-RF36-R01 y CA-RF05-R23, issue #176). Hoy es el 31 de diciembre de 2026.
@@ -282,7 +283,7 @@ describe('Guardar el préstamo', () => {
 
     await save();
 
-    expect(await screen.findByRole('alert', { name: message })).toBeOnTheScreen();
+    await expectInWindow(message);
     expect(loans.flat()).toContain('Te prestó Juan');
     gone('mensaje del servidor');
     if (message === NOTICE) gone(loans.TEXT.errorSave);

@@ -52,13 +52,14 @@ export function LoanFlow({ from, onClose }: { from?: FromRegister; onClose: () =
   const steps = useSteps<Step, LoanDraft>(data, setData, () => (asksValue ? 'amount' : 'lender'));
   const { saving, error, saved, doubt, replayed, save } = useSaveRecord<RegisteredLoan>({
     form: 'loan',
+    retry: saveLoan,
   });
 
   const change = (partial: Partial<LoanDraft>) => setData((d) => ({ ...d, ...partial }));
 
-  function saveLoan() {
+  async function saveLoan() {
     const loan = loanData(data);
-    void save(
+    await save(
       loan,
       (key) => {
         const submit = () => createLoan(loan, key);
@@ -110,7 +111,7 @@ export function LoanFlow({ from, onClose }: { from?: FromRegister; onClose: () =
           error,
           doubt: notice,
           change,
-          save: saveLoan,
+          save: () => void saveLoan(),
         })
       }
     </FlowFrame>

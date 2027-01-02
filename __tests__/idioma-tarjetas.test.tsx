@@ -21,6 +21,7 @@ import { NETWORK_EN, useSeptemberClock } from './helpers/english';
 import { expectNoDoubtAfter, unknown, withCode } from './helpers/errors';
 import { resetRouter, router, setRouteParams } from './helpers/router-mock';
 import { keys } from './helpers/amount';
+import { expectInWindow } from './helpers/feedback';
 
 // Mis tarjetas, editar y eliminar una tarjeta y cargos fijos, en inglés (criteria/08-languages-part-2.md). Hoy es el
 // 17 de septiembre de 2026; el backend se simula en el borde del adaptador.
@@ -74,9 +75,9 @@ const write = (label: string, value: string) =>
     screen.getByLabelText(label),
     label === 'Amount in pesos' ? keys(value) : value,
   );
-const dialogButton = (name: string) => theSheet().getByRole('button', { name });
 const alertSays = async (notice: string) =>
   expect(await screen.findByRole('alert', { name: notice })).toBeOnTheScreen();
+const dialogButton = (name: string) => theSheet().getByRole('button', { name });
 
 describe('Mis tarjetas', () => {
   async function show() {
@@ -207,7 +208,7 @@ describe('Editar y eliminar una tarjeta', () => {
 
     await fireEvent.press(button('Save card'));
 
-    await alertSays(notice);
+    await expectInWindow(notice);
   });
 
   it('CA-RF47-45 / CA-RF47-64 el diálogo nombra la tarjeta y está en inglés', async () => {
@@ -250,7 +251,7 @@ describe('Editar y eliminar una tarjeta', () => {
 
     await fireEvent.press(dialogButton('Delete'));
 
-    await alertSays(notice);
+    await expectInWindow(notice);
   });
 });
 
@@ -388,7 +389,7 @@ describe('Cargos fijos', () => {
 
     await fireEvent.press(saveButton());
 
-    await alertSays(notice);
+    await expectInWindow(notice);
     expectNoDoubtAfter(failure);
   });
 
@@ -416,7 +417,7 @@ describe('Cargos fijos', () => {
 
     await fireEvent.press(saveButton());
 
-    await alertSays('This fixed charge no longer exists.');
+    await expectInWindow('This fixed charge no longer exists.');
     expect(updateChargeMock).toHaveBeenCalledWith(VISA_ID, NETFLIX.id, { value: 50000 });
   });
 
@@ -453,6 +454,6 @@ describe('Cargos fijos', () => {
 
     await fireEvent.press(dialogButton('Delete'));
 
-    await alertSays(notice);
+    await expectInWindow(notice);
   });
 });

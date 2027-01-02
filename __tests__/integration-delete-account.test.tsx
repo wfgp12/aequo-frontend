@@ -5,6 +5,7 @@ import Profile from '@/app/profile';
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { goToProfile, MOBILE, setWidth } from './helpers/navigation';
 import { homeQueryReply } from './helpers/generation-fetch';
+import { expectInWindow } from './helpers/feedback';
 
 // Eliminación de cuenta (paquete 1.3.4) con el router, la sesión y el Adapter reales.
 // Se simulan solo los bordes del sistema: Firebase/Google, el backend (fetch) y el almacenamiento.
@@ -123,10 +124,11 @@ describe('Eliminar la cuenta (integración)', () => {
 
     await writeAndConfirm();
 
-    expect(await screen.findByText(/No pudimos eliminar tu cuenta\./)).toBeOnTheScreen();
+    await expectInWindow('No pudimos eliminar tu cuenta. Inténtalo de nuevo en unos minutos.');
     expect(mockStore.has('session')).toBe(true);
 
-    await fireEvent.press(screen.getByText('Eliminar cuenta'));
+    await fireEvent.press(screen.getByText('Eliminar mi cuenta'));
+    await writeAndConfirm();
 
     expect(await screen.findByText('Continuar con Google')).toBeOnTheScreen();
     expect(callsDelete()).toHaveLength(2);

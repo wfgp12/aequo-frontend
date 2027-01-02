@@ -29,6 +29,14 @@ import {
   useDecember18,
 } from './helpers/recurring';
 import { returnOnFocus } from './helpers/router-mock';
+import {
+  expectInWindow,
+  expectNoWindow,
+  closeWindow,
+  expectRetryWindow,
+  failureWindow,
+  retry,
+} from './helpers/feedback';
 
 // Activar y desactivar desde el interruptor de la lista, y la generación que lo acompaña
 // (criteria/07-income-contributions.md, CA-RF44-F06, F07, F20, F21, F22 y F35).
@@ -173,17 +181,16 @@ describe('Errores al cambiar el interruptor', () => {
     ['un 400', withCode(400, 'VALIDATION_ERROR'), TOGGLE_FAILED],
     ['un 500', withCode(500, 'INTERNAL_ERROR'), TOGGLE_FAILED],
   ])(
-    'CA-RF44-F22 ante %s el interruptor vuelve a su estado y el aviso no trae "Reintentar"',
+    'CA-RF44-F22 ante %s el interruptor vuelve a su estado y avisa en la ventana',
     async (_case, failure, message) => {
       await show();
       api.update.mockRejectedValueOnce(failure);
 
       await flip(() => listSwitch('Salario'));
 
-      expect(await screen.findByText(message)).toBeOnTheScreen();
+      await expectInWindow(message);
       expect(screen.queryByText('mensaje del servidor')).toBeNull();
       expect(isOn(listSwitch('Salario'))).toBe(true);
-      expect(screen.queryByRole('button', { name: 'Reintentar' })).toBeNull();
     },
   );
 
@@ -194,7 +201,7 @@ describe('Errores al cambiar el interruptor', () => {
 
     await flip(() => listSwitch('Salario'));
 
-    expect(await screen.findByText(GONE)).toBeOnTheScreen();
+    await expectInWindow(GONE);
     await waitFor(() => expect(api.list).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(screen.queryByRole('switch', { name: 'Salario' })).toBeNull());
   });
@@ -213,11 +220,11 @@ describe('Si la generación previa falla', () => {
 
       await flip(() => listSwitch('Salario'));
 
-      expect(await screen.findByText(message)).toBeOnTheScreen();
+      await expectRetryWindow(message);
       expect(screen.queryByText('mensaje del servidor')).toBeNull();
       expect(api.update).not.toHaveBeenCalled();
+      await closeWindow();
       expect(isOn(listSwitch('Salario'))).toBe(true);
-      expect(screen.getByRole('button', { name: 'Reintentar' })).toBeOnTheScreen();
     },
   );
 
@@ -225,7 +232,7 @@ describe('Si la generación previa falla', () => {
     await show();
     api.generate.mockRejectedValueOnce(new NetworkError());
     await flip(() => listSwitch('Salario'));
-    await screen.findByText(NETWORK);
+    await expectRetryWindow(NETWORK);
 
     await press('Reintentar');
 
@@ -233,7 +240,7 @@ describe('Si la generación previa falla', () => {
     expect(api.generate).toHaveBeenCalledTimes(2);
     expect(api.generate.mock.calls[1][0]).toMatch(UUID);
     expect(api.generate.mock.calls[1][0]).not.toBe(api.generate.mock.calls[0][0]);
-    await waitFor(() => expect(screen.queryByText(NETWORK)).toBeNull());
+    expectNoWindow();
   });
 
   it('CA-RF44-F07 si falla la generación previa de una reactivación tampoco se envía nada', async () => {
@@ -242,8 +249,9 @@ describe('Si la generación previa falla', () => {
 
     await flip(() => listSwitch('Clases particulares'));
 
-    expect(await screen.findByText(PREPARE_FAILED)).toBeOnTheScreen();
+    await expectRetryWindow(PREPARE_FAILED);
     expect(api.update).not.toHaveBeenCalled();
+    await closeWindow();
     expect(isOn(listSwitch('Clases particulares'))).toBe(false);
   });
 });
@@ -304,6 +312,45 @@ describe('Reactivar un ingreso cuyo día es hoy', () => {
       await waitFor(() => expect(api.update).toHaveBeenCalledWith('ri-classes', { active: true }));
       expect(screen.queryByText(TODAY_TITLE)).toBeNull();
     }
+  });
+
+  const sent = () => [api.generate.mock.calls.length, api.update.mock.calls.length];
+
+  /** «Reintentar» vuelve a preguntar: nada sale hasta «Guardar igual». */
+  async function expectAskedAgain() {
+    const before = sent();
+
+    await retry();
+    await settle();
+
+    expect(screen.getByText(TODAY_TITLE)).toBeOnTheScreen();
+    expect(sent()).toEqual(before);
+
+    await fireEvent.press(sheetButton(SAVE_ANYWAY));
+    await waitFor(() => expect(api.update).toHaveBeenCalledTimes(2));
+    expect(api.update).toHaveBeenLastCalledWith('ri-classes', { active: true });
+  }
+
+  it('CA-RF06-237 reactivar el día del ingreso, sin conexión: «Reintentar» vuelve a preguntar y no envía nada antes de confirmar', async () => {
+    await askToReactivate();
+    api.update.mockRejectedValueOnce(new NetworkError());
+    await fireEvent.press(sheetButton(SAVE_ANYWAY));
+    await failureWindow();
+
+    await expectAskedAgain();
+  });
+
+  it('CA-RF06-237 si el primer intento fue la víspera, «Reintentar» ya en el día del ingreso pregunta antes de enviar', async () => {
+    setToday(2026, 11, 17);
+    await show();
+    api.update.mockRejectedValueOnce(new NetworkError());
+    await flip(() => listSwitch('Clases particulares'));
+    await failureWindow();
+    expect(screen.queryByText(TODAY_TITLE)).toBeNull();
+
+    setToday(2026, 11, 18);
+
+    await expectAskedAgain();
   });
 
   it('CA-RF44-F35 desactivar un ingreso cuyo día es hoy no avisa', async () => {

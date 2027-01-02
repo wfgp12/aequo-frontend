@@ -3,9 +3,12 @@ import {
   type FixedObligation,
   type ObligationPayment,
 } from '@/lib/api/budgets';
+import { useFeedback } from '@/components/common/feedback';
 import { isObligationSettled, payErrorMessage } from '@/lib/domain/budgets';
+import { t } from '@/lib/domain/texts';
 import { useSaveRecord } from '@/lib/hooks/use-save-record';
 import type { ParseResult } from '@/lib/hooks/use-save-sheet';
+import { useRef } from 'react';
 
 type Options = {
   /** El gasto fijo que se paga; null en la hoja de uno nuevo, donde no hay nada que pagar. */
@@ -30,22 +33,28 @@ export function usePayObligation({
   onClose,
   onSettled,
 }: Options) {
+  const { toast } = useFeedback();
+  // Lo último que se quiso pagar: «Reintentar» lo repite
+  const last = useRef<(() => unknown) | null>(null);
   const record = useSaveRecord<FixedObligation>({
     form: obligationId && `obligation-payment:${obligationId}`,
+    retry: () => last.current?.(),
     onSaved: () => {
+      toast(t('paymentSavedToast'));
       onChanged();
       onClose();
     },
   });
 
-  function pay(parsed: ParseResult<ObligationPayment>, onFailure?: (e: unknown) => void) {
+  function submit(parsed: ParseResult<ObligationPayment>, onFailure?: (e: unknown) => void) {
     if (obligationId === null) return;
     if ('error' in parsed) {
       record.setNotice(parsed.error);
       return;
     }
     const { data } = parsed;
-    void record.save(
+    last.current = () => submit(parsed, onFailure);
+    return record.save(
       data,
       async (key) => {
         markAttempt();
@@ -67,7 +76,9 @@ export function usePayObligation({
   }
 
   return {
-    pay,
+    pay(...args: Parameters<typeof submit>) {
+      void submit(...args);
+    },
     saving: record.saving,
     notice: record.error,
     doubt: record.doubt,

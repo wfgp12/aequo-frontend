@@ -45,6 +45,7 @@ import {
 } from './helpers/register-desktop';
 import { openModals } from './helpers/sheets';
 import { expectAmount } from './helpers/amount';
+import { dismissWindow } from './helpers/feedback';
 
 // Recuperar el borrador y «Empezar de nuevo» (criteria/14-borrador-registro.md, CA-RF06-71 a 79, 83 a 87, 90, 96 y
 // 106 a 108, issue #145). Cerrar y volver a abrir simula una recarga. Hoy es el 19 de noviembre de 2026.
@@ -361,6 +362,7 @@ describe('Guardar y recuperar', () => {
     const view = await open();
     await writeAmount('999999999999');
     await press('Ñ'.repeat(40));
+    await dismissWindow();
     await press('Tarjeta crédito');
     await press(/^ÉÉ/);
     await wait(400);
@@ -439,6 +441,7 @@ describe('Empezar de nuevo', () => {
     create.mockRejectedValueOnce(new NetworkError());
     let view = await typed(open());
     await press('Guardar');
+    await dismissWindow();
     view = await reload(view);
 
     await press(RESTART);
@@ -529,6 +532,7 @@ describe('Lo que se revisa al recuperar', () => {
     create.mockRejectedValueOnce(new ApiError(404, 'x', 'CATEGORY_NOT_FOUND'));
     await reload(view);
     await press('Guardar');
+    await dismissWindow();
 
     await press('Transporte');
     await press('Guardar');
@@ -585,6 +589,7 @@ describe('Lo que se revisa al recuperar', () => {
     create.mockRejectedValueOnce(new NetworkError());
     const view = await typed(open());
     await fireEvent.press(chip('Hoy'));
+    await dismissWindow();
     await press('Guardar');
     jest.setSystemTime(Date.now() + 22 * 3600_000);
 
