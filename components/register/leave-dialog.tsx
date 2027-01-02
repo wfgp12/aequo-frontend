@@ -1,7 +1,8 @@
+import { FeedbackModal } from '@/components/common/feedback';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { t } from '@/lib/domain/texts';
-import { Modal, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 type Props = {
   onKeep: () => void;
@@ -21,7 +22,7 @@ export function LeaveDialog({
   confirmLabel = t('leave'),
 }: Props) {
   return (
-    <Modal transparent animationType="fade" onRequestClose={onKeep}>
+    <FeedbackModal onRequestClose={onKeep}>
       <View className="flex-1 items-center justify-center px-6">
         <Pressable
           accessible={false}
@@ -49,6 +50,6 @@ export function LeaveDialog({
           </View>
         </View>
       </View>
-    </Modal>
+    </FeedbackModal>
   );
 }

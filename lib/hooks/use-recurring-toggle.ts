@@ -1,4 +1,5 @@
 import { useFeedback } from '@/components/common/feedback';
+import { TodayQuestion } from '@/components/recurring-incomes/today-dialog';
 import { updateRecurringIncome, type RecurringIncome } from '@/lib/api/recurring-incomes';
 import { isResourceGone } from '@/lib/domain/errors';
 import { toggleRecurringErrorMessage, warnsOnReactivate } from '@/lib/domain/recurring-incomes';
@@ -8,7 +9,7 @@ import {
   isPrepareFailure,
   prepareChange,
 } from '@/lib/session/recurring-generation';
-import { useRef, useState } from 'react';
+import { createElement, useRef, useState } from 'react';
 
 /**
  * El interruptor de cada ingreso de la lista: cambia solo `active`, después de generar lo pendiente. Cada interruptor
@@ -38,6 +39,12 @@ export function useRecurringToggle(onChanged: () => void) {
       fail(e, toggleRecurringErrorMessage(e), 'change', {
         retry: () => change(income),
         alwaysRetry: isPrepareFailure(e),
+        // Reintentar es volver a tocar el interruptor: si hoy es el día, se pregunta otra vez
+        question: {
+          needed: () => warnsOnReactivate(income),
+          render: (onBack, onConfirm) =>
+            createElement(TodayQuestion, { detail: t('todayOnReactivate'), onBack, onConfirm }),
+        },
       });
     } finally {
       running.current.delete(income.id);

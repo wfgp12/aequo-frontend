@@ -34,12 +34,24 @@ type FailureEntry = Failure & {
   retry?: () => unknown;
   /** Lo que se escribió sigue en el formulario de detrás. */
   written: boolean;
+  /** Lo que hay que confirmar antes de reintentar. */
+  question?: Question;
   onClose?: () => void;
+  /** Quién envió: al cerrarse, su fallo ya no se puede reintentar. */
+  sender: string;
+};
+
+/** Va en la misma ventana: en iOS no se puede abrir otra mientras esta se cierra. */
+type Question = {
+  needed: () => boolean;
+  render: (onBack: () => void, onConfirm: () => void) => ReactNode;
 };
 
 type Api = {
   toast: (text: string, options?: { afterSession?: boolean }) => void;
   open: (entry: Omit<FailureEntry, 'id'>) => void;
+  /** Quien envió se cerró: sus fallos quedan solo con «Entendido». */
+  release: (sender: string) => void;
 };
 
 type Layer = {
@@ -47,10 +59,15 @@ type Layer = {
   failure: FailureEntry | undefined;
   /** «Reintentar» en curso: no se puede cerrar ni tocar nada. */
   busy: boolean;
+  /** Se ve la pregunta previa a reintentar, en lugar del fallo. */
+  asking: boolean;
+  confirm: () => void;
   dismiss: () => void;
   retry: () => void;
   /** Las ventanas abiertas, de la más antigua a la más nueva: pinta la última. */
   hosts: string[];
+  /** Cuándo se cerró la última. */
+  closedAt: number;
   addHost: (id: string) => () => void;
 };
 
@@ -74,17 +91,18 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<ToastData | null>(null);
   const [failures, setFailures] = useState<FailureEntry[]>([]);
   const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(false);
   const [hosts, setHosts] = useState<string[]>([]);
+  const [closedAt, setClosedAt] = useState(0);
   const currentUser = useRef(userId);
   const nextId = useRef(0);
   const retrying = useRef(false);
-  const openModals = useRef(0);
-  const lastClosed = useRef(0);
 
   // Con otra persona (o sin sesión) no queda nada de la anterior, salvo «Cuenta eliminada»
   if (owner !== userId) {
     setOwner(userId);
     setFailures([]);
+    setAsking(false);
     setToast((current) => (current?.afterSession ? current : null));
   }
   useLayoutEffect(() => {
@@ -107,26 +125,27 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
         AccessibilityInfo.announceForAccessibility(text);
       },
       open: (entry) => {
-        const show = () => {
-          if (!sameSession()) return;
-          const id = ++nextId.current;
-          setFailures((current) => [...current, { ...entry, id }]);
-        };
-        const closing = Date.now() - lastClosed.current < IOS_CLOSING_MS;
-        // ponytail: espera fija; si iOS tardara más en cerrar, habría que esperar el `onDismiss` de esa ventana
-        if (Platform.OS === 'ios' && openModals.current === 0 && closing) {
-          setTimeout(show, IOS_CLOSING_MS);
-        } else show();
+        if (!sameSession()) return;
+        const id = ++nextId.current;
+        setFailures((current) => [...current, { ...entry, id }]);
       },
+      release: (sender) =>
+        setFailures((current) =>
+          current.some((entry) => entry.sender === sender)
+            ? current.map((entry) =>
+                entry.sender === sender
+                  ? { ...entry, retry: undefined, onClose: undefined, written: false }
+                  : entry,
+              )
+            : current,
+        ),
     };
   }, [userId]);
 
   const [addHost] = useState(() => (id: string) => {
-    openModals.current += 1;
     setHosts((current) => [...current, id]);
     return () => {
-      openModals.current -= 1;
-      lastClosed.current = Date.now();
+      setClosedAt(Date.now());
       setHosts((current) => current.filter((host) => host !== id));
     };
   });
@@ -137,13 +156,16 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
 
   function dismiss() {
     if (!failure || busy) return;
+    setAsking(false);
     remove(failure.id);
     failure.onClose?.();
   }
 
-  async function retry() {
+  async function retry(confirmed: boolean) {
     if (!failure?.retry || retrying.current) return;
+    if (!confirmed && failure.question?.needed()) return setAsking(true);
     retrying.current = true;
+    setAsking(false);
     setBusy(true);
     try {
       await failure.retry();
@@ -159,9 +181,12 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
     toast: toast?.text ?? null,
     failure,
     busy,
+    asking,
+    confirm: () => void retry(true),
     dismiss,
-    retry: () => void retry(),
+    retry: () => void retry(false),
     hosts,
+    closedAt,
     addHost,
   };
 
@@ -182,15 +207,17 @@ type FailOptions = {
   retry?: () => unknown;
   /** «Reintentar» con cualquier fallo, no solo sin conexión. */
   alwaysRetry?: boolean;
+  question?: Question;
   onClose?: () => void;
 };
 
 /**
  * Avisar el resultado de una acción. `retry` es volver a tocar «Guardar» o «Eliminar»: se llama la versión del último
- * pintado, y solo se ofrece si quien envió sigue en pantalla.
+ * pintado, y solo se ofrece mientras quien envió siga en pantalla.
  */
 export function useFeedback(retry?: () => unknown) {
-  const { toast, open } = useRequired(ApiContext);
+  const { toast, open, release } = useRequired(ApiContext);
+  const sender = useId();
   const latest = useRef(retry);
   const mounted = useRef(false);
 
@@ -203,6 +230,7 @@ export function useFeedback(retry?: () => unknown) {
       mounted.current = false;
     };
   }, []);
+  useEffect(() => () => release(sender), [release, sender]);
 
   /** Abre la ventana con `text` partido. Un 401 no la abre: ya cerró la sesión. Devuelve si la abrió. */
   function fail(e: unknown, text: string, verb: Verb, options: FailOptions = {}) {
@@ -213,7 +241,9 @@ export function useFeedback(retry?: () => unknown) {
       ...failure,
       written: mounted.current && (options.written ?? false),
       retry: canRetry ? (options.retry ?? (() => latest.current?.())) : undefined,
-      onClose: options.onClose,
+      question: options.question,
+      onClose: mounted.current ? options.onClose : undefined,
+      sender,
     });
     return true;
   }
@@ -266,6 +296,8 @@ function Explanation({ failure }: { failure: FailureEntry }) {
 
 function FailureWindow({ layer, failure }: { layer: Layer; failure: FailureEntry }) {
   const { busy, dismiss, retry } = layer;
+  const question =
+    layer.asking && failure.retry ? failure.question?.render(dismiss, layer.confirm) : null;
   const view = useRef<ComponentRef<typeof View>>(null);
 
   // En la web el teclado entra a la ventana; en el móvil lo hace `accessibilityViewIsModal`
@@ -281,52 +313,69 @@ function FailureWindow({ layer, failure }: { layer: Layer; failure: FailureEntry
       tabIndex={-1}
       className="absolute inset-0 items-center justify-center bg-black/50 px-6"
     >
-      <View
-        accessibilityLiveRegion="assertive"
-        className="w-full max-w-[312px] items-center rounded-2xl bg-card p-5"
-      >
-        <Icon name="alert" size={40} tone="destructive" />
-        <Text role="alert" className="mt-3 text-center text-lg font-semibold">
-          {failure.title}
-        </Text>
-        <Explanation failure={failure} />
-        <View className="mt-5 w-full gap-3">
-          {failure.retry ? (
+      {question ?? (
+        <View
+          accessibilityLiveRegion="assertive"
+          className="w-full max-w-[312px] items-center rounded-2xl bg-card p-5"
+        >
+          <Icon name="alert" size={40} tone="destructive" />
+          <Text role="alert" className="mt-3 text-center text-lg font-semibold">
+            {failure.title}
+          </Text>
+          <Explanation failure={failure} />
+          <View className="mt-5 w-full gap-3">
+            {failure.retry ? (
+              <Button
+                className="h-[50px] w-full"
+                // Sin esto el botón pierde su nombre mientras muestra el indicador
+                accessibilityLabel={t('retry')}
+                disabled={busy}
+                onPress={retry}
+              >
+                {busy ? <ActivityIndicator /> : <Text className="font-semibold">{t('retry')}</Text>}
+              </Button>
+            ) : null}
             <Button
+              variant={failure.retry ? 'outline' : 'default'}
               className="h-[50px] w-full"
-              // Sin esto el botón pierde su nombre mientras muestra el indicador
-              accessibilityLabel={t('retry')}
               disabled={busy}
-              onPress={retry}
+              onPress={dismiss}
             >
-              {busy ? <ActivityIndicator /> : <Text className="font-semibold">{t('retry')}</Text>}
+              <Text className="font-semibold">{t(failure.retry ? 'close' : 'gotIt')}</Text>
             </Button>
-          ) : null}
-          <Button
-            variant={failure.retry ? 'outline' : 'default'}
-            className="h-[50px] w-full"
-            disabled={busy}
-            onPress={dismiss}
-          >
-            <Text className="font-semibold">{t(failure.retry ? 'close' : 'gotIt')}</Text>
-          </Button>
+          </View>
         </View>
-      </View>
+      )}
     </View>
+  );
+}
+
+/** La ventana en su propio Modal. Si en iOS se acaba de cerrar otro, espera a que termine. */
+function FailureModal({ layer, failure }: { layer: Layer; failure: FailureEntry }) {
+  const [ready, setReady] = useState(
+    () => Platform.OS !== 'ios' || Date.now() - layer.closedAt >= IOS_CLOSING_MS,
+  );
+  useEffect(() => {
+    if (ready) return;
+    // ponytail: espera fija; si iOS tardara más en cerrar, habría que esperar el `onDismiss` de esa ventana
+    const timer = setTimeout(() => setReady(true), IOS_CLOSING_MS);
+    return () => clearTimeout(timer);
+  }, [ready]);
+  if (!ready) return null;
+  return (
+    <Modal transparent animationType="fade" onRequestClose={layer.dismiss}>
+      <FailureWindow key={failure.id} layer={layer} failure={failure} />
+    </Modal>
   );
 }
 
 /** El aviso y, en su propio Modal, la ventana: donde no hay una hoja abierta. */
 function ScreenLayer({ layer }: { layer: Layer }) {
-  const { failure, toast, dismiss } = layer;
+  const { failure, toast } = layer;
   return (
     <>
       <Toast text={toast} />
-      {failure ? (
-        <Modal transparent animationType="fade" onRequestClose={dismiss}>
-          <FailureWindow key={failure.id} layer={layer} failure={failure} />
-        </Modal>
-      ) : null}
+      {failure ? <FailureModal layer={layer} failure={failure} /> : null}
     </>
   );
 }
@@ -356,7 +405,7 @@ type FeedbackModalProps = {
   children?: ReactNode;
 };
 
-/** El Modal de las hojas y los diálogos que guardan: el aviso y la ventana de fallo van dentro, encima de su contenido. */
+/** El Modal de todas las hojas y los diálogos, aunque no guarden nada: el aviso y la ventana de fallo van dentro, encima de su contenido. */
 export function FeedbackModal({
   onRequestClose,
   on = true,
